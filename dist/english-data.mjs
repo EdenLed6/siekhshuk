@@ -104,8 +104,22 @@ labels(`
 חלב עמיד|UHT milk
 חלב סויה|Soy milk
 חלב שקדים|Almond milk
+משקה שקדים|Almond drink
+משקה סויה|Soy drink
+חלב דל לקטוז;חלב מופחת לקטוז|Low-lactose milk
+דל לקטוז;מופחת לקטוז|Low-lactose
+ללא תוספת סוכר;ללא תוספות סוכר|No added sugar
+ללא חומרים משמרים|No preservatives
+ללא צבעי מאכל|No artificial colours
+ללא שומן|Fat-free
+דל שומן;דלת שומן|Low-fat
+מופחת שומן;מופחתת שומן|Reduced-fat
+ללא מלח|Salt-free
+מופחת נתרן;דל נתרן|Low-sodium
+מועשר בסידן;מועשרת בסידן|Calcium-enriched
+מועשר בחלבון;מועשרת בחלבון|Protein-enriched
 שיבולת שועל|Oats
-משקה שיבולת שועל|Oat drink
+משקה שיבולת שועל;משקה שיבולת שועל ללא חלב|Oat drink
 קוטג׳;קוטג|Cottage cheese
 גבינה צהובה|Yellow cheese
 גבינה לבנה|White cheese
@@ -142,9 +156,9 @@ labels(`
 פתיתי שיבולת שועל|Rolled oats
 אטריות אורז|Rice noodles
 גבינה מותכת|Processed cheese
-ללא סוכר|Sugar-free
-ללא גלוטן|Gluten-free
-ללא לקטוז|Lactose-free
+ללא סוכר;נטול סוכר;נטולת סוכר;נטולי סוכר;נטולות סוכר|Sugar-free
+ללא גלוטן;נטול גלוטן;נטולת גלוטן;נטולי גלוטן;נטולות גלוטן|Gluten-free
+ללא לקטוז;נטול לקטוז;נטולת לקטוז;נטולי לקטוז;נטולות לקטוז|Lactose-free
 נייר טואלט|Toilet paper
 נייר סופג|Paper towels
 נייר אפייה;נייר אפיה|Baking paper
