@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
@@ -120,7 +121,8 @@ def main():
     parser.add_argument("--run-id", required=True)
     args = parser.parse_args()
     now = dt.datetime.now(dt.timezone.utc)
-    results = [refresh(source, now.date()) for source in SOURCES]
+    today = now.astimezone(ZoneInfo('Asia/Jerusalem')).date()
+    results = [refresh(source, today) for source in SOURCES]
     report = {"runId": args.run_id, "attemptedAt": now.isoformat(), "sources": results,
               "scope": "Existing starter-product API snapshots and selected Shufersal full pricebooks; not all products or retailers"}
     dest = ROOT / "dist/data/price-refresh-status.json"
