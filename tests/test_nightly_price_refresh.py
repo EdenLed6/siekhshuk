@@ -33,3 +33,14 @@ class TestNightlyPriceRefresh(unittest.TestCase):
                          observations(row(),"catalog",TODAY))
         with self.assertRaises(ValueError):
             observations({"codes":["7290000066318"],"dates":["2026-12-05"],"stores":{"test|1|1":[0,500,9]}},"national",TODAY)
+
+    def test_existing_source_files_match_validation_contract(self):
+        import json
+        from nightly_price_refresh import ROOT, SOURCES
+        from zoneinfo import ZoneInfo
+        today = dt.datetime.now(ZoneInfo('Asia/Jerusalem')).date()
+        for name, script, path, kind, timeout in SOURCES:
+            with self.subTest(source=name):
+                rows = observations(json.loads((ROOT/path).read_text()), kind, today)
+                self.assertGreater(len(rows), 0)
+                validate(rows, rows)
