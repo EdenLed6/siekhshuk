@@ -1,0 +1,85 @@
+// Browser regression checks against the actual storefront and CSS.
+// Only price/coverage API responses are controlled; fixture amounts are never published.
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {setTimeout as sleep} from 'node:timers/promises';
+import {chromium} from 'playwright';
+
+const origin='http://127.0.0.1:3417';
+const server=spawn(process.execPath,['scripts/preview.mjs','--port','3417'],{stdio:'inherit'});
+const code='7290000066318';
+const physical={id:'cerberus:paz_bo|1|100',chainId:'cerberus:paz_bo',name:'שם בדיקה',chain:'פז קמעונאות ואנרגיה בע"מ',address:'רחוב בדיקה 1',city:'פתח תקווה',prices:{[code]:500},asOf:'2026-11-24'};
+const online={id:'rami-checkout|online|1197',chain:'רמי לוי',name:'רמי לוי באינטרנט',channel:'online',orderUrl:'https://www.rami-levy.co.il/he/online/market',prices:{[code]:400},asOf:'2026-11-24',minimumAgorot:null,deliveryFeeAgorot:null};
+let browser;
+try {
+  for(let attempt=0;attempt<60;attempt++){
+    try{if((await fetch(origin)).ok)break;}catch{}
+    if(attempt===59)throw Error('Local preview did not start');
+    await sleep(250);
+  }
+  browser=await chromium.launch({headless:true});
+  for(const [lang,viewport] of [['he',{width:390,height:844}],['en',{width:1440,height:900}]]){
+    const context=await browser.newContext({viewport,isMobile:lang==='he',hasTouch:lang==='he',locale:lang==='he'?'he-IL':'en-US'});
+    try {
+      await context.addInitScript(({code,lang})=>{
+        if(!localStorage.getItem('sal-katan:area:v1')){
+          localStorage.setItem('sal-katan:area:v1',JSON.stringify({city:'פתח תקווה',mode:'both'}));
+          localStorage.setItem('sal-katan:basket:v1',JSON.stringify({[code]:1}));
+          localStorage.setItem('siekhshuk:language',lang);
+        }
+      },{code,lang});
+      await context.route('**/api/**',async route=>{
+        const path=new URL(route.request().url()).pathname;
+        let payload;
+        if(path==='/api/basket')payload={results:[{store:physical}],totalStores:1,asOf:physical.asOf};
+        else if(path==='/api/online')payload={results:[{store:online}],totalStores:1,asOf:online.asOf,
+          deliveryOptions:[{id:'salsela',name:'הסלסילה שלי',category:'מגשי פירות',orderUrl:'https://salsela.co.il/'},{name:'רמי לוי באינטרנט',chain:'רמי לוי',orderUrl:online.orderUrl}],
+          references:[{name:'מרלוג אינטרנט',chain:'רמי לוי',orderUrl:online.orderUrl}]};
+        else if(path==='/api/area-services')payload={city:'פתח תקווה',stores:[],kiosks:[],deliveryOptions:[]};
+        else if(path==='/api/product-range')payload={range:null};
+        else if(path==='/api/products')payload={products:[],nextCursor:null};
+        else return route.fulfill({status:404,body:''});
+        await route.fulfill({json:payload});
+      });
+      // Never depend on a third-party tile server or real retailer during a regression run.
+      await context.route('https://**/*',route=>route.abort());
+      const page=await context.newPage();
+      const errors=[];page.on('pageerror',e=>errors.push(e.message));
+      await page.goto(origin+(lang==='en'?'/en/':'/')+'?lang='+lang);
+      await page.locator('#catalog .product').first().waitFor({state:'visible',timeout:30000});
+      await page.waitForFunction(()=>document.documentElement.dataset.shopView==='catalog');
+      const checkView=async view=>{
+        await page.waitForFunction(v=>document.documentElement.dataset.shopView===v,view);
+        for(const id of ['catalog','basket','comparison']){
+          assert.equal(await page.locator('#'+id).isVisible(),id===view,lang+': '+id+' visibility');
+        }
+      };
+      await checkView('catalog');
+      await page.locator('#nav-basket').click();
+      await checkView('basket');
+      await page.locator('#basket [data-action="increase"][data-id="'+code+'"]').click();
+      assert.equal(await page.locator('#basket-count').textContent(),'2');
+      await page.locator('#basket [data-action="compare"]').click();
+      await checkView('comparison');
+      await page.locator('#physical-results .result').first().waitFor();
+      await page.locator('#online-results .result').first().waitFor();
+      const result=await page.locator('#comparison').innerText();
+      assert.match(result,/Yellow/);
+      assert.doesNotMatch(result,/הסלסילה שלי|מרלוג אינטרנט|פז קמעונאות/);
+      assert.equal(await page.locator('#online-results [data-action="order-prompt"]').count(),1);
+      await page.locator('#physical-results .result summary').first().click();
+      await page.locator('#physical-results .item-prices tbody tr').first().waitFor();
+      await page.locator('#comparison [data-action="stores-map"]').click();
+      await page.locator('#stores-map-list a[href*="hypermor.shopo.co.il"]').first().waitFor({timeout:30000});
+      await page.locator('#dialog [data-action="close"]').click();
+      await page.goBack();
+      await checkView('basket');
+      assert.equal(await page.locator('#basket-count').textContent(),'2');
+      await page.reload();
+      await checkView('basket');
+      assert.equal(await page.locator('#basket-count').textContent(),'2');
+      assert.deepEqual(errors,[],lang+' page errors');
+      console.log('Browser scenario passed:',lang,viewport.width+'x'+viewport.height);
+    }finally{await context.close();}
+  }
+}finally{if(browser)await browser.close();server.kill();}

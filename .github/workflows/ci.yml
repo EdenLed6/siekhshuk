@@ -26,6 +26,12 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_markdown_html.py'
       - name: Test nightly price refresh safeguards
         run: python -m unittest discover -s tests -p 'test_nightly_price_refresh.py'
+      - name: Install pinned browser QA tooling (CI only)
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.65.2
+          npx --no-install playwright install --with-deps chromium
+      - name: Test real browser navigation and comparison
+        run: node tests/browser-shopping-flow.mjs
       - run: npm run build
       - name: Verify Cloudflare Worker bundle
         run: node scripts/deploy-cloudflare.mjs --dry-run
