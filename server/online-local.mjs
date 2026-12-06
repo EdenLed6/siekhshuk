@@ -5,6 +5,8 @@ import {inDeliveryArea} from './delivery.mjs';
 
 export function checkoutPriceIsCurrent(book, now=Date.now()) {
   if (book.pricebookScope !== 'checkout-snapshot') return true;
+  // Direct checkout prices require explicit permission before entering consumer rankings.
+  if (book.collectionPermission !== 'approved') return false;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(book.asOf)) return false;
   const since = Date.parse(book.asOf+'T00:00:00Z');
   if (!Number.isFinite(since) || new Date(since).toISOString().slice(0,10) !== book.asOf) return false;
