@@ -60,7 +60,7 @@ async function mount(savedMode, onlineFails=false, settings={}) {
       prices:{[code]:310},minimumAgorot:null,deliveryFeeAgorot:null};
     const records=url.pathname==='/api/basket'?settings.physicalResults:settings.onlineResults;
     const fixtures=records||[url.pathname==='/api/basket'?physical:online];
-    return Response.json({results:fixtures.map(store=>({store})),totalStores:fixtures.length,asOf:physical.asOf});
+    return Response.json({results:fixtures.map(store=>({store})),totalStores:fixtures.length,asOf:physical.asOf,...(url.pathname==='/api/online'?settings.onlineMetadata:{})});
   };
   await import('../dist/app.js?qa='+(++imports));
   await setImmediate();
@@ -293,4 +293,33 @@ test('מסנן פירות טריים נשאר פעיל כשמגיע משקה מ�
   const brand=get('#brand-filter');brand.value='קריסטל';await brand.emit('change');
   assert.match(get('#cards').innerHTML,/קריסטל/);assert.doesNotMatch(get('#cards').innerHTML,/מותג א/);
   await clickAction(doc,'reset-filters');assert.match(get('#cards').innerHTML,/מותג א/);
+});
+
+test('online prompt follows the selected order site and cart and supports both clipboard paths',async()=>{
+  const options={physicalResults:[],onlineResults:[{
+    id:'online',channel:'online',name:'חנות א',orderUrl:'https://shop.example/a',prices:{[code]:400}}],
+    onlineMetadata:{deliveryOptions:[{name:'חנות ב',orderUrl:'https://shop.example/b'}],references:[{name:'בירור בלבד',coverageUrl:'https://info.example/'}]}};
+  const {doc,get}=await mount('both',false,options);
+  const click=(action,data={})=>doc.emit('click',{target:{closest:()=>({dataset:{action,...data}})}});
+  await get('#nav-compare').emit('click');
+  const cards=get('#online-results').innerHTML;
+  assert.equal((cards.match(/data-action="order-prompt"/g)||[]).length,2);
+  assert.doesNotMatch(get('#physical-results').innerHTML,/data-action="order-prompt"/);
+  await click('order-prompt',{store:'0'});
+  const text=get('#order-prompt-text');
+  assert.match(text.value,/shop\.example\/a/);
+  assert.match(text.value,/במבה QA/);
+  assert.match(text.value,/4\.00 ₪/);
+  await click('order-prompt',{store:'1'});
+  assert.match(text.value,/shop\.example\/b/);
+  assert.doesNotMatch(text.value,/shop\.example\/a|4\.00 ₪|info\.example/);
+  let copied; navigator.clipboard={writeText:async value=>{copied=value;}};
+  await click('copy-order-prompt');await setImmediate();
+  assert.equal(copied,text.value);
+  assert.match(get('#order-copy-status').textContent,/הועתק/);
+  let selected=false;text.select=()=>{selected=true;};
+  navigator.clipboard.writeText=async()=>{throw Error('blocked');};
+  await click('copy-order-prompt');await setImmediate();
+  assert.equal(selected,true);
+  assert.match(get('#order-copy-status').textContent,/הטקסט סומן/);
 });

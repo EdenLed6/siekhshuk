@@ -66,3 +66,6 @@ dialog{max-width:480px;width:calc(100% - 28px);border:1px solid #d3d8c8;border-r
   .product-actions .estimated-range bdi{white-space:nowrap}
   .product-actions .add,.product-actions .stepper{justify-self:end}
 }
+
+.online-offer{min-width:0}.order-prompt-button{display:block;margin-block:8px 14px}
+.order-prompt-text{display:block;box-sizing:border-box;width:100%;margin-block:6px 14px;padding:10px;border:1px solid #a3b3a7;border-radius:10px;font:inherit;line-height:1.55;resize:vertical}

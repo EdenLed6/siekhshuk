@@ -6,6 +6,7 @@ import {compareBasket,selectStores,validItems,distanceKm} from './compare.mjs';
 import {icon} from './icons.mjs';
 import {facetCounts,indexItem,isIngredientSearch,productFacet,searchIndexed,skuIdentity} from './catalog-search.mjs';
 import {onlineCosts} from './online.mjs';
+import {orderLink,orderPrompt} from './order-prompt.mjs';
 import {cityNames,geoFailureMessage,locateDevice,localityAnchor,localityCenter,searchPlaces,suggestLocality,validGeoPoint} from './location.mjs';
 import {bestTwoStoresAsync} from './split.mjs';
 
@@ -356,6 +357,34 @@ function showDialog(type,title,content,open=true){
   $('#dialog-content').innerHTML='<div class="dialog-header"><h2 id="dialog-title">'+escapeHtml(title)+'</h2><button class="close" data-action="close" aria-label="סגירה">'+icon('x')+'</button></div>'+content;
   if(open&&!dialog.open)dialog.showModal();
 }
+const orderStores=new Map();
+function orderButton(store) {
+  if(!orderLink(store.orderUrl))return '';
+  const key=String(orderStores.size);
+  orderStores.set(key,store);
+  return '<button type="button" class="secondary order-prompt-button" data-action="order-prompt" data-store="'+key+'" aria-label="'+escapeHtml('הכנת פרומפט להזמנה ב'+(store.name||store.chain||'חנות'))+'">הכנת פרומפט להזמנה</button>';
+}
+function showOrderPrompt(key) {
+  const store=orderStores.get(key);
+  if(!store||area.mode==='physical')return;
+  const text=orderPrompt(store,area.city,basket,cachedProduct);
+  if(!text)return;
+  showDialog('order-prompt','הזמנה ב'+(store.name||store.chain||'חנות'),'<p class="source-p">הדביקו את ההנחיות בצ׳אט עם שליטה בדפדפן. הצ׳אט ירכיב את הסל ויבקש אישור לפני ביצוע ההזמנה.</p>'+
+    '<label for="order-prompt-text">הפרומפט לסל שלך</label><textarea id="order-prompt-text" class="order-prompt-text" rows="8" readonly dir="rtl"></textarea>'+
+    '<button type="button" class="primary" data-action="copy-order-prompt">העתקת הפרומפט</button><p id="order-copy-status" role="status" aria-live="polite"></p>');
+  $('#order-prompt-text').value=text;
+}
+async function copyOrderPrompt() {
+  const field=$('#order-prompt-text'), status=$('#order-copy-status');
+  if(!field||!status)return;
+  try{
+    await navigator.clipboard.writeText(field.value);
+    status.textContent='הפרומפט הועתק. אפשר להדביק אותו בצ׳אט.';
+  }catch{
+    field.focus();field.select();
+    status.textContent='הטקסט סומן. בחרו ״העתקה״ בתפריט או לחצו Ctrl+C או ⌘C.';
+  }
+}
 function showBasketDialog(open=true){showDialog('basket','הסל שלי · '+basketQuantityLabel(),basketContent(),open);}
 function showProduct(id,open=true){
   openProductId=id;
@@ -686,7 +715,8 @@ function storeMarkup(row,bestLabel,scope){
   const badge=bestLabel?'<span class="result-badge">'+escapeHtml(bestLabel)+'</span>':'';
   const index=resultDetails.size;
   resultDetails.set(index,{row,scope});
-  return '<details class="result '+(bestLabel?'best':'')+'" data-result="'+index+'"><summary><div>'+badge+'<h4>'+escapeHtml(heading)+'</h4><div class="branch-info">'+escapeHtml(online?deliveryScopeText(store):address+extra)+'</div><div class="result-subtitle">'+tally+(online?' · לפני משלוח':'')+'</div>'+(online?onlineFacts(row):'')+'</div><div class="result-total">'+(matched?money(totalAgorot):'—')+icon('chevron-down')+'</div></summary><div class="result-body"></div></details>';
+  const card='<details class="result '+(bestLabel?'best':'')+'" data-result="'+index+'"><summary><div>'+badge+'<h4>'+escapeHtml(heading)+'</h4><div class="branch-info">'+escapeHtml(online?deliveryScopeText(store):address+extra)+'</div><div class="result-subtitle">'+tally+(online?' · לפני משלוח':'')+'</div>'+(online?onlineFacts(row):'')+'</div><div class="result-total">'+(matched?money(totalAgorot):'—')+icon('chevron-down')+'</div></summary><div class="result-body"></div></details>';
+  return online?'<div class="online-offer">'+card+orderButton(store)+'</div>':card;
 }
 function moreButton(key,remaining){
   return '<button class="load-more group-more" data-action="more-results" data-group="'+key+'">הצגת סניפים נוספים ('+remaining+') '+icon('chevron-down')+'</button>';
@@ -901,9 +931,9 @@ function renderOnline(rows,scope,data){
     if(below.length)html+=resultGroup('online-below','סלים מתחת למינימום ההזמנה',below,scope,()=> 'מתחת למינימום');
   }
   if(Array.isArray(data.unavailableStores)&&data.unavailableStores.length)html+='<p class="source-p">מקורות שלא החזירו מחירון חי בעת הבדיקה: '+escapeHtml(data.unavailableStores.join(' · '))+'.</p>';
-  if(data.deliveryOptions?.length)html+='<section class="delivery-discovery"><h3>משלוחים נוספים ליישוב</h3><p>החנויות הבאות מפרסמות שירות ליישוב. ניתן לבדוק אצלן את המחירים ואת זמינות המשלוח.</p><ul>'+merchantOptions(data.deliveryOptions,escapeHtml,sourceLink)+'</ul></section>';
+  if(data.deliveryOptions?.length)html+='<section class="delivery-discovery"><h3>משלוחים נוספים ליישוב</h3><p>החנויות הבאות מפרסמות שירות ליישוב. ניתן לבדוק אצלן את המחירים ואת זמינות המשלוח.</p><ul>'+merchantOptions(data.deliveryOptions,escapeHtml,sourceLink,orderButton)+'</ul></section>';
   if(Array.isArray(data.references)&&data.references.length){
-    html+='<details class="online-reference"><summary>ספקים עם כיסוי אזורי וללא מחירון תואם ('+data.references.length+')</summary><p class="source-p">הספקים האלה מפרסמים כיסוי ליישוב. לא נמצא מחירון מאומת לכתובת ולכן אינם נכללים בדירוג.</p>'+data.references.map(ref=>'<p class="source-p"><strong>'+escapeHtml(ref.name||ref.chain)+'</strong> · '+[sourceLink(ref.coverageUrl,'אזורי משלוח'),sourceLink(ref.orderUrl,'לאתר ההזמנות')].filter(Boolean).join(' · ')+'</p>').join('')+'</details>';
+    html+='<details class="online-reference"><summary>ספקים עם כיסוי אזורי וללא מחירון תואם ('+data.references.length+')</summary><p class="source-p">הספקים האלה מפרסמים כיסוי ליישוב. לא נמצא מחירון מאומת לכתובת ולכן אינם נכללים בדירוג.</p>'+data.references.map(ref=>'<p class="source-p"><strong>'+escapeHtml(ref.name||ref.chain)+'</strong> · '+[sourceLink(ref.coverageUrl,'אזורי משלוח'),sourceLink(ref.orderUrl,'לאתר ההזמנות')].filter(Boolean).join(' · ')+orderButton(ref)+'</p>').join('')+'</details>';
   }
   if(data.sourceUrl)html+='<p class="fine-print">'+sourceLink(data.sourceUrl,'מקור מחירי האונליין')+'</p>';
   container.innerHTML=html;
@@ -995,7 +1025,7 @@ async function startComparison(scroll=true){
   if(!readyArea()){comparisonOpen=true;showArea();return;}
   const epoch=++compareEpoch, scope={...basket},city=area.city;
   const container=$('#comparison');container.hidden=false;comparisonOpen=true;container.classList.toggle('loading-panel',scroll);
-  resultDetails=new Map();pendingGroups=new Map();resetSplit();
+  resultDetails=new Map();pendingGroups=new Map();orderStores.clear();resetSplit();
   $('#nav-compare').classList.add('current');$('#nav-catalog').classList.remove('current');
   const channels=area.mode==='both'?['physical','online']:[area.mode];
   const jump=channels.length>1?'<div class="channel-nav"><a href="#physical-results">'+icon('store')+' לסניפים</a><a href="#online-results">'+icon('truck')+' לאונליין</a></div>':'';
@@ -1024,6 +1054,8 @@ document.addEventListener('click',event=>{
   const btn=event.target.closest('[data-action]');if(!btn)return;
   const id=btn.dataset.id;
   switch(btn.dataset.action){
+    case 'order-prompt':showOrderPrompt(btn.dataset.store);break;
+    case 'copy-order-prompt':void copyOrderPrompt();break;
     case 'compare-nearest':void compareNearest();break;
     case 'filter-intent':{
       selectedIntent=btn.dataset.intent||'';category='';selectedBrand='';selectedSize='';limit=18;
