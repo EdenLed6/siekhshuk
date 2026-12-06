@@ -110,7 +110,7 @@ labels(`
 דל לקטוז;מופחת לקטוז|Low-lactose
 ללא תוספת סוכר;ללא תוספות סוכר|No added sugar
 ללא חומרים משמרים|No preservatives
-ללא צבעי מאכל|No artificial colours
+ללא צבעי מאכל|No food colouring
 ללא שומן|Fat-free
 דל שומן;דלת שומן|Low-fat
 מופחת שומן;מופחתת שומן|Reduced-fat
@@ -119,7 +119,7 @@ labels(`
 מועשר בסידן;מועשרת בסידן|Calcium-enriched
 מועשר בחלבון;מועשרת בחלבון|Protein-enriched
 שיבולת שועל|Oats
-משקה שיבולת שועל;משקה שיבולת שועל ללא חלב|Oat drink
+משקה שיבולת שועל|Oat drink
 קוטג׳;קוטג|Cottage cheese
 גבינה צהובה|Yellow cheese
 גבינה לבנה|White cheese
