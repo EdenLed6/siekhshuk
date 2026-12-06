@@ -44,3 +44,24 @@ class TestNightlyPriceRefresh(unittest.TestCase):
                 rows = observations(json.loads((ROOT/path).read_text()), kind, today)
                 self.assertGreater(len(rows), 0)
                 validate(rows, rows)
+
+    def test_archive_is_immutable_and_deduplicated_by_source_facts(self):
+        import gzip, json, tempfile
+        from nightly_price_refresh import archive_snapshot
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            one=archive_snapshot(row(), "catalog", TODAY, root=root)
+            duplicate=archive_snapshot({**row(), "generatedAt":"another collection time"}, "catalog", TODAY, root=root)
+            two=archive_snapshot(row("2026-12-06", 510), "catalog", TODAY, root=root)
+            self.assertEqual(one, duplicate)
+            self.assertNotEqual(one, two)
+            self.assertEqual(len(list(root.rglob("*.json.gz"))), 2)
+            self.assertEqual(json.loads(gzip.decompress((root/one).read_bytes()))["sourceData"]["stores"][0]["asOf"], "2026-12-05")
+
+    def test_range_history_is_not_a_branch_quote(self):
+        data={"dates":["2026-12-04","2026-12-05"],"stores":["a","b"],"rows":{"7290000066318":[500,700,2,0,1,2,0,1]}}
+        result=observations(data,"ranges",TODAY)
+        self.assertEqual(result[("physical","7290000066318")][:4],(500,dt.date(2026,12,5),700,dt.date(2026,12,4)))
+        data["rows"]["7290000066318"][1]=300
+        with self.assertRaises(ValueError):
+            observations(data,"ranges",TODAY)
