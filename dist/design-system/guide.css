@@ -22,7 +22,7 @@
 .swatch{display:grid;gap:3px;padding:7px 7px 10px}
 .swatch i{height:50px;border-radius:8px;background:var(--paint);border:1px solid #1822180c}
 .swatch strong,.swatch code{padding-inline:5px}
-.swatch code{direction:ltr;text-align:right;color:var(--muted);font-size:12px}
+.swatch code{direction:ltr;text-align:inherit;color:var(--muted);font-size:12px}
 .split{display:grid;grid-template-columns:1fr 1.4fr;gap:clamp(20px,6vw,64px);align-items:start}
 .type-card{padding-inline:17px}
 .type-card>div{display:flex;gap:11px;align-items:baseline;justify-content:space-between;padding-block:10px;border-bottom:1px solid var(--line)}
@@ -62,3 +62,6 @@
 .channel-spec li{flex:1;text-align:center;border:1px solid var(--line);border-radius:9px;padding:7px 3px;font-size:14px;font-weight:600}
 .channel-spec li.both{background:var(--pale);border-color:var(--green);color:var(--green)}
 .entry-spec p{font-size:14px;color:var(--muted)}
+
+.guide-top{flex-wrap:wrap}.guide-lang{margin-inline-start:auto;padding:.5em .75em;border:1px solid var(--line);border-radius:.5em;color:var(--green);font-size:14px;text-decoration:none}.guide-lang:hover{text-decoration:underline}
+@media(max-width:450px){.guide-top{gap:6px}.guide-top .back{max-width:11ch;line-height:1.25}.guide-top .logo{font-size:20px}}

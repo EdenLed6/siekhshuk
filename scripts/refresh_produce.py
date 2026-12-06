@@ -92,7 +92,7 @@ def pages(table,params,cache,allow_network=True):
             for attempt in range(3):
                 try:
                     pace()
-                    with urlopen(Request(url,headers={'User-Agent':'SalMekomi/1.0 (produce prices)'}),timeout=24) as r:payload=json.load(r)
+                    with urlopen(Request(url,headers={'User-Agent':'SiekhShuk/1.0 (produce prices)'}),timeout=24) as r:payload=json.load(r)
                     if not isinstance(payload.get('rows'),list):raise ValueError('missing data')
                     atomic(path,payload);break
                 except HTTPError as error:

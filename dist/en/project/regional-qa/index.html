@@ -1,0 +1,58 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><script src="/language.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tests in eight locations · SiekhShuk</title><link rel="stylesheet" href="/project/team.css"></head><body><main><nav><a class="home" href="/?lang=en"><img width="34" height="34" src="/assets/brand.svg" alt="">SiekhShuk</a><a href="/en/project/">Project room</a><a lang="he" hreflang="he" href="/project/regional-qa/?lang=he">עברית</a></nav><article><h1>Regional shopping and fruit search tests</h1>
+<p>On November 24, 2026, the shopper selected each locality in the website, added one 1 L carton of Tnuva Mehadrin 3% milk (barcode 7290004131074) and compared it in both channels. The test used the locality alone, without a personal address.</p>
+<h2>Reproducing the previous version</h2>
+<table><thead><tr><th scope="col">Browser action</th><th scope="col">What the shopper saw</th></tr></thead><tbody>
+<tr><td>Select Netiv HaAsara, choose Both and compare the milk</td><td>The in-store view said it had found no stores with data in the selected area and offered no direct regional alternative. The online view said there was no verified online result for the basket in the area.</td></tr>
+<tr><td>Search for “orange” in Hebrew in Netiv HaAsara</td><td>The first seven items were Tapuzina drinks, including mint lemonade, grape and strawberry-banana. Their cards said the price would be shown during comparison.</td></tr>
+<tr><td>Compare the same barcode directly through the service with the same settings</td><td>Netiv HaAsara, Gan HaDarom and Ben Ami each returned zero physical stores. In Gan HaDarom, Wolt Market Ashdod and Hetzi Hinam both quoted ₪7.35 for the item. Final order charges were unknown. Netiv HaAsara and Ben Ami returned zero online results.</td></tr>
+</tbody></table>
+<h3>Baseline for eight localities</h3>
+<p>The requests went to the service used by the website with a locality and no point or radius. The in-store column counts stores with a milk price against all stores searched. The online column counts matching price lists that quoted the product. Enquiry links without an identifiable price were excluded.</p>
+<table><thead><tr><th scope="col">Locality</th><th scope="col">Stores with a milk price / stores searched</th><th scope="col">Lowest in-store milk price</th><th scope="col">Online lists with a price</th></tr></thead><tbody>
+<tr><td>Netiv HaAsara</td><td>0 / 0</td><td>—</td><td>0</td></tr>
+<tr><td>Gan HaDarom</td><td>0 / 0</td><td>—</td><td>2</td></tr>
+<tr><td>Ben Ami</td><td>0 / 0</td><td>—</td><td>0</td></tr>
+<tr><td>Haifa</td><td>60 / 68</td><td>₪7.20</td><td>2</td></tr>
+<tr><td>Nahariya</td><td>5 / 6</td><td>₪7.20</td><td>0</td></tr>
+<tr><td>Tel Aviv-Yafo</td><td>127 / 174</td><td>₪5.90</td><td>10</td></tr>
+<tr><td>Be’er Sheva</td><td>42 / 53</td><td>₪6.10</td><td>1</td></tr>
+<tr><td>Eilat</td><td>13 / 14</td><td>₪6.20</td><td>0</td></tr>
+</tbody></table>
+<h2>Browser tests after the fix</h2>
+<table><thead><tr><th scope="col">Scenario</th><th scope="col">What the shopper saw</th></tr></thead><tbody>
+<tr><td>Netiv HaAsara, using the default search scope</td><td>The heading explained that straight-line distances were measured from the Central Bureau of Statistics reference point. Of 12 stores, nine had a milk price. Rami Levy Ashkelon North was cheapest at ₪7.20, 11.4 km away. H. Cohen in Sderot was the closest store with a price for the full basket at ₪7.35, 7.7 km away.</td></tr>
+<tr><td>Netiv HaAsara, changing the radius</td><td>Within 1 km there were no mapped stores. Choosing “Check the 12 nearest stores” restored the results and the milk. Within 20 km, 14 of 18 stores had a price.</td></tr>
+<tr><td>Netiv HaAsara, item without a regional price</td><td>None of the 12 stores had a price for S4 headphones (barcode 7290119740109). The website showed addresses, distances and a message about the missing basket prices. It left the ranking empty.</td></tr>
+<tr><td>Search for the singular and plural of “orange” in Hebrew</td><td>Loose oranges appeared first. The fresh produce filter showed eight varieties. The card showed a national estimate of ₪3.90–12.90/kg. Its details named the 737 sampled stores, the November 23–24, 2026 dates and both price sources. The basket showed 1 kg and an estimate before comparison.</td></tr>
+<tr><td>Loose fruit and packaged drinks</td><td>Searching for “orange juice” returned 1 L Priniv juice first. The drinks filter on the broader search showed bottles with a per-package estimate. Nine of the 12 stores near Netiv HaAsara priced 1 kg of loose oranges. Three Carrefour branches shared the lowest price of ₪5.90. The nearest store with a price, H. Cohen in Sderot, quoted ₪7.90.</td></tr>
+<tr><td>Netiv HaAsara, empty basket</td><td>The local shopping guide listed three stores by distance, ordering links for Shufersal Online and Rami Levy and a fruit tray delivery service, HaSalsila Sheli, that published a maximum charge of ₪50. Four businesses had contact details and another kiosk had a delivery menu. The entry for Amit and Afik Grocery said that no public price list had been found. Its link opened the Yellow Pages listing. HaSalsila Sheli’s link opened its delivery areas, and the two chains’ links opened their ordering sites. In a final comparison for two milk cartons, Rami Levy Online quoted ₪14.40 before delivery from its November 24 list 1197. Its delivery charge and minimum were unknown. Shufersal appeared as an additional provider without a verified item price. In store, the two cartons cost ₪14.40 at Rami Levy Ashkelon North and ₪14.70 at the closer H. Cohen. The 7 Express menu in Sderot, 7.2 km away, showed 30 g Energy crispbreads at ₪10.90. The link opened the business’s snacks menu on Wolt.</td></tr>
+<tr><td>Gan HaDarom, milk and deliveries</td><td>Nine of 12 physical stores priced the milk at ₪7.35. Wolt Market Ashdod quoted ₪7.35 before delivery, with the delivery charge and minimum unknown. Hetzi Hinam quoted the same price with a ₪500 minimum. Once regional lists were added, a direct service check also found the milk at Tiv Taam Ashdod for ₪7.35.</td></tr>
+<tr><td>Gan HaDarom, independent kiosk menu</td><td>With an empty basket, the kiosk and grocery section showed the Sweet 365 delivery menu in Gan Yavne, 0.8 km away. An example was an 80 g bag of Bamba at ₪10.00. Its full-menu link opened the shop’s snacks on Wolt. The listing for Shalom and Sons Grocery said no price list had been found. The shopper reported a repeated package size, then verified the size appeared only once and the check date was November 24, 2026.</td></tr>
+<tr><td>Ben Ami, regional provider</td><td>Keshet Teamim North quoted ₪7.35 for the milk and ₪6.40 for 500 g Osem spaghetti, before delivery and subject to address confirmation. The pasta price was labeled as a dated November 24 copy after the live source failed to respond. Delivery charges and minimums were shown as unknown. Shufersal Online and Shlomit Market also appeared. The area guide listed Shlomit Market’s published delivery service to the locality, Ben Ami Grocery with no price list and Mastop menu items in Nahariya. The Shlomit Market link opened its delivery policy.</td></tr>
+</tbody></table>
+<h2>Service checks in eight localities</h2>
+<p>For each locality the service was asked for the 12 mapped branches closest to the official reference point, using the milk barcode. Branch assignments were independently checked by calculating great-circle distances from each mapped store. Eligible online lists were checked for the point. The business directory was checked by locality name alone. It includes providers with documented service even when there is no product list. The online price count only includes responses that quoted the item.</p>
+<table><thead><tr><th scope="col">Locality</th><th scope="col">Stores with a milk price / 12</th><th scope="col">Lowest in-store milk price</th><th scope="col">Online lists with a price</th><th scope="col">Providers in the delivery guide</th><th scope="col">Businesses in the kiosk guide</th></tr></thead><tbody>
+<tr><td>Netiv HaAsara</td><td>9 / 12</td><td>₪7.20</td><td>1</td><td>Shufersal Online, Rami Levy Online, HaSalsila Sheli</td><td>5</td></tr>
+<tr><td>Gan HaDarom</td><td>9 / 12</td><td>₪7.35</td><td>3</td><td>Shufersal Online, Hetzi Hinam, Wolt Market, Tiv Taam, HaSalsila Sheli</td><td>2</td></tr>
+<tr><td>Ben Ami</td><td>8 / 12</td><td>₪7.20</td><td>1</td><td>Shufersal Online, Shlomit Market, Keshet Teamim</td><td>2</td></tr>
+<tr><td>Haifa</td><td>9 / 12</td><td>₪7.35</td><td>4</td><td>Mahsanei HaShuk, Carrefour, Wolt Market, Keshet Teamim, Tiv Taam</td><td>2</td></tr>
+<tr><td>Nahariya</td><td>8 / 12</td><td>₪7.20</td><td>2</td><td>Shlomit Market, Keshet Teamim, Tiv Taam</td><td>2</td></tr>
+<tr><td>Tel Aviv-Yafo</td><td>8 / 12</td><td>₪7.35</td><td>7</td><td>Hetzi Hinam, Wolt Market, Keshet Teamim, HaSalsila Sheli</td><td>1</td></tr>
+<tr><td>Be’er Sheva</td><td>10 / 12</td><td>₪7.35</td><td>3</td><td>Mahsanei HaShuk, Carrefour, Wolt Market, Keshet Teamim, Tiv Taam, HaSalsila Sheli</td><td>1</td></tr>
+<tr><td>Eilat</td><td>12 / 12</td><td>₪6.20</td><td>1</td><td>Carrefour, Mahsanei HaShuk</td><td>1</td></tr>
+</tbody></table>
+<p>All 12 branch IDs matched the independent distance calculation in all eight localities. Netiv HaAsara had 0, 18 and 113 branches within 1, 20 and 50 km respectively. The branch IDs also matched for each of those radii.</p>
+<p>All eight destinations had at least one online list that quoted the milk. Delivery-inclusive totals remained unverified for all the single-carton baskets. In Netiv HaAsara, a direct check confirmed that Rami Levy still appeared once in the guide after list 1197 was added. Service for a particular address and the terms of the order still require confirmation. Search, comparison, locality selection and links were tested in the browser for the scenarios above. The service checks cover the eight named localities and the specified milk barcode.</p>
+<h2>Default citywide search in five cities</h2>
+<p>The physical price service was also called with the city name alone. This is the default citywide request. It includes branches with a reported address whose coordinates have yet to be verified.</p>
+<table><thead><tr><th scope="col">City</th><th scope="col">Stores in the citywide search</th><th scope="col">Stores with a milk price</th><th scope="col">Lowest milk price</th></tr></thead><tbody>
+<tr><td>Haifa</td><td>68</td><td>60</td><td>₪7.20</td></tr>
+<tr><td>Nahariya</td><td>6</td><td>5</td><td>₪7.20</td></tr>
+<tr><td>Tel Aviv-Yafo</td><td>174</td><td>127</td><td>₪5.90</td></tr>
+<tr><td>Be’er Sheva</td><td>53</td><td>42</td><td>₪6.10</td></tr>
+<tr><td>Eilat</td><td>14</td><td>13</td><td>₪6.20</td></tr>
+</tbody></table>
+<h3>Fruit filter retest</h3>
+<p>During visual testing the designer waited for the live results after selecting the filter. A 2 L bottle of Crystal sparkling orange drink then appeared among the fruit. The classification was corrected and a regression test was added for the delayed result. The next run returned eight fruit results and listed the bottle under drinks.</p>
+</article></main></body></html>

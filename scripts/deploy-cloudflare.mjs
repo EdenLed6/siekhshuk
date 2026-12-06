@@ -13,11 +13,16 @@ assert(bytes.length > 0 && bytes.length <= 64 * 1024 * 1024, 'Invalid Worker bun
 const {default: worker} = await import(sourcePath.href);
 const origin = 'https://siekhshuk.edenledom6.workers.dev';
 async function smoke(handler) {
-  for (const path of ['/', '/project/', '/data/catalog.json']) {
+  for (const path of ['/', '/en/', '/project/', '/en/project/', '/data/catalog.json']) {
     const response = await handler(new Request(origin + path));
     assert.equal(response.status, 200, path);
     if (path.endsWith('.json')) assert(response.headers.get('content-type').includes('application/json'));
-    else assert((await response.text()).includes('<html'), path);
+    else {
+      const html = await response.text();
+      const english = path.startsWith('/en/');
+      assert(html.includes(english ? 'lang="en"' : 'lang="he"'), path);
+      assert(html.includes(english ? 'SiekhShuk' : 'שיקשוק'), path);
+    }
   }
   const invalid = await handler(new Request(origin + '/api/basket', {
     method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}'

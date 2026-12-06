@@ -1,8 +1,8 @@
-name: Import original Sal Mekomi v3
+name: Import historical SiekhShuk source
 on:
   push:
     branches: [main]
-    paths: ['Sal-Mekomi-v3-source*.zip', '.github/workflows/import-original.yml']
+    paths: ['Sal-Mekomi-v3-source*.zip']
   workflow_dispatch:
 permissions:
   contents: write
@@ -44,5 +44,5 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git rm -- 'Sal-Mekomi-v3-source(2).zip'
           git add -f -- .codex .openai AGENTS.md .gitignore package.json package-lock.json dist docs scripts server tests
-          git commit -m "Import verified original Sal Mekomi v3 source and data"
+          git commit -m "Import verified historical SiekhShuk source and data"
           git push origin HEAD:main

@@ -10,7 +10,7 @@ def get(**params):
     url = BASE + '/query?' + urlencode(params)
     for attempt in range(3):
         try:
-            with urlopen(Request(url,headers={'User-Agent':'SalMekomi/1.0'}),timeout=30) as response:
+            with urlopen(Request(url,headers={'User-Agent':'SiekhShuk/1.0'}),timeout=30) as response:
                 value=json.load(response)
                 if 'error' in value: raise ValueError(value['error'])
                 return value

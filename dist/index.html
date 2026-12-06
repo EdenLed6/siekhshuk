@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="utf-8"><script src="/language.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#faf9f4">
   <meta name="description" content="בונים סל מהמוצרים המדויקים שאוהבים ומשווים מחירים בסניפי הסופר באזור.">
-  <title>סל מקומי | השוואת מחירי הסל</title>
+  <title>שיקשוק | השוואת מחירי הסל</title>
   <link rel="icon" href="./assets/brand.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/fonts/rubik-he.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css">
@@ -16,13 +16,14 @@
   <a class="skip" href="#catalog">דילוג לקטלוג</a>
   <header class="header">
     <div class="wrap header-row">
-      <a class="logo" href="#top" aria-label="סל מקומי, ראש העמוד"><img src="./assets/brand.svg" alt="" width="40" height="40">סל מקומי<span class="brand-dot">.</span></a>
+      <a class="logo" href="#top" aria-label="שיקשוק, ראש העמוד"><img src="./assets/brand.svg" alt="" width="40" height="40">שיקשוק<span class="brand-dot">.</span></a>
       <nav class="main-nav" aria-label="ניווט ראשי">
         <button class="nav-item current" id="nav-catalog" type="button">קטלוג מוצרים</button>
         <button class="nav-item" id="nav-compare" type="button">השוואת הסל</button>
         <button class="nav-item" data-action="about" type="button">איך זה עובד?</button>
       </nav>
       <div class="header-actions">
+        <a id="language-switch" class="language-switch" href="/en/?lang=en" hreflang="en" lang="en">English</a>
         <button class="area-button" data-action="area" aria-label="בחירת מיקום ואופן הקנייה"><i data-icon="map-pin"></i><span id="area-label">בחירת אזור</span><i data-icon="chevron-down"></i></button>
         <button class="bag-button" id="nav-basket" aria-label="פתיחת סל הקניות"><i data-icon="bag"></i><span id="nav-count">0</span></button>
       </div>
@@ -67,7 +68,7 @@
       </aside>
     </div>
     <section id="comparison" class="comparison" hidden tabindex="-1"></section>
-    <footer><a class="logo footer-logo" href="#top"><img alt="" src="./assets/brand.svg" width="28" height="28">סל מקומי<span class="brand-dot">.</span></a><div class="footer-links"><button data-action="about">מקורות הנתונים</button><a href="/photo-credits">צילומי מוצרים</a><a href="/project">עדכוני הפרויקט</a></div></footer>
+    <footer><a class="logo footer-logo" href="#top"><img alt="" src="./assets/brand.svg" width="28" height="28">שיקשוק<span class="brand-dot">.</span></a><div class="footer-links"><button data-action="about">מקורות הנתונים</button><a href="/photo-credits">צילומי מוצרים</a><a href="/project">עדכוני הפרויקט</a></div></footer>
   </main>
   <button id="mobile-basket" class="mobile-basket" hidden><i data-icon="basket"></i><span id="mobile-count"></span><i data-icon="arrow-left"></i></button>
   <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>

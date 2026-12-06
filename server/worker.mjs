@@ -1,5 +1,5 @@
 import {api} from './api.mjs';
-import assets from 'sal-mekomi:assets';
+import assets from 'siekhshuk:assets';
 import ranges from '../dist/data/price-ranges.json' with {type:'json'};
 import branches from '../dist/data/branches.json' with {type:'json'};
 import branchPrices from '../dist/data/branch-prices.json' with {type:'json'};
@@ -20,7 +20,7 @@ export default {
       return new Response(request.method==='HEAD' ? null : JSON.stringify(directories.get(path)),{headers});
     }
     const asset = assets[path] || assets[path + '/index.html'];
-    if (!asset) return new Response('העמוד לא נמצא',{status:404});
+    if (!asset) return new Response(path === '/en' || path.startsWith('/en/') ? 'Page not found' : 'העמוד לא נמצא',{status:404});
     const [type,data,zipped] = asset;
     const headers = {
       'Content-Type':type,
