@@ -1,0 +1,66 @@
+name: Nightly price refresh
+on:
+  schedule:
+    - cron: '0 0 * * *'
+      timezone: 'Asia/Jerusalem'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: nightly-price-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify refresh safeguards
+        run: python -m unittest discover -s tests -p 'test_nightly_price_refresh.py'
+      - name: Refresh verified sources
+        run: python scripts/nightly_price_refresh.py --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - run: npm ci
+      - run: npm test
+      - run: python -m unittest discover -s tests -p 'test_markdown_html.py'
+      - run: npm run build
+      - run: node scripts/deploy-cloudflare.mjs --dry-run
+      - name: Commit only validated data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f -- dist/data/catalog.json dist/data/branch-prices.json server/retailer-pricebooks.json dist/data/online-stores.json dist/data/price-refresh-status.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh verified price snapshots and source status"
+          git push origin HEAD:main
+      - name: Verify that production received this refresh
+        env:
+          EXPECTED_RUN: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          python - <<'PY'
+          import json, os, time, urllib.request
+          url = "https://siekhshuk.edenledom6.workers.dev/data/price-refresh-status.json"
+          for attempt in range(18):
+              try:
+                  request = urllib.request.Request(url+"?run="+os.environ["EXPECTED_RUN"], headers={"Cache-Control":"no-cache"})
+                  with urllib.request.urlopen(request, timeout=15) as response:
+                      data = json.load(response)
+                  if data.get("runId") == os.environ["EXPECTED_RUN"]:
+                      print("Production has the expected refresh report")
+                      if any(s["status"] == "retained" for s in data["sources"]):
+                          raise SystemExit("At least one source failed; prior verified data retained. Review the refresh log.")
+                      break
+              except (OSError, ValueError):
+                  pass
+              time.sleep(15)
+          else:
+              raise SystemExit("Production deployment not verified; inspect Cloudflare Builds")
+          PY
