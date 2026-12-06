@@ -24,7 +24,7 @@ pages = [
 
 def wrapper(lang, key, title, body):
     en = lang == 'en'
-    brand = 'SiekhShuk' if en else 'שיקשוק'
+    brand = 'ChicShuk' if en else 'שיקשוק'
     room = 'Project room' if en else 'חדר הפרויקט'
     directory = '/en/project/' if en else '/project/'
     alternate = ('/project/' if en else '/en/project/') + (key+'/' if key else '')
@@ -52,7 +52,7 @@ def build_language(lang):
         tiles.append(f'<a class="tile" href="{base}project/{key}/"><span>{role}</span><strong>{name}</strong><i aria-hidden="true">{arrow}</i></a>')
     dev, shopping = ('Development','Try the shopping site') if en else ('פיתוח','אתר הקניות לבדיקה')
     tiles.insert(4,f'<a class="tile" href="{home}"><span>{dev}</span><strong>{shopping}</strong><i aria-hidden="true">{arrow}</i></a>')
-    team = 'SiekhShuk team' if en else 'צוות שיקשוק'
+    team = 'ChicShuk team' if en else 'צוות שיקשוק'
     intro = 'Release notes, product decisions and team deliverables.' if en else 'הגרסה לבדיקה, החלטות המוצר והתוצרים שהצוות מסר.'
     open_site = 'Open the shopping site' if en else 'פתיחת האתר לבדיקה'
     gallery = 'Explore the design system components' if en else 'תצוגת הרכיבים של מערכת העיצוב'

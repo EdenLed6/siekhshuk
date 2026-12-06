@@ -18,7 +18,7 @@ for(const lang of ['he','en']){
   const english=lang==='en';
   const t=(he,en)=>english?en:he;
   const name=value=>english?displayName(value):value;
-  const brand=t('שיקשוק','SiekhShuk');
+  const brand=t('שיקשוק','ChicShuk');
   const title=t('צילומי המוצרים','Product photo credits');
   const entries=catalog.products.filter(product=>starterPhotos[product.id]).map(product=>{
     const photo=starterPhotos[product.id];
@@ -52,7 +52,7 @@ for(const lang of ['he','en']){
 <title>${title} · ${brand}</title>
 <link rel="icon" href="/assets/brand.svg"><link rel="stylesheet" href="/photo-credits/credits.css">
 </head><body>
-<header><a href="${home}">${t('חזרה לשיקשוק','Back to SiekhShuk')}</a>${toggle}</header>
+<header><a href="${home}">${t('חזרה לשיקשוק','Back to ChicShuk')}</a>${toggle}</header>
 <main><h1>${title}</h1>
 <p>${t('תמונות האריזות משויכות לברקוד המוצר. תמונות הנפתחות בעת החיפוש מגיעות מקטלוגי רמי לוי, שופרסל, Open Food Facts ו־Zoozola. זכויות הצילום והעיצוב שמורות לבעלי הזכויות. ייתכן שמראה האריזה השתנה.','Package photos are matched to each product by barcode. Search photos come from the Rami Levy, Shufersal, Open Food Facts and Zoozola catalogs. Image and packaging design rights remain with their respective owners. A product’s packaging may have changed.')}</p>
 <p>${t('צילומי קהילת','Community photographs from')} ${link('https://world.openfoodfacts.org/','Open Food Facts')} ${t('מופצים ברישיון','are available under')} ${link('https://creativecommons.org/licenses/by-sa/3.0/','CC BY-SA 3.0')}.</p>
