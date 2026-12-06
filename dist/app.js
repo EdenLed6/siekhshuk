@@ -38,6 +38,7 @@ let networkProducts=[], searchState='idle', searchEpoch=0, searchTimer, searchCo
 let extraCatalog=[], expandedDate='', expandedFailed=false, nextSearchCursor=null, lastSearchList=null, filteredSearchList=[];
 let firstSetup=true;
 let compareEpoch=0, comparisonOpen=false, comparisonTimer, currentDialog='';
+let activeScreen='catalog';
 let snapshotFailed=false, resultDetails=new Map(), pendingGroups=new Map(), noticeTimer;
 const locale=ui('he-IL','en-IL');
 const currencyFormatter=new Intl.NumberFormat(locale,{style:'currency',currency:'ILS',minimumFractionDigits:2});
@@ -134,7 +135,6 @@ function updateQuantity(id,delta){
   const focused=document.activeElement, parentScope=focused?.closest('dialog,.catalog,.basket');
   const oldAction=focused?.dataset?.action;
   renderCatalog();renderBasket();
-  if(currentDialog==='basket')showBasketDialog(false);
   if(currentDialog==='product')showProduct(id,false);
   if(parentScope && oldAction){
     const match=[...parentScope.querySelectorAll('[data-id]')].find(btn=>btn.dataset.id===id &&
@@ -354,7 +354,7 @@ function renderBasket(){
   $('#nav-basket').setAttribute('aria-label',ui('פתיחת סל הקניות, ','Open shopping basket, ')+basketQuantityLabel());
   $('#basket-body').innerHTML=basketContent();
   $('#mobile-count').textContent=ui('הסל שלי · ','My basket · ')+basketQuantityLabel();
-  $('#mobile-basket').hidden=!qty;
+  $('#mobile-basket').hidden=!qty||activeScreen!=='catalog';
   $('#area-label').innerHTML=readyArea()?'<span class="selected-city">'+escapeHtml(localizedPlaceLabel(area.locationType,area.locationLabel) || displayCity(area.city))+'</span><span class="selected-mode"> · '+escapeHtml(area.mode==='both'?ui('גם וגם','Both'):modeLabels[area.mode]||ui('בחירה','Choose'))+'</span>':ui('העדפות קנייה','Shopping preferences');
   const preferenceButton=$('.area-button');
   preferenceButton.setAttribute('aria-label',ui('בחירת מיקום ואופן הקנייה, ','Choose a location and shopping mode, ')+areaName());
@@ -394,7 +394,6 @@ async function copyOrderPrompt() {
     status.textContent=ui('הטקסט סומן. בחרו ״העתקה״ בתפריט או לחצו Ctrl+C או ⌘C.','Text selected. Choose Copy from the menu or press Ctrl+C or ⌘C.');
   }
 }
-function showBasketDialog(open=true){showDialog('basket',ui('הסל שלי · ','My basket · ')+basketQuantityLabel(),basketContent(),open);}
 const produceCaptions={
   'צילום להמחשה של הפרי או הירק':'Illustrative photo of this fruit or vegetable.',
   'צילום מייצג של תפוזים ברשת':'Representative photo of oranges in a net bag.',
@@ -470,7 +469,7 @@ function clearPlace(){
 }
 function removeMap(){if(locationMap){locationMap.remove();locationMap=null;mapPin=null;}}
 function setPlaceType(kind){
-  clearPlace();$('#place-type').value=kind;
+  clearPlace();if(kind!=='pin')removeMap();$('#place-type').value=kind;
   if(kind==='city')$('#physical-scope').value='auto';
   updatePlaceInputs();
   if(kind!=='gps')$('[data-action="gps"]').disabled=false;
@@ -506,12 +505,13 @@ async function mountLocationMap(){
     if(draftPlace)markMap(draftPlace);
     locationMap.on('click',e=>choosePoint(e.latlng.lat,e.latlng.lng));
     locationMap.invalidateSize();
+    requestAnimationFrame(()=>{if(locationMap&&target.isConnected&&selectedPlaceType()==='pin')locationMap.invalidateSize();});
   }catch{if(target.isConnected) showLocationNote(ui('המפה אינה זמינה כרגע. אפשר להדביק קואורדינטות או לבחור כתובת.','The map is unavailable. Paste coordinates or choose an address.'));}
 }
 function markMap(point){
   if(!locationMap)return;
   if(mapPin)mapPin.remove();
-  mapPin=window.L.circleMarker([point.lat,point.lon],{radius:9,fillColor:'#194d39',color:'#fff',weight:3,fillOpacity:1}).addTo(locationMap);
+  mapPin=window.L.circleMarker([point.lat,point.lon],{radius:9,interactive:false,fillColor:'#194d39',color:'#fff',weight:3,fillOpacity:1}).addTo(locationMap);
 }
 async function choosePoint(lat,lon,accuracy=null,source='pin'){
   if(!validGeoPoint(lat,lon)){showLocationNote(geoFailureMessage('outside'));return;}
@@ -613,7 +613,7 @@ function showArea(){
   $('#place-type').addEventListener('change',()=>{setPlaceType(selectedPlaceType());if(selectedPlaceType()==='gps')requestPosition();});
   $('#place-query').addEventListener('input',edit);$('#house-number').addEventListener('input',edit);
   $('#city').addEventListener('input',()=>{
-    if(draftPlace&&!draftPlace.city&&['gps','pin'].includes(selectedPlaceType())){++placeRevision;showLocationNote('');updatePlaceInputs();return;}
+    if(draftPlace&&['gps','pin'].includes(selectedPlaceType())){++placeRevision;draftPlace.city='';showLocationNote('');updatePlaceInputs();return;}
     draftSettlement=null;edit();
     if(selectedPlaceType()==='city')void refreshSettlement();
   });
@@ -627,8 +627,10 @@ function showArea(){
   form.addEventListener('submit',async event=>{
     event.preventDefault();
     const typedCity=$('#city').value.trim(),mode=selectedChannel(),kind=selectedPlaceType();
-    const revision=placeRevision;
-    const city=await canonicalCity(typedCity);
+    if(['address','street','neighborhood'].includes(kind)&&!draftPlace){void lookupPlace();return;}
+    // Saving a valid point must not race the optional reverse-locality lookup.
+    const revision=++placeRevision;
+    const city=canonicalCity(typedCity);
     if(!liveLocationForm(form,revision)||typedCity!==$('#city').value.trim()||kind!==selectedPlaceType()||mode!==selectedChannel())return;
     if(!modeLabels[mode]||(!city&&!(draftPlace&&['gps','pin'].includes(kind)))){showLocationNote(ui('בחרו אופן קנייה ויישוב כדי להמשיך.','Choose a shopping mode and a town to continue.'));return;}
     if(kind!=='city'&&!draftPlace){showLocationNote(ui('יש לבחור נקודה או תוצאת חיפוש לפני השמירה.','Select a point or a search result before saving.'));return;}
@@ -1034,42 +1036,81 @@ async function fetchChannel(channel,epoch,scope,city){
     }
   }finally{clearTimeout(timer);}
 }
-function clearComparison(){
-  ++compareEpoch;comparisonOpen=false;$('#comparison').hidden=true;$('#nav-compare').classList.remove('current');$('#nav-catalog').classList.add('current');
+function screenFromHash(){
+  const hash=location.hash;
+  return hash==='#basket'?'basket':['#comparison','#physical-results','#online-results'].includes(hash)?'comparison':'catalog';
 }
+function setScreen(screen,{record=true,focus=true}={}){
+  if(!['catalog','basket','comparison'].includes(screen))return;
+  if(screen!=='comparison'){
+    ++compareEpoch;clearTimeout(comparisonTimer);comparisonOpen=false;
+  }
+  activeScreen=screen;
+  document.body.dataset.screen=screen;
+  $('.workspace').hidden=screen==='comparison';
+  $('#catalog').hidden=screen!=='catalog';
+  $('#basket').hidden=screen!=='basket';
+  $('#comparison').hidden=screen!=='comparison';
+  $('#mobile-basket').hidden=screen!=='catalog'||!quantities();
+  $('#nav-catalog').classList.toggle('current',screen==='catalog');
+  $('#nav-compare').classList.toggle('current',screen==='comparison');
+  $('#nav-basket').classList.toggle('current',screen==='basket');
+  for(const button of document.querySelectorAll('[data-screen-link]')){
+    if(button.dataset.screenLink===screen)button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  }
+  if(record&&screenFromHash()!==screen)history.pushState({screen},'', '#'+screen);
+  if(focus){
+    window.scrollTo({top:0,behavior:'instant'});
+    $('#'+screen).focus({preventScroll:true});
+  }
+}
+function clearComparison(){setScreen('basket');}
 function scheduleRecompare(){
   ++compareEpoch; clearTimeout(comparisonTimer);
   if(!validItems(basket).length){clearComparison();return;}
   $('#comparison').innerHTML=renderComparisonHeading()+'<p class="comparison-note" role="status">'+ui('מעדכנים את ההשוואה…','Updating your comparison…')+'</p>';
   comparisonTimer=setTimeout(()=>startComparison(false),300);
 }
-async function startComparison(scroll=true){
+async function startComparison(scroll=true,record=true){
   clearTimeout(comparisonTimer);
-  if(!validItems(basket).length){
-    if(scroll){if($('#dialog').open)$('#dialog').close();showBasketDialog();}
-    return;
-  }
+  if(!validItems(basket).length){if(scroll)basketNav(record);return;}
   if(scroll&&$('#dialog').open)$('#dialog').close();
   if(!readyArea()){comparisonOpen=true;showArea();return;}
+  setScreen('comparison',{record,focus:scroll});
   const epoch=++compareEpoch, scope={...basket},city=area.city;
-  const container=$('#comparison');container.hidden=false;comparisonOpen=true;container.classList.toggle('loading-panel',scroll);
+  const container=$('#comparison');comparisonOpen=true;container.classList.toggle('loading-panel',scroll);
   resultDetails=new Map();pendingGroups=new Map();orderStores.clear();resetSplit();
-  $('#nav-compare').classList.add('current');$('#nav-catalog').classList.remove('current');
   const channels=area.mode==='both'?['physical','online']:[area.mode];
   const jump=channels.length>1?'<div class="channel-nav"><a href="#physical-results">'+icon('store')+ui(' לסניפים',' In-store')+'</a><a href="#online-results">'+icon('truck')+ui(' לאונליין',' Online')+'</a></div>':'';
   container.innerHTML=renderComparisonHeading()+jump+channels.map(channelSlot).join('')+(channels.includes('physical')?'<div id="split-choice"></div>':'');
-  if(scroll){container.focus({preventScroll:true});container.scrollIntoView({block:'start'});}
   await Promise.all(channels.map(channel=>fetchChannel(channel,epoch,scope,city)));
   if(epoch===compareEpoch)container.classList.remove('loading-panel');
 }
-function catalogNav(){
-  $('#nav-compare').classList.remove('current');$('#nav-catalog').classList.add('current');
-  $('#catalog').focus({preventScroll:true});$('#catalog').scrollIntoView({block:'start'});
+function catalogNav(){setScreen('catalog');}
+function basketNav(record=true){
+  if($('#dialog').open)$('#dialog').close();
+  setScreen('basket',{record:typeof record==='boolean'?record:true});
 }
-function basketNav(){
-  if(matchMedia('(max-width:680px)').matches){showBasketDialog();return;}
-  const box=$('#basket');box.focus({preventScroll:true});box.scrollIntoView({block:'center'});
+function restoreScreen(){
+  const target=screenFromHash();
+  if(target===activeScreen)return;
+  if(target==='comparison')void startComparison(true,false);
+  else setScreen(target,{record:false});
 }
+const screenNav=document.createElement('nav');
+screenNav.className='screen-nav';
+screenNav.setAttribute('aria-label',ui('שלבי הקנייה','Shopping steps'));
+for(const [screen,label] of [['catalog',ui('קטלוג מוצרים','Catalog')],['basket',ui('הסל שלי','My basket')],['comparison',ui('השוואת מחירים','Compare prices')]]){
+  const button=document.createElement('button');button.type='button';button.dataset.screenLink=screen;button.textContent=label;
+  button.addEventListener('click',()=>screen==='comparison'?void startComparison():screen==='basket'?basketNav():catalogNav());
+  screenNav.append(button);
+}
+$('.workspace').before(screenNav);
+window.addEventListener('popstate',restoreScreen);
+document.querySelectorAll('a[href="#top"],a.skip').forEach(link=>link.addEventListener('click',event=>{
+  if(activeScreen!=='catalog'){event.preventDefault();catalogNav();}
+}));
 $('#comparison').addEventListener('toggle',event=>{
   const card=event.target;
   if(!(card instanceof HTMLDetailsElement))return;
@@ -1127,7 +1168,7 @@ $('#search-form').addEventListener('submit',event=>{event.preventDefault();catal
 $('#nav-catalog').addEventListener('click',catalogNav);
 $('#nav-compare').addEventListener('click',()=>startComparison());
 $('#nav-basket').addEventListener('click',basketNav);
-$('#mobile-basket').addEventListener('click',()=>showBasketDialog());
+$('#mobile-basket').addEventListener('click',()=>basketNav());
 $('#load-more').addEventListener('click',showMoreProducts);
 for(const node of document.querySelectorAll('[data-icon]')){node.outerHTML=icon(node.dataset.icon);}
 document.addEventListener('error',event=>{
@@ -1172,7 +1213,10 @@ async function initialize(){
   }
   firstSetup=!readyArea();
   renderCatalog();renderBasket();
+  setScreen('catalog',{record:false,focus:false});
   if(firstSetup)showArea();else void refreshGuide();
+  if(screenFromHash()==='basket')setScreen('basket',{record:false,focus:false});
+  else if(screenFromHash()==='comparison'&&!firstSetup)void startComparison(true,false);
   loadPriceRanges().catch(()=>{}).finally(()=>{
     rangeIndexReady=true;renderCatalog();renderBasket();
     if(currentDialog==='product'&&openProductId)showProduct(openProductId,false);
