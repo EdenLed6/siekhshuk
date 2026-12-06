@@ -1,0 +1,48 @@
+name: Import original Sal Mekomi v3
+on:
+  push:
+    branches: [main]
+    paths: ['Sal-Mekomi-v3-source.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: original-source-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify and extract original archive
+        run: |
+          set -euo pipefail
+          test ! -e package.json || { echo 'Project already exists; refusing to overwrite.'; exit 1; }
+          echo 'c8f7d812f291b4228c8201cb7bbbc633d4d7240872809e615d75b4516b1f53b5  Sal-Mekomi-v3-source.zip' | sha256sum --check
+          python - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import zipfile, stat
+          root = Path('.').resolve()
+          with zipfile.ZipFile('Sal-Mekomi-v3-source.zip') as z:
+              for info in z.infolist():
+                  p = PurePosixPath(info.filename)
+                  if p.is_absolute() or '..' in p.parts or (p.parts and p.parts[0] in {'.git', '.github'}) or stat.S_ISLNK(info.external_attr >> 16):
+                      raise RuntimeError('Unexpected archive path: ' + info.filename)
+                  if (root / p).exists() and str(p) != '.gitignore':
+                      raise RuntimeError('Refusing to overwrite: ' + info.filename)
+              z.extractall(root)
+          PY
+      - name: Run original regression suite
+        run: npm test
+      - name: Commit original source and data
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm -- Sal-Mekomi-v3-source.zip
+          git add -f -- .codex .openai AGENTS.md .gitignore package.json package-lock.json dist docs scripts server tests
+          git commit -m "Import verified original Sal Mekomi v3 source and data"
+          git push origin HEAD:main
