@@ -72,6 +72,8 @@ test('English address and neighborhood lookup preserve exact registered names an
   assert.deepEqual(english,hebrew);
   assert.deepEqual(await searchPlaces({...input,number:'989898'}),[]);
   assert.equal(await canonicalStreet('Marmorek Street','Tel Aviv'),'מרמורק');
+  assert.deepEqual(await searchPlaces({...input,city:'תל אביב',query:'רחוב מרמורק'}),hebrew);
+  assert.equal(await canonicalStreet('רחוב מרמורק','תל אביב'),'מרמורק');
   const neighborhoods=await searchPlaces({kind:'neighborhood',city:'Tel Aviv',query:'Florentin'});
   assert.ok(neighborhoods.some(p=>p.label==='פלורנטין'));
 });
