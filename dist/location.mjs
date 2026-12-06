@@ -142,7 +142,7 @@ function streetMatches(name,needle,words) {
 export function matchPlaces(index,{kind,city,query,number=''}) {
   const english=/[a-z]/i.test(query);
   const stripStreet=value=>value.replace(/\b(?:street|st\.?|road|rd\.?|avenue|ave\.?|boulevard|blvd\.?)$/i,'').trim();
-  const term=english?stripStreet(query):query;
+  const term=english?stripStreet(query):String(query).replace(/^(?:רחוב|רח['׳’]|שדרות|שד['׳’])\s+/u,'').trim();
   const needle=placeKey(term);
   const words=nameWords(term);
   const rankName=name=>{
