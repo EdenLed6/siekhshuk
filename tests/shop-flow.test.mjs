@@ -154,7 +154,7 @@ test('מסלול GPS מאושר עם נקודה מוזרקת עובר דרך ג�
   await clickAction(doc,'gps');
   await until(()=>get('#city').value.includes('תל אביב'));
   assert.match(get('#selection-info').textContent,/11/);
-  get('#radius').value='2';get('input[name="shop-mode"]:checked').value='both';
+  get('#radius').value='2';get('#remember-precise').checked=true;get('input[name="shop-mode"]:checked').value='both';
   await get('#city-form').emit('submit');
   const pref=JSON.parse(saved.get(savedKey));
   assert.equal(pref.locationType,'gps');
@@ -207,7 +207,7 @@ test('בהשוואת אונליין בנקודה, מחיר זול מספק שע�
   const base={city,channel:'online',address:'',chain:'בדיקה',asOf:'2026-11-24',minimumAgorot:0,deliveryFeeAgorot:null};
   const l={...base,id:'local',name:'מכוסה בנקודה',coverageMatch:'published-area',prices:{[code]:600}};
   const other={...base,id:'pending',name:'עיר בלבד',coverageMatch:'city',prices:{[code]:100}};
-  const savedArea={city,mode:'online',position:{lat:32.0858421,lon:34.8101425},useRadius:true,locationType:'pin',radiusKm:2,locationLabel:'נקודה במפה'};
+  const savedArea={city,mode:'online',rememberPrecise:true,position:{lat:32.0858421,lon:34.8101425},useRadius:true,locationType:'pin',radiusKm:2,locationLabel:'נקודה במפה'};
   const {get}=await mount('online',false,{savedArea,onlineResults:[other,l]});
   await get('#nav-compare').emit('click');
   const contents=get('#online-results').innerHTML;
@@ -435,4 +435,20 @@ test('comparison separates grocery offers from unrelated specialties and duplica
   assert.equal((online.match(/<strong>סופר נוסף<\/strong>/g)||[]).length,1);
   assert.equal((online.match(/data-action="order-prompt"/g)||[]).length,2);
   assert.equal((online.match(/class="online-reference"/g)||[]).length,1);
+});
+
+
+test('precise location is used in this visit but not persisted without opt-in',async()=>{
+  const device={latitude:32.07148,longitude:34.78005,accuracy:11};
+  const {get,doc,calls,saved}=await mount(null,false,{gpsPoint:device});
+  await clickAction(doc,'gps');await until(()=>get('#city').value.includes('תל אביב'));
+  get('#radius').value='2';get('input[name="shop-mode"]:checked').value='both';
+  await get('#city-form').emit('submit');
+  const pref=JSON.parse(saved.get(savedKey));assert.equal(pref.position,undefined);assert.equal(pref.locationLabel,undefined);assert.equal(pref.houseNumber,undefined);
+  await get('#nav-compare').emit('click');
+  const near=calls.find(u=>u.pathname==='/api/basket'&&u.searchParams.has('posted'));
+  assert.equal(JSON.parse(near.searchParams.get('posted')).lat,device.latitude);
+  await clickAction(doc,'forget-location');
+  assert.equal(JSON.parse(saved.get(savedKey)).position,undefined);
+  assert.deepEqual(JSON.parse(saved.get('sal-katan:basket:v1')),{[code]:2});
 });
