@@ -1,0 +1,329 @@
+import {recentEstimateDate} from '../dist/price-ranges.mjs';
+import {productRangeAPI} from './product-range.mjs';
+import {areaServicesAPI} from './area-services.mjs';
+import {isProduce,collectProduce,resultingMode} from './produce-prices.mjs';
+import {collectPhysical} from './physical-prices.mjs';
+import {branchById, branchCoverage, directoryDate, radiusSelection, radiusQueries, priceQueries} from './nearby.mjs';
+import {catalogAPI} from './catalog.mjs';
+import {inDeliveryArea, readDeliveryPoint} from './delivery.mjs';
+import {checkoutPriceIsCurrent,deliveryOptionsFor} from './online-local.mjs';
+import {geocodeAddress} from './geocode.mjs';
+import {compareBasket, cityKey} from '../dist/compare.mjs';
+import branchExclusions from '../dist/data/branch-exclusions.json' with { type: 'json' };
+
+import onlineConfig from '../dist/data/online-stores.json' with { type: 'json' };
+
+const sourceUrl = 'https://www.over.org.il/api';
+const base = sourceUrl + '/prices/';
+const productFields = 'chain,sub_chain_id,store_id,item_code_bare,item_price,is_weighted,item_status,is_current,as_of,city_code';
+const cache = new Map();
+const ttl = 5 * 60 * 1000;
+
+async function upstream(path, query, fetcher) {
+  const url = new URL(path, base);
+  url.search = new URLSearchParams(query);
+  const key = url.href;
+  const hit = cache.get(key);
+  if (hit && hit.until > Date.now()) return hit.value;
+  const response = await fetcher(url, {headers: {Accept: 'application/json'}, signal: AbortSignal.timeout(18000)});
+  if (!response.ok) throw Error('Source unavailable');
+  const value = await response.json();
+  if (cache.size >= 64) cache.delete(cache.keys().next().value);
+  cache.set(key, {value, until:Date.now() + ttl});
+  return value;
+}
+
+function json(data, status = 200) {
+  return Response.json(data, {status, headers: {'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+}
+
+function bare(code) {
+  return String(code).replace(/^0+(?=\d)/,'');
+}
+
+function barcode(code) {
+  if (!/^\d{8}$|^\d{12,14}$/.test(code)) return false;
+  let sum = 0;
+  for (let i = code.length - 2, factor = 3; i >= 0; i--, factor = 4 - factor) sum += Number(code[i]) * factor;
+  return (10 - sum % 10) % 10 === Number(code.at(-1));
+}
+
+function physicalDirectory(entry, city, cityCode) {
+  const place = String(entry.city_name || '').trim();
+  const address = String(entry.address || '').trim();
+  const name = String(entry.store_name || '').trim();
+  if (branchExclusions.some(x => x.chain === entry.chain && x.storeId === String(entry.store_id) &&
+      x.excludedCityCode === Number(cityCode ?? entry.city_code))) return false;
+  if (!name || !address || ['0','ללא'].includes(address) || !place || place === '0') return false;
+  if (!['1','3'].includes(String(entry.store_type))) return false;
+  if (/אונליין|און[ -]?ליין|משלוחים|ליקוט|מחסן|מרלו"ג|בית מרקחת|online|test venue/i.test(name)) return false;
+  if (/goodpharm|superpharm/i.test(entry.chain) || (entry.chain==='shufersal:shufersal' && String(entry.sub_chain_id)==='5')) return false;
+  const known = branchById.get(storeKey(entry));
+  if (known && known.status !== 'physical') return false;
+  return cityCode && entry.city_code ? String(cityCode) === String(entry.city_code) : cityKey(city) === cityKey(place);
+}
+
+function storeKey(row) {
+  return [row.chain,row.sub_chain_id,row.store_id].join('|');
+}
+
+async function marketChunk(filters, codes, fetcher) {
+  const rows = [];
+  for (let page = 0; page < 8; page++) {
+    const result = await upstream('table/prices_market',{
+      ...filters,item_code:codes.join(','),columns:productFields,current:'true',
+      order:'chain,store_id,item_code_bare',limit:'1000',offset:String(page*1000)
+    },fetcher);
+    if (!Array.isArray(result.rows)) throw Error('Invalid price response');
+    rows.push(...result.rows);
+    if (!result.has_more) return rows;
+  }
+  throw Error('Incomplete price response');
+}
+
+function acceptPrice(store, id, row, rejected, cityCode=null) {
+  const amount = row.item_price, agorot = Math.round(Number(amount)*100);
+  if (!store || !id || ![true, 'true', 1, '1'].includes(row.is_current) || String(row.is_weighted) !== (isProduce(id)?'1':'0') ||
+      String(row.item_status ?? '').trim() === '0' || (isProduce(id) && !recentEstimateDate(row.as_of)) ||
+      (row.city_code != null && cityCode != null && String(row.city_code) !== String(cityCode)) ||
+      Math.abs(Number(amount)*100 - agorot) > 0.000001 ||
+      !Number.isSafeInteger(agorot) || agorot < 1 || !/^\d{4}-\d\d-\d\d$/.test(row.as_of)) return;
+  const key = store.id + ':' + id;
+  if (rejected.has(key)) return;
+  if (Object.hasOwn(store.prices,id) && store.prices[id] !== agorot) {
+    delete store.prices[id];
+    if (store.priceDates) delete store.priceDates[id];
+    rejected.add(key); return;
+  }
+  store.prices[id] = agorot;
+  store.priceDates ??= {};
+  store.priceDates[id] = row.as_of;
+  if (!store.asOf || row.as_of < store.asOf) store.asOf = row.as_of;
+}
+
+async function basket(city, items, fetcher, params) {
+  const weighed=Object.keys(items).filter(isProduce);
+  const packaged=Object.keys(items).filter(id=>!isProduce(id));
+  const lookup=new Map(packaged.map(id=>[bare(id),id]));
+  if (lookup.size !== packaged.length) return json({error:'duplicate_product'},400);
+  const codes = Array.from(lookup.keys());
+  const nearby = radiusSelection(params);
+  if (nearby === false) return json({error:'invalid_radius'},400);
+  const stores = new Map();
+  const batches = [];
+  let cityCode;
+  if (nearby) {
+    for (const store of nearby.stores) {
+      stores.set(store.id,{...store,prices:{},asOf:'',
+        sourceUrl:base+'store/'+encodeURIComponent(store.chainId)+'/'+encodeURIComponent(store.storeId)});
+    }
+    batches.push(...radiusQueries(stores.values(),codes));
+  } else {
+    let directory;
+    try {
+      directory = await upstream('stores',{city,limit:'1000'},fetcher);
+      if (!Array.isArray(directory.stores) || directory.truncated) throw Error('Incomplete store directory');
+    } catch {
+      const saved=[...branchById.values()].filter(s=>s.status==='physical' && s.address && cityKey(s.city)===cityKey(city));
+      if (!saved.length) throw Error('City directory unavailable');
+      directory={stores:[],city_code:saved.find(s=>s.cityCode)?.cityCode};
+      for (const s of saved) stores.set(s.id,{...s,prices:{},asOf:'',
+        sourceUrl:base+'store/'+encodeURIComponent(s.chainId)+'/'+encodeURIComponent(s.storeId)});
+    }
+    cityCode = directory.city_code;
+    for (const s of directory.stores) {
+      if (!physicalDirectory(s,city,cityCode)) continue;
+      const id = storeKey(s), known = branchById.get(id);
+      const addressAgrees = known && (known.reportedAddress || known.address).trim() === s.address.trim() && cityKey(known.reportedCity || known.city) === cityKey(s.city_name);
+      stores.set(id,{...(addressAgrees ? known : {}),id,name:known?.reportedName && addressAgrees ? known.name : s.store_name,chain:s.chain_name,
+        city:addressAgrees ? known.city : s.city_name,address:addressAgrees ? known.address : s.address,prices:{},asOf:'',sourceUrl:base+'store/'+encodeURIComponent(s.chain)+'/'+encodeURIComponent(s.store_id)});
+    }
+    const cityIds=[], byIdentity=[];
+    for (const s of stores.values()) {
+      if (s.status==='physical' && !s.cityCode) byIdentity.push(s);
+      else cityIds.push(s.id);
+    }
+    // Recover a published branch whose raw city was absent or misspelled only after an
+    // evidenced address/retailer match. Query its branch identity directly.
+    for (const s of branchById.values()) {
+      if (stores.has(s.id) || s.status!=='physical' || !s.coordinateSource || cityKey(s.city)!==cityKey(city)) continue;
+      stores.set(s.id,{...s,prices:{},asOf:'',sourceUrl:base+'store/'+encodeURIComponent(s.chainId)+'/'+encodeURIComponent(s.storeId)});
+      byIdentity.push(s);
+    }
+    if (cityIds.length) for (let i=0; i<codes.length; i+=4) batches.push({filters:{city},targetIds:cityIds,codes:codes.slice(i,i+4)});
+    batches.push(...priceQueries(byIdentity,codes));
+  }
+  const [prices,produceState]=await Promise.all([
+    collectPhysical(stores,batches,lookup,marketChunk,(s,id,row,rejected)=>acceptPrice(s,id,row,rejected,cityCode),fetcher),
+    collectProduce(stores,weighed,marketChunk,fetcher,acceptPrice)
+  ]);
+  if(weighed.length) {
+    prices.dataMode=resultingMode(stores.values());
+    prices.sourceDown=(prices.sourceDown||produceState.allFailed) && ![...stores.values()].some(s=>Object.keys(s.prices).length);
+  }
+  if (prices.sourceDown && !nearby) return json({error:'source_unavailable'},503);
+  const results = compareBasket([...stores.values()].filter(s=>Object.keys(s.prices).length),items);
+  const asOf = results.map(r=>r.store.asOf).filter(Boolean).sort()[0] || null;
+  return json({results,asOf,sourceUrl,dataMode:prices.dataMode,totalStores:stores.size,truncated:prices.unavailable>0||produceState.failed,unavailableStores:prices.unavailable,
+    ...(nearby ? {searchMode:nearby.searchMode,radiusKm:nearby.radiusKm,
+      ...(nearby.origin.approximate?{origin:nearby.origin}:{}),
+      // Include directory locations even when the requested products have no published price.
+      locations:nearby.stores.map(({id,name,chain,city,address,lat,lon,distanceKm,coordinateSource})=>
+        ({id,name,chain,city,address,lat,lon,distanceKm,coordinateSource})),
+      priceSourceUnavailable:prices.sourceDown,coverage:{mapped:branchCoverage.mapped,physical:branchCoverage.physical,
+      unmapped:branchCoverage.unmapped,asOf:directoryDate,nearby:stores.size,withPrices:results.length}} : {})});
+}
+
+function onlineStore(source,city,point) {
+  const {cities,coverageByCity,prices,asOf,deliveryArea,...details} = source;
+  const matchedCity = cities.find(entry => cityKey(entry) === cityKey(city));
+  return {...details,coverageMatch:point && deliveryArea ? 'published-area' : 'city',
+    coverageUrl:coverageByCity?.[matchedCity] || source.coverageUrl,id:[source.chainId,source.subChainId,source.storeId].join('|'),city,
+    channel:'online',dataMode:'live',address:'',prices:{},asOf:'',
+    sourceUrl:source.priceSourceUrl || base+'store/'+encodeURIComponent(source.chainId)+'/'+encodeURIComponent(source.storeId),
+    deliveryFeeAgorot:Number.isSafeInteger(source.deliveryFeeAgorot) ? source.deliveryFeeAgorot : null,
+    minimumAgorot:Number.isSafeInteger(source.minimumAgorot) ? source.minimumAgorot : null};
+}
+
+export async function onlineBasket(city,items,fetcher,config=onlineConfig,point=null,now=Date.now()) {
+  const target = cityKey(city);
+  const known = config.stores.filter(store => point && store.deliveryArea
+    ? inDeliveryArea(store.deliveryArea,point)
+    : Boolean(target) && store.cities.some(c => cityKey(c) === target));
+  const checkoutBooks = known.filter(s => s.pricebookScope === 'checkout-snapshot' && checkoutPriceIsCurrent(s,now));
+  const eligible = known.filter(s => s.pricebookScope !== 'reference' && s.pricebookScope !== 'checkout-snapshot');
+  const weighed=Object.keys(items).filter(isProduce);
+  const packaged=Object.keys(items).filter(id=>!isProduce(id));
+  const lookup=new Map(packaged.map(id=>[bare(id),id]));
+  if (lookup.size !== packaged.length) return json({error:'duplicate_product'},400);
+  const stores = [], unavailableStores = [];
+  const codes = [...lookup.keys()];
+  for (let i=0; i<eligible.length; i+=3) {
+    const group = eligible.slice(i,i+3);
+    const settled = await Promise.allSettled(group.map(async s => {
+      const store = onlineStore(s,city,point);
+      const id = store.id;
+      const rejected = new Set();
+      for (let start=0; start<codes.length; start+=40) {
+        const rows = await marketChunk({chain:s.chainId,store_id:String(s.storeId)},codes.slice(start,start+40),fetcher);
+        for (const row of rows) {
+          if (storeKey(row) === id) acceptPrice(store,lookup.get(bare(row.item_code_bare)),row,rejected);
+        }
+      }
+      return store;
+    }));
+    for (const [idx,result] of settled.entries()) {
+      if (result.status === 'fulfilled') stores.push(result.value);
+      else {
+        const source = group[idx];
+        unavailableStores.push(source.name);
+        if (source.prices && /^\d{4}-\d\d-\d\d$/.test(source.asOf)) {
+          const saved = onlineStore(source,city,point);
+          saved.asOf = source.asOf;
+          saved.dataMode = 'snapshot';
+          for (const [original,amount] of Object.entries(source.prices)) {
+            const requested = lookup.get(bare(original));
+            if (requested && Number.isSafeInteger(amount) && amount>0) saved.prices[requested]=amount;
+          }
+          stores.push(saved);
+        }
+      }
+    }
+  }
+  if (weighed.length) {
+    // A pricebook can contain fresh produce even when the packaged portion is empty.
+    const identified=new Map(stores.map(s=>[s.id,s]));
+    for(const source of eligible) {
+      const store=onlineStore(source,city,point);
+      if(!identified.has(store.id)) {identified.set(store.id,store);stores.push(store);}
+    }
+    for(const store of stores)if(store.dataMode==='snapshot'){
+      store.priceModes=Object.fromEntries(Object.keys(store.prices).map(id=>[id,'snapshot']));
+    }
+    await collectProduce(identified,weighed,marketChunk,fetcher,acceptPrice);
+    resultingMode(stores);
+  }
+  const includedCheckouts = new Set();
+  for (const source of checkoutBooks) {
+    const store = onlineStore(source,city,point);
+    store.dataMode='snapshot';
+    store.asOf=source.asOf;
+    store.priceSourceUrls={};
+    for (const [code,id] of lookup) {
+      const amount=source.prices?.[code];
+      if (Number.isSafeInteger(amount) && amount>0) {
+        store.prices[id]=amount;
+        store.priceSourceUrls[id]=source.priceSourceUrls?.[code] || source.priceSourceUrl;
+      }
+    }
+    if (Object.keys(store.prices).length) {
+      stores.push(store);
+      includedCheckouts.add(source.directProviderId);
+    }
+  }
+  const deliveryOptions = deliveryOptionsFor(city,point,config === onlineConfig ? undefined : {providers:config.directProviders || []})
+    .filter(option=>!includedCheckouts.has(option.id));
+  if (eligible.length && !stores.length && !deliveryOptions.length) return json({error:'source_unavailable',unavailableStores},503);
+  const results = compareBasket(stores.filter(s=>Object.keys(s.prices).length),items).map(row=>{
+    const minimum = row.store.minimumAgorot, fee = row.store.deliveryFeeAgorot;
+    const belowMinimum = row.complete && minimum !== null && row.totalAgorot < minimum;
+    const delivered = row.complete && !belowMinimum && minimum !== null && fee !== null && !row.store.additionalFeesUnknown;
+    return {...row,belowMinimum,deliveryTotalAgorot:delivered ? row.totalAgorot+fee : null};
+  });
+  const dataMode = resultingMode(stores);
+  const unavailableOnly = stores.length && stores.every(s=>s.dataMode==='snapshot' || !Object.keys(s.prices).length) && unavailableStores.length>0;
+  const dates = results.map(r => r.store.asOf).sort();
+  return json({results,dataMode:unavailableOnly?'snapshot':dataMode,sourceUrl,asOf:dates[0] || null,latestAsOf:dates.at(-1) || null,
+    totalStores:eligible.length+checkoutBooks.length,unavailableStores,truncated:Boolean(unavailableStores.length),deliveryOptions,
+    coverageNote:point
+      ? 'באפשרויות עם מפת משלוחים נבדקה הנקודה שנבחרה. בשאר הרשתות נבדק כיסוי היישוב. הרשת מאשרת כתובת, עלויות וחלון אספקה.'
+      : 'מוצגים מחירוני חנויות שמפרסמות שירות לפחות בחלק מן היישוב. את הכיסוי לכתובת, העלויות וחלון האספקה מאשרים אצל הרשת.',
+    references:known.filter(s=>s.pricebookScope==='reference').map(({name,chain,coverageUrl,orderUrl,deliveryNote})=>({name,chain,coverageUrl,orderUrl,deliveryNote}))});
+}
+
+export async function api(request,fetcher = fetch) {
+  const url = new URL(request.url);
+  if (url.pathname === '/api/products' || url.pathname === '/api/photo') return catalogAPI(request,fetcher);
+  if (url.pathname === '/api/area-services') return areaServicesAPI(request);
+  if (url.pathname === '/api/product-range') return productRangeAPI(request,fetcher);
+  if (url.pathname === '/api/geocode') return geocodeAddress(request,fetcher);
+  if (request.method === 'POST' && ['/api/basket','/api/online'].includes(url.pathname)) {
+    let filter;
+    try {
+      const body = await request.text();
+      if (body.length > 24000) return json({error:'size'},413);
+      filter = JSON.parse(body);
+    } catch {return json({error:'basket'},400);}
+    if (!filter || typeof filter !== 'object') return json({error:'basket'},400);
+    const keys = ['city','lat','lon','radiusKm','searchMode'];
+    url.search = '';
+    for (const key of keys) if (filter[key] != null) url.searchParams.set(key,String(filter[key]));
+    url.searchParams.set('items',JSON.stringify(filter.items ?? {}));
+  } else if (request.method !== 'GET') return json({error:'method'},405);
+  try {
+    if (url.pathname === '/api/basket' || url.pathname === '/api/online') {
+      const city = (url.searchParams.get('city') || '').trim();
+      let items;
+      try {items = JSON.parse(url.searchParams.get('items'));} catch {return json({error:'items'},400);}
+      if ((!city && !(url.searchParams.has('lat') && url.searchParams.has('lon'))) || city.length > 80 || !items || typeof items !== 'object' || Array.isArray(items)) return json({error:'basket'},400);
+      const entries = Object.entries(items);
+      if (!entries.length || entries.length > 80 || entries.some(([id,n]) => (!barcode(id) && !isProduce(id)) || !Number.isSafeInteger(n) || n<1 || n>999)) return json({error:'items'},400);
+      // Leave time for the dated fallback to reach the browser when a price feed stalls.
+      const deadline = Date.now() + Math.min(170000,23500 + 1800*entries.length);
+      const priceFetch = (input,options) => {
+        const remaining = deadline-Date.now();
+        if (remaining<=0) throw Error('Price lookup timed out');
+        return fetcher(input,{...options,signal:AbortSignal.timeout(Math.min(18000,remaining))});
+      };
+      if (url.pathname === '/api/online') {
+        let point;
+        try {point=readDeliveryPoint(url.searchParams);} catch {return json({error:'point'},400);}
+        return await onlineBasket(city,items,priceFetch,onlineConfig,point);
+      }
+      return await basket(city,items,priceFetch,url.searchParams);
+    }
+    return json({error:'not_found'},404);
+  } catch {
+    return json({error:'source_unavailable'},503);
+  }
+}

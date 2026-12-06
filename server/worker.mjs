@@ -1,0 +1,36 @@
+import {api} from './api.mjs';
+import assets from 'sal-mekomi:assets';
+import ranges from '../dist/data/price-ranges.json' with {type:'json'};
+import branches from '../dist/data/branches.json' with {type:'json'};
+import branchPrices from '../dist/data/branch-prices.json' with {type:'json'};
+import onlineStores from '../dist/data/online-stores.json' with {type:'json'};
+
+const directories = new Map([['/data/price-ranges.json',ranges],['/data/branches.json',branches],['/data/online-stores.json',onlineStores],['/data/branch-prices.json',branchPrices]]);
+
+export default {
+  async fetch(request) {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/')) return api(request);
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      return new Response(null, {status:405,headers:{Allow:'GET, HEAD'}});
+    }
+    const path = url.pathname.replace(/\/+$/, '');
+    if (directories.has(path)) {
+      const headers={'Content-Type':'application/json','Cache-Control':'private, no-cache','X-Content-Type-Options':'nosniff'};
+      return new Response(request.method==='HEAD' ? null : JSON.stringify(directories.get(path)),{headers});
+    }
+    const asset = assets[path] || assets[path + '/index.html'];
+    if (!asset) return new Response('העמוד לא נמצא',{status:404});
+    const [type,data,zipped] = asset;
+    const headers = {
+      'Content-Type':type,
+      'X-Content-Type-Options':'nosniff',
+      'Permissions-Policy':'geolocation=(self)',
+      'Cache-Control':path.startsWith('/assets/') ? 'private, max-age=3600' : 'private, no-cache'
+    };
+    if (request.method === 'HEAD') return new Response(null,{headers});
+    const bytes = Uint8Array.from(atob(data), char=>char.charCodeAt(0));
+    const body = zipped ? new Response(bytes).body.pipeThrough(new DecompressionStream('gzip')) : bytes;
+    return new Response(body,{headers});
+  }
+};

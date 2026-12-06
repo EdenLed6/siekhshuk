@@ -1,0 +1,202 @@
+import {localityName} from './compare.mjs';
+// Locality lookup uses published municipality boundaries.
+let localityIndex;
+function withinRing(x,y,ring) {
+  let inside=false;
+  for (let i=0, j=ring.length-1;i<ring.length;j=i++) {
+    const [xi,yi]=ring[i], [xj,yj]=ring[j];
+    if ((yi>y)!==(yj>y) && x<(xj-xi)*(y-yi)/(yj-yi)+xi) inside=!inside;
+  }
+  return inside;
+}
+export function findLocality(entries,{lat,lon}) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  const names=new Set();
+  for (const [name,[w,s,e,n],polys] of entries) {
+    if (lon<w || lon>e || lat<s || lat>n) continue;
+    if (polys.some(([outer,...holes])=>withinRing(lon,lat,outer)&&!holes.some(r=>withinRing(lon,lat,r)))) names.add(name);
+  }
+  return names.size===1 ? [...names][0] : null;
+}
+export async function suggestLocality(point) {
+  try {
+    if (!localityIndex) localityIndex=getJson('/data/localities.json');
+    const {entries}=await localityIndex;
+    return findLocality(entries,point);
+  } catch {localityIndex=undefined;return null;}
+}
+
+export function placeKey(value) {
+  return String(value || '').normalize('NFKC').toLowerCase().replace(/[^א-תa-z0-9]/gu, '');
+}
+
+export function localityKey(value) {
+  const key=placeKey(localityName(value));
+  return key==='תלאביביפו' || key==='תלאביב' || key==='תא' ? 'תלאביב' : key.replace(/קריית/g,'קרית').replace(/^נהרייה$/,'נהריה');
+}
+
+export function validGeoPoint(lat,lon) {
+  return Number.isFinite(lat) && Number.isFinite(lon) && lat>=29.35 && lat<=33.5 && lon>=34.15 && lon<=35.94;
+}
+
+export function geoFailureMessage(code) {
+  const messages = {
+    insecure:'זיהוי מיקום דורש חיבור HTTPS. אפשר לפתוח את האתר בדפדפן או לבחור נקודה ידנית.',
+    policy:'החלון שבו האתר מוצג חוסם בקשות מיקום. פתחו את האתר בלשונית נפרדת, או בחרו נקודה במפה.',
+    unsupported:'הדפדפן הזה אינו מספק מיקום. אפשר לבחור כתובת או נקודה במפה.',
+    1:'הרשאת המיקום חסומה. אפשר לאפשר מיקום בהגדרות האתר והאפליקציה ולנסות שוב, או לבחור כתובת ידנית.',
+    2:'המכשיר לא הצליח לאתר מיקום. ודאו ששירותי המיקום פעילים, נסו שוב או בחרו נקודה ידנית.',
+    3:'זיהוי המיקום ארך יותר מדי זמן. נסו שוב, פתחו בדפדפן או בחרו נקודה ידנית.',
+    outside:'הנקודה שהתקבלה מחוץ לאזור השירות בישראל. אפשר לבחור כתובת או נקודה ידנית.'
+  };
+  return messages[code] || 'לא התקבלה גישה למיקום. אפשר לנסות שוב או להזין את האזור ידנית.';
+}
+
+export function locateDevice({
+  geo=globalThis.navigator?.geolocation,
+  secure=globalThis.isSecureContext,
+  policy=globalThis.document?.permissionsPolicy || globalThis.document?.featurePolicy,
+  timeoutMs=18000
+}={}) {
+  const issue=code=>Object.assign(new Error(geoFailureMessage(code)),{code});
+  return new Promise((resolve,reject)=>{
+    if (secure===false) {reject(issue('insecure'));return;}
+    if (policy?.allowsFeature?.('geolocation')===false) {reject(issue('policy'));return;}
+    if (!geo?.getCurrentPosition) {reject(issue('unsupported'));return;}
+    let settled=false;
+    const deadline=setTimeout(()=>{settled=true;reject(issue(3));},timeoutMs);
+    const finish=(callback,value)=>{
+      if (settled) return;
+      settled=true;clearTimeout(deadline);callback(value);
+    };
+    const success=result=>{
+      const {latitude:lat,longitude:lon,accuracy}=result?.coords || {};
+      if (!validGeoPoint(lat,lon)) {finish(reject,issue('outside'));return;}
+      finish(resolve,{lat,lon,accuracy:Number.isFinite(accuracy)?accuracy:null});
+    };
+    const request=coarse=>{
+      try {
+        geo.getCurrentPosition(success,error=>{
+          if (settled) return;
+          if (!coarse && (error?.code===2 || error?.code===3)) {request(true);return;}
+          finish(reject,issue(error?.code || 'unknown'));
+        },{enableHighAccuracy:!coarse,maximumAge:coarse?300000:60000,timeout:coarse?5500:10500});
+      } catch (error) {finish(reject,issue(error?.name==='SecurityError'?'policy':'unknown'));}
+    };
+    request(false);
+  });
+}
+
+let nationalPlaces;
+const cityIndexes=new Map();
+async function getJson(url) {
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),6000);
+  try {
+    const response=await fetch(url,{signal:controller.signal});
+    if (!response.ok) throw new Error('אינדקס המקומות אינו זמין כרגע.');
+    return await response.json();
+  } finally {clearTimeout(timer);}
+}
+async function placeManifest() {
+  if (!nationalPlaces) nationalPlaces=getJson('/data/places/index.json').catch(error=>{nationalPlaces=null;throw error;});
+  return nationalPlaces;
+}
+export async function cityNames() {
+  try {
+    const index=await placeManifest();
+    return index.localityNames || Object.keys(index.cities);
+  } catch {return [];}
+}
+
+export function houseKey(value) {
+  return String(value ?? '').normalize('NFKC').toLowerCase().replace(/[\s'׳״"]/gu,'').replace(/[־–]/gu,'-');
+}
+function nameWords(value) {
+  return String(value).trim().split(/[\s־-]+/u).map(placeKey).filter(Boolean).sort().join(' ');
+}
+function streetMatches(name,needle,words) {
+  const normalized=placeKey(name);
+  if (!needle) return 0;
+  if (normalized===needle) return 4;
+  if (words.includes(' ')&&nameWords(name)===words) return 3;
+  if (normalized.replace(/^ה/,'')===needle.replace(/^ה/,'')) return 2;
+  return normalized.includes(needle)?1:0;
+}
+
+export function matchPlaces(index,{kind,city,query,number=''}) {
+  const needle=placeKey(query);
+  const words=nameWords(query);
+  const house=houseKey(number);
+  if (!needle || (kind==='address' && !house)) return [];
+  const candidates=[];
+  const add=(label,lat,lon,rank)=>{
+    lat/=100000;lon/=100000;
+    if(validGeoPoint(lat,lon)) candidates.push({label,city,lat,lon,rank,source:'OpenStreetMap'});
+  };
+  if (kind==='neighborhood') {
+    for (const [name,lat,lon] of index.areas || []) {
+      const rank=streetMatches(name,needle,words);
+      if(rank) add(name,lat,lon,rank);
+    }
+  } else {
+    for (const [name,lat,lon,points] of index.roads || []) {
+      const rank=streetMatches(name,needle,words);
+      if (!rank) continue;
+      if (kind==='street') {add(name,lat,lon,rank);continue;}
+      if(rank<2)continue;
+      for (let i=0;i<points.length;i+=3) {
+        if (houseKey(points[i])===house) add(name+' '+points[i],lat+points[i+1],lon+points[i+2],rank);
+      }
+    }
+  }
+  return candidates.sort((a,b)=>b.rank-a.rank || a.label.localeCompare(b.label,'he')).slice(0,12);
+}
+
+export async function searchPlaces({kind,city,query,number=''}) {
+  const manifest=await placeManifest();
+  const key=localityKey(city);
+  const found=Object.entries(manifest.cities).find(([name])=>localityKey(name)===key);
+  if (!found) return [];
+  const [name,file]=found;
+  if (!cityIndexes.has(file)) {
+    if (cityIndexes.size>=4) cityIndexes.delete(cityIndexes.keys().next().value);
+    cityIndexes.set(file,getJson('/data/places/'+file).catch(error=>{cityIndexes.delete(file);throw error;}));
+  }
+  return matchPlaces(await cityIndexes.get(file),{kind,city:name,query,number});
+}
+
+let settlementIndex;
+const normalizedSettlements=new WeakMap();
+export async function localityAnchor(city) {
+  if(!city)return null;
+  if(!settlementIndex)settlementIndex=getJson('/data/places/settlements.json').catch(error=>{settlementIndex=null;throw error;});
+  return registeredAnchor(await settlementIndex,city);
+}
+export function registeredAnchor(index,city) {
+  let names=normalizedSettlements.get(index);
+  if(!names){
+    names=new Map();
+    for(const name of Object.keys(index.points)){
+      const key=localityKey(name);
+      names.set(key,names.has(key)?null:name);
+    }
+    normalizedSettlements.set(index,names);
+  }
+  const name=Object.hasOwn(index.points,city)?city:names.get(localityKey(city));
+  if(!name)return null;
+  const [lat,lon,rural]=index.points[name];
+  return {city:name,lat,lon,rural:Boolean(rural),source:index.source,year:index.year};
+}
+export async function localityCenter(city) {
+  const anchor=await localityAnchor(city).catch(()=>null);
+  if(anchor)return anchor;
+  if (!city) return null;
+  // Reuse the CBS polygon response loaded for device localization.
+  if (!localityIndex) localityIndex=getJson('/data/localities.json').catch(error=>{localityIndex=null;throw error;});
+  const data=await localityIndex;
+  const match=data.entries.find(([name])=>localityKey(name)===localityKey(city));
+  if (!match) return null;
+  const [w,s,e,n]=match[1];
+  return {lat:(s+n)/2,lon:(w+e)/2};
+}

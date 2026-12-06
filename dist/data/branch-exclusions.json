@@ -1,0 +1,23 @@
+[
+  {
+    "chain": "cerberus:ramilevi",
+    "storeId": "64",
+    "excludedCityCode": 4000,
+    "reason": "הכרמל 1, אור עקיבא. מקור המחירים שייך את הכתובת לחיפה.",
+    "source": "https://www.rami-levy.co.il/he/stores-accessibility"
+  },
+  {
+    "chain": "shufersal:shufersal",
+    "storeId": "368",
+    "excludedCityCode": 4000,
+    "reason": "המרגנית 1, נשר. מקור המחירים שייך את הכתובת לחיפה.",
+    "source": "https://easy.co.il/page/22181651"
+  },
+  {
+    "chain": "carrefour:carrefour",
+    "storeId": "752",
+    "excludedCityCode": 5000,
+    "reason": "האורנים 16, רמת אפעל, רמת גן. מקור המחירים שייך את הכתובת לתל אביב.",
+    "source": "https://brand.carrefour.co.il/branches?iframemode=1"
+  }
+]

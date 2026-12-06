@@ -1,0 +1,476 @@
+{
+  "checkedAt": "2026-11-24",
+  "stores": [
+    {
+      "id": "amit-afik",
+      "name": "צרכניית עמית ואפיק",
+      "city": "נתיב העשרה",
+      "address": "נתיב העשרה",
+      "sourceUrl": "https://www.d.co.il/80007034/35760/",
+      "sourceName": "דפי זהב",
+      "status": "directory-only",
+      "channel": "physical",
+      "note": "נמצא רישום של הצרכנייה ומספר טלפון. בחיפוש לפי שם העסק, היישוב ומספר הטלפון לא אותר מחירון פריטים שאפשר לייחס לחנות.",
+      "items": [],
+      "checkedAt": "2026-11-24",
+      "phone": "08-6891813"
+    },
+    {
+      "id": "ben-ami-grocery",
+      "name": "צרכנית בן עמי",
+      "city": "בן עמי",
+      "address": "שביל הרקפות 1",
+      "sourceUrl": "https://www.b144.co.il/b144_sip/401D0D1A4370655D4F1D041047/",
+      "sourceName": "B144",
+      "status": "directory-only",
+      "channel": "physical",
+      "note": "רישום העסק מציין מינימרקט במושב. לא אותר מחירון מוצרים של המינימרקט.",
+      "items": [],
+      "checkedAt": "2026-11-24"
+    },
+    {
+      "id": "shalom-gan",
+      "name": "מכולת שלום ובניו",
+      "city": "גן הדרום",
+      "address": "הגפן 228",
+      "sourceUrl": "https://easy.co.il/page/27478064",
+      "sourceName": "איזי",
+      "status": "directory-only",
+      "channel": "physical",
+      "note": "נמצאו כתובת וטלפון של המכולת בגן הדרום. לא אותר מחירון פריטים שלה.",
+      "items": [],
+      "checkedAt": "2026-11-24",
+      "phone": "08-8523912"
+    },
+    {
+      "id": "mustop-nahariya",
+      "name": "מאסטופ",
+      "city": "נהריה",
+      "address": "ויצמן 71",
+      "sourceUrl": "https://wolt.com/he/isr/acre-nahariya-area/venue/mustop-nahariya/items/menucategory-29",
+      "sourceName": "Wolt · תפריט העסק",
+      "status": "menu",
+      "channel": "delivery-platform",
+      "note": "מחירי מוצרים בתפריט Wolt, לפני משלוח ועמלות. הזמינות לכתובת נקבעת אצל הספק.",
+      "items": [
+        {
+          "name": "במבה אוסם 80 גרם",
+          "size": "80 גרם",
+          "priceAgorot": 800,
+          "sourceUrl": "https://wolt.com/he/isr/acre-nahariya-area/venue/mustop-nahariya/items/menucategory-29",
+          "merchantItemId": "1ecb1655617d4cf513fd9641",
+          "checkedAt": "2026-11-24"
+        },
+        {
+          "name": "דובונים 40 גרם",
+          "size": "40 גרם",
+          "priceAgorot": 800,
+          "sourceUrl": "https://wolt.com/he/isr/acre-nahariya-area/venue/mustop-nahariya/items/menucategory-29",
+          "merchantItemId": "355a342951679656385508f4",
+          "checkedAt": "2026-11-24"
+        },
+        {
+          "name": "תפוצ'יפס בטעם שמנת בצל 50 גרם",
+          "size": "50 גרם",
+          "priceAgorot": 800,
+          "sourceUrl": "https://wolt.com/he/isr/acre-nahariya-area/venue/mustop-nahariya/items/menucategory-29",
+          "merchantItemId": "063c3acae4c98011d298746f",
+          "checkedAt": "2026-11-24"
+        },
+        {
+          "name": "קפה שחור טורקי עלית 200 גרם",
+          "size": "200 גרם",
+          "priceAgorot": 2250,
+          "sourceUrl": "https://wolt.com/he/isr/acre-nahariya-area/venue/mustop-nahariya/items/menucategory-29",
+          "merchantItemId": "d0df709ca19654c4caa1c007",
+          "checkedAt": "2026-11-24",
+          "gtin": "7290005201882",
+          "sourceGtin": "07290005201882"
+        }
+      ],
+      "checkedAt": "2026-11-24",
+      "lat": 33.0053019,
+      "lon": 35.0926951,
+      "coordinateSourceUrl": "https://wolt.com/he/isr/acre-nahariya-area/venue/mustop-nahariya/items/menucategory-29"
+    },
+    {
+      "id": "hanasi-haifa",
+      "name": "פיצוחי הנשיא",
+      "city": "חיפה",
+      "address": "שדרות הנשיא 35",
+      "sourceUrl": "https://wolt.com/he/isr/haifa/venue/pitzochey-hanasi-haifa",
+      "sourceName": "Wolt · תפריט העסק",
+      "status": "menu",
+      "channel": "delivery-platform",
+      "note": "מחירי מוצרים בתפריט Wolt, לפני משלוח ועמלות. הזמינות לכתובת נקבעת אצל הספק.",
+      "items": [
+        {
+          "name": "קוקה קולה | פחית",
+          "size": "330 מ״ל",
+          "priceAgorot": 1000,
+          "sourceUrl": "https://wolt.com/he/isr/haifa/venue/pitzochey-hanasi-haifa",
+          "merchantItemId": "65840a0cd90f0353e0330f04",
+          "checkedAt": "2026-11-24"
+        },
+        {
+          "name": "קוקה קולה | 500 מ״ל",
+          "size": "500 מ״ל",
+          "priceAgorot": 1100,
+          "sourceUrl": "https://wolt.com/he/isr/haifa/venue/pitzochey-hanasi-haifa",
+          "merchantItemId": "65840a0cd90f0353e0330f07",
+          "checkedAt": "2026-11-24"
+        },
+        {
+          "name": "גרעיני דלעת קלויים | 200 גרם",
+          "size": "200 גרם",
+          "priceAgorot": 1700,
+          "sourceUrl": "https://wolt.com/he/isr/haifa/venue/pitzochey-hanasi-haifa",
+          "merchantItemId": "65840a14c9cb6a3c73d25e0e",
+          "checkedAt": "2026-11-24"
+        },
+        {
+          "name": "גרעיני חמנייה פרימיום במליחות מעודנת",
+          "size": "300 גרם",
+          "priceAgorot": 1600,
+          "sourceUrl": "https://wolt.com/he/isr/haifa/venue/pitzochey-hanasi-haifa",
+          "merchantItemId": "65840a14c9cb6a3c73d25e0d",
+          "checkedAt": "2026-11-24"
+        }
+      ],
+      "checkedAt": "2026-11-24",
+      "lat": 32.8136274,
+      "lon": 34.9813109,
+      "coordinateSourceUrl": "https://wolt.com/he/isr/haifa/venue/pitzochey-hanasi-haifa"
+    },
+    {
+      "id": "market-time-tlv",
+      "name": "מרקט טיים",
+      "city": "תל אביב-יפו",
+      "address": "קיבוץ גלויות 97",
+      "sourceUrl": "https://wolt.com/he/isr/tel-aviv/venue/market-time/items/menucategory-40",
+      "sourceName": "Wolt · תפריט העסק",
+      "status": "menu",
+      "channel": "delivery-platform",
+      "note": "מחירי מוצרים בתפריט Wolt, לפני משלוח ועמלות. הזמינות לכתובת נקבעת אצל הספק.",
+      "items": [
+        {
+          "name": "במבה קלאסי 60 גרם אסם",
+          "size": "60 גרם",
+          "priceAgorot": 890,
+          "sourceUrl": "https://wolt.com/he/isr/tel-aviv/venue/market-time/items/menucategory-40",
+          "merchantItemId": "681b3072a5bc7612cd6edb0c",
+          "checkedAt": "2026-11-24",
+          "gtin": "7290001302279",
+          "sourceGtin": "07290001302279"
+        },
+        {
+          "name": "ביסלי פלאפל אסם | 55 גרם",
+          "size": "55 גרם",
+          "priceAgorot": 890,
+          "sourceUrl": "https://wolt.com/he/isr/tel-aviv/venue/market-time/items/menucategory-40",
+          "merchantItemId": "681b3072a5bc7612cd6edb0b",
+          "checkedAt": "2026-11-24",
+          "gtin": "7290001302194",
+          "sourceGtin": "07290001302194"
+        },
+        {
+          "name": "ביסלי גריל אסם 55 גרם",
+          "size": "55 גרם",
+          "priceAgorot": 890,
+          "sourceUrl": "https://wolt.com/he/isr/tel-aviv/venue/market-time/items/menucategory-40",
+          "merchantItemId": "681b3072a5bc7612cd6edb09",
+          "checkedAt": "2026-11-24",
+          "gtin": "7290000468747",
+          "sourceGtin": "07290000468747"
+        },
+        {
+          "name": "ביסלי פיצה 55 גרם",
+          "size": "55 גרם",
+          "priceAgorot": 890,
+          "sourceUrl": "https://wolt.com/he/isr/tel-aviv/venue/market-time/items/menucategory-40",
+          "merchantItemId": "681b3072a5bc7612cd6edb08",
+          "checkedAt": "2026-11-24",
+          "gtin": "7290000467887",
+          "sourceGtin": "07290000467887"
+        }
+      ],
+      "checkedAt": "2026-11-24",
+      "lat": 32.04867125,
+      "lon": 34.77611535,
+      "phone": "+972547698751",
+      "coordinateSourceUrl": "https://wolt.com/he/isr/tel-aviv/venue/market-time/items/menucategory-40"
+    },
+    {
+      "id": "service-point-beersheba",
+      "name": "סרוויס פוינט",
+      "city": "באר שבע",
+      "address": "קק״ל 85",
+      "sourceUrl": "https://wolt.com/he/isr/beer-sheva/venue/service-point/items/menucategory-71",
+      "sourceName": "Wolt · תפריט העסק",
+      "status": "menu",
+      "channel": "delivery-platform",
+      "note": "מחירי מוצרים בתפריט Wolt, לפני משלוח ועמלות. הזמינות לכתובת נקבעת אצל הספק.",
+      "items": [
+        {
+          "name": "קוקה קולה פחית",
+          "size": "330 מ״ל",
+          "priceAgorot": 1100,
+          "sourceUrl": "https://wolt.com/he/isr/beer-sheva/venue/service-point/items/menucategory-71",
+          "merchantItemId": "25295d630c74fe375e3ca19b",
+          "checkedAt": "2026-11-24",
+          "gtin": "7290011017866",
+          "sourceGtin": "7290011017866"
+        },
+        {
+          "name": "קוקה קולה זירו פחית",
+          "size": "330 מ״ל",
+          "priceAgorot": 1100,
+          "sourceUrl": "https://wolt.com/he/isr/beer-sheva/venue/service-point/items/menucategory-71",
+          "merchantItemId": "2809fcc1e2aae903ffcce21b",
+          "checkedAt": "2026-11-24",
+          "gtin": "7290011017873",
+          "sourceGtin": "7290011017873"
+        },
+        {
+          "name": "ספרייט זירו פחית",
+          "size": "330 מ״ל",
+          "priceAgorot": 1100,
+          "sourceUrl": "https://wolt.com/he/isr/beer-sheva/venue/service-point/items/menucategory-71",
+          "merchantItemId": "d61b47e1e850152afc3927b5",
+          "checkedAt": "2026-11-24",
+          "gtin": "7290013585233",
+          "sourceGtin": "7290013585233"
+        },
+        {
+          "name": "פחית ספרייט 330 מ״ל",
+          "size": "330 מ״ל",
+          "priceAgorot": 1100,
+          "sourceUrl": "https://wolt.com/he/isr/beer-sheva/venue/service-point/items/menucategory-71",
+          "merchantItemId": "6e8c05ff7c41e6610a0420bd",
+          "checkedAt": "2026-11-24",
+          "gtin": "7290110110659",
+          "sourceGtin": "7290110110659"
+        }
+      ],
+      "checkedAt": "2026-11-24",
+      "lat": 31.2384717,
+      "lon": 34.7906536,
+      "coordinateSourceUrl": "https://wolt.com/he/isr/beer-sheva/venue/service-point/items/menucategory-71"
+    },
+    {
+      "id": "world-products-eilat",
+      "name": "עולם של מוצרים בשכונה",
+      "city": "אילת",
+      "address": "שדרות ששת הימים 294",
+      "sourceUrl": "https://wolt.com/he/isr/eilat/venue/a-world-of-products/items/menucategory-72",
+      "sourceName": "Wolt · תפריט העסק",
+      "status": "menu",
+      "channel": "delivery-platform",
+      "note": "מחירי מוצרים בתפריט Wolt, לפני משלוח ועמלות. הזמינות לכתובת נקבעת אצל הספק.",
+      "items": [
+        {
+          "name": "במבה מתוקה תות - 30 גרם",
+          "size": "30 גרם",
+          "priceAgorot": 550,
+          "sourceUrl": "https://wolt.com/he/isr/eilat/venue/a-world-of-products/items/menucategory-72",
+          "merchantItemId": "6613955c4ad2732e277181c9",
+          "checkedAt": "2026-11-24",
+          "gtin": "7290000066295",
+          "sourceGtin": "07290000066295"
+        },
+        {
+          "name": "ביסלי במבה מיקס אסם",
+          "size": "80 גרם",
+          "priceAgorot": 1100,
+          "sourceUrl": "https://wolt.com/he/isr/eilat/venue/a-world-of-products/items/menucategory-72",
+          "merchantItemId": "6655f8a6a9f57d10b8a78583",
+          "checkedAt": "2026-11-24",
+          "gtin": "7290106578692",
+          "sourceGtin": "07290106578692"
+        },
+        {
+          "name": "במבה במילוי קרם חלבה 60 גרם",
+          "size": "60 גרם",
+          "priceAgorot": 1050,
+          "sourceUrl": "https://wolt.com/he/isr/eilat/venue/a-world-of-products/items/menucategory-72",
+          "merchantItemId": "b02d0902ba7f4d18c53e70ff",
+          "checkedAt": "2026-11-24",
+          "gtin": "7290000072067",
+          "sourceGtin": "7290000072067"
+        },
+        {
+          "name": "חטיף במבה במילוי קרם בטעם בננה לוטי 60 גרם",
+          "size": "60 גרם",
+          "priceAgorot": 1050,
+          "sourceUrl": "https://wolt.com/he/isr/eilat/venue/a-world-of-products/items/menucategory-72",
+          "merchantItemId": "2c4a87c655355941697f84fb",
+          "checkedAt": "2026-11-24",
+          "gtin": "7290122781496",
+          "sourceGtin": "07290122781496"
+        }
+      ],
+      "checkedAt": "2026-11-24",
+      "lat": 29.546131,
+      "lon": 34.933498,
+      "phone": "+97277-5340875",
+      "coordinateSourceUrl": "https://wolt.com/he/isr/eilat/venue/a-world-of-products/items/menucategory-72"
+    },
+    {
+      "id": "sweet-365-gan-yavne",
+      "name": "סוויט 365",
+      "city": "גן יבנה",
+      "address": "עופרה 22",
+      "sourceUrl": "https://wolt.com/he/isr/ashdod-and-lachish-area/venue/sweet-365-gan-yavne/items/menucategory-30",
+      "sourceName": "Wolt · תפריט העסק",
+      "status": "menu",
+      "channel": "delivery-platform",
+      "note": "מחירי מוצרים בתפריט Wolt, לפני משלוח ועמלות. הזמינות לכתובת נקבעת אצל הספק.",
+      "items": [
+        {
+          "name": "במבה אסם | 80 גרם",
+          "size": "80 גרם",
+          "priceAgorot": 1000,
+          "sourceUrl": "https://wolt.com/he/isr/ashdod-and-lachish-area/venue/sweet-365-gan-yavne/items/menucategory-30",
+          "merchantItemId": "687f908a9b33224f52761eae",
+          "checkedAt": "2026-11-24"
+        },
+        {
+          "name": "במבה במילוי קרם נוגט | 60 גרם",
+          "size": "60 גרם",
+          "priceAgorot": 1000,
+          "sourceUrl": "https://wolt.com/he/isr/ashdod-and-lachish-area/venue/sweet-365-gan-yavne/items/menucategory-30",
+          "merchantItemId": "687f908a9b33224f52761ee1",
+          "checkedAt": "2026-11-24"
+        },
+        {
+          "name": "ביסלי גריל קטן | 70 גרם",
+          "size": "70 גרם",
+          "priceAgorot": 1000,
+          "sourceUrl": "https://wolt.com/he/isr/ashdod-and-lachish-area/venue/sweet-365-gan-yavne/items/menucategory-30",
+          "merchantItemId": "687f908a9b33224f52761f02",
+          "checkedAt": "2026-11-24"
+        },
+        {
+          "name": "ביסלי חטיף בטעם ברביקיו אסם | 70 גרם",
+          "size": "70 גרם",
+          "priceAgorot": 1000,
+          "sourceUrl": "https://wolt.com/he/isr/ashdod-and-lachish-area/venue/sweet-365-gan-yavne/items/menucategory-30",
+          "merchantItemId": "687f908a9b33224f52761ef6",
+          "checkedAt": "2026-11-24"
+        }
+      ],
+      "checkedAt": "2026-11-24",
+      "lat": 31.7969456,
+      "lon": 34.7002945,
+      "coordinateSourceUrl": "https://wolt.com/he/isr/ashdod-and-lachish-area/venue/sweet-365-gan-yavne/items/menucategory-30"
+    },
+    {
+      "id": "7-express-sderot",
+      "name": "7 אקספרס",
+      "city": "שדרות",
+      "address": "הקידמה 3",
+      "sourceUrl": "https://wolt.com/he/isr/netivot-sderot-area/venue/7-express-sderot/items/menucategory-51",
+      "sourceName": "Wolt · תפריט העסק",
+      "status": "menu",
+      "channel": "delivery-platform",
+      "note": "סניף רשת נוחות בשדרות. המחירים מתפריט Wolt של הסניף, לפני משלוח ועמלות. יש לאמת זמינות אצל הספק.",
+      "items": [
+        {
+          "name": "אנרג'י פריכיות משולשות פלפל שחור",
+          "size": "30 גרם",
+          "priceAgorot": 1090,
+          "sourceUrl": "https://wolt.com/he/isr/netivot-sderot-area/venue/7-express-sderot/items/menucategory-51",
+          "merchantItemId": "ba8f387daf9ba12d22c88b2f",
+          "checkedAt": "2026-11-24",
+          "gtin": "7290110560300",
+          "sourceGtin": "07290110560300"
+        },
+        {
+          "name": "אנרג׳י פריכיות תפוח אדמה עם סלק ומלח ים",
+          "size": "30 גרם",
+          "priceAgorot": 990,
+          "sourceUrl": "https://wolt.com/he/isr/netivot-sderot-area/venue/7-express-sderot/items/menucategory-51",
+          "merchantItemId": "3f33f5530e7d742768a39309",
+          "checkedAt": "2026-11-24",
+          "gtin": "7290119373352",
+          "sourceGtin": "07290119373352"
+        },
+        {
+          "name": "פריכיות משולשות תפוא ואפונה אנרג'י",
+          "size": "30 גרם",
+          "priceAgorot": 990,
+          "sourceUrl": "https://wolt.com/he/isr/netivot-sderot-area/venue/7-express-sderot/items/menucategory-51",
+          "merchantItemId": "1cda31aa8aa598b245c1bbfe",
+          "checkedAt": "2026-11-24",
+          "gtin": "7290119373345",
+          "sourceGtin": "07290119373345"
+        },
+        {
+          "name": "חטיף פריכיות עם שוקולד חלב אנרג'י",
+          "size": "80 גרם",
+          "priceAgorot": 1990,
+          "sourceUrl": "https://wolt.com/he/isr/netivot-sderot-area/venue/7-express-sderot/items/menucategory-51",
+          "merchantItemId": "0e1f87306e14a0c172ce87f9",
+          "checkedAt": "2026-11-24",
+          "gtin": "7290106526822",
+          "sourceGtin": "07290106526822"
+        }
+      ],
+      "checkedAt": "2026-11-24",
+      "lat": 31.5359891,
+      "lon": 34.602931,
+      "coordinateSourceUrl": "https://wolt.com/he/isr/netivot-sderot-area/venue/7-express-sderot/items/menucategory-51"
+    },
+    {
+      "id": "yad-grocery",
+      "name": "מרכול יד מרדכי",
+      "city": "יד מרדכי",
+      "address": "ליד חדר האוכל, יד מרדכי",
+      "sourceUrl": "https://easy.co.il/page/27382648",
+      "sourceName": "איזי",
+      "status": "directory-only",
+      "channel": "physical",
+      "note": "פרטי העסק ונקודתו במפה מופיעים ברישום המקומי. לא אותרו מחירי מוצרים בני השוואה עבור המקום.",
+      "items": [],
+      "checkedAt": "2026-11-24",
+      "phone": "08-6720518",
+      "lat": 31.5889338,
+      "lon": 34.5605238,
+      "coordinateSourceUrl": "https://easy.co.il/page/27382648"
+    },
+    {
+      "id": "karmiya-market",
+      "name": "מרקט בכפר כרמיה",
+      "city": "כרמיה",
+      "address": "קיבוץ כרמיה",
+      "sourceUrl": "https://easy.co.il/page/27261824",
+      "sourceName": "איזי",
+      "status": "directory-only",
+      "channel": "physical",
+      "note": "פרטי העסק ונקודתו במפה מופיעים ברישום המקומי. לא אותרו מחירי מוצרים בני השוואה עבור המקום.",
+      "items": [],
+      "checkedAt": "2026-11-24",
+      "phone": "052-2832961",
+      "lat": 31.6043184,
+      "lon": 34.5421398,
+      "coordinateSourceUrl": "https://easy.co.il/page/27261824"
+    },
+    {
+      "id": "yad-junction",
+      "name": "מפגש יד מרדכי",
+      "city": "יד מרדכי",
+      "address": "צומת יד מרדכי",
+      "sourceUrl": "https://easy.co.il/page/8810214",
+      "sourceName": "איזי",
+      "status": "directory-only",
+      "channel": "physical",
+      "note": "פרטי העסק ונקודתו במפה מופיעים ברישום המקומי. לא אותרו מחירי מוצרים בני השוואה עבור המקום.",
+      "items": [],
+      "checkedAt": "2026-11-24",
+      "phone": "08-6720624",
+      "lat": 31.586963,
+      "lon": 34.5575,
+      "coordinateSourceUrl": "https://easy.co.il/page/8810214"
+    }
+  ]
+}

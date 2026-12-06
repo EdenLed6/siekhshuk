@@ -1,0 +1,105 @@
+export function catalogText(text) {
+  return String(text || '').toLowerCase()
+    .replace(/[\u0591-\u05c7]/g,'')
+    .replace(/["'״׳]/g,'')
+    .replace(/[־‑–\-\/+,]/g,' ')
+    .replace(/\s+/g,' ').trim();
+}
+export function skuIdentity(value) {
+  return String(value ?? '').replace(/^0+(?=\d)/,'');
+}
+export function cleanBrand(value) {
+  const brand=String(value ?? '').replace(/\\(["'])/g,'$1').replace(/\s+/g,' ').trim();
+  return /[\p{L}\p{N}]/u.test(brand) && !['0','לא ידוע','ללא','לא רלוונטי','ללא יצרן'].includes(brand) ? brand : '';
+}
+// Only explicit ingredient words are equivalent. E.g. the brand תפוזינה sells grape drinks too.
+const ingredients=[
+  ['potato',['תפוחי אדמה','תפוח אדמה','תפוא']],
+  ['orange',['תפוז','תפוזים','תפוזי']],
+  ['apple',['תפוח','תפוחים','תפוחי','תפוחי עץ','תפוח עץ']],
+  ['lemon',['לימון','לימונים','לימוני','לימונדה']],
+  ['banana',['בננה','בננות']],['avocado',['אבוקדו']],
+  ['tomato',['עגבניה','עגבנייה','עגבניות']],['cucumber',['מלפפון','מלפפונים']],
+  ['carrot',['גזר','גזרים']],['onion',['בצל','בצלים']],['pear',['אגס','אגסים']]
+].map(([id,words])=>({id,words,word:new RegExp('(?:^|[^א-תa-z])(?:ו|ב|ה|וב)?(?:'+words.slice().sort((a,b)=>b.length-a.length).join('|')+')(?=$|[^א-תa-z])')}));
+function intentOf(query) {
+  const q=catalogText(query);
+  for(const family of ingredients){
+    const match=family.word.exec(q);
+    if(!match)continue;
+    const rest=(q.slice(0,match.index)+' '+q.slice(match.index+match[0].length)).trim().split(/\s+/).filter(Boolean);
+    return {family,rest};
+  }
+  return null;
+}
+const freshNames=/^(?:(?:מארז|שקית|סלסלת|סלסילת|רשת) )?(?:תפוז(?:ים)?|תפוח(?:י|ים)?|עגבני(?:ה|יה|ות)|בננ(?:ה|ות)|אבוקדו|מלפפו(?:ן|נים)|גזר|בצל|אגס(?:ים)?|לימו(?:ן|נים))(?= |[0-9]|$)/;
+const freshDescriptors=new Set(('מארז ארוז ארוזה ארוזים ארוזות טרי טריה טרייה טריות טריים בתפזורת במשקל אורגני אורגניות אורגנית אורגניים רשת ברשת שקית קופסה אריזה סלסלת סלסילת מובחר מובחרת מובחרים יח יחידות גרם גר קג קילוגרם כ ג '+
+  'תפוז תפוזים דם טבורי תבורי ולנסיה סיני תפוח תפוחי תפוחים עץ אדמה פינק ליידי גרני סמית סמיט גאלה זהוב חרמון אדום אדומה אדומים אדומות ירוק ירוקים ירוקה ירוקות לבן לבנה לבנים לבנות סגול סגולה צהוב צהובה קטן קטנים גדול גדולים '+
+  'עגבניה עגבנייה עגבניות שרי תמר אשכול אשכולות לובלו בודד מגי מלפפון מלפפונים בייבי בננה בננות אבוקדו האס אטינגר לימון לימונים אגס אגסים גזר בצל ישראל ישראלי ישראלית משק חקלאי מהדרין').split(' '));
+function freshPackagedTitle(title) {
+  if(!freshNames.test(title))return false;
+  const words=title.replace(/[0-9][0-9./]*/g,' ').split(/\s+/).filter(Boolean);
+  return words.every(w=>freshDescriptors.has(w));
+}
+export function productFacet(product) {
+  if(product.kind==='weighed')return 'fresh';
+  const title=product.titleKey || catalogText(product.name);
+  if(product.category==='משקאות' || /מיץ|משקה|נקטר|גאמפ|מירינדה|תפוזינה|פריגת|ספרינג|פרוט.?ווג|סחוט|סיידר|מוגז/.test(title))return 'drinks';
+  if(product.category==='פירות וירקות' && freshPackagedTitle(title))return 'fresh';
+  return 'other';
+}
+function department(product,title) {
+  if(product.kind==='weighed')return 'פירות וירקות';
+  if(/פריגת|מירינדה|גאמפ|תפוזינה|פרוט.?ווג|באבל תה|סיידר|מוגז|^מיץ|^משקה|^סירופ|^תרכיז|^ספרינג/.test(title) && !/סוכר|חטיף|שוקולד|עוגה|מרמלד|מסטיק/.test(title))return 'משקאות';
+  if(/מרמלד|^סוכריות|^ממתק/.test(title))return 'חטיפים ומתוקים';
+  if(/^(?:קונפיטור|ריבה|חומץ|קטשופ|רוטב|מחית|רסק)/.test(title))return 'מזווה';
+  return product.category || 'מוצרים נוספים';
+}
+export function indexItem(product) {
+  const brand=cleanBrand(product.brand),titleKey=catalogText(product.name);
+  const category=department(product,titleKey);
+  const searchKey=catalogText([product.name,brand,product.size,category,...(product.searchTerms || [])].filter(Boolean).join(' '));
+  return {...product,brand,category,titleKey,searchKey};
+}
+export function isIngredientSearch(query){return Boolean(intentOf(query));}
+function familyMatch(product,intent) {
+  const title=product.titleKey || catalogText(product.name);
+  if(intent.family.id==='apple' && /תפוחי? אדמה/.test(title) && !/תפוחי? עץ/.test(title))return false;
+  if(!intent.family.word.test(title) && !intent.family.word.test(catalogText((product.searchTerms || []).join(' '))))return false;
+  const key=product.searchKey || catalogText([title,product.brand,product.size,product.category].join(' '));
+  return intent.rest.every(word=>key.includes(word));
+}
+export function searchIndexed(local,remote,query) {
+  const q=catalogText(query);
+  if(!q)return local;
+  const numeric=/^\d{7,14}$/.test(q);
+  const words=q.split(' '),intent=numeric?null:intentOf(q);
+  const seen=new Set(),results=[];
+  function add(product) {
+    const id=skuIdentity(product.id);
+    if(seen.has(id))return;
+    const p=product.searchKey?product:indexItem(product);
+    if(numeric){
+      if(id!==skuIdentity(q))return;
+    }else if(intent){
+      if(!familyMatch(p,intent))return;
+    }else if(!words.every(w=>p.searchKey.includes(w)))return;
+    const title=p.titleKey;
+    let score=numeric || title===q?50:title.startsWith(q)?40:title.includes(q)?30:words.every(w=>title.includes(w))?20:10;
+    if(intent && !intent.rest.length){
+      const facet=productFacet(p);
+      if(p.id==='produce:'+intent.family.id)score+=1200;
+      else if(facet==='fresh')score+=600;
+      else if(facet==='drinks')score+=/^מיץ/.test(title)?360:300;
+    }
+    seen.add(id);results.push({p,score});
+  }
+  for(const p of local)add(p);
+  for(const p of remote)add(p);
+  return results.sort((a,b)=>b.score-a.score).map(r=>r.p);
+}
+export function facetCounts(list) {
+  const result={fresh:0,drinks:0,other:0};
+  for(const p of list)result[productFacet(p)]++;
+  return result;
+}

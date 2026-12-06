@@ -1,0 +1,810 @@
+{
+  "5029053002408": {
+    "name": "נייר טואלט פרימיום ל",
+    "path": "/assets/products/5029053002408.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/5029053002408/small.jpg",
+    "sha256": "e5a4fe7d57962e6ea26a4b51c156c248394f8755bfb815d49f6840250775700d",
+    "bytes": 7736
+  },
+  "7290103705602": {
+    "name": "נייר טואלט 3שכבות32גTNX",
+    "path": "/assets/products/7290103705602.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290103705602/small.jpg",
+    "sha256": "e66b5d47d5020cdee6eeeb561ab9a4246d8e9a2725c7865bc9d956487addbb83",
+    "bytes": 3296
+  },
+  "7290000190853": {
+    "name": "נייר טואלט לילי פיור30גל",
+    "path": "/assets/products/7290000190853.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290000190853/small.jpg",
+    "sha256": "61f1903d15577f4dd038b85f791586ade7e6ace16e2158cd71ac0c1ad9ee7635",
+    "bytes": 7382
+  },
+  "7290103704964": {
+    "name": "נייר טואלט 3 שכבות 9 גל",
+    "path": "/assets/products/7290103704964.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290103704964/small.jpg",
+    "sha256": "33f878a106777d4fad8b969be622ba886c9b4c4101ab982516d3abb8eaf53f52",
+    "bytes": 5442
+  },
+  "7290103704063": {
+    "name": "נייר טואלט 48 יח כדו",
+    "path": "/assets/products/7290103704063.webp",
+    "source": "Zoozola",
+    "sourceUrl": "https://images.zoozola.co.il/images/products/full/7290103704063.webp?v=20260605",
+    "sha256": "fc35cb3f901238e72a26c0d1fce0b928268dcbb3cab56ec5c48b20ed2d1bb3db",
+    "bytes": 2102
+  },
+  "7290103704759": {
+    "name": "נייר טואלט גליל כפול",
+    "path": "/assets/products/7290103704759.webp",
+    "source": "Zoozola",
+    "sourceUrl": "https://images.zoozola.co.il/images/products/full/7290103704759.webp?v=20260605",
+    "sha256": "c3aa791e15fb61b4c7995f06680a9c17fb98c600a0df36d41666d681d941858a",
+    "bytes": 5930
+  },
+  "7290103702540": {
+    "name": "נייר טואלט 30 יח כדו",
+    "path": "/assets/products/7290103702540.webp",
+    "source": "Zoozola",
+    "sourceUrl": "https://images.zoozola.co.il/images/products/full/7290103702540.webp?v=20260605",
+    "sha256": "598816783bb15101c1de0118641116d9716118c2a67bb0b3a8f3c98759317e75",
+    "bytes": 7560
+  },
+  "7290001246979": {
+    "name": "נוזל כלים לימון 1 ליטר",
+    "path": "/assets/products/7290001246979.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290001246979/small.jpg",
+    "sha256": "df7a67085a061332e35ef5fd423a7ee60e5cd6bfb8450a5c56b3cb869dfaa2be",
+    "bytes": 3886
+  },
+  "7290103704162": {
+    "name": "נייר טואלט טאץ 32 יח",
+    "path": "/assets/products/7290103704162.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290103704162/small.jpg",
+    "sha256": "536b3d5d3f09604e601ee47f917513e1adda0fbe37c62950fc997501dfec844e",
+    "bytes": 7874
+  },
+  "7290108350531": {
+    "name": "נוזל כלים סנו ספארק",
+    "path": "/assets/products/7290108350531.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290108350531/small.jpg",
+    "sha256": "309d5f8e449cbbe4ce9df52cbd8cc56b7dfaea5a24d7d56aece9f9c93d274c75",
+    "bytes": 3964
+  },
+  "8001090184412": {
+    "name": "נוזל כלים פיירי לימו",
+    "path": "/assets/products/8001090184412.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/8001090184412/small.jpg",
+    "sha256": "ad094f7ec24a0b22b8fa5432a22bcb74d9997af3325f02223006df1a570c8452",
+    "bytes": 5744
+  },
+  "7290108350548": {
+    "name": "נוזל כלים סנו ספארק",
+    "path": "/assets/products/7290108350548.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290108350548/small.jpg",
+    "sha256": "c88c428d310a53728086770947e1c1a9446b3969517521f5e869418c74524832",
+    "bytes": 4154
+  },
+  "8001090184375": {
+    "name": "נוזל כלים פיירי אורג",
+    "path": "/assets/products/8001090184375.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/8001090184375/small.jpg",
+    "sha256": "c8ab3e088d584d618ea1d5f278fc5c2caaed6b26280a3710337b37857c7b2ea0",
+    "bytes": 5634
+  },
+  "8700216811491": {
+    "name": "נוזל כלים פיירי צהוב",
+    "path": "/assets/products/8700216811491.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/8700216811491/small.jpg",
+    "sha256": "0a658dbffee66a3684945fac189aec6f15b4e8841b572da6cf48df96e4f46abb",
+    "bytes": 5648
+  },
+  "7290001246962": {
+    "name": "נוזל כלים תפוז 1 ליטר",
+    "path": "/assets/products/7290001246962.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290001246962/small.jpg",
+    "sha256": "15b0987813e029b164c939a6a02294f76921d73fa87f79b4f01f300ba2ffecf5",
+    "bytes": 4326
+  },
+  "8700216163811": {
+    "name": "נוזל כלים פיירי לימו",
+    "path": "/assets/products/8700216163811.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/8700216163811/small.jpg",
+    "sha256": "c3dbc177b8d156811cd1e9ed8405d4eb44bd7f21c49b55f6f87f4c9eec408a1b",
+    "bytes": 5644
+  },
+  "7290000042671": {
+    "name": "חלב תנובה עמיד 3% קר",
+    "path": "/assets/products/7290000042671.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290000042671/small.jpg",
+    "sha256": "6794d5487cef763fc3e00f62c88c79984083737c4c65028cdc67cede84c98371",
+    "bytes": 6920
+  },
+  "7290116936291": {
+    "name": "חלב תנובה 3% שומן 2",
+    "path": "/assets/products/7290116936291.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290116936291/small.jpg",
+    "sha256": "1cb71df96ec6e2f21e2e6769745e77bbd68a76e7f22590faacf7fffc7b9d1076",
+    "bytes": 6098
+  },
+  "7290116936307": {
+    "name": "חלב 3% מהדרין 2ל תנובה",
+    "path": "/assets/products/7290116936307.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290116936307/small.jpg",
+    "sha256": "916a34ca26ed9cb0668898546fefa4e9a92e551f4333446ff83f3ade6a0df3be",
+    "bytes": 5744
+  },
+  "7290116930695": {
+    "name": "חלב נטול לקטז2% 1ל תנובה",
+    "path": "/assets/products/7290116930695.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290116930695/small.jpg",
+    "sha256": "839c65d67b289fe2b4cec4dd8bee3f4548912c2060ea80f5611163c1fbce9f7d",
+    "bytes": 5526
+  },
+  "7290116934273": {
+    "name": "חלב וניל2% 1ליטר תנובה",
+    "path": "/assets/products/7290116934273.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290116934273/small.jpg",
+    "sha256": "a057cb1c29a1377703232398970cba53c9cc0cc3fc1badad14934b8809b6b768",
+    "bytes": 5660
+  },
+  "7290000051352": {
+    "name": "חלב מלא 3.8% 1ליטר תנובה",
+    "path": "/assets/products/7290000051352.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290000051352/small.jpg",
+    "sha256": "c0bfd862520bc0f9cff3a9751e253bb069989578be27d7c716e62abcf72364d0",
+    "bytes": 7286
+  },
+  "7290014758162": {
+    "name": "חלב עיזים4%שומן 1ל תנובה",
+    "path": "/assets/products/7290014758162.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290014758162/small.jpg",
+    "sha256": "dcc7de31a02435c2fa6497bd7728b746c50513467c9f25f622da87a46f8d100d",
+    "bytes": 5564
+  },
+  "7290000042244": {
+    "name": "חלב 3% תנובה (2 ליטר)פיקו",
+    "path": "/assets/products/7290000042244.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290000042244/small.jpg",
+    "sha256": "434b6e51036265ec07d82151278eab310e90799ead77a01345b1bce20e836341",
+    "bytes": 4438
+  },
+  "7290111094576": {
+    "name": "חיתולים בייבי סופרים",
+    "path": "/assets/products/7290111094576.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290111094576/small.jpg",
+    "sha256": "04c88c30fdb1a064667b1868a07cce1ca4e647bdd2378cbdddedf11fcfb1f223",
+    "bytes": 5056
+  },
+  "7290111094866": {
+    "name": "חיתולים בייבי סופרים",
+    "path": "/assets/products/7290111094866.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290111094866/small.jpg",
+    "sha256": "d26f1fb5aedfea2039d72529380cb59232714e1b488170a7bd21b5cdebce9389",
+    "bytes": 4570
+  },
+  "7290111095566": {
+    "name": "חיתולים בייבי סופרים",
+    "path": "/assets/products/7290111095566.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290111095566/small.jpg",
+    "sha256": "78dd99b95ac19ff7a13a4d3d0aefc4e27446498435b1f2c70a5698ec5d01f256",
+    "bytes": 4894
+  },
+  "7290111095276": {
+    "name": "חיתולים בייבי סופרים",
+    "path": "/assets/products/7290111095276.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290111095276/small.jpg",
+    "sha256": "7eaf92f32d39bc5323b3b30e3de466c8deb47488232070ec25fa6cf135c78fd3",
+    "bytes": 4370
+  },
+  "7290111095856": {
+    "name": "חיתולים בייבי סופרים",
+    "path": "/assets/products/7290111095856.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290111095856/small.jpg",
+    "sha256": "7874c597a1217f62f4369020fb0db3454fe58892282e95a65ae2b6a94c7404ea",
+    "bytes": 5256
+  },
+  "3600524163099": {
+    "name": "שמפו Dream Long משקם500מ",
+    "path": "/assets/products/3600524163099.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/3600524163099/small.jpg",
+    "sha256": "2d293f912a5d897f52262ff04664e3caa329024a08363550948b25084c574558",
+    "bytes": 3688
+  },
+  "7290003026029": {
+    "name": "שמפו אל דמע קמיל בלו",
+    "path": "/assets/products/7290003026029.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290003026029/small.jpg",
+    "sha256": "fe3402840c33b4772a2aa96ea2aedad31608615a2b08017c92a417ded4160a44",
+    "bytes": 4930
+  },
+  "7290003026227": {
+    "name": "שמפו אל דמע קמיל בלו 1לי",
+    "path": "/assets/products/7290003026227.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290003026227/small.jpg",
+    "sha256": "aef68f7c0ed9eb8ea21f1f8b2739e66ffa7ed220e4905e07fe46985a6dc7f01c",
+    "bytes": 3974
+  },
+  "7290111096099": {
+    "name": "חיתולים בייביסיטר ני",
+    "path": "/assets/products/7290111096099.webp",
+    "source": "Zoozola",
+    "sourceUrl": "https://images.zoozola.co.il/images/products/full/7290111096099.webp?v=20260605",
+    "sha256": "ec9a388ecde5cd28e35f36d2daf236e57778e4720a4e5fad0d51389b33f056bc",
+    "bytes": 3566
+  },
+  "7290117860298": {
+    "name": "שמפו הוואי קרטין מחזק650",
+    "path": "/assets/products/7290117860298.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290117860298/small.jpg",
+    "sha256": "ee37a8cde90a40695a038ac47e030713f57f25dad675402c5dcef042382cae63",
+    "bytes": 4450
+  },
+  "3600524163075": {
+    "name": "שמפו הידרה היאלורוני500מ",
+    "path": "/assets/products/3600524163075.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/3600524163075/small.jpg",
+    "sha256": "fba4dae2e43027f01164ce8677bd9e81b09e5f5f8a8457fad6c4ed992c1acce4",
+    "bytes": 3512
+  },
+  "3600524166694": {
+    "name": "שמפו הידרה פיור 500מל",
+    "path": "/assets/products/3600524166694.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/3600524166694/small.jpg",
+    "sha256": "f4aa0d34eafc6a3585a212374a39d9b2fa0bb161d035ea0106464ebc15924f43",
+    "bytes": 4472
+  },
+  "7290000176062": {
+    "name": "קפה טורקי צלופן100ג עלית",
+    "path": "/assets/products/7290000176062.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290000176062/small.jpg",
+    "sha256": "b558e276ec8c85ec40c3dbdb5f32771ffbf534dcef75d4640625185498aeae5a",
+    "bytes": 6382
+  },
+  "7290000176079": {
+    "name": "קפה טורקי+הל 100ג עלית",
+    "path": "/assets/products/7290000176079.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290000176079/small.jpg",
+    "sha256": "541b9cb42c11f78c61157e90154cb302f52ac4815b4803213073296341ef63f8",
+    "bytes": 7972
+  },
+  "7290110565572": {
+    "name": "קפה טורקי+הל לדרך7*24גרם",
+    "path": "/assets/products/7290110565572.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290110565572/small.jpg",
+    "sha256": "b74acdba52aef3b12153286baf8c9a14c11ca0b1fde426c774ad432406b403ff",
+    "bytes": 11234
+  },
+  "7613036314114": {
+    "name": "קפה נמס גולד 200 גרם",
+    "path": "/assets/products/7613036314114.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7613036314114/small.jpg",
+    "sha256": "34c8250d4e02cb2e488569053152b35e33c49a7ac32b0196af10000fd2bb6089",
+    "bytes": 5232
+  },
+  "7290000176475": {
+    "name": "קפה נמס האג נטול קפאין",
+    "path": "/assets/products/7290000176475.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290000176475/small.jpg",
+    "sha256": "d1161f909610cbbae0dbdaada9ca8a5350d9e2cb517f8e40a6addb7cd8f0a523",
+    "bytes": 8598
+  },
+  "7290102032334": {
+    "name": "קפה נמס וניל200ג עלית",
+    "path": "/assets/products/7290102032334.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290102032334/small.jpg",
+    "sha256": "102ccd42e569d0a51671f434d482e11e3537ee57a9a2e64912953eb0851b9ad4",
+    "bytes": 7674
+  },
+  "7290105693341": {
+    "name": "במבה 10*25 גרם",
+    "path": "/assets/products/7290105693341.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290105693341/small.jpg",
+    "sha256": "0f1c63a7d0d02377153dbdb766dc0ade255ecaa414c58d7f066c98e657326909",
+    "bytes": 14238
+  },
+  "7290104508943": {
+    "name": "במבה חטיף בוטנים 200 גרם",
+    "path": "/assets/products/7290104508943.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290104508943/small.jpg",
+    "sha256": "9ff1d90c123b6a362b727e2d5364e5bad630b9e987f52d75a1874d8f4bffe3e0",
+    "bytes": 13908
+  },
+  "7290000068787": {
+    "name": "במבה יום הולדת 25ג בד\"צ",
+    "path": "/assets/products/7290000068787.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290000068787/small.jpg",
+    "sha256": "dd10fa1f86bb0b045ec9d2955507ec5be4c6d2dfa45a017eb433952f23968838",
+    "bytes": 13528
+  },
+  "7290000068770": {
+    "name": "במבה יום הולדת 80ג בד\"צ",
+    "path": "/assets/products/7290000068770.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290000068770/small.jpg",
+    "sha256": "63bf27bb0df338ec24bcb611670f5e202be0b55ec2649b24949bab676abe637f",
+    "bytes": 13190
+  },
+  "7290118428350": {
+    "name": "במבה מאנצ ברביקיו150 אסם",
+    "path": "/assets/products/7290118428350.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290118428350/small.jpg",
+    "sha256": "45f18e590ebb820ac0b2426b47c0270c11382fcb2f7561c87b1ee5fa3c735f9a",
+    "bytes": 13426
+  },
+  "7290118427223": {
+    "name": "במבה מאנצ' ברביקיו60גרם",
+    "path": "/assets/products/7290118427223.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290118427223/small.jpg",
+    "sha256": "480f20671d9f47b944f2028a5d4c6cd3689f31851627e70535e8635813146fc2",
+    "bytes": 14080
+  },
+  "7290015039338": {
+    "name": "טונה במי מלח4*160ג",
+    "path": "/assets/products/7290015039338.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290015039338/small.jpg",
+    "sha256": "522b057ffe7fa8a10c2c3bbfca80bb11cba2efeb2c7f76cb291f64eb109fa9d8",
+    "bytes": 6952
+  },
+  "7290013847645": {
+    "name": "טונה בש.זית סטארקיסט80*3",
+    "path": "/assets/products/7290013847645.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290013847645/small.jpg",
+    "sha256": "b67bac77c33fdd771bfab47a02aaf5a42e5ec07fe27717dc193a411400c335c0",
+    "bytes": 6666
+  },
+  "8004030271432": {
+    "name": "טונה בשמן זית 3*65 גרם",
+    "path": "/assets/products/8004030271432.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/8004030271432/small.jpg",
+    "sha256": "4900e83cf4c67535f8696589c625af87a49ef2f4d1f66eae4cfc16be3c31ca98",
+    "bytes": 5720
+  },
+  "8004030344938": {
+    "name": "טונה בשמן זית3*80ג",
+    "path": "/assets/products/8004030344938.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/8004030344938/small.jpg",
+    "sha256": "94370dbf9c574ca2698a80c9f03603393820041e790ea917b3c4875fb6b919b1",
+    "bytes": 10700
+  },
+  "7290015039246": {
+    "name": "טונה בשמן צמחי 4*160 גרם",
+    "path": "/assets/products/7290015039246.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290015039246/small.jpg",
+    "sha256": "a04fe3c232937dc57768746e93c3fe6f7e0e923865ae1feff1ad6150e4f865d6",
+    "bytes": 7922
+  },
+  "7290010066513": {
+    "name": "טונה בשמן צמחי פילטונה4",
+    "path": "/assets/products/7290010066513.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290010066513/small.jpg",
+    "sha256": "2531472322b94b7b21387e0e4fb3fa504356109d7d243ce76d820413c1db292e",
+    "bytes": 7368
+  },
+  "7290118550426": {
+    "name": "שמפו גל רחצה פריז 450 מ",
+    "path": "/assets/products/7290118550426.webp",
+    "source": "Zoozola",
+    "sourceUrl": "https://images.zoozola.co.il/images/products/full/7290118550426.webp?v=20260605",
+    "sha256": "31b5932ec89d9bd20be6f22a7f73a115ce7237c865e483e77145c48a42d142da",
+    "bytes": 6290
+  },
+  "7290118550419": {
+    "name": "שמפו גל רחצה קריד 450 מ",
+    "path": "/assets/products/7290118550419.webp",
+    "source": "Zoozola",
+    "sourceUrl": "https://images.zoozola.co.il/images/products/full/7290118550419.webp?v=20260605",
+    "sha256": "506d4f6c12b48f0b3954fc87d36b0eb79be2c6a3cafcdd814622931e0db7ffcd",
+    "bytes": 6486
+  },
+  "7290016096507": {
+    "name": "טונה בשמן קנולה3*80 גרם",
+    "path": "/assets/products/7290016096507.webp",
+    "source": "Zoozola",
+    "sourceUrl": "https://images.zoozola.co.il/images/products/full/7290016096507.webp?v=20260605",
+    "sha256": "2941353b4c9c09ae40e6262665976bca6e489f3e042f3f5ef1e863288d7d99ae",
+    "bytes": 6996
+  },
+  "7290010429554": {
+    "name": "שמן זית כתית מספר 2",
+    "path": "/assets/products/7290010429554.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290010429554/small.jpg",
+    "sha256": "90f18fc28813a51c299dadcbec57075406127ee825da9f839c432b4d7e0ab627",
+    "bytes": 4610
+  },
+  "7290005287251": {
+    "name": "טונה סטארקיסט במים4*160ג",
+    "path": "/assets/products/7290005287251.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290005287251/small.jpg",
+    "sha256": "b9acf08d0999048e60431e3d6baff96795504f5a5722c6732e4fd9df2a987176",
+    "bytes": 10344
+  },
+  "7290006374684": {
+    "name": "שמן זית קלאסי 500 מ\"ל",
+    "path": "/assets/products/7290006374684.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290006374684/small.jpg",
+    "sha256": "e1ec9889ea6a1f2e71c6dfbc4cda468a66b7d0282c9a7624f93a2b67f1ce4c98",
+    "bytes": 4056
+  },
+  "7290118484295": {
+    "name": "שמן זית כתית מעולה א",
+    "path": "/assets/products/7290118484295.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290118484295/small.jpg",
+    "sha256": "aadb2ae998400e549e06e84c044cea91b4edbc102f2a27fbe7f13a538d8792c5",
+    "bytes": 3052
+  },
+  "7290003427154": {
+    "name": "שמן זית כתית מעולה ט",
+    "path": "/assets/products/7290003427154.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290003427154/small.jpg",
+    "sha256": "3d01d428679a8f8daa5f872c1dc3ce1364c4ad9401192fa5b434bcea668c98f7",
+    "bytes": 4732
+  },
+  "7290119379200": {
+    "name": "שמן זית קלאסי בקבוק",
+    "path": "/assets/products/7290119379200.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290119379200/small.jpg",
+    "sha256": "5a8b25c3c6d8b88b1264d4e937cec83e3d5466dcbc0a31278f7c3faa6535379e",
+    "bytes": 6152
+  },
+  "7290017142630": {
+    "name": "שמן זית 500 מ\"ל קלאס",
+    "path": "/assets/products/7290017142630.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290017142630/small.jpg",
+    "sha256": "aed0182b05c76e233c17c6d68dc3c49782fff49f312cf350c5d6d8fa4b7b6b8c",
+    "bytes": 3414
+  },
+  "7290017142647": {
+    "name": "שמן זית 500 מ\"ל מעוד",
+    "path": "/assets/products/7290017142647.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290017142647/small.jpg",
+    "sha256": "5e10660375b514784b57fdc7cff4cd031cb1298501c844aafce773cfae384055",
+    "bytes": 3496
+  },
+  "7290000498003": {
+    "name": "לחם E-FREE קמח חיטה750ג",
+    "path": "/assets/products/7290000498003.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290000498003/small.jpg",
+    "sha256": "b7ccdd462c060c451565993ca88786a75799a55f4ac2cf27d708e7ddb319d6cc",
+    "bytes": 5710
+  },
+  "7290004685195": {
+    "name": "לחם 10 דגנים פרוס 750גרם",
+    "path": "/assets/products/7290004685195.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290004685195/small.jpg",
+    "sha256": "429c18b014ad0f238b7a1365ea01256064f8532f80cf1f1ccad40bcd913a4c04",
+    "bytes": 7894
+  },
+  "7290000498034": {
+    "name": "לחם E-FREEקמח כוסמי750ג",
+    "path": "/assets/products/7290000498034.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290000498034/small.jpg",
+    "sha256": "084c3fb74f84e5d0532096e4d2b7c4ebbee68d2b7368397770bb6b85b0340ccb",
+    "bytes": 5746
+  },
+  "7290016967074": {
+    "name": "לחם אנגל חיטה מלאה750ג",
+    "path": "/assets/products/7290016967074.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290016967074/small.jpg",
+    "sha256": "c7c3194e6141b9697f6fdbd59b5ce29438a4f480de76ee6bf6e46d7c0e0d5729",
+    "bytes": 7004
+  },
+  "7290003719259": {
+    "name": "לחם אקסקלוסיבי שיפ.מלא1ק",
+    "path": "/assets/products/7290003719259.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290003719259/small.jpg",
+    "sha256": "8f9d9d10906eee2cef2d1d4e6adfe96856a7d35acc70d24ab76ab4dbc5044b9a",
+    "bytes": 7388
+  },
+  "5900951321221": {
+    "name": "שוקולד MINIS M&M 135",
+    "path": "/assets/products/5900951321221.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/5900951321221/small.jpg",
+    "sha256": "c812462124a19e98b21421f6d31d189603c57eae04d3f42214337f988f5a3995",
+    "bytes": 11610
+  },
+  "7290000574035": {
+    "name": "לחם אחיד פרוס 750 גרם",
+    "path": "/assets/products/7290000574035.webp",
+    "source": "Zoozola",
+    "sourceUrl": "https://images.zoozola.co.il/images/products/full/7290000574035.webp?v=20260605",
+    "sha256": "44653e317088e3ae494c90fb3bba25f56b71c9d8ed18a855839b51753af514f7",
+    "bytes": 6426
+  },
+  "4823077626364": {
+    "name": "שוקולד אוורירי לבן 80גרם",
+    "path": "/assets/products/4823077626364.webp",
+    "source": "Zoozola",
+    "sourceUrl": "https://images.zoozola.co.il/images/products/full/4823077626364.webp?v=20260605",
+    "sha256": "a6f709459dbab6f800afcb36bde1e5b2a24f1e7575d2014caec2fb51643c9d65",
+    "bytes": 9560
+  },
+  "7622210826053": {
+    "name": "שוקולד אוראו סנדוויץ92גר",
+    "path": "/assets/products/7622210826053.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7622210826053/small.jpg",
+    "sha256": "3d6b48dad056715511eac7d4280bff24430b54445653f1d993ce6f255428e188",
+    "bytes": 6120
+  },
+  "7290018441251": {
+    "name": "שוקולד בראוניס סנד-וויץ",
+    "path": "/assets/products/7290018441251.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290018441251/small.jpg",
+    "sha256": "5f3bdb6110589357b8baacd5c0a96514bec0a895a352997d2b9ef25a8adbd45d",
+    "bytes": 10464
+  },
+  "7290119384839": {
+    "name": "שוקולד חלב עוגיות ניל100",
+    "path": "/assets/products/7290119384839.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290119384839/small.jpg",
+    "sha256": "1d380920d9744adadaddf72713da2b6d20cffc1fe013a799ae50fa872dc498c7",
+    "bytes": 6430
+  },
+  "7290000178103": {
+    "name": "שוקולד חלב פרה 100*4 גרם",
+    "path": "/assets/products/7290000178103.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290000178103/small.jpg",
+    "sha256": "6dd48e614e68a0a61ca39b2cbf00e22e8323a54c8f28eea81c50720383cca127",
+    "bytes": 8708
+  },
+  "8076809512268": {
+    "name": "פסטה ג'ירנדולה500ג ברילה",
+    "path": "/assets/products/8076809512268.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/8076809512268/small.jpg",
+    "sha256": "774656e0980dbae90a8dbdc5ff37a73c211ff4c4990113501f8989e5d0e0c990",
+    "bytes": 4768
+  },
+  "8076809584920": {
+    "name": "פסטה טורטליוני500ג ברילה",
+    "path": "/assets/products/8076809584920.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/8076809584920/small.jpg",
+    "sha256": "8caa658553f0f06c560d444cf46d85a97a866351e4bd1bcccf38c280fcbe6c79",
+    "bytes": 7752
+  },
+  "8410179100944": {
+    "name": "שמן זית אוחיבלנקה 750מ",
+    "path": "/assets/products/8410179100944.webp",
+    "source": "Zoozola",
+    "sourceUrl": "https://images.zoozola.co.il/images/products/full/8410179100944.webp?v=20260605",
+    "sha256": "e3cf88a3c92a77f5eb373d30680f9d54658f3b2f1539c722ab8b2112fad5261f",
+    "bytes": 10994
+  },
+  "7290000060781": {
+    "name": "פסטה מסולסלים 500גרם אסם",
+    "path": "/assets/products/7290000060781.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290000060781/small.jpg",
+    "sha256": "826edeee095fd470e1fb3f6735d45de6a82cb9dda1fb8f5292986d627bfdf4bb",
+    "bytes": 11518
+  },
+  "8076809585644": {
+    "name": "פסטה לבבות 400 גרם",
+    "path": "/assets/products/8076809585644.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/8076809585644/small.jpg",
+    "sha256": "f628065aa12039b0a5404a0914e8c2dae9d289402df8b13ff74ff08af2fcb4a9",
+    "bytes": 8642
+  },
+  "7290000060217": {
+    "name": "פסטה מקרוני 7 500 גרם",
+    "path": "/assets/products/7290000060217.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290000060217/small.jpg",
+    "sha256": "8b06bb6f2c92f0649bf328507c070ab1aa16af83634a0f787cd4ca30a4796e6b",
+    "bytes": 4662
+  },
+  "7290015161930": {
+    "name": "פסטה מקמח עדשים 250ג",
+    "path": "/assets/products/7290015161930.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290015161930/small.jpg",
+    "sha256": "32041485c656093c7d432a0d4f7dffe9461591b9d75b4fa918faa96480ffb47c",
+    "bytes": 9254
+  },
+  "7271730901261": {
+    "name": "פסטה עם רוטב גבינה156ג",
+    "path": "/assets/products/7271730901261.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7271730901261/small.jpg",
+    "sha256": "3003900d7f4de79007fd16288fd8b663668dc7c6769fffc2e47f7a90b1bc8f16",
+    "bytes": 7874
+  },
+  "8076809545464": {
+    "name": "פסטה ספירלי ללג400 ברילה",
+    "path": "/assets/products/8076809545464.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/8076809545464/small.jpg",
+    "sha256": "90d7f1181bf8a679bcf0f21a6a5f91136f6bf60ae3f3954eafb22487b78da17c",
+    "bytes": 8304
+  },
+  "7290113196414": {
+    "name": "אורז בסמטי 1 ק\"ג",
+    "path": "/assets/products/7290113196414.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290113196414/small.jpg",
+    "sha256": "5fcc7b2d2590a63645bb407fb5388f16e7f90f8d82a63a280aba09aecb9eda92",
+    "bytes": 9552
+  },
+  "8901537024014": {
+    "name": "אורז בסמטי דאווט 1 ק\"ג",
+    "path": "/assets/products/8901537024014.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/8901537024014/small.jpg",
+    "sha256": "e02d2ad1ab67a86e4120ae4d842a4ce32a8acfdf361245c4b80d35ff0b8a1dec",
+    "bytes": 10718
+  },
+  "5011157630281": {
+    "name": "אורז בסמטי טילדה 1 ק\"ג",
+    "path": "/assets/products/5011157630281.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/5011157630281/small.jpg",
+    "sha256": "663c5eda8c1ea64bcd06920fb9c0f2fe8a61627c05b7084f6ee9a1257896006f",
+    "bytes": 8964
+  },
+  "8901537076679": {
+    "name": "אורז בסמטי חום מלא 1 ק\"ג",
+    "path": "/assets/products/8901537076679.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/8901537076679/small.jpg",
+    "sha256": "ec9ebf65682e2410793e0d59b6fc70ead133608b0084dded6a34ef0888ce1630",
+    "bytes": 10108
+  },
+  "7290017142418": {
+    "name": "אורז ועדשים+טונה 160ג",
+    "path": "/assets/products/7290017142418.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290017142418/small.jpg",
+    "sha256": "e7a17eb6d392f7d9ea3fd478e8bda3d02b12e9bcb7eddc9392e223d507209e3b",
+    "bytes": 13964
+  },
+  "7290017088822": {
+    "name": "10 תחבושות לשתן אקסטרה",
+    "path": "/assets/products/7290017088822.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290017088822/small.jpg",
+    "sha256": "416d51c95ff27093fab8430c5d3a81c339a5d96cc11dbcc1f181dd2d68abf7a8",
+    "bytes": 10234
+  },
+  "7290008344272": {
+    "name": "100%המבורגר400ג טיבוןויל",
+    "path": "/assets/products/7290008344272.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290008344272/small.jpg",
+    "sha256": "57bbf83a69f5437b4415a9e6057ace71e3624bacca0d0a46ffd353a7109102e1",
+    "bytes": 16206
+  },
+  "7290000189659": {
+    "name": "10מטליות רצפה לחות ניקול",
+    "path": "/assets/products/7290000189659.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290000189659/small.jpg",
+    "sha256": "f2ac25dcd865bb7acef1e336bda2b115d9e1425b69220c8fc975d4fb3219312c",
+    "bytes": 5754
+  },
+  "7290004685478": {
+    "name": "10פיתות כוסמין550לחםהארץ",
+    "path": "/assets/products/7290004685478.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290004685478/small.jpg",
+    "sha256": "340a2632d7883c0e4efdb94b0ee2dacd58537b7323bd4f7999ef7539b6386e84",
+    "bytes": 7964
+  },
+  "7290010777488": {
+    "name": "10פיתות מחמצת300ג אקספרס",
+    "path": "/assets/products/7290010777488.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290010777488/small.jpg",
+    "sha256": "70a00c587b9f5d9fc00756ad71202a591e0a9220cedc7fd0becd96a43e579091",
+    "bytes": 6836
+  },
+  "5029053538426": {
+    "name": "11 חיתולי שחיה האגיס L",
+    "path": "/assets/products/5029053538426.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/5029053538426/small.jpg",
+    "sha256": "d35eef66322e96b451849d5d3c3974630bfc639bf7f1580adfa5ee040031a85c",
+    "bytes": 7498
+  },
+  "7290000193205": {
+    "name": "20 תחבושות לילי ללילה",
+    "path": "/assets/products/7290000193205.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290000193205/small.jpg",
+    "sha256": "29d4794b1c867f0285e4a8ae64c1ff7751bba44e4b06f8cc0d72971ac2bd52da",
+    "bytes": 10528
+  },
+  "7290000193649": {
+    "name": "20 תחבושות לילי נורמל+",
+    "path": "/assets/products/7290000193649.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/7290000193649/small.jpg",
+    "sha256": "b028ae4d1a3efc249e1a806f55c26e98f01663403b96d42fab930fd95308768e",
+    "bytes": 8598
+  },
+  "8718951187122": {
+    "name": "2מב.שיניים אלמקס לילד0-3",
+    "path": "/assets/products/8718951187122.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/8718951187122/small.jpg",
+    "sha256": "a2eabe592bd746153999c82c8aba7f2671d203b7f1fff86d56599219c24c8793",
+    "bytes": 10762
+  },
+  "8718951187115": {
+    "name": "2מב.שיניים אלמקס לילד3-6",
+    "path": "/assets/products/8718951187115.webp",
+    "source": "רמי לוי",
+    "sourceUrl": "https://img.rami-levy.co.il/product/8718951187115/small.jpg",
+    "sha256": "52b389efee6d173011397fffee05a7d6e56eb431328bea376e78b4ca230f6e7d",
+    "bytes": 6314
+  }
+}

@@ -1,0 +1,296 @@
+// Tests the production event handlers with small DOM and network doubles. Layout is covered in shopper browser QA.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { setImmediate, setTimeout as pause } from 'node:timers/promises';
+import { readFile } from 'node:fs/promises';
+
+class Surface {
+  constructor() {
+    this.listeners = new Map();this.dataset={};
+    this.classList = { add(){}, remove(){}, toggle(){} };
+    this.value = ''; this.innerHTML = ''; this.textContent = ''; this.isConnected = true; this.hidden = false;
+  }
+  addEventListener(type, fn) {
+    this.listeners.set(type, [...(this.listeners.get(type) || []),fn]);
+  }
+  async emit(type,extra={}) {
+    for (const fn of this.listeners.get(type) || []) await fn({target:this,preventDefault(){},...extra});
+  }
+  showModal(){ this.open = true; }
+  close(){ this.open = false; }
+  setAttribute(){}
+  querySelectorAll(){ return []; }
+  closest(){ return this; }
+  focus(){}
+  scrollIntoView(){}
+}
+
+let imports = 0;
+const code='7290000066318', savedKey='sal-katan:area:v1', city='רמת גן';
+async function mount(savedMode, onlineFails=false, settings={}) {
+  const nodes = new Map();
+  const get = key => {if(!nodes.has(key)) nodes.set(key,new Surface()); return nodes.get(key);};
+  const doc = new Surface();
+  doc.querySelector = get;
+  Object.assign(globalThis,{window:globalThis,document:doc,location:new URL('https://qa.example/'),isSecureContext:true,HTMLDetailsElement:Surface});
+  const saved = new Map([['sal-katan:basket:v1',JSON.stringify(settings.basket||{[code]:2})]]);
+  if (savedMode) saved.set(savedKey,JSON.stringify(settings.savedArea||{city,mode:savedMode}));
+  globalThis.localStorage={getItem:k=>saved.get(k) || null,setItem:(k,v)=>saved.set(k,v)};
+  let gpsRequests = 0;
+  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{geolocation:{getCurrentPosition(ok,err){gpsRequests++;if (settings.gpsPoint) ok({coords:settings.gpsPoint});else err({code:settings.gpsError||1});}}}});
+  if(settings.policyDenied)doc.permissionsPolicy={allowsFeature:()=>false};
+  const calls=[];
+  const product={id:code,name:'במבה QA',brand:'QA',category:'חטיפים',size:'80 גרם'};
+  const physical={id:'phys',name:'סניף ידוע',chain:'רשת פיזית',city,address:'רחוב א',prices:{[code]:500},asOf:'2026-11-24',sourceUrl:'https://example.org/'};
+  globalThis.fetch=async (raw,options={})=>{
+    const url = new URL(String(raw),'https://qa.example/');
+    if(url.pathname==='/data/catalog.json') return Response.json({stores:[physical],products:[product],asOf:'2026-11-24'});
+    if(url.pathname==='/data/produce.json')return Response.json({products:settings.produce || []});
+    if(url.pathname==='/data/price-ranges.json')return Response.json({stores:['qa|1|1','qa|1|2'],dates:['2026-11-24'],rows:{[code]:[300,500,2,0,0,1,0,1]}});
+    if(url.pathname==='/api/product-range')return Response.json({id:url.searchParams.get('id'),range:null});
+    if(url.pathname==='/api/area-services')return Response.json({city,stores:[],kiosks:[],deliveryOptions:[]});
+    if(url.pathname==='/data/photos.json') return Response.json({});
+    if(url.pathname==='/data/assortment.json')return Response.json({rows:settings.assortmentRows || []});
+    if(url.pathname==='/api/products' && settings.productSearch)return Response.json(await settings.productSearch());
+    if(url.pathname==='/data/localities.json'||url.pathname.startsWith('/data/places/')) return new Response(await readFile(new URL('../dist'+url.pathname,import.meta.url)));
+    if(options.body)url.searchParams.set('posted',String(options.body));
+    calls.push(url);
+    if(url.pathname==='/api/online' && onlineFails) return Response.json({error:'upstream'},{status:503});
+    const online = {...physical,id:'on',city,channel:'online',name:'ספק אונליין',chain:'רשת מקוונת',
+      prices:{[code]:310},minimumAgorot:null,deliveryFeeAgorot:null};
+    const records=url.pathname==='/api/basket'?settings.physicalResults:settings.onlineResults;
+    const fixtures=records||[url.pathname==='/api/basket'?physical:online];
+    return Response.json({results:fixtures.map(store=>({store})),totalStores:fixtures.length,asOf:physical.asOf});
+  };
+  await import('../dist/app.js?qa='+(++imports));
+  await setImmediate();
+  return {get,doc,saved,calls,gpsRequests:()=>gpsRequests};
+}
+
+test('בהפעלה ראשונה נדרשים אופן קנייה ויישוב. GPS מבקש אישור רק אחרי לחיצה ומאפשר הזנה ידנית בסירוב',async()=>{
+  const {get,doc,saved,gpsRequests}=await mount();
+  assert.equal(get('#dialog').open,true);
+  const html=get('#dialog-content').innerHTML;
+  assert.deepEqual([...html.matchAll(/name="shop-mode" value="([^"]+)"/g)].map(x=>x[1]).sort(),['both','online','physical']);
+  assert.match(html,/id="city"[^>]*required/);
+  assert.equal(gpsRequests(),0);
+  await doc.emit('click',{target:{closest:()=>({dataset:{action:'gps'}})}});
+  await setImmediate();
+  assert.equal(gpsRequests(),1);
+  assert.match(get('#area-error').textContent,/ידנית/);
+  await get('#city-form').emit('submit');
+  assert.equal(saved.has(savedKey),false);
+  get('#city').value=city;get('input[name="shop-mode"]:checked').value='both';
+  await get('#city-form').emit('submit');
+  assert.equal(get('#dialog').open,false);
+  assert.deepEqual(JSON.parse(saved.get(savedKey)),{city,mode:'both'});
+  assert.doesNotMatch(html,/כרטיס אשראי|מועדון/);
+});
+
+test('סניפים, אונליין וגם וגם פונים רק לערוצים שנבחרו, עם אותו סל ואותו יישוב',async()=>{
+  for (const [mode, expected] of [['physical',['/api/basket']],['online',['/api/online']],['both',['/api/basket','/api/online']]]) {
+    const {get,calls,gpsRequests}=await mount(mode);
+    assert.ok(!get('#dialog').open);
+    await get('#nav-compare').emit('click');
+    assert.deepEqual(calls.map(u=>u.pathname).sort(),expected);
+    assert.ok(calls.every(u=>u.searchParams.get('city')===city && JSON.parse(u.searchParams.get('items'))[code]===2));
+    assert.equal(gpsRequests(),0);
+    if(mode!=='online') assert.match(get('#physical-results').innerHTML,/סניף ידוע/);
+    if(mode!=='physical') {
+      assert.match(get('#online-results').innerHTML,/ספק אונליין/);
+      assert.doesNotMatch(get('#online-results').innerHTML,/סה״כ כולל משלוח:/);
+    }
+    if(mode==='both') {
+      assert.match(get('#comparison').innerHTML,/id="physical-results"/);
+      assert.match(get('#comparison').innerHTML,/id="online-results"/);
+      assert.doesNotMatch(get('#physical-results').innerHTML,/ספק אונליין/);
+      assert.doesNotMatch(get('#online-results').innerHTML,/סניף ידוע/);
+    }
+  }
+});
+
+test('כשל אונליין במצב משולב אינו מוחק את מחירי הסניפים או משתמש במחירי סניפים בתור אונליין',async()=>{
+  const {get}=await mount('both',true);
+  await get('#nav-compare').emit('click');
+  assert.match(get('#physical-results').innerHTML,/סניף ידוע/);
+  assert.match(get('#online-results').innerHTML,/אינו זמין/);
+  assert.doesNotMatch(get('#online-results').innerHTML,/סניף ידוע/);
+});
+
+test('סניפים חלקיים אינם מוצגים כברירת מחדל, ורק פתיחת אפשרות הפיצול מגלה תכנית מלאה אמיתית',async()=>{
+  const other='7290000066134', basket={[code]:2,[other]:1};
+  const std={chain:'רשת בדיקה',city,address:'רחוב א',asOf:'2026-11-24'};
+  const a={...std,id:'A',name:'חנות אלון',prices:{[code]:198}};
+  const b={...std,id:'B',name:'חנות רימון',prices:{[other]:310}};
+  const {get}=await mount('both',false,{basket,physicalResults:[a,b],onlineResults:[{...a,channel:'online',name:'ספק חלקי נסתר'}]});
+  await get('#nav-compare').emit('click');
+  assert.doesNotMatch(get('#physical-results').innerHTML,/חנות אלון|חנות רימון/);
+  assert.doesNotMatch(get('#online-results').innerHTML,/ספק חלקי נסתר/);
+  const unopened=get('#split-choice').innerHTML;
+  assert.match(unopened,/data-split/);
+  assert.doesNotMatch(unopened,/חנות אלון|חנות רימון/);
+  const body=new Surface(), details=new Surface();
+  details.open=true;details.matches=selector=>selector==='[data-split]';details.querySelector=()=>body;
+  await get('#comparison').emit('toggle',{target:details});await setImmediate();
+  assert.match(body.innerHTML,/חנות אלון/);
+  assert.match(body.innerHTML,/חנות רימון/);
+  assert.match(body.innerHTML,/7\.06/);
+});
+
+const clickAction=(doc,action,data={})=>doc.emit('click',{target:{closest:()=>({dataset:{action,...data}})}});
+async function until(predicate) {
+  for(let attempt=0;attempt<150;attempt++){if(predicate())return;await pause(10);}
+  assert.fail('Asynchronous user-facing update never appeared');
+}
+
+test('מסלול GPS מאושר עם נקודה מוזרקת עובר דרך גבולות הלמ״ס, בחירת רדיוס ובקשת חנויות עם הקואורדינטות בפועל',async()=>{
+  const device={latitude:32.07148,longitude:34.78005,accuracy:11};
+  const {get,doc,calls,saved}=await mount(null,false,{gpsPoint:device});
+  await clickAction(doc,'gps');
+  await until(()=>get('#city').value.includes('תל אביב'));
+  assert.match(get('#selection-info').textContent,/11/);
+  get('#radius').value='2';get('input[name="shop-mode"]:checked').value='both';
+  await get('#city-form').emit('submit');
+  const pref=JSON.parse(saved.get(savedKey));
+  assert.equal(pref.locationType,'gps');
+  assert.deepEqual(pref.position,{lat:device.latitude,lon:device.longitude});
+  assert.equal(pref.radiusKm,2);
+  assert.equal(pref.useRadius,true);
+  await get('#nav-compare').emit('click');
+  const nearby=calls.find(u=>u.pathname==='/api/basket'&&u.searchParams.has('posted'));
+  assert.ok(nearby);
+  const payload=JSON.parse(nearby.searchParams.get('posted'));
+  assert.deepEqual([payload.lat,payload.lon,payload.radiusKm],[device.latitude,device.longitude,2]);
+  assert.equal(payload.items[code],2);
+  const online=calls.find(u=>u.pathname==='/api/online');
+  const deliveryPlace=JSON.parse(online.searchParams.get('posted'));
+  assert.ok(deliveryPlace.city.includes('תל אביב'));
+  assert.deepEqual([deliveryPlace.lat,deliveryPlace.lon],[device.latitude,device.longitude]);
+  assert.equal('radiusKm' in deliveryPlace,false);
+});
+
+test('מסגרת שחוסמת GPS אינה מזמנת את החיישן ומציעה קישור נפרד והזנת עיר מידית',async()=>{
+  const {get,doc,gpsRequests,saved}=await mount(null,false,{policyDenied:true});
+  await clickAction(doc,'gps');await setImmediate();
+  assert.equal(gpsRequests(),0);
+  assert.match(get('#area-error').textContent,/חלון/);
+  assert.equal(get('#geo-new-tab').hidden,false);
+  assert.equal(get('#place-type').value,'city');
+  get('#city').value='חיפה';get('input[name="shop-mode"]:checked').value='physical';
+  await get('#city-form').emit('submit');
+  assert.deepEqual(JSON.parse(saved.get(savedKey)),{city:'חיפה',mode:'physical'});
+});
+
+test('כרטיס המוצר מקשר לתצלום של אותו ברקוד, ואובדן שני מקורות התמונה מציג הודעת חוסר מפורשת',async()=>{
+  const {get,doc}=await mount('physical');
+  const cards=get('#cards').innerHTML;
+  assert.match(cards,new RegExp('data-sku="'+code+'"[^>]*src="[^"]*'+code));
+  assert.doesNotMatch(cards,/category-[a-z]+\.webp/);
+  globalThis.HTMLImageElement=Surface;
+  const photo=new Surface(),parent=new Surface();
+  photo.dataset.sku=code;photo.src='/assets/products/'+code+'.jpg';
+  photo.closest=()=>parent;photo.remove=()=>{photo.isConnected=false;};
+  parent.querySelector=()=>null;parent.insertAdjacentHTML=(_,markup)=>{parent.innerHTML+=markup;};
+  await doc.emit('error',{target:photo});
+  assert.equal(photo.src,'/api/photo?barcode='+code);
+  await doc.emit('error',{target:photo});
+  assert.equal(photo.isConnected,false);
+  assert.match(parent.innerHTML,/צילום אריזה חסר/);
+});
+
+test('בהשוואת אונליין בנקודה, מחיר זול מספק שעירו ידועה אינו מקבל הכרזה במקום הצעה עם פוליגון תקף',async()=>{
+  const base={city,channel:'online',address:'',chain:'בדיקה',asOf:'2026-11-24',minimumAgorot:0,deliveryFeeAgorot:null};
+  const l={...base,id:'local',name:'מכוסה בנקודה',coverageMatch:'published-area',prices:{[code]:600}};
+  const other={...base,id:'pending',name:'עיר בלבד',coverageMatch:'city',prices:{[code]:100}};
+  const savedArea={city,mode:'online',position:{lat:32.0858421,lon:34.8101425},useRadius:true,locationType:'pin',radiusKm:2,locationLabel:'נקודה במפה'};
+  const {get}=await mount('online',false,{savedArea,onlineResults:[other,l]});
+  await get('#nav-compare').emit('click');
+  const contents=get('#online-results').innerHTML;
+  assert.match(contents,/סלים שמחכים לאימות הכתובת/);
+  assert.match(contents,/class="verdict"[^]*?<\/div>/);
+  const verdict=contents.match(/class="verdict"[^]*?<\/div>/)[0];
+  assert.match(verdict,/12\.00/);
+  assert.doesNotMatch(verdict,/(^|[^1-9])2\.00/);
+  assert.ok(contents.indexOf('מכוסה בנקודה')<contents.indexOf('סלים שמחכים לאימות הכתובת'));
+  assert.ok(contents.indexOf('עיר בלבד')>contents.indexOf('סלים שמחכים לאימות הכתובת'));
+});
+
+test('קישור ליד מחיר היחידה כולל את הברקוד, תת-הרשת, הסניף ותאריך רשומת המחיר המדויקת',async()=>{
+  const milk='7290004131074';
+  const branch={id:'shufersal:shufersal|7|380',name:'מרמורק',chain:'שופרסל',city:'תל אביב-יפו',
+    address:'מרמורק 10',prices:{[milk]:735},priceDates:{[milk]:'2026-11-24'},asOf:'2026-11-22'};
+  const {get}=await mount('physical',false,{basket:{[milk]:2},physicalResults:[branch]});
+  await get('#nav-compare').emit('click');
+  const resultId=get('#physical-results').innerHTML.match(/data-result="(\d+)"/)[1];
+  const body=new Surface(),details=new Surface();body.childNodes=[];
+  details.open=true;details.matches=()=>false;details.dataset.result=resultId;details.querySelector=()=>body;
+  await get('#comparison').emit('toggle',{target:details});
+  const recordUrl=body.innerHTML.match(/href="(https:\/\/www\.over\.org\.il\/api\/prices\/table\/prices_market[^"]+)"/)?.[1];
+  assert.ok(recordUrl,body.innerHTML);
+  const url=new URL(recordUrl.replaceAll('&amp;','&'));
+  assert.deepEqual(['chain','sub_chain_id','store_id','item_code','date'].map(k=>url.searchParams.get(k)),
+    ['shufersal:shufersal','7','380',milk,'2026-11-24']);
+});
+
+test('הזנת שם מושב בלבד מובילה להשוואת הסניפים הקרובים, ואינה משתמשת בנקודת הייחוס בתור כתובת למשלוח',async()=>{
+  const {get,calls,saved}=await mount();
+  get('#city').value='נתיב העשרה';
+  get('input[name="shop-mode"]:checked').value='both';
+  await get('#city-form').emit('submit');
+  const chosen=JSON.parse(saved.get(savedKey));
+  assert.equal(chosen.physicalScope,'nearest');
+  assert.equal(chosen.physicalPreference,'auto');
+  assert.ok(chosen.settlementAnchor.lat>31.57&&chosen.settlementAnchor.lat<31.58);
+  assert.equal(chosen.position,undefined);
+  await get('#nav-compare').emit('click');
+  const physical=calls.find(u=>u.pathname==='/api/basket'),online=calls.find(u=>u.pathname==='/api/online');
+  const payload=JSON.parse(physical.searchParams.get('posted'));
+  assert.equal(payload.searchMode,'nearest');
+  assert.equal(payload.radiusKm,undefined);
+  assert.equal(payload.lat,chosen.settlementAnchor.lat);
+  assert.equal(online.searchParams.get('city'),'נתיב העשרה');
+  assert.equal(online.searchParams.has('posted'),false);
+});
+
+test('בחירת סניפים בתוך המושב בלבד מכבדת את גבולות היישוב, ורדיוס של 50 ק״מ נשמר לבקשה נפרדת',async()=>{
+  for(const mode of ['city','radius']){
+    const {get,calls}=await mount();
+    get('#city').value='גן הדרום';
+    get('input[name="shop-mode"]:checked').value='physical';
+    get('#physical-scope').value=mode;
+    get('#radius').value='50';
+    await get('#city-form').emit('submit');
+    await get('#nav-compare').emit('click');
+    const req=calls.find(u=>u.pathname==='/api/basket');
+    if(mode==='city'){
+      assert.equal(req.searchParams.get('city'),'גן הדרום');
+      assert.equal(req.searchParams.has('posted'),false);
+    }else{
+      const body=JSON.parse(req.searchParams.get('posted'));
+      assert.equal(body.radiusKm,50);
+      assert.equal(body.searchMode,undefined);
+      assert.ok(body.lat>31.80&&body.lat<31.81);
+    }
+  }
+});
+
+test('מסנן פירות טריים נשאר פעיל כשמגיע משקה מהחיפוש הארצי, ומותג מצמצם רק את התוצאות המתאימות',async()=>{
+  let finishSearch;
+  const pending=new Promise(resolve=>{finishSearch=resolve;});
+  const fresh={id:'produce:orange',name:'תפוזים בתפזורת',category:'פירות וירקות',size:'לפי ק״ג',unit:'kg',kind:'weighed'};
+  const drink=['7290000000042','מיץ תפוזים 1 ליטר','מותג א','1 ליטר','משקאות'];
+  const {get,doc}=await mount('physical',false,{produce:[fresh],assortmentRows:[drink],productSearch:()=>pending});
+  get('#search').value='תפוז';await get('#search').emit('input');
+  await clickAction(doc,'filter-intent',{intent:'fresh'});
+  assert.match(get('#cards').innerHTML,/תפוזים בתפזורת/);
+  assert.doesNotMatch(get('#cards').innerHTML,/מיץ תפוזים/);
+  finishSearch({products:[{id:'7290000000001',name:'קריסטל מוגז תפוזים 2 ליטר פיקדון',category:'פירות וירקות',brand:'קריסטל',size:'2 ליטר'}],nextCursor:null});
+  await pause(330);
+  assert.match(get('#product-intents').innerHTML,/data-intent="fresh" aria-pressed="true"/);
+  assert.doesNotMatch(get('#cards').innerHTML,/קריסטל/);
+  await clickAction(doc,'filter-intent',{intent:'drinks'});
+  assert.match(get('#cards').innerHTML,/קריסטל/);assert.match(get('#cards').innerHTML,/מיץ תפוזים/);
+  const brand=get('#brand-filter');brand.value='קריסטל';await brand.emit('change');
+  assert.match(get('#cards').innerHTML,/קריסטל/);assert.doesNotMatch(get('#cards').innerHTML,/מותג א/);
+  await clickAction(doc,'reset-filters');assert.match(get('#cards').innerHTML,/מותג א/);
+});

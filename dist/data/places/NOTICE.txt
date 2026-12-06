@@ -1,0 +1,7 @@
+Locality search data © OpenStreetMap contributors. Data licensed under the Open Database License (ODbL 1.0).
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+Source: Geofabrik Israel and Palestine extract of 2026-11-23, https://download.geofabrik.de/asia/israel-and-palestine.html
+Changes: street reference points, neighborhood points and address coordinates have been grouped by Israeli CBS locality polygons and rounded to five decimal places.
+The machine-readable derivative database is available at /data/places/index.json, with a per-locality filename in its cities map relative to /data/places/.
+Each city file contains roads [name, latitude*100000, longitude*100000, [house, deltaLatitude, deltaLongitude, …]] and areas [name, latitude*100000, longitude*100000].

@@ -1,0 +1,32 @@
+import http from 'node:http';
+import {Readable} from 'node:stream';
+import {readFile, stat} from 'node:fs/promises';
+import {resolve,extname,sep} from 'node:path';
+import {api} from '../server/api.mjs';
+
+const root = resolve('dist');
+const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.mjs':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'};
+const portArg = process.argv.indexOf('--port');
+const port = Number(portArg >= 0 ? process.argv[portArg+1] : process.env.PORT || 3000);
+http.createServer(async (req,res) => {
+  try {
+    const url = new URL(req.url,'http://localhost');
+    if (url.pathname.startsWith('/api/')) {
+      const options = {method:req.method,headers:req.headers};
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        options.body = Readable.toWeb(req);
+        options.duplex = 'half';
+      }
+      const response = await api(new Request(url,options));
+      res.writeHead(response.status,Object.fromEntries(response.headers));
+      if (response.body) Readable.fromWeb(response.body).pipe(res);
+      else res.end();
+      return;
+    }
+    let path = resolve(root,'.'+decodeURIComponent(url.pathname));
+    if (path !== root && !path.startsWith(root+sep)) {res.writeHead(404).end();return;}
+    if ((await stat(path)).isDirectory()) path = resolve(path,'index.html');
+    res.writeHead(200,{'Content-Type':types[extname(path)] || 'application/octet-stream','Permissions-Policy':'geolocation=(self)'});
+    res.end(await readFile(path));
+  } catch {res.writeHead(404).end('Not found');}
+}).listen(port,'0.0.0.0');

@@ -1,0 +1,32 @@
+import providers from '../dist/data/online-local.json' with {type:'json'};
+import {cityKey} from '../dist/compare.mjs';
+import {inDeliveryArea} from './delivery.mjs';
+
+export function checkoutPriceIsCurrent(book, now=Date.now()) {
+  if (book.pricebookScope !== 'checkout-snapshot') return true;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(book.asOf)) return false;
+  const since = Date.parse(book.asOf+'T00:00:00Z');
+  if (!Number.isFinite(since) || new Date(since).toISOString().slice(0,10) !== book.asOf) return false;
+  return now >= since && now < since+30*86400000;
+}
+
+export function deliveryOptionsFor(city, point=null, config=providers) {
+  const key = cityKey(city);
+  const options = [];
+  for (const provider of config.providers) {
+    const name = provider.cities.find(c => cityKey(c) === key);
+    const checkPoint = Boolean(point && provider.deliveryArea);
+    if (checkPoint ? !inDeliveryArea(provider.deliveryArea,point) : !name) continue;
+    const fee = provider.feesByCity?.[name] ?? null;
+    const cap = provider.maxFeesByCity?.[name] ?? null;
+    const coverageNote = provider.coverageNote + (Number.isInteger(cap) ? ' מחיר המשלוח המרבי ליישוב הוא '+cap/100+' ₪, לפי הכתובת.' : '');
+    options.push({
+      id:provider.id,name:provider.name,chain:provider.chain || provider.name,category:provider.category,
+      orderUrl:provider.orderUrl,coverageUrl:provider.coverageUrl,verifiedAt:provider.verifiedAt,
+      coverageMatch:checkPoint ? 'published-area' : 'city',coverageNote,deliveryNote:coverageNote,
+      minimumAgorot:provider.minimumAgorot ?? null,deliveryFeeAgorot:fee,maximumDeliveryFeeAgorot:cap,
+      pricebookScope:'unpriced',addressConfirmationRequired:true,
+    });
+  }
+  return options;
+}

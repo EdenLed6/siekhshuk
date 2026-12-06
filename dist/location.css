@@ -1,0 +1,13 @@
+.loc-method,.place-search-fields{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.loc-method select,.pin-entry input{padding:9px;border:1px solid var(--line);border-radius:9px;background:white}
+.loc-method select{min-height:44px;flex:1}.loc-method .gps-choice{width:auto;flex:1;white-space:nowrap;margin:0}
+.place-search-fields .dialog-field{flex:3;min-width:130px}.place-search-fields #house-field{flex:1;min-width:65px}
+#detail-fields,#pin-fields,#radius-settings,#pick-confirm,#delivery-scope{margin-top:10px}
+#point-map{height:218px;border:1px solid var(--line);border-radius:13px;background:#e9eee5;direction:ltr}
+#point-map .leaflet-control-attribution{font-size:9px}.pin-entry{margin:8px 0}.pin-entry input{max-width:100%;margin:8px}
+.place-match,.picked-place{display:flex;align-items:center;gap:8px;border:1px solid #d6ddcb;border-radius:9px;background:#f3f7ed;color:#194d39;padding:9px 12px;text-align:start}
+.place-match{width:100%;min-height:44px;margin:5px 0}.place-match span,.picked-place span{flex:1}
+#official-search .secondary{padding:8px}.picked-place svg,.place-match svg{width:18px;height:18px}
+.place-credit{font-size:11px}.place-credit a,#geo-new-tab{color:#285c42}.loc-method .gps-choice:disabled{opacity:.65}
+.physical-scope{display:grid;gap:5px;margin-top:12px}.physical-scope label{font-weight:700}.physical-scope select{border:1px solid var(--line);padding:9px;border-radius:9px;background:white;min-height:44px}.physical-scope .hint{margin:0}
+.branch-locations{margin:17px 0}.branch-locations ul{padding:0;list-style:none}.branch-locations li{padding:8px 0;border-bottom:1px solid var(--line)}.branch-locations small{display:block;color:var(--muted)}.branch-locations summary{cursor:pointer}.closest-full{color:var(--green);font-weight:700}
