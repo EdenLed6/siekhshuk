@@ -110,8 +110,11 @@ test('סכום מרמי לוי בנתיב העשרה נשען על המחיר ש
   assert.ok(missing.deliveryOptions.some(x=>x.id==='rami-levy-guest'));
   assert.equal(deliveryOptionsFor('בן עמי').find(x=>x.id==='shlomit-market').deliveryFeeAgorot,4000);
   assert.equal(deliveryOptionsFor('נהריה').find(x=>x.id==='shlomit-market').deliveryFeeAgorot,3000);
-  assert.equal(deliveryOptionsFor('נתיב העשרה').find(x=>x.id==='salsela').deliveryFeeAgorot,null);
-  assert.equal(deliveryOptionsFor('נתיב העשרה').find(x=>x.id==='salsela').maximumDeliveryFeeAgorot,5000);
+  // The published fruit-platter business remains documented, but is not a grocery delivery option.
+  assert.ok(!deliveryOptionsFor('נתיב העשרה').some(x=>x.id==='salsela'));
+  const specialty=config.providers.find(x=>x.id==='salsela');
+  assert.equal(specialty.maxFeesByCity['נתיב העשרה'],5000);
+  assert.equal(specialty.category,'מגשי פירות');
   assert.deepEqual(deliveryOptionsFor('',{lat:31.574,lon:34.541}),[]);
   ctx.mock.timers.setTime(observedTime+30*86400000-1);
   assert.equal((await query({[milk]:1})).totalStores,1);
