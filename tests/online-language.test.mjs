@@ -41,3 +41,15 @@ test('rural shopping guide and delivery terms appear in English, including retai
   const retailerNote=localProviders.providers.find(p=>p.coverageNote).coverageNote;
   assert.match(deliveryText(retailerNote+' מחיר המשלוח המרבי ליישוב הוא 25 ₪, לפי הכתובת.'),/maximum delivery fee is ₪25/);
 });
+
+
+test('independent supermarket with a public online catalog but unmatched prices appears without a price claim',t=>{
+  useEnglish(t);
+  const data=areaGuide('פתח תקווה');
+  const shop=data.kiosks.find(s=>s.id==='hyper-mor-petah-tikva');
+  assert.ok(shop);assert.equal(shop.status,'catalog-unmatched');
+  assert.equal(shop.items.length,0);assert.equal(shop.orderUrl,'https://hypermor.shopo.co.il/');
+  assert.equal(shop.lat,32.07793);assert.equal(shop.lon,34.90639);
+  const html=guideMarkup(data,'both',s=>s,(href,label)=>'<a href="'+href+'">'+label+'</a>',n=>'₪'+(n/100).toFixed(2));
+  assert.match(html,/no matched prices yet/);assert.match(html,/https:\/\/hypermor\.shopo\.co\.il\//);
+});
