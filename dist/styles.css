@@ -91,3 +91,15 @@ html[dir=ltr] .order-prompt-text{direction:ltr;text-align:start}
   .header-actions .area-button .icon:first-child{display:none}
   .header-row .logo img{width:27px;height:27px}
 }
+
+/* Independent shopping screens: the basket is never duplicated below comparison. */
+.screen-nav{display:flex;gap:8px;flex-wrap:wrap;margin-block:22px 12px;align-items:center}
+.screen-nav button{border:1px solid var(--line);background:var(--white);padding:9px 15px;border-radius:12px;font-weight:600;min-height:44px;color:var(--green-dark)}
+.screen-nav button[aria-current=page]{background:var(--green);color:white;border-color:var(--green)}
+body[data-screen] .workspace{display:block;margin-top:16px}
+body[data-screen=basket] .hero,body[data-screen=comparison] .hero,body[data-screen=basket] #area-guide,body[data-screen=comparison] #area-guide{display:none!important}
+body[data-screen=basket] .workspace>.basket{display:block;position:static;max-width:820px;margin:0 auto}
+body[data-screen=basket] .basket-items{max-height:none;overflow:visible}
+body[data-screen=basket] .basket-line strong{font-size:16px}
+body[data-screen=comparison] .comparison{margin-top:16px}
+@media(max-width:680px){.screen-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-block:14px 8px}.screen-nav button{font-size:12px;padding:8px 4px}body[data-screen=basket],body[data-screen=comparison]{padding-bottom:0}}
