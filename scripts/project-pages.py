@@ -1,6 +1,6 @@
 from pathlib import Path
 from html import escape
-import subprocess
+from markdown_html import render_markdown
 
 root = Path(__file__).resolve().parents[1]
 out = root/'dist/project'
@@ -26,8 +26,8 @@ tiles = []
 for key,role,name in pages:
  path = root/'docs'/(key+'.md')
  if not path.exists(): continue
- source = path.read_text()
- html = subprocess.run(['pandoc','--from=gfm','--to=html5'],input=source,text=True,capture_output=True,check=True).stdout
+ source = path.read_text(encoding='utf-8')
+ html = render_markdown(source)
  page = out/key
  page.mkdir(exist_ok=True)
  (page/'index.html').write_text(wrapper(name,'<article>'+html+'</article>'))
