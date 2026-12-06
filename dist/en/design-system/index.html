@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <script src="/language.js"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf9f5">
+  <meta name="description" content="The SiekhShuk design system. Colors, typography, photography and interface patterns for comparing groceries in Hebrew and English.">
+  <title>Design system | SiekhShuk</title>
+  <link rel="icon" href="/assets/brand.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/design-system/guide.css">
+</head>
+<body>
+  <a class="skip" href="#guide">Skip to content</a>
+  <header class="guide-header">
+    <div class="guide-wrap guide-top">
+      <a class="logo" href="/?lang=en"><img src="/assets/brand.svg" width="38" height="38" alt="">SiekhShuk<span class="brand-dot">.</span></a>
+      <a class="guide-lang" href="/design-system/?lang=he" lang="he" hreflang="he" aria-label="Switch to Hebrew">עברית</a>
+      <a class="back" href="/en/project/?lang=en">Back to the project hub <span aria-hidden="true">←</span></a>
+    </div>
+  </header>
+  <main class="guide-wrap" id="guide">
+    <section class="guide-hero">
+      <div class="guide-title">
+        <h1>Design system</h1>
+        <p>How SiekhShuk helps shoppers find an exact product and compare the cost of their basket.</p>
+      </div>
+      <div class="guide-hero-image"><img src="/assets/design/grocery-hero.webp" width="920" height="613" alt=""></div>
+    </section>
+    <nav class="guide-nav" aria-label="Design system sections">
+      <a href="#entry">Getting started</a>
+      <a href="#palette">Color palette</a>
+      <a href="#type">Typography</a>
+      <a href="#states">Comparison results</a>
+      <a href="#art">Category imagery</a>
+      <a href="#interaction">Controls and navigation</a>
+      <a href="#mobile-demo">Mobile preview</a>
+    </nav>
+    <section id="entry" class="guide-section split">
+      <div><h2>Choosing a shopping mode and location</h2><p class="lead">On the first visit, shoppers choose how and where to shop. They can share their location or choose an address, street, neighborhood or locality. The location button in the header lets them change these choices even after they have filled their basket.</p></div>
+      <div class="entry-spec">
+        <h3>How would you like to shop?</h3>
+        <ul class="channel-spec"><li>In store</li><li>Online</li><li class="both">Both</li></ul>
+        <p>In Both mode, in-store and online offers each have their own ranking. Online offers show the item subtotal and whether the delivery fee and service to the address have been verified.</p>
+      </div>
+    </section>
+    <section id="palette" class="guide-section">
+      <h2>Color palette</h2>
+      <p class="lead">Green identifies actions. Paper tones provide a neutral background for product details, and yellow highlights the brand.</p>
+      <div class="swatches">
+        <div class="swatch"><i style="--paint:var(--green)"></i><strong>Action</strong><code>#194D39</code></div>
+        <div class="swatch"><i style="--paint:var(--green-dark)"></i><strong>Heading</strong><code>#143E2F</code></div>
+        <div class="swatch"><i style="--paint:var(--yellow)"></i><strong>Accent</strong><code>#F4BC52</code></div>
+        <div class="swatch"><i style="--paint:var(--bg)"></i><strong>Paper</strong><code>#FAF9F5</code></div>
+        <div class="swatch"><i style="--paint:var(--white)"></i><strong>Card</strong><code>#FFFEFA</code></div>
+        <div class="swatch"><i style="--paint:var(--muted)"></i><strong>Secondary text</strong><code>#59695F</code></div>
+      </div>
+    </section>
+    <section id="type" class="guide-section split">
+      <div><h2>Typography</h2><p class="lead">The locally hosted Rubik family supports Hebrew and English alongside prices and barcodes. Identifiers always read from left to right.</p></div>
+      <div class="type-card">
+        <div><span>Page heading</span><strong class="type-display">Your basket.</strong></div>
+        <div><span>Section heading</span><strong class="type-section">Product catalog</strong></div>
+        <div><span>Button label</span><strong class="type-action">Add to basket</strong></div>
+        <div><span>Supporting text</span><span class="type-meta">Pack size · 500 g</span></div>
+      </div>
+    </section>
+    <section id="states" class="guide-section">
+      <h2>Comparison results</h2>
+      <p class="lead">Each result uses a heading, item count and description so shoppers can understand it without relying on color.</p>
+      <div class="state-list">
+        <article class="state complete"><span class="state-icon" aria-hidden="true">✓</span><h3>Complete basket</h3><p>The store has prices for every selected item and quantity. Its basket total can be included in the ranking.</p></article>
+        <article class="state partial"><span class="state-icon" aria-hidden="true">◐</span><h3>Two-store option</h3><p>Shoppers can expand this option at the end of the results. When two stores cover the whole basket, each gets its own shopping list and subtotal, followed by the combined price.</p></article>
+        <article class="state unavailable"><span class="state-icon" aria-hidden="true">–</span><h3>No results in the area</h3><p>The interface explains which stores have coverage and offers to change the area. The basket is preserved.</p></article>
+      </div>
+    </section>
+    <section id="art" class="guide-section">
+      <h2>Category imagery</h2>
+      <p class="lead">Consistent photography makes the catalog easier to scan. Shoppers can check the name, brand, pack size and barcode to identify the exact item.</p>
+      <div class="art-grid">
+        <figure><img loading="lazy" src="/assets/design/category-dairy.webp" alt="" width="300" height="300"><figcaption>Dairy</figcaption></figure>
+        <figure><img loading="lazy" src="/assets/design/category-coffee.webp" alt="" width="300" height="300"><figcaption>Coffee</figcaption></figure>
+        <figure><img loading="lazy" src="/assets/design/category-eggs.webp" alt="" width="300" height="300"><figcaption>Eggs</figcaption></figure>
+        <figure><img loading="lazy" src="/assets/design/category-snacks.webp" alt="" width="300" height="300"><figcaption>Snacks</figcaption></figure>
+        <figure><img loading="lazy" src="/assets/design/category-pantry.webp" alt="" width="300" height="300"><figcaption>Pantry</figcaption></figure>
+        <figure><img loading="lazy" src="/assets/design/category-drinks.webp" alt="" width="300" height="300"><figcaption>Drinks</figcaption></figure>
+        <figure><img loading="lazy" src="/assets/design/category-bakery.webp" alt="" width="300" height="300"><figcaption>Bakery</figcaption></figure>
+        <figure><img loading="lazy" src="/assets/design/category-household.webp" alt="" width="300" height="300"><figcaption>Household</figcaption></figure>
+      </div>
+    </section>
+    <section id="interaction" class="guide-section split">
+      <div><h2>Controls and navigation</h2><p class="lead">The catalog and basket stay within reach while shopping. Changing an area or applying a filter preserves the basket.</p></div>
+      <ul class="behavior-list">
+        <li><strong>First visit</strong> The shopping mode and area are saved for the next visit. People who decline location access can still enter an address or locality.</li>
+        <li><strong>Wide screens</strong> The catalog and basket sit side by side. The comparison button is in the basket.</li>
+        <li><strong>Narrow screens</strong> A button at the bottom opens the basket for editing.</li>
+        <li><strong>Keyboard</strong> Interactive controls have a visible focus indicator. Escape dismisses a dialog after initial setup.</li>
+        <li><strong>Screen readers</strong> Icon buttons have accessible names. Changes in quantity are announced.</li>
+      </ul>
+    </section>
+    <section id="mobile-demo" class="guide-section demo-layout">
+      <div><h2>Mobile preview</h2><p class="lead">Try the live catalog at up to 390 pixels wide. Choose a shopping mode, search, add products and compare prices. This demo has its own basket and resets when you reload.</p><a class="primary" href="/?lang=en">Open full-screen catalog</a></div>
+      <div class="phone-preview"><iframe src="/?lang=en&amp;demo=design" title="Shopping catalog in a mobile preview" loading="lazy" width="390" height="728"></iframe></div>
+    </section>
+    <footer class="guide-footer"><a href="/?lang=en">Open shopping site →</a><a href="/en/project/?lang=en">Project hub</a></footer>
+  </main>
+</body>
+</html>

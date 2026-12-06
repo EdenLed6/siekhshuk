@@ -1,3 +1,5 @@
+import {displayName,hebrewCity} from './english-data.mjs';
+import {ui} from './locale.mjs';
 import {localityName} from './compare.mjs';
 // Locality lookup uses published municipality boundaries.
 let localityIndex;
@@ -30,8 +32,12 @@ export function placeKey(value) {
   return String(value || '').normalize('NFKC').toLowerCase().replace(/[^א-תa-z0-9]/gu, '');
 }
 
+export function canonicalCity(value) {
+  return hebrewCity(String(value ?? '').trim());
+}
+
 export function localityKey(value) {
-  const key=placeKey(localityName(value));
+  const key=placeKey(localityName(canonicalCity(value)));
   return key==='תלאביביפו' || key==='תלאביב' || key==='תא' ? 'תלאביב' : key.replace(/קריית/g,'קרית').replace(/^נהרייה$/,'נהריה');
 }
 
@@ -49,7 +55,16 @@ export function geoFailureMessage(code) {
     3:'זיהוי המיקום ארך יותר מדי זמן. נסו שוב, פתחו בדפדפן או בחרו נקודה ידנית.',
     outside:'הנקודה שהתקבלה מחוץ לאזור השירות בישראל. אפשר לבחור כתובת או נקודה ידנית.'
   };
-  return messages[code] || 'לא התקבלה גישה למיקום. אפשר לנסות שוב או להזין את האזור ידנית.';
+  const english = {
+    insecure:'Location access requires HTTPS. Open the site in a browser or select a point on the map.',
+    policy:'This window blocks location access. Open the site in its own tab or choose a point on the map.',
+    unsupported:'This browser cannot provide a location. Enter an address or choose a point on the map.',
+    1:'Location access is blocked. Allow location in your browser or app settings and try again, or enter an address.',
+    2:'Your device could not find its location. Check that location services are on, try again, or choose a point on the map.',
+    3:'The location request timed out. Try again, open the site in your browser, or choose a point on the map.',
+    outside:'The point is outside the service area in Israel. Enter an address or choose a point on the map.'
+  };
+  return ui(messages[code] || 'לא התקבלה גישה למיקום. אפשר לנסות שוב או להזין את האזור ידנית.',english[code] || 'Location is unavailable. Try again or enter your area manually.');
 }
 
 export function locateDevice({
@@ -94,7 +109,7 @@ async function getJson(url) {
   const timer=setTimeout(()=>controller.abort(),6000);
   try {
     const response=await fetch(url,{signal:controller.signal});
-    if (!response.ok) throw new Error('אינדקס המקומות אינו זמין כרגע.');
+    if (!response.ok) throw new Error(ui('אינדקס המקומות אינו זמין כרגע.','The location index is currently unavailable.'));
     return await response.json();
   } finally {clearTimeout(timer);}
 }
@@ -125,8 +140,17 @@ function streetMatches(name,needle,words) {
 }
 
 export function matchPlaces(index,{kind,city,query,number=''}) {
-  const needle=placeKey(query);
-  const words=nameWords(query);
+  const english=/[a-z]/i.test(query);
+  const stripStreet=value=>value.replace(/\b(?:street|st\.?|road|rd\.?|avenue|ave\.?|boulevard|blvd\.?)$/i,'').trim();
+  const term=english?stripStreet(query):query;
+  const needle=placeKey(term);
+  const words=nameWords(term);
+  const rankName=name=>{
+    const native=streetMatches(name,needle,words);
+    if(native || !english)return native;
+    const translated=displayName(name);
+    return Math.max(streetMatches(translated,needle,words),streetMatches(stripStreet(translated),needle,words));
+  };
   const house=houseKey(number);
   if (!needle || (kind==='address' && !house)) return [];
   const candidates=[];
@@ -136,12 +160,12 @@ export function matchPlaces(index,{kind,city,query,number=''}) {
   };
   if (kind==='neighborhood') {
     for (const [name,lat,lon] of index.areas || []) {
-      const rank=streetMatches(name,needle,words);
+      const rank=rankName(name);
       if(rank) add(name,lat,lon,rank);
     }
   } else {
     for (const [name,lat,lon,points] of index.roads || []) {
-      const rank=streetMatches(name,needle,words);
+      const rank=rankName(name);
       if (!rank) continue;
       if (kind==='street') {add(name,lat,lon,rank);continue;}
       if(rank<2)continue;
@@ -164,6 +188,14 @@ export async function searchPlaces({kind,city,query,number=''}) {
     cityIndexes.set(file,getJson('/data/places/'+file).catch(error=>{cityIndexes.delete(file);throw error;}));
   }
   return matchPlaces(await cityIndexes.get(file),{kind,city:name,query,number});
+}
+
+// The address registry needs its exact Hebrew street label. Never guess between near matches.
+export async function canonicalStreet(query,city) {
+  if(!/[a-z]/i.test(query))return query;
+  const matches=await searchPlaces({kind:'street',city,query}).catch(()=>[]);
+  const best=matches.filter(match=>match.rank>=2 && match.rank===matches[0].rank);
+  return best.length===1?best[0].label:query;
 }
 
 let settlementIndex;

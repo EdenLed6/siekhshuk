@@ -37,7 +37,7 @@ args.cache.mkdir(parents=True, exist_ok=True)
 
 def get(url, params=None):
     target = url + ('?' + urllib.parse.urlencode(params) if params else '')
-    return urllib.request.urlopen(urllib.request.Request(target, headers={'User-Agent': 'Sal-Mekomi branch directory/1.0'}), timeout=14).read().decode('utf-8-sig')
+    return urllib.request.urlopen(urllib.request.Request(target, headers={'User-Agent': 'SiekhShuk branch directory/1.0'}), timeout=14).read().decode('utf-8-sig')
 
 
 def full_directory():

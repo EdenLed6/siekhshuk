@@ -36,7 +36,7 @@ def load(url, cache):
         return json.loads(path.read_text())
     for attempt in range(3):
         try:
-            req = Request(url, headers={"Accept": "application/json", "User-Agent": "SalKatan/1.0"})
+            req = Request(url, headers={"Accept": "application/json", "User-Agent": "SiekhShuk/1.0"})
             with urlopen(req, timeout=45) as response:
                 result = json.load(response)
             if "error" in result:

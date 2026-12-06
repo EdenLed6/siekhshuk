@@ -1,0 +1,1145 @@
+import {localityNamesEn} from './english-localities.mjs';
+
+// Preserve identifiers and source spelling internally. English labels and search aliases are presentation data.
+const hebrew=/[א-ת]/;
+const fold=s=>String(s??'').normalize('NFKC').replace(/[\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u200e\u200f]/gu,'')
+  .replace(/["״׳'`]/g,'').replace(/[־–—-]/g,' ').replace(/\s+/gu,' ').trim().toLowerCase();
+const enKey=s=>fold(s).replace(/[^a-z0-9]/g,'');
+const words=new Map();
+const sourceTerms=new Map();
+
+function labels(lines,{search=true}={}) {
+  for(const line of lines.trim().split('\n')) {
+    const [source,english]=line.trim().split('|');
+    if(!english)continue;
+    for(const synonym of source.split(';')){
+      const key=fold(synonym);
+      words.set(key,english);
+    }
+    if(search && !sourceTerms.has(fold(english)))sourceTerms.set(fold(english),source.split(';')[0]);
+  }
+}
+
+// Exact catalog names come before individual terms. No change of weight, flavor, dietary claim or barcode.
+labels(`
+חלב טרי 3% מהדרין|Fresh milk 3% (Mehadrin)
+ספגטי|Spaghetti
+קוטג׳ 5% מהדרין|Cottage cheese 5% (Mehadrin)
+במבה קלאסית|Classic Bamba
+אורז בסמטי|Basmati rice
+לחם אחיד פרוס|Sliced standard wheat bread
+קוקה קולה|Coca-Cola
+גבינה לבנה 5%|White cheese 5%
+ביסלי פלאפל|Bissli Falafel
+יוגורט ביו טבעי 3%|Plain Bio yogurt 3%
+טחינה גולמית|Tahini paste
+פתיתים אפויים בצורת אורז|Baked rice-shaped ptitim
+קפה נמס|Instant coffee
+תה קלאסיק|Classic tea
+חומוס|Hummus
+בייגלה שמיניות קטנות|Mini pretzel twists
+שמן קנולה|Canola oil
+קורנפלקס של אלופים|Telma Corn Flakes of Champions
+שוקולד פרה מריר|Elite Para dark chocolate
+סודה|Soda water
+לחמית חיטה מלאה|Whole wheat Lachmit crispbread
+קוסקוס בינוני|Medium couscous
+אורז מלא ארוך|Long-grain brown rice
+במבה במילוי קרם נוגט|Bamba with nougat filling
+קפה טורקי|Turkish coffee
+חלב עמיד 3%|UHT milk 3%
+גבינת עמק גאודה פרוסה|Sliced Emek Gouda cheese
+תפוזים בתפזורת|Loose oranges
+תפוזים ברשת|Netted oranges
+תפוזים לסחיטה|Juicing oranges
+תפוזים לסחיטה ברשת|Netted juicing oranges
+תפוזים אורגניים בתפזורת|Loose organic oranges
+תפוזי דם|Blood oranges
+תפוז טבורי|Navel oranges
+תפוז סיני|Kumquats
+לימונים בתפזורת|Loose lemons
+בננות בתפזורת|Loose bananas
+אבוקדו בתפזורת|Loose avocados
+תפוח פינק ליידי בתפזורת|Loose Pink Lady apples
+עגבניות בתפזורת|Loose tomatoes
+מלפפונים בתפזורת|Loose cucumbers
+גזר בתפזורת|Loose carrots
+תפוחי אדמה בתפזורת|Loose potatoes
+בצל בתפזורת|Loose onions
+בצל סגול בתפזורת|Loose red onions
+אגסים בתפזורת|Loose pears
+מוצרים נוספים|Other products
+טיפוח והיגיינה|Personal care
+מזווה|Pantry
+חטיפים ומתוקים|Snacks and sweets
+לבית ולניקיון|Household and cleaning
+משקאות|Drinks
+חלב וביצים|Dairy and eggs
+בשר ודגים|Meat and fish
+פירות וירקות|Fruit and vegetables
+לחם ומאפים|Bread and baked goods
+סלטים וממרחים|Salads and spreads
+קפה ותה|Coffee and tea
+קפואים|Frozen food
+תינוקות|Baby products
+פירות טריים|Fresh fruit
+צילום להמחשה של הזן|Illustrative photo of the variety
+צילום להמחשה של הפרי או הירק|Illustrative produce photo
+צילום מייצג של הפרי|Illustrative fruit photo
+צילום מייצג של תפוזים|Illustrative photo of oranges
+צילום מייצג של תפוזים ברשת|Illustrative photo of netted oranges
+לפי ק״ג|per kg
+סניפים פיזיים מדווחים ברחבי הארץ|Reporting stores across Israel
+מחירון שופרסל אונליין לפני דמי משלוח|Shufersal online prices before delivery
+מרשם הכתובות · גרסאות לעם|Address register · Girsot LaAm
+סופרמרקט|Supermarket
+מגשי פירות|Fruit platters
+חלב תנובה|Tnuva milk
+מיץ תפוזים|Orange juice
+לחם לבן|White bread
+לחם מלא|Whole wheat bread
+לחם שיפון|Rye bread
+לחם פרוס|Sliced bread
+חלב טרי|Fresh milk
+חלב עמיד|UHT milk
+חלב סויה|Soy milk
+חלב שקדים|Almond milk
+שיבולת שועל|Oats
+משקה שיבולת שועל|Oat drink
+קוטג׳;קוטג|Cottage cheese
+גבינה צהובה|Yellow cheese
+גבינה לבנה|White cheese
+גבינת שמנת|Cream cheese
+גבינת עיזים|Goat cheese
+ביצים חופש;ביצי חופש|Free-range eggs
+חמאת בוטנים|Peanut butter
+שמן זית|Olive oil
+תפוחי אדמה;תפוח אדמה;תפו״א|Potatoes
+תפוח עץ;תפוחי עץ|Apples
+מוצרי חלב|Dairy products
+חלב מרוכז|Condensed milk
+שוקולד חלב|Milk chocolate
+שוקולד מריר|Dark chocolate
+שוקולד לבן|White chocolate
+פצפוצי שוקולד|Chocolate chips
+מים מינרליים|Mineral water
+מים מוגזים|Sparkling water
+משקה מוגז|Fizzy drink
+יין לבן|White wine
+יין אדום|Red wine
+קמח חיטה|Wheat flour
+קמח כוסמין|Spelt flour
+חיטה מלאה|Whole wheat
+סוכר חום|Brown sugar
+אבקת סוכר|Icing sugar
+אבקת אפייה|Baking powder
+רסק עגבניות|Tomato paste
+רוטב עגבניות|Tomato sauce
+רוטב סויה|Soy sauce
+חזה עוף|Chicken breast
+בשר בקר|Beef
+בשר טחון|Ground meat
+פתיתי שיבולת שועל|Rolled oats
+אטריות אורז|Rice noodles
+גבינה מותכת|Processed cheese
+ללא סוכר|Sugar-free
+ללא גלוטן|Gluten-free
+ללא לקטוז|Lactose-free
+נייר טואלט|Toilet paper
+נייר סופג|Paper towels
+נייר אפייה;נייר אפיה|Baking paper
+נוזל כלים|Dishwashing liquid
+נוזל כביסה|Laundry detergent
+אבקת כביסה|Laundry powder
+מרכך כביסה|Fabric softener
+משחת שיניים|Toothpaste
+מברשת שיניים|Toothbrush
+מי פה|Mouthwash
+מי פנים|Facial toner
+ג׳ל רחצה|Shower gel
+סבון כלים|Dish soap
+קרם לחות|Moisturizer
+קרם הגנה|Sunscreen
+מגבונים לחים|Wet wipes
+מטליות לחות|Wet cloths
+חטיף בוטנים|Peanut snack
+חטיף שוקולד|Chocolate bar
+עוגיות חמאה|Butter cookies
+סוכר וניל|Vanilla sugar
+חלב;חלבית|Milk
+גבינה;גבינת;גבינות|Cheese
+יוגורט|Yogurt
+ביצים;ביצי;ביצה|Eggs
+לחם|Bread
+אורז|Rice
+פסטה|Pasta
+קמח|Flour
+עוף|Chicken
+תפוז;תפוזים;תפוזי|Oranges
+מיץ|Juice
+נקטר|Nectar
+אגס;אגסים|Pears
+תפוח;תפוחים;תפוחי|Apples
+בננה;בננות|Bananas
+לימון;לימונים;לימוני|Lemons
+אבוקדו|Avocado
+עגבניה;עגבנייה;עגבניות|Tomatoes
+מלפפון;מלפפונים|Cucumbers
+גזר|Carrots
+בצל|Onions
+סגול;סגולה|Purple
+גמבה|Sweet pepper
+אשכולית;אשכוליות|Grapefruit
+אבטיח|Watermelon
+מלון|Melon
+תות;תותים|Strawberries
+פטל|Raspberries
+דובדבן;דובדבנים|Cherries
+מנגו|Mango
+אננס|Pineapple
+קוקוס|Coconut
+ענבים|Grapes
+אוכמניות|Blueberries
+אפרסק|Peach
+משמש|Apricot
+שזיף|Plum
+קיווי|Kiwi
+רימון|Pomegranate
+חציל;חצילים|Eggplant
+קישוא;קישואים|Zucchini
+חסה|Lettuce
+פטריות|Mushrooms
+כרובית|Cauliflower
+כרוב|Cabbage
+ברוקולי|Broccoli
+תרד|Spinach
+סלק|Beetroot
+חמאה|Butter
+שמנת|Cream
+חלבון|Protein
+מעדן;מעדני|Dessert
+מוצרלה|Mozzarella
+בולגרית|Bulgarian
+פטה|Feta
+צ׳דר|Cheddar
+פרמזן|Parmesan
+עזים;עיזים|Goat
+בקר|Beef
+כבש|Lamb
+הודו|Turkey
+נקניק;נקניקים|Sausage
+נקניקיות|Sausages
+שניצל|Schnitzel
+המבורגר|Hamburger
+קציצות|Patties
+טונה|Tuna
+סרדינים|Sardines
+סלמון|Salmon
+דג;דגים|Fish
+רוטב|Sauce
+ממרח|Spread
+קטשופ|Ketchup
+מיונז|Mayonnaise
+חרדל|Mustard
+חומץ|Vinegar
+טחינה|Tahini
+חמוצים|Pickles
+זית;זיתים|Olives
+ריבה|Jam
+קונפיטורה|Preserves
+מרק|Soup
+אפונה|Peas
+עדשים|Lentils
+שעועית|Beans
+תירס|Corn
+שיבולת|Oat
+סויה|Soy
+חיטה|Wheat
+כוסמין|Spelt
+שיפון|Rye
+דגנים|Cereal
+קורנפלקס|Corn flakes
+גרנולה|Granola
+קוסקוס|Couscous
+פתיתים|Ptitim
+נודלס|Noodles
+אטריות|Noodles
+קרקר;קרקרים|Crackers
+פריכיות|Rice cakes
+לחמניות;לחמניה|Rolls
+פיתה;פיתות|Pita
+בגט|Baguette
+טורטיה|Tortilla
+מצה;מצות|Matzo
+שמן|Oil
+קנולה|Canola
+מלח|Salt
+סוכר|Sugar
+דבש|Honey
+סילאן|Date syrup
+אבקת|Powdered
+אגוז;אגוזים|Nuts
+שקדים|Almonds
+בוטנים|Peanuts
+פיסטוק|Pistachio
+קשיו|Cashews
+חמניה|Sunflower
+שומשום|Sesame
+גרעינים|Seeds
+צימוקים|Raisins
+תמרים|Dates
+עשבי תיבול|Herbs
+תבלין;תבלינים;תבליני|Spices
+פלפל|Pepper
+שום|Garlic
+בזיליקום|Basil
+אורגנו|Oregano
+טימין|Thyme
+קינמון|Cinnamon
+כורכום|Turmeric
+כמון|Cumin
+פפריקה|Paprika
+נענע;מנטה|Mint
+ג׳ינג׳ר|Ginger
+וניל|Vanilla
+קקאו|Cocoa
+קרמל|Caramel
+שוקולד|Chocolate
+עוגת;עוגה|Cake
+עוגות|Cakes
+עוגיות|Cookies
+וופל;ופל;וופלים|Wafers
+גלידה;גלידת|Ice cream
+ביסקוויטים|Biscuits
+מרשמלו|Marshmallows
+מסטיק|Chewing gum
+סוכריות|Candy
+חטיף|Snack
+בייגלה|Pretzels
+פופקורן|Popcorn
+צ׳יפס|Chips
+במבה|Bamba
+ביסלי|Bissli
+שוקו|Chocolate milk
+קפה|Coffee
+תה|Tea
+אספרסו|Espresso
+קפסולות|Capsules
+משקה|Drink
+מים|Water
+יין|Wine
+בירה|Beer
+וודקה|Vodka
+וויסקי|Whisky
+ליקר|Liqueur
+תרכיז|Concentrate
+סירופ|Syrup
+לימונדה|Lemonade
+בטעם|Flavored
+בניחוח|Scented
+במילוי|Filled with
+בתוספת;עם|With
+ללא;בלי|Without
+דל|Low
+דק;דקה|Thin
+קטן;קטנה;קטנות|Small
+גדול;גדולה;גדולות|Large
+ענק|Jumbo
+בינוני|Medium
+ארוך|Long
+קלאסי;קלאסית|Classic
+אורגני;אורגניות;אורגנית;אורגניים|Organic
+טרי;טרייה;טריה;טריים|Fresh
+טבעי;טבעית|Natural
+מהדרין|Mehadrin
+כשר|Kosher
+לפסח|For Passover
+פרווה|Pareve
+חלבי|Dairy
+צמחוני|Vegetarian
+טבעוני|Vegan
+קלוי|Roasted
+חלוט|Blanched
+קפוא;קפואה|Frozen
+מצונן|Chilled
+מעושן|Smoked
+מלוח;מלוחים|Salted
+מתוק;מתוקה|Sweet
+חריף;חריפה|Hot
+מריר|Dark
+טחון;טחונה|Ground
+מלא;מלאה|Whole
+רך;רכה|Soft
+קשה|Hard
+פרוס;פרוסה|Sliced
+דיאט;דיאטטי|Diet
+לייט|Light
+אדום;אדומה;אדומים|Red
+לבן;לבנה;לבנים|White
+שחור;שחורה;שחורים|Black
+ירוק;ירוקה;ירוקים|Green
+צהוב;צהובה|Yellow
+חום;חומה|Brown
+כחול;כחולה|Blue
+ורוד;ורודה|Pink
+שקוף|Clear
+כסף|Silver
+זהב|Gold
+כתום|Orange
+תערובת;מיקס|Mix
+פיצה|Pizza
+סלט|Salad
+מחית|Purée
+פלאפל|Falafel
+בסמטי|Basmati
+אפויים;אפוי|Baked
+במשקל;בתפזורת|Loose
+ברשת|Netted
+לסחיטה|For juicing
+צרור|Bunch
+מארז;חבילה|Pack
+אריזה|Package
+זוג|Pair
+שלישיית;שלישיה|Set of three
+מאגדת|Multipack
+יחידה;יחידות;יח|units
+גרם;גר;ג|g
+ק״ג;קג;קילו;קילוגרם|kg
+מ״ל;מל;מיליליטר|ml
+ליטר;ליטרים;ל׳|L
+ס״מ;סמ|cm
+מטר|m
+בקבוק|Bottle
+פחית|Can
+קופסה|Box
+שקית|Bag
+שקיות|Bags
+גלילים|Rolls
+גליל|Roll
+שקיקים|Bags
+שקיק|Bag
+זכוכית|Glass
+פלסטיק|Plastic
+נירוסטה|Stainless steel
+מיני|Mini
+סט|Set
+פרימיום|Premium
+כללי|General
+מוצרי|Products
+נייר|Paper
+מפיות|Napkins
+מטליות|Cloths
+לרצפה;רצפה|Floor
+כלים|Dishes
+נוזל|Liquid
+לניקוי|For cleaning
+לחות|Moisture
+כביסה|Laundry
+מברשת|Brush
+צלחות;צלחת|Plate
+כוס;כוסות|Cup
+תיק|Bag
+נרות;נר|Candle
+תבנית|Pan
+סבון|Soap
+שמפו|Shampoo
+מרכך|Conditioner
+לשיער;שיער|Hair
+גוף|Body
+רחצה|Bath
+קרם|Cream
+שפתון|Lipstick
+שפתיים|Lips
+צבע|Color
+לק|Nail polish
+עפרון;עיפרון|Pencil
+סרום|Serum
+מסכה|Mask
+סומק|Blush
+ספריי|Spray
+ג׳ל;גל|Gel
+נשים;לאישה|Women
+גבר;לגבר|Men
+ילדים;לילדים|Kids
+תינוק|Baby
+בייבי|Baby
+חיתולים;חיתולי|Diapers
+מגבונים|Wipes
+תחבושות|Pads
+מוליך|Applicator
+שיניים|Teeth
+בלון|Balloon
+פיקדון;פקדון|Deposit
+פרש|Fresh
+אקסטרה|Extra
+גלוטן|Gluten
+לקטוז|Lactose
+`);
+
+labels(`
+תנובה|Tnuva
+אסם;אוסם|Osem
+שופרסל|Shufersal
+שופרסל דיל|Shufersal Deal
+שופרסל אקספרס|Shufersal Express
+שופרסל שלי|Shufersal Sheli
+שופרסל אונליין|Shufersal Online
+רמי לוי|Rami Levy
+רמי לוי באינטרנט|Rami Levy Online
+רמי לוי שיווק השקמה|Rami Levy Shivuk Hashikma
+קרפור|Carrefour
+ויקטורי|Victory
+קשת טעמים|Keshet Teamim
+טיב טעם|Tiv Taam
+מחסני השוק|Mahsanei HaShuk
+חצי חינם|Hatzi Hinam
+יוחננוף;מ. יוחננוף ובניו|Yochananof
+פורמן|Furman
+אושר עד|Osher Ad
+בר-כל|Bar Kol
+סופר ספיר|Super Sapir
+ספיר בשכונה|Sapir BaShkhuna
+ספיר סיטי|Sapir City
+ספיר פלוס|Sapir Plus
+רשת ברקת|Bareket
+יש חסד|Yesh Hesed
+יש בשכונה;ישבשכונה|Yesh BaShkhuna
+משנת יוסף|Mishnat Yosef
+יוניברס|Universe
+סיטי מרקט|City Market
+סופר יודה|Super Yuda
+אלונית מיני סופר|Alonit Mini Super
+אלמשהדאוי קינג סטור בע״מ|Almashhadawi King Store Ltd.
+גוד פארם|Good Pharm
+סופר פארם ישראל|Super-Pharm Israel
+סטופמרקט|Stop Market
+שוק העיר|Shuk HaIr
+שערי רווחה|Shaarei Revaha
+נטו בשכונה|Neto BaShkhuna
+נטו חיסכון|Neto Hisachon
+פרש מרקט|Freshmarket
+מחסני השוק בסיטי|Mahsanei HaShuk City
+מחסני השוק בשבילך|Mahsanei HaShuk Bishvilcha
+המרקט|HaMarket
+אקספרס מהדרין|Express Mehadrin
+וולט|Wolt
+וולט מרקט|Wolt Market
+ח. כהן|H. Cohen
+מרכז משלוחים רובוטי צפון|Northern automated delivery centre
+מרכז משלוחים רובוטי מרכז|Central automated delivery centre
+מרלוג אינטרנט|Online distribution centre
+רחוב;רח׳|Street
+שדרות|Sderot
+דרך|Road
+כיכר|Square
+סניף|Branch
+דרום|South
+צפון|North
+מערב|West
+מזרח|East
+מרכז|Center
+בע״מ;בעמ|Ltd.
+תעשיות|Industries
+שיווק|Marketing
+מזון|Foods
+שכונה|Neighborhood
+מרמורק|Marmorek
+רוטשילד|Rothschild
+הרצל|Herzl
+דיזנגוף|Dizengoff
+אבן גבירול|Ibn Gabirol
+בן גוריון|Ben Gurion
+בן יהודה|Ben Yehuda
+אלנבי|Allenby
+ביאליק|Bialik
+הירקון|HaYarkon
+העצמאות|HaAtzmaut
+ארלוזורוב|Arlozorov
+ויצמן|Weizmann
+אגריפס|Agripas
+פלורנטין|Florentin
+יגאל אלון|Yigal Allon
+יד אליהו|Yad Eliyahu
+תלפיות|Talpiot
+הדר הכרמל|Hadar HaCarmel
+לב העיר|Lev HaIr
+בן ציון|Ben Zion
+לה גוארדיה|LaGuardia
+קריית אליעזר|Kiryat Eliezer
+וולפסון|Wolfson
+קריון|Kiryon
+פולג|Poleg
+חוצות המפרץ|Hutzot HaMifratz
+אונליין|Online
+שירה מרקט|Shira Market
+שלומית מרקט|Shlomit Market
+הסלסילה שלי|HaSalsila Sheli
+צרכניית עמית ואפיק|Amit & Afik Grocery
+צרכנית בן עמי|Ben Ami Grocery
+מכולת שלום ובניו|Shalom & Sons Grocery
+מרכול יד מרדכי|Yad Mordechai Grocery
+מפגש יד מרדכי|Mifgash Yad Mordechai
+מרקט בכפר כרמיה|Market BaKfar Karmia
+סוויט 365|Sweet 365
+7 אקספרס|7 Express
+מרקט טיים|Market Time
+סרוויס פוינט|Service Point
+מאסטופ|Mustop
+פיצוחי הנשיא|Pitzuchai HaNasi
+עולם של מוצרים בשכונה|Olam Shel Mutzarim BaShkhuna
+סוגת|Sugat
+שטראוס|Strauss
+ברמן|Berman
+אנג׳ל|Angel
+דנונה|Danone
+אחוה;אחווה|Achva
+עלית|Elite
+ויסוצקי|Wissotzky
+אחלה|Achla
+עץ הזית|Etz HaZayit
+תלמה|Telma
+שוופס|Schweppes
+פריניב|Priniv
+קריסטל|Crystal
+פריגת|Prigat
+תפוזינה|Tapuzina
+ספרינג|Spring
+מירינדה|Mirinda
+ג׳אמפ|Jump
+פאנטה|Fanta
+קינלי|Kinley
+פפסי|Pepsi
+יפאורה|Jafora
+טמפו|Tempo
+סנו|Sano
+מיה|Maya
+אסתי לאודר|Estée Lauder
+לוריאל|L'Oréal
+לנקום|Lancôme
+רבלון|Revlon
+קליניק|Clinique
+קרליין|Careline
+סנפרוסט|Sunfrost
+זוגלובק|Soglowek
+פישר|Fischer
+קולגייט|Colgate
+האגיס|Huggies
+קוטקס|Kotex
+בייביסיטר|Babysitter
+קולגייט פלמוליב|Colgate-Palmolive
+יוניליוור|Unilever
+רקיט בנקיזר|Reckitt Benckiser
+טירת צבי|Tirat Zvi
+פריניר|Prinir
+וילי פוד|Willi-Food
+כרמית|Carmit
+תבליני מימון|Maimon's Spices
+מחלבות גד|Gad Dairy
+הנמל|HaNamal
+טעמן|Taaman
+מרינה|Marina
+הנקל|Henkel
+אסם תעשיות מזון בע״מ|Osem Food Industries Ltd.
+טיבון ויל|Tivon Veal
+שקמה|Shikma
+שקית גופיה|Carrier bag
+שקיות אשפה|Trash bags
+שקיות מזון|Food bags
+פח אשפה|Trash bin
+אבקת מרק|Soup powder
+חליטת צמחים|Herbal infusion
+נוטלה|Nutella
+אוראו|Oreo
+לואקר|Loacker
+פררו רושה|Ferrero Rocher
+שוקובו|Chocobo
+מגנום|Magnum
+דוריטוס|Doritos
+פרינגלס|Pringles
+לואיזה|Lemon verbena
+קמומיל|Chamomile
+בקבוק אקולוגי|Eco bottle
+ידיים|Hands
+פנים|Face
+רפש|Slime
+קרקר זהב|Golden cracker
+מוזלי|Muesli
+מרוכז|Concentrated
+תירס גמדי|Baby corn
+קמח תופח|Self-raising flour
+אייס קפה|Iced coffee
+מעדני חלב|Dairy desserts
+שפופרת|Tube
+כפפות|Gloves
+מברשות|Brushes
+מראה|Mirror
+מזרון|Mattress
+פיג׳מה|Pajamas
+מידה|Size
+שמיכה|Blanket
+תחבושות לשתן|Incontinence pads
+חיתולי שחיה|Swim diapers
+ביס|Bite-size
+מחמצת|Sourdough
+פיתות|Pitas
+טמפוני;טמפונים|Tampons
+מטליות מיקרופייבר|Microfiber cloths
+מגבת;מגבות|Towels
+אורז יסמין|Jasmine rice
+אורז פרסי|Persian rice
+גרגרים;גרגירי|Grains
+גרגירי חומוס|Chickpeas
+מיץ לימון|Lemon juice
+מיץ תפוחים|Apple juice
+נוזל לניקוי רצפות|Floor cleaner
+אורז עגול|Short-grain rice
+אורז ארוך|Long-grain rice
+רביעיית|Set of four
+שישיית|Set of six
+סנדוויץ׳|Sandwich
+פתי בר|Petit Beurre
+חמאת שקדים|Almond butter
+מים בטעמים|Flavored water
+לחמניות המבורגר|Burger buns
+אבקת קקאו|Cocoa powder
+שוקולד צ׳יפס|Chocolate chips
+חלב קוקוס|Coconut milk
+ביצה קשה|Boiled egg
+`);
+
+labels(`
+טעם;בטעם|Flavor
+פירות|Fruit
+ירקות|Vegetables
+ירק|Vegetable
+טעמי|Flavors
+יבש;יבשה;יבשים;יבשות|Dried
+בשמן|In oil
+פרי|Fruit
+חטיפי|Snacks
+אגוזי|Nuts
+טבעות|Rings
+נטו|Net
+שקל|Shekel
+בשר|Meat
+פסטרמה|Pastrami
+פילה|Fillet
+נתחי;נתח|Cuts
+קבב|Kebab
+סלמי|Salami
+נקניקיות|Sausages
+שניצלונים|Mini schnitzels
+הרינג|Herring
+מגש;מגשים|Tray
+גרעיני חמנייה;גרעיני חמניה|Sunflower seeds
+גרעיני דלעת|Pumpkin seeds
+גרעיני;זרעי;זרעים|Seeds
+שקד|Almond
+אגוזי לוז|Hazelnuts
+שומן|Fat
+אחוזי שומן|Milk fat
+חטיפי דגנים|Cereal bars
+תות שדה|Strawberry
+פרוסות|Slices
+פרוסות גבינה|Cheese slices
+חלה|Challah
+בורקס|Burekas
+דגני בוקר|Breakfast cereal
+בצק|Dough
+בצק עלים|Puff pastry
+בצק פילו|Filo pastry
+חמאת|Butter
+חליטת|Infusion
+שק|Bag
+עגול;עגולה|Round
+גריל|Grill
+קוביות|Cubes
+פירות יער|Berries
+כוסמת|Buckwheat
+כריות|Pillows
+קופסת;קופסא|Box
+בסגנון|Style
+מילוי|Filling
+מצופה;בציפוי|Coated
+סושי|Sushi
+ביסקוויט;ביסקויט|Biscuit
+ברביקיו|Barbecue
+קברנה|Cabernet
+תיבול|Seasoning
+צנצנת|Jar
+להכנת|For making
+לחיץ|Squeeze
+מוס|Mousse
+שמיר|Dill
+נמס|Instant
+תמר|Date
+רביעייה|4-pack
+רוזה|Rosé
+ריבת|Jam
+טופי|Toffee
+קלויים;קלוי|Roasted
+שלישייה|3-pack
+שלם;שלמה;שלמים|Whole
+שמרים|Yeast
+טורקי|Turkish
+פקאן|Pecan
+חמוציות|Cranberries
+שימורי|Canned
+במלח|Salted
+אבקה|Powder
+פולי קפה|Coffee beans
+פירורי לחם|Breadcrumbs
+צילי;צ׳ילי|Chili
+לקט|Mix
+קלוף;קלופים;קלופה|Peeled
+שרי|Cherry
+פנה|Penne
+חלבה;חלוה|Halva
+קינואה|Quinoa
+מרוקאי|Moroccan
+תמצית|Extract
+דקות|Minutes
+טופו|Tofu
+סלרי|Celery
+כדורי|Balls
+ביתי;ביתית|Homestyle
+מרלו|Merlot
+קריספי|Crispy
+מיכל|Container
+בצורת|Shaped like
+גאודה|Gouda
+אמנטל|Emmental
+אדאם|Edam
+צ׳דר|Cheddar
+בולגרית|Bulgarian-style cheese
+צפתית|Tzfat-style cheese
+גבינת עיזים;גבינת עזים|Goat cheese
+כבשים|Sheep
+רוקפור|Roquefort
+פרמזן;פרמז׳ן|Parmesan
+קילוגרם;ק״ג;קג|kg
+ליטר|L
+מטרים;מטר|m
+גרם;גר|g
+מ״ל;מיליליטר|ml
+יחידות;יחידה;יח;יח׳|units
+ס״מ|cm
+במארז|In a pack
+בשקית|Bagged
+ארוז;ארוזה;ארוזים;ארוזות|Packed
+קר;קרה|Cold
+חם;חמה|Hot
+קל;קלה|Light
+חצי|Half
+קולה|Cola
+זירו|Zero
+ביו|Bio
+ויטמין|Vitamin
+יום|Day
+לילה|Night
+עור|Skin
+לעור|For skin
+שיער|Hair
+לשיער|For hair
+תחליב|Lotion
+קונסילר|Concealer
+מייק אפ;מייקאפ|Foundation
+מאט|Matte
+סטיק|Stick
+יבואן רשמי|Official importer
+יבואן|Importer
+גומי|Rubber
+סוכריות גומי|Gummies
+ניקוי|Cleaning
+גוון|Shade
+עיניים|Eyes
+מסקרה|Mascara
+גבות|Eyebrows
+נוזלי|Liquid
+בד|Fabric
+אשפה|Trash
+שטיח|Rug
+סיליקון|Silicone
+תרסיס|Spray
+גלוס|Gloss
+מעוצב;מעוצבת|Decorative
+סכין|Knife
+מסיר|Remover
+עלים;עלי|Leaves
+לתינוק|For babies
+תחתון|Underwear
+דגם|Model
+טואלט|Toilet
+שולחן|Table
+חשמלי;חשמלית|Electric
+גילוח|Shaving
+לבבות|Hearts
+קרטין|Keratin
+יחיד;בודד|Single
+צבעוני|Colorful
+רגיל|Regular
+אחסון|Storage
+פודרה|Face powder
+הגנה|Protection
+לבנדר|Lavender
+אלומיניום;אלומניום|Aluminum
+מגן|Protector
+קרמי|Creamy
+אסלה|Toilet
+ספוג|Sponge
+מכשיר|Device
+גרבי;גרביי|Socks
+מסכת|Mask
+רצפות|Floors
+כף|Spoon
+תאים|Compartments
+כבל|Cable
+איפור|Makeup
+מוצצים|Pacifiers
+קערת;קערה;קערית|Bowl
+מבשם|Freshener
+סיר|Pot
+בלונים|Balloons
+בוקר|Morning
+שואב|Vacuum
+לכביסה|For laundry
+קלמר|Pencil case
+לאשה;לאישה|For women
+לגבר|For men
+בוקסר|Boxer shorts
+עדין|Gentle
+יד|Hand
+מקל|Stick
+פרח|Flower
+לפנים|For the face
+מרקיה|Soup bowl
+מכונת|Machine
+תבניות|Molds
+קומקום|Kettle
+ידית|Handle
+מלמין|Melamine
+חולצה|Shirt
+עדשות|Lenses
+ניילון|Nylon
+מועשר|Enriched
+רצועות|Strips
+פנינה|Pearl
+חימום|Heating
+לחתול|For cats
+לכלב|For dogs
+מתכת|Metal
+זוגי|Double
+מגבוני|Wipes
+בסיס|Base
+צווארון|Collar
+מאפה|Pastry
+שלב|Stage
+ספריי;ספרי|Spray
+מספר|Number
+אייליינר|Eyeliner
+כותנה|Cotton
+אפור|Gray
+מודפס|Printed
+איכותית;איכותי|Quality
+מגב|Squeegee
+מוצק|Solid
+פחם|Charcoal
+מתקפל|Folding
+מזלג|Fork
+אצבעות|Fingers
+בובת|Doll
+ניטריל|Nitrile
+פלטת|Palette
+תוחם|Liner
+מרסס|Sprayer
+עבה|Thick
+חד פעמי;חד פעמיות|Disposable
+לחים|Wet
+שרשרת|Chain
+כיסא|Chair
+נעליים|Shoes
+כובע|Hat
+שתייה|Drinking
+פלסטר|Bandage
+מטען|Charger
+בושם|Perfume
+מוצץ|Pacifier
+סוללות|Batteries
+חד קרן|Unicorn
+צמר גפן|Cotton wool
+צמרונים|Cotton swabs
+אדפ|Eau de parfum
+אדט|Eau de toilette
+דאו|Deodorant
+גולד|Gold
+בלו|Blue
+פרו|Pro
+דאודורנט|Deodorant
+דאב|Dove
+אולוויז|Always
+קראנץ׳;קראנץ;קראנצ׳|Crunch
+ניוואה|Nivea
+אדידס|Adidas
+פלמוליב|Palmolive
+שף|Chef
+מנטוס|Mentos
+מולר|Müller
+יופלה|Yoplait
+מילקה|Milka
+מטרנה|Materna
+פנטן|Pantene
+לנור|Lenor
+אסותא|Assuta
+פיטנס|Fitness
+אלוורה|Aloe vera
+ארגן|Argan
+פרוטאין|Protein
+פיור|Pure
+ספורט|Sport
+נטורל|Natural
+גרין|Green
+יוניסקס|Unisex
+טיבוןויל|Tivon Veal
+רמילוי|Rami Levy
+פלוס|Plus
+מקס|Max
+ברילה|Barilla
+טפרברג|Teperberg
+פנינה רוזנבלום|Pnina Rosenblum
+מכבי|Maccabi
+ריגלי|Wrigley
+מטרנה|Materna
+פפסיקו|PepsiCo
+מונדלז;מונדלייז|Mondelez
+אלפרו|Alpro
+פאפאיה|Papaya
+נספרסו|Nespresso
+כריות נוגט|Nougat-filled cereal pillows
+עסיס|Assis
+פתי בר|Petit Beurre
+מאפיות|Bakeries
+אחזקות|Holdings
+מפעלי|Factories
+תעשיות|Industries
+צרפת|France
+הולנד|Netherlands
+איטליה|Italy
+ספרד|Spain
+ארה״ב|USA
+שוקולד מריר מעולה|Premium dark chocolate
+ארגנטינה|Argentina
+סין|China
+בריטניה|Britain
+מארז זוגי|Twin pack
+ללא תוספת סוכר|No added sugar
+כשר לפסח;כשל״פ|Kosher for Passover
+מוגז|Carbonated
+ללא גלוטן|Gluten free
+מילוי חוזר|Refill
+`);
+
+const cityOverrides={
+  'תל אביב -יפו':'Tel Aviv-Yafo','תל אביב יפו':'Tel Aviv-Yafo','תל אביב':'Tel Aviv',
+  'באר שבע':'Beersheba','נהרייה':'Nahariya','נהריה':'Nahariya','אילת':'Eilat','בן עמי':'Ben Ami',
+  'הרצלייה':'Herzliya','הרצליה':'Herzliya','פתח תקווה':'Petah Tikva','פתח תקוה':'Petah Tikva',
+  'ראשון לציון':'Rishon LeZion','עכו':'Acre','צפת':'Safed','טבריה':'Tiberias','נצרת':'Nazareth',
+  'כפר סבא':'Kfar Saba','קריית שמונה':'Kiryat Shmona','רעננה':"Ra'anana",'כרמיאל':'Karmiel',
+  'אשקלון':'Ashkelon','חיפה':'Haifa','שדרות':'Sderot','גן יבנה':'Gan Yavne','ירושלים':'Jerusalem',
+  'זוהר':'Zohar','צוחר':'Tzohar','נתיב העשרה':'Netiv HaAsara','גן הדרום':'Gan HaDarom',
+  'רמת טראמפ':'Ramat Trump','נאות חובב':'Neot Hovav','מגדל תפן':'Migdal Tefen','תרבין א-צאנע (יישוב)':'Tarabin al-Sana (locality)',
+};
+const cityEn=new Map(Object.entries({...localityNamesEn,...cityOverrides}).map(([k,v])=>[fold(k),v]));
+const englishCities=new Map();
+function addCityAlias(alias,he) {
+  const key=enKey(alias),old=englishCities.get(key);
+  if(!englishCities.has(key))englishCities.set(key,he);
+  else if(old!==he)englishCities.set(key,null);
+}
+for(const [he,en] of Object.entries(localityNamesEn)){
+  addCityAlias(en,he);
+  addCityAlias(cityEn.get(fold(he)),he);
+}
+for(const [he,en] of Object.entries(cityOverrides))if(!englishCities.has(enKey(en)))addCityAlias(en,he);
+for(const [alias,he] of Object.entries({
+  'Zohar':'זוהר','Tzohar':'צוחר','Tel Aviv':'תל אביב -יפו','Tel Aviv Jaffa':'תל אביב -יפו','Tel Aviv Yafo':'תל אביב -יפו','Jaffa':'תל אביב -יפו',
+  'Nahariya':'נהרייה','Naharia':'נהרייה','Natanya':'נתניה','Natanya Israel':'נתניה','Ben Ami':'בן עמי',
+  'Beer Sheva':'באר שבע','Beer Sheba':'באר שבע','Eilat':'אילת','Netiv HaAsarah':'נתיב העשרה','Nativ HaAsara':'נתיב העשרה',
+  'Petach Tikva':'פתח תקווה','Modiin':'מודיעין-מכבים-רעות','Akko':'עכו','Tzfat':'צפת','Hertzliya':'הרצלייה',
+}))englishCities.set(enKey(alias),he);
+export const hebrewCity=value=>/[a-z]/i.test(value)?(englishCities.get(enKey(value))||value):value;
+export const displayCity=value=>cityEn.get(fold(value))||displayName(value);
+
+const letters={א:'a',ב:'b',ג:'g',ד:'d',ה:'h',ו:'v',ז:'z',ח:'kh',ט:'t',י:'i',כ:'k',ך:'kh',ל:'l',מ:'m',ם:'m',נ:'n',ן:'n',ס:'s',ע:'a',פ:'p',ף:'f',צ:'tz',ץ:'tz',ק:'k',ר:'r',ש:'sh',ת:'t'};
+function transliterate(word) {
+  const latin=Array.from(word,ch=>letters[ch]??ch).join('');
+  return latin.charAt(0).toUpperCase()+latin.slice(1);
+}
+const chunks=s=>String(s).match(/[א-ת]+(?:[״׳"`'][א-ת]+)*|[A-Za-zÀ-ÿ]+|[\d]+(?:[.,][\d]+)*|[^\s]/gu)||[];
+const streetAliases={
+  'המלך ג׳ורג׳':'King George','המלך ג׳ורג':'King George','שדרות רוטשילד':'Rothschild Boulevard',
+  'צ׳לנוב':'Chelnov','שינקין':'Sheinkin','אחד העם':'Ahad HaAm','דרך מנחם בגין':'Menachem Begin Road',
+  'מנחם בגין':'Menachem Begin','הנשיא':'HaNasi','שביל הרקפות':'Shvil HaRakafot','הגפן':'HaGefen',
+};
+labels(Object.entries(streetAliases).map(([he,en])=>he+'|'+en).join('\n'),{search:false});
+const nameCache=new Map();
+const hebrewLettersOnly=/^[א-ת]+$/;
+// Walk only actual phrase prefixes. Large catalog searches and street lists share the same dictionary.
+const phrases=new Map();
+const phraseLabel=Symbol('label');
+for(const [phrase,label] of [...cityEn,...words]){
+  let node=phrases;
+  for(const key of chunks(phrase).map(fold).filter(Boolean)){
+    if(!node.has(key))node.set(key,new Map());
+    node=node.get(key);
+  }
+  node.set(phraseLabel,label);
+}
+function convert(value) {
+  const raw=String(value??'');
+  if(!hebrew.test(raw))return raw;
+  const clean=fold(raw);
+  const exact=words.get(clean)||cityEn.get(clean);
+  if(exact)return exact;
+  const parts=chunks(raw.replace(/[\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u200e\u200f]/gu,''));
+  const keys=parts.map(fold);
+  const printable=[];
+  for(let i=0;i<parts.length;){
+    if(!hebrew.test(parts[i])){printable.push(parts[i++]);continue;}
+    let node=phrases,end=i,label='';
+    for(let j=i;j<parts.length && (node=node.get(keys[j]));j++){
+      if(node.has(phraseLabel)){label=node.get(phraseLabel);end=j+1;}
+    }
+    if(label){printable.push(label);i=end;continue;}
+    const term=keys[i];
+    printable.push(hebrewLettersOnly.test(term)?transliterate(term):parts[i].replace(/[א-ת]+/g,transliterate));
+    i++;
+  }
+  return printable.join(' ').replace(/\s+([%,.):;\]])/g,'$1').replace(/([(\[])\s+/g,'$1').replace(/(\d) \/ (\d)/g,'$1/$2').trim();
+}
+export function displayName(value) {
+  if(!value || !hebrew.test(value))return String(value??'');
+  if(nameCache.has(value))return nameCache.get(value);
+  const label=convert(value);
+  if(nameCache.size>18000)nameCache.clear();
+  nameCache.set(value,label);
+  return label;
+}
+
+const aliases={
+  orange:'תפוז',oranges:'תפוז',apple:'תפוח',apples:'תפוח',lemon:'לימון',lemons:'לימון',
+  banana:'בננה',bananas:'בננה',avocados:'אבוקדו',tomato:'עגבניה',tomatoes:'עגבניה',
+  cucumber:'מלפפון',carrot:'גזר',onion:'בצל',pear:'אגס',potato:'תפוח אדמה',potatoes:'תפוחי אדמה',
+  egg:'ביצה',eggs:'ביצים',soda:'סודה',yoghurt:'יוגורט',chickpea:'חומוס',strawberry:'תות',
+  'orange juice':'מיץ תפוזים','apple juice':'מיץ תפוחים','lemon juice':'מיץ לימון',
+  'fresh oranges':'תפוז', 'fresh fruit':'פירות וירקות', orangesoda:'משקה תפוזים',
+  'eggplant':'חציל', sesame:'שומשום','rami levi':'רמי לוי',ramilevy:'רמי לוי',
+  'paper towels':'נייר סופג','dish soap':'נוזל כלים','dishwashing liquid':'נוזל כלים', liter:'ליטר',litre:'ליטר',
+};
+for(const [k,v] of Object.entries(aliases))sourceTerms.set(k,v);
+export function sourceQuery(query){
+  const raw=String(query??'').trim();
+  if(!/[a-z]/i.test(raw))return raw;
+  const clean=fold(raw);
+  if(sourceTerms.has(clean))return sourceTerms.get(clean);
+  return clean.split(' ').map(w=>sourceTerms.get(w)||w).join(' ');
+}

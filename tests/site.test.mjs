@@ -8,6 +8,8 @@ const index = new URL('index.html', root);
 async function assertLocalFile(importer, path) {
   if (/^(?:[a-z]+:|\/\/|#)/i.test(path)) return;
   const target = path.startsWith('/') ? new URL(path.slice(1), root) : new URL(path, importer);
+  target.search = '';
+  target.hash = '';
   const info = await stat(target);
   const file = info.isDirectory() ? await stat(new URL(target.href.replace(/\/?$/, '/') + 'index.html')) : info;
   assert.ok(file.isFile() && file.size, target.pathname + ' is empty or not a file');

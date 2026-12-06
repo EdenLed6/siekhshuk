@@ -54,7 +54,7 @@ def page(url, cache):
     if not path.exists():
         for attempt in range(3):
             try:
-                with urlopen(Request(url, headers={"User-Agent": "SalMekomi/1.0"}), timeout=30) as res:
+                with urlopen(Request(url, headers={"User-Agent": "SiekhShuk/1.0"}), timeout=30) as res:
                     body = res.read().decode()
                 if "query-state" not in body:
                     raise ValueError("No public storefront state")

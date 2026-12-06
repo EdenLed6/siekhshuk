@@ -1,0 +1,57 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><script src="/language.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Design system · SiekhShuk</title><link rel="stylesheet" href="/project/team.css"></head><body><main><nav><a class="home" href="/?lang=en"><img width="34" height="34" src="/assets/brand.svg" alt="">SiekhShuk</a><a href="/en/project/">Project room</a><a lang="he" hreflang="he" href="/project/design-system/?lang=he">עברית</a></nav><article><h1>SiekhShuk design system</h1>
+<h2>Guiding principle</h2>
+<p>Shoppers look for an identifiable product in the catalog and for a branch that can price their whole list in the comparison. Keep the catalog and basket within reach throughout the task. In results, give coverage and total price the most prominent positions.</p>
+<h2>Color, type and shape</h2>
+<table><thead><tr><th scope="col">Use</th><th scope="col">Color or rule</th><th scope="col">Where it appears</th></tr></thead><tbody>
+<tr><td>Background</td><td>Cream paper #FAF9F5, ivory card #FFFEFA</td><td>Catalog, basket and results</td></tr>
+<tr><td>Text and primary action</td><td>Green #194D39, heading green #143E2F, secondary text #59695F</td><td>Headings, adding products, opening the basket and comparing</td></tr>
+<tr><td>Accent</td><td>Citrus yellow #F4BC52 with green text #194D39</td><td>Brand mark, selected highlights and illustration</td></tr>
+<tr><td>Complete basket</td><td>Background #E6F3E7 with text #12422C</td><td>Text and icon next to a complete offer</td></tr>
+<tr><td>Partial basket</td><td>Background #FFF0D5 with text #77420C</td><td>Missing information in the optional split-shopping flow</td></tr>
+<tr><td>Error</td><td>Background #FFE9E2 with text #8A352B</td><td>Loading errors and failed location attempts</td></tr>
+<tr><td>Type</td><td>Local Rubik files for Hebrew and Latin. Fallbacks are Arial and sans-serif</td><td>Main title 34–79 px, screen heading 24–32 px, body 15–17 px, short labels at least 13 px</td></tr>
+<tr><td>Spacing</td><td>Steps of 4, 8, 12, 16, 24, 32 and 48 px</td><td>16 px outer margin on mobile, at least 24 px on desktop</td></tr>
+<tr><td>Shape</td><td>Card corner radii 16–20 px, controls 8–12 px</td><td>Subtle shadows or thin borders with clear action boundaries</td></tr>
+<tr><td>Numbers</td><td>Tabular digits for amounts and quantities, bidirectional isolation for barcodes</td><td>Prices in shekels with two decimal places</td></tr>
+</tbody></table>
+<p>The brand colors define the palette. Aim for a contrast ratio of at least 4.5:1 on active controls and ordinary text. Text labels distinguish complete and partial baskets alongside their colors. Heading green on cream measures 11.3:1, green on yellow 5.6:1 and secondary text on cream 5.5:1.</p>
+<h2>Components</h2>
+<table><thead><tr><th scope="col">Component</th><th scope="col">Content and action</th><th scope="col">States and acceptance checks</th></tr></thead><tbody>
+<tr><td>First visit</td><td>Choose physical stores, online shopping or both. Allow location access or enter a city manually.</td><td>All three options work with keyboard and touch. A shopper who declines location can still enter a city. Saving opens the catalog.</td></tr>
+<tr><td>Comparison channels</td><td>Tabs or clearly titled groups for physical stores and online sellers</td><td>Rank the groups independently when both are visible. The online subtotal identifies which goods it covers, the fee status and whether address coverage is known.</td></tr>
+<tr><td>Header</td><td>Logo, catalog, comparison, area and basket button with count</td><td>Show the current area. Give icon buttons accessible names.</td></tr>
+<tr><td>Search</td><td>Product name, brand or barcode with one-click clearing</td><td>Support empty input, typing, results and zero results. Clearing returns to the catalog and preserves the basket.</td></tr>
+<tr><td>Filters</td><td>Choose a category or return to all products</td><td>Identify the active choice visually and to screen readers. On phones, allow labels to scroll or wrap.</td></tr>
+<tr><td>Product card</td><td>Name from the source, brand and size when available, add and quantity controls</td><td>Check large quantities, long names, missing fields, keyboard focus and removal of the last unit.</td></tr>
+<tr><td>Basket</td><td>Each product’s name, quantity and removal action, plus the comparison button</td><td>Give an empty basket a clear starting point. Keep the counter and rows in sync.</td></tr>
+<tr><td>Area selection</td><td>Available city or device location, with a radius description when coordinates are verified</td><td>Handle denied permission, lookup failures and no stores in range. Always keep manual selection accessible.</td></tr>
+<tr><td>Comparison</td><td>Retailer, branch name, address, coverage, source date and total</td><td>Cover complete prices, ties, explicit discovery of a two-store split at the end and areas without results.</td></tr>
+<tr><td>Dialog</td><td>Action heading and close button</td><td>Escape closes. Keep focus within the open dialog and return it to the trigger when closed.</td></tr>
+<tr><td>Feedback</td><td>Confirmation next to the added product and a polite screen reader announcement</td><td>Adding several items in succession preserves focus. Errors include a way forward.</td></tr>
+</tbody></table>
+<h2>Choosing a channel and location</h2>
+<p>On a first visit, ask how the shopper wants to shop and offer “In stores”, “Online” and “Both”. Identify the selected choice visually and through control semantics. In the same flow, provide a location permission button and a city field that remains usable with location turned off. After saving, a visible header setting lets the shopper change channel or area while keeping the basket.</p>
+<p>Where many branches qualify, lead with a few of the cheapest offers and keep the others accessible. Online, show product cost, delivery fees and address eligibility separately. When a fee or eligibility is unverified, explain what the subtotal includes and where to check the remaining details. Show the two result groups and their pricing definitions in “Both” mode. The comparison uses regular prices available to all shoppers.</p>
+<h2>Images and wording</h2>
+<p>A photo of a vegetable basket gives the header the character of a local grocery. Eight original illustrations represent dairy, coffee, eggs, snacks, pantry goods, drinks, baked goods and household supplies. Identify a category illustration explicitly when it appears beside an item. Use the name, package and barcode to identify the exact product. Show the brand or weight when the source provides it. Keep actions short, for example “Add to basket”, “Compare basket” and “Choose area”.</p>
+<h2>Layout and interaction</h2>
+<ul>
+<li><strong>Desktop.</strong> In the Hebrew layout, the heading and search sit on the right with the photo on the left. The main catalog column sits on the right with a persistent basket to its left. Tab order moves from navigation and search to results and comparison.</li>
+<li><strong>Phone.</strong> Keep the header short and the search field readable. Use vertical scrolling for the products and keep the basket accessible while scrolling. Reserve space below the content for a fixed bottom action.</li>
+<li><strong>Accessibility.</strong> Aim for primary touch targets of at least 44×44 px. Use a visible keyboard focus ring, semantic headings and a skip link. Scroll-locking components and dialogs accommodate larger text and restore the previous position.</li>
+<li><strong>Direction.</strong> Use <code>lang=he</code> with RTL for Hebrew and <code>lang=en</code> with LTR for English. Keep English text, prices and barcodes readable in their own order. Mirror back and forward arrows for the reading direction. Search and basket icons keep their orientation.</li>
+<li><strong>Sources.</strong> Show the geographic coverage and date for each ranking. When coverage is incomplete, offer a way to change area or basket. Rankings use items with actual prices.</li>
+</ul>
+<h2>Design handoff review</h2>
+<p>The design review covers long product names, action order on phones and desktops, keeping the split option hidden until requested, image loading and quantity changes in the counter. Findings below refer to the version that was tested.</p>
+<h3>A phone-size browser</h3>
+<p>The browser viewport measured 390×728 CSS pixels. Its available width after the scrollbar was 375 px, which matched the measured content width. The add-product button measured 44×44 px. The heading, search field, scrolling categories and two-column product cards remained legible.</p>
+<table><thead><tr><th scope="col">Finding</th><th scope="col">Retest</th></tr></thead><tbody>
+<tr><td>With one product in the basket, the Hebrew basket button and announcement used the plural for “1 unit”.</td><td>The fixed button, basket title, header button and screen reader announcement all used the singular.</td></tr>
+<tr><td>When comparison finished, the fixed basket button partly hid the cheapest seller.</td><td>With two units of milk and one package of spaghetti, the comparison heading appeared 33 px from the screen edge and both branches tied for the lowest price were visible without further scrolling.</td></tr>
+<tr><td>Editing a quantity after comparing closed the basket when prices refreshed.</td><td>The basket stayed open through two consecutive quantity edits during a refresh.</td></tr>
+</tbody></table>
+<h3>Choosing how and where to shop</h3>
+<p>On a clean visit, all three shopping choices, the location request, the city field and the button to show the catalog were fully visible. The device permission request began on click. The reviewer manually entered Tel Aviv-Yafo, chose “Both”, checked the compact header indicator and followed the “Stores” and “Online” links in comparison. The accessibility tree exposed all three choices as radio buttons.</p>
+<p>With milk in the basket, the online section labeled the item total as <em>before delivery</em>. It identified unknown delivery fees and minimum orders when the supplier had no fixed published amount. An offer below a known minimum appeared in a separate group. Changing from “Both” to “Online” retained all three basket units. The guide’s phone demo has its own temporary basket that resets on the next visit.</p>
+</article></main></body></html>

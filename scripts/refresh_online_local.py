@@ -41,7 +41,7 @@ BOOKS = {
 def fetch(url, cachefile):
     if cachefile.exists():
         return cachefile.read_text()
-    with urlopen(Request(url, headers={"User-Agent":"Mozilla/5.0 (compatible; SalMekomi/1.0)"}),timeout=30) as response:
+    with urlopen(Request(url, headers={"User-Agent":"Mozilla/5.0 (compatible; SiekhShuk/1.0)"}),timeout=30) as response:
         body = response.read()
     if body.startswith(b"\x1f\x8b"):
         body = gzip.decompress(body)

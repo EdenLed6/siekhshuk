@@ -32,15 +32,16 @@ async function mount(savedMode, onlineFails=false, settings={}) {
   const get = key => {if(!nodes.has(key)) nodes.set(key,new Surface()); return nodes.get(key);};
   const doc = new Surface();
   doc.querySelector = get;
-  Object.assign(globalThis,{window:globalThis,document:doc,location:new URL('https://qa.example/'),isSecureContext:true,HTMLDetailsElement:Surface});
-  const saved = new Map([['sal-katan:basket:v1',JSON.stringify(settings.basket||{[code]:2})]]);
+  doc.documentElement=get('html');
+  Object.assign(globalThis,{window:globalThis,document:doc,location:new URL(settings.pageUrl||'https://qa.example/'),isSecureContext:true,HTMLDetailsElement:Surface});
+  const saved = settings.saved||new Map([['sal-katan:basket:v1',JSON.stringify(settings.basket||{[code]:2})]]);
   if (savedMode) saved.set(savedKey,JSON.stringify(settings.savedArea||{city,mode:savedMode}));
   globalThis.localStorage={getItem:k=>saved.get(k) || null,setItem:(k,v)=>saved.set(k,v)};
   let gpsRequests = 0;
   Object.defineProperty(globalThis,'navigator',{configurable:true,value:{geolocation:{getCurrentPosition(ok,err){gpsRequests++;if (settings.gpsPoint) ok({coords:settings.gpsPoint});else err({code:settings.gpsError||1});}}}});
   if(settings.policyDenied)doc.permissionsPolicy={allowsFeature:()=>false};
   const calls=[];
-  const product={id:code,name:'במבה QA',brand:'QA',category:'חטיפים',size:'80 גרם'};
+  const product=settings.product||{id:code,name:'במבה QA',brand:'QA',category:'חטיפים',size:'80 גרם'};
   const physical={id:'phys',name:'סניף ידוע',chain:'רשת פיזית',city,address:'רחוב א',prices:{[code]:500},asOf:'2026-11-24',sourceUrl:'https://example.org/'};
   globalThis.fetch=async (raw,options={})=>{
     const url = new URL(String(raw),'https://qa.example/');
@@ -322,4 +323,62 @@ test('online prompt follows the selected order site and cart and supports both c
   await click('copy-order-prompt');await setImmediate();
   assert.equal(selected,true);
   assert.match(get('#order-copy-status').textContent,/הטקסט סומן/);
+});
+
+
+const englishPage='https://qa.example/?lang=en';
+const displayedText=markup=>markup.replace(/<[^>]*>/g,' ').replace(/&[^; ]+;/g,' ').trim();
+
+test('English shopping preferences accept an English village name and compare the same basket in both channels',async()=>{
+  const {get,calls,saved}=await mount(null,false,{pageUrl:englishPage});
+  const chooser=displayedText(get('#dialog-content').innerHTML).replaceAll('עברית','');
+  assert.doesNotMatch(chooser,/[א-ת]/);
+  assert.match(chooser,/online/i);
+  get('#city').value='Netiv HaAsara';
+  get('input[name="shop-mode"]:checked').value='both';
+  await get('#city-form').emit('submit');
+  const preference=JSON.parse(saved.get(savedKey));
+  assert.equal(preference.city,'נתיב העשרה');
+  assert.equal(preference.physicalScope,'nearest');
+  await get('#nav-compare').emit('click');
+  const physical=calls.find(request=>request.pathname==='/api/basket');
+  assert.equal(JSON.parse(physical.searchParams.get('posted')).items[code],2);
+  const online=calls.find(request=>request.pathname==='/api/online');
+  assert.equal(online.searchParams.get('city'),'נתיב העשרה');
+  assert.deepEqual(JSON.parse(online.searchParams.get('items')),{[code]:2});
+  for(const panel of ['#physical-results','#online-results']){
+    const text=displayedText(get(panel).innerHTML);
+    assert.ok(text.length>50);
+    assert.doesNotMatch(text,/[א-ת]/);
+  }
+});
+
+test('switching between Hebrew and English preserves the cart and selected retailer prompt in the active language',async()=>{
+  const milk='7290004131074',fruit='produce:orange',basket={[milk]:2,[fruit]:1};
+  const setup={
+    basket,
+    product:{id:milk,name:'חלב טרי 3% מהדרין',brand:'תנובה',size:'1 ליטר',category:'חלב וביצים'},
+    produce:[{id:fruit,name:'תפוזים בתפזורת',category:'פירות וירקות',size:'לפי ק״ג',unit:'kg',kind:'weighed'}],
+    onlineResults:[{id:'online',name:'רמי לוי',channel:'online',orderUrl:'https://shop.example/order',
+      prices:{[milk]:720,[fruit]:590},minimumAgorot:null,deliveryFeeAgorot:null}],
+    savedArea:{city:'נתיב העשרה',mode:'online'}
+  };
+  const first=await mount('online',false,setup);
+  assert.match(displayedText(first.get('#basket-body').innerHTML),/[א-ת]/);
+  const en=await mount(null,false,{...setup,saved:first.saved,pageUrl:englishPage});
+  assert.ok(!en.get('#dialog').open);
+  assert.deepEqual(JSON.parse(en.saved.get('sal-katan:basket:v1')),basket);
+  assert.doesNotMatch(displayedText(en.get('#basket-body').innerHTML),/[א-ת]/);
+  await en.get('#nav-compare').emit('click');
+  await clickAction(en.doc,'order-prompt',{store:'0'});
+  const prompt=en.get('#order-prompt-text').value;
+  assert.ok(prompt.includes('https://shop.example/order'));
+  assert.ok(prompt.includes(milk));
+  assert.match(prompt,/2 (?:pack|unit)/i);
+  assert.match(prompt,/1 (?:kg|kilo)/i);
+  assert.match(prompt,/confirm|approval/i);
+  assert.doesNotMatch(prompt,/[א-ת]/);
+  const he=await mount(null,false,{...setup,saved:en.saved,pageUrl:'https://qa.example/?lang=he'});
+  assert.match(displayedText(he.get('#basket-body').innerHTML),/[א-ת]/);
+  assert.deepEqual(JSON.parse(he.saved.get('sal-katan:basket:v1')),basket);
 });

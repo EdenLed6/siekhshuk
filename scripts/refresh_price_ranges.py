@@ -40,7 +40,7 @@ def download(chain,table,cache,sample_limit=0):
     tmp=file.with_suffix('.part')
     for attempt in range(2):
         try:
-            req=urllib.request.Request(source,headers={'Accept-Encoding':'gzip','User-Agent':'Sal-Mekomi shelf index/1.0'})
+            req=urllib.request.Request(source,headers={'Accept-Encoding':'gzip','User-Agent':'SiekhShuk shelf index/1.0'})
             with urllib.request.urlopen(req,timeout=70) as response, tmp.open('wb') as stream:
                 if 'text/csv' not in response.headers.get('Content-Type',''):raise ValueError('Not a price CSV')
                 if sample_limit and table=='מחירים':

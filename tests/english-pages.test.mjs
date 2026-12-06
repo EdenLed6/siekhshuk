@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile, readdir} from 'node:fs/promises';
+
+const root=new URL('../dist/',import.meta.url);
+const page=path=>readFile(new URL(path,root),'utf8');
+
+function title(html) {
+  return html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||'';
+}
+
+test('both shopping entry points name the same project, set native document direction, and expose the language switch',async()=>{
+  const [he,en]=await Promise.all([page('index.html'),page('en/index.html')]);
+  assert.match(title(he),/שיקשוק/);
+  assert.match(title(en),/SiekhShuk/i);
+  for(const [html,lang,dir] of [[he,'he','rtl'],[en,'en','ltr']]){
+    const element=html.match(/<html\b[^>]*>/i)?.[0]||'';
+    assert.ok(element.includes('lang="'+lang+'"')&&element.includes('dir="'+dir+'"'),element);
+    assert.match(html,/id="language-switch"/);
+    assert.doesNotMatch(html,/סל מקומי|Sal Mekomi/i);
+  }
+  const fields=[...en.matchAll(/(?:placeholder|aria-label)="([^"]+)"/g)].map(hit=>hit[1]);
+  assert.ok(fields.length>5);
+  assert.ok(fields.every(a=>!/[א-ת]/.test(a)||a.includes('עברית')),fields.join(' | '));
+});
+
+test('each public project page, design guide and credits has a reachable English counterpart',async()=>{
+  const folders=await readdir(new URL('project/',root),{withFileTypes:true});
+  const paths=['project/index.html','design-system/index.html','photo-credits/index.html',
+    ...folders.filter(entry=>entry.isDirectory()).map(entry=>'project/'+entry.name+'/index.html')];
+  for(const path of paths){
+    const html=await page('en/'+path);
+    const top=html.match(/<html\b[^>]*>/i)?.[0]||'';
+    assert.match(top,/lang="en"/,path);
+    assert.match(top,/dir="ltr"/,path);
+    assert.match(title(html),/[a-zA-Z]/,path);
+    assert.doesNotMatch(title(html),/[א-ת]|Sal Mekomi/i,path);
+  }
+});
+
+test('language selection keeps the current route, query, fragment and saved basket when redirecting',async()=>{
+  const {runInNewContext}=await import('node:vm');
+  const code=await page('language.js');
+  const saved=new Map([['sal-katan:basket:v1','{"007":2}']]);
+  const visit=href=>{
+    let target;
+    const localStorage={getItem:key=>saved.get(key)??null,setItem:(key,value)=>saved.set(key,value)};
+    runInNewContext(code,{URL,localStorage,window:{location:{href,replace:value=>{target=new URL(value);}}}});
+    return target;
+  };
+  let next=visit('https://shop.test/project/qa/?view=full&lang=en#cases');
+  assert.equal(next.pathname,'/en/project/qa/');
+  assert.equal(next.hash,'#cases');
+  assert.equal(next.searchParams.get('view'),'full');
+  assert.equal(visit(next.href),undefined,'redirect loops on the English route');
+  assert.equal(visit('https://shop.test/').pathname,'/en/');
+  next=visit('https://shop.test/en/project/qa/?lang=he#cases');
+  assert.equal(next.pathname,'/project/qa/');
+  assert.equal(next.hash,'#cases');
+  assert.equal(visit(next.href),undefined,'redirect loops on the Hebrew route');
+  assert.equal(visit('https://shop.test/'),undefined,'Hebrew selection must survive a return visit');
+  assert.equal(saved.get('sal-katan:basket:v1'),'{"007":2}');
+});

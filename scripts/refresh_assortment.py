@@ -24,7 +24,7 @@ PATTERNS=[(name,re.compile(expr)) for name,expr in CATEGORIES]
 def request(url):
     for attempt in range(3):
         try:
-            with urlopen(Request(url,headers={'User-Agent':'SalMekomi/1.0 (grocery catalog)'}),timeout=30) as r:
+            with urlopen(Request(url,headers={'User-Agent':'SiekhShuk/1.0 (grocery catalog)'}),timeout=30) as r:
                 return r.read()
         except OSError:
             if attempt==2: raise

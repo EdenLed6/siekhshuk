@@ -1,0 +1,78 @@
+# SiekhShuk release notes
+
+## December 6, 2026 · SiekhShuk in Hebrew and English
+
+Choose English or Hebrew in the site header or during first-time setup. The English site has a shareable address at `/en/`. Your basket and shopping area carry over when you switch languages.
+
+English searches such as `orange` and `orange juice` use the same barcodes and price data as Hebrew. Retailer-supplied names without an English translation are transliterated. The online ordering prompt follows the chosen language.
+
+The shopper test near Netiv HaAsara included two packs of Tnuva milk, loose oranges and netted oranges. A shopper compared both channels, copied the English Shufersal order prompt and switched languages without losing any quantities.
+
+## December 6, 2026 · Prepare an order in chat
+
+Select a store in the online results and choose “Create order prompt.” Review the instructions and copy them into a chat that supports browser control. They include the retailer’s ordering site, locality, products, quantities and available prices. The chat is asked to check stock, delivery charges and the final total, and to get approval before placing the order. Enter your full address and payment details directly with the store. If the browser blocks copying, select and copy the text manually.
+
+## November 24, 2026 release
+
+[Open SiekhShuk](/en/?lang=en) · [Shopper’s report](/en/project/user-test/) · [Issue log](/en/project/feedback/)
+
+## Regional search in small communities
+
+Selecting Netiv HaAsara, Gan HaDarom or Ben Ami brings up local shops, chain stores in neighboring communities and verified delivery options for the moshav. Physical basket comparisons in rural communities default to the 12 nearest mapped stores. You can choose a radius of 1–50 km or limit the search to the locality. Cities start with their municipal area. Distances are measured in a straight line from an address, a chosen location or the locality’s Central Bureau of Statistics reference point.
+
+1. Choose **Both** and enter **Netiv HaAsara**. The directory at the top of the catalog includes Amit and Afik Grocery and delivery links for Shufersal and Rami Levy. The chains’ guest ordering forms were checked. On the test date, Rami Levy’s available delivery slots showed a ₪35.90 fee. The retailer confirms the conditions for a particular address and slot.
+2. Search for **orange**. Loose oranges come first with a per-kilogram price and a representative photo. Filter to fresh produce or juices and drinks. Searching for **orange juice** prioritizes drinks. Cards show price ranges and the basket shows an estimate before comparison. Open an item to see the dates, sources and number of branches in the sample.
+3. Compare 1 L of Tnuva Mehadrin 3% milk in Netiv HaAsara. In the test, H. Cohen in Sderot was the closest store with a price at ₪7.35, 7.7 km from the locality’s reference point. Rami Levy in Ashkelon quoted ₪7.20 at 11.4 km. The same barcode also cost ₪7.20 in Rami Levy’s online delivery catalog for the moshav.
+
+Of the 38,785 packaged items in the catalog, 37,815 have a saved estimate. Of those, 32,169 have physical store prices and 5,646 have online prices before delivery. A verified per-kilogram price was found for 17 of 19 loose produce items. When a package has no estimate, the site attempts to fetch a price for its barcode during search.
+
+[Shopper’s checks in three moshavim and five cities](/en/project/regional-qa/) · [Kiosk and grocery prices](/en/project/kiosks/) · [Estimate sources](/en/project/price-ranges/) · [Delivery coverage](/en/project/online-coverage/)
+
+## Previous round · Location, packages and photos
+
+### What the shopper checked
+
+The shopper agent compared baskets in the browser, changed city and continued after declining location permission. The run covered a small selection of the featured products. Physical Android geolocation and broad photo coverage across search results had yet to be checked. In the next round, the shopper repeated the actions Eden had reported. The shopper’s report gives the device, how the location was obtained and the observed results.
+
+### Three checks from that round
+
+1. Choose **In store** or **Both**. In the location dialog, share your position or select an address such as **10 Marmorek Street, Tel Aviv-Yafo** and choose a radius. After changing the address, compare the same basket again. A street or neighborhood uses a representative point. When a house number matches, the search uses the address point.
+2. Search for **toilet paper** or **dishwashing liquid**. Open a product, check the package or barcode and select a quantity. The built-in catalog includes 38,785 packaged product barcodes from three price lists, with additional results from the public database. Each of the 28 featured products has a photo. When a matching photo is missing, the card says so.
+3. Choose a citywide search in **Givatayim** and add **Berman bread, 750 g**, and **Sugat basmati rice**. The main results rank stores that price the complete basket. Expand the option at the end to see the cost of shopping at two stores and which items to buy at each. In the test, the shopper saw ₪25.28 at one store and ₪21.28 across two stores, before travel costs.
+
+The shopper also checked the link between a catalog item, address and price. A 30-roll pack of Lily toilet paper (7290000190853) cost ₪42.90 at Shufersal Deal, 76 Yigal Alon Street, both when searching Tel Aviv and when using a 1 km radius around that address. The branch’s November 24 price file quoted the same amount.
+
+Selecting a unit price opens the source record for that branch and barcode, or the retailer publication used for the amount. For example, the November 24 record for Tnuva 3% milk (7290004131074) at Shufersal Express, 10 Marmorek Street, quoted ₪7.35 per carton. The reported price and date remain available even when the retailer publishes no shelf stock information.
+
+### Coverage at the end of the previous round
+
+| Area | What the site showed |
+| --- | --- |
+| Location | Device location on request, address, street, neighborhood or area, map point and entire locality. Radius search uses the shopper’s point and branches with identified coordinates. |
+| In-store prices | Prices by barcode and branch, computed in agorot for the chosen quantity. Of 1,874 physical stores in the directory, 704 had a verified map point across 87 localities. Locality search also included branches with an address and no map point. [Coverage details](/en/project/coverage/) |
+| Online prices | 31 comparable delivery price lists, comprising 30 Wolt Market stores and one Hetzi Hinam list. Results included service area evidence, an item subtotal and the available information on delivery and minimums. [Online coverage](/en/project/online-coverage/) |
+| Catalog | Packaged products identified by barcode. Variable-weight items and local store codes require separate identification to compare the same quantity and product across chains. [Sources and photos](/en/project/catalog/) |
+| Price-source failure | A national snapshot for 28 barcodes contained 26,659 prices from 1,237 stores, with source dates from November 13–24. A further 52,260 barcode-and-branch prices came from eight full Shufersal files published November 24. A fallback price carries a label and its source date. If the comparison server is also unavailable, the browser can use a smaller snapshot of 5,473 prices from 235 stores in six cities. Radius filtering remains in effect. |
+
+## Team and release process
+
+| Role | What can be checked |
+| --- | --- |
+| Team lead | Coordinates decisions with Eden, supplies a working link and test scenario, and reports the outcome of fixes. |
+| Product manager | Turns shopping needs into acceptance criteria and prioritizes issues. |
+| Architect | Checks price lists, addresses, package identity and delivery service boundaries. |
+| Designer | Maintains the design system and checks it in the working interface, including mobile widths. |
+| Developer | Builds the catalog, comparison engine and shopping flow, and fixes defects. |
+| Automated QA | Runs regression tests, cross-checks data against source records and measures basket calculation time. |
+| Shopper agent | Shops independently in the browser, compares totals and tries cases with missing information. |
+| Support | Receives findings, reproduces them, sends suggested fixes to product and tracks retesting. |
+
+The agents worked in the project conversation. The role definitions, acceptance criteria, code and issue log are kept for future rounds. To report a finding, share the locality and shopping mode you chose, the products you added and what you expected to see.
+
+## Build infrastructure · December 6, 2026
+
+A Markdown-to-HTML converter built with the Python standard library replaced Pandoc. It supports the syntax used by the 13 project documents and blocks raw HTML and links with unsupported schemes. CI includes dedicated converter tests. The change was limited to the documentation build.
+
+## Cloudflare publishing infrastructure
+
+A dedicated Worker named `siekhshuk` was created. A Cloudflare API deployment command and a build-output check that runs without deployment permissions were added. At the time of this entry, connecting GitHub and publishing for the first time still required connection approval and a live-site check. This release concerned publishing infrastructure.

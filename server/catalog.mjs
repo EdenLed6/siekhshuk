@@ -1,5 +1,6 @@
 // Search metadata and photos use public product identifiers. Prices always come from a branch pricebook.
 import departments from './departments.json' with {type:'json'};
+import {sourceQuery} from '../dist/english-data.mjs';
 import {cleanBrand,indexItem,isIngredientSearch,searchIndexed} from '../dist/catalog-search.mjs';
 import produce from '../dist/data/produce.json' with {type:'json'};
 import featured from '../dist/data/featured-labels.json' with {type:'json'};
@@ -7,7 +8,7 @@ const featuredByCode=new Map(Object.entries(featured).map(([id,labels])=>[id.rep
 const departmentRules=departments.map(([name,pattern])=>[name,new RegExp(pattern)]);
 const catalogBase = 'https://www.over.org.il/api/prices/';
 const catalogSource = 'https://www.over.org.il/api';
-const agentHeader = {'User-Agent':'SalMekomi/1.0 (+https://sal-mekomi-il.festiveflour.chatgpt.site)'};
+const agentHeader = {'User-Agent':'SiekhShuk/1.0 (+https://github.com/EdenLed6/siekhshuk)'};
 const searchCache = new Map();
 const photoCache = new Map();
 
@@ -229,7 +230,7 @@ export async function catalogAPI(request,fetcher=fetch) {
   if(url.pathname==='/api/products') {
     const q=(url.searchParams.get('q')||'').trim(),cursor=url.searchParams.get('cursor');
     if(q.length<2||q.length>100 || (cursor!==null && (!/^\d{1,6}$/.test(cursor)||Number(cursor)>100000))) return Response.json({error:'query'},{status:400});
-    try{return Response.json(await searchCatalog(q,cursor,fetcher),{headers:{'Cache-Control':'private, max-age=90'}});}
+    try{return Response.json(await searchCatalog(sourceQuery(q),cursor,fetcher),{headers:{'Cache-Control':'private, max-age=90'}});}
     catch{return Response.json({error:'source_unavailable'},{status:503});}
   }
   if(url.pathname==='/api/photo') {

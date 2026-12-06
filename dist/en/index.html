@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8"><script src="/language.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf9f4">
+  <meta name="description" content="Build a basket of the exact products you want and compare grocery prices nearby and online.">
+  <title>SiekhShuk | Compare grocery baskets</title>
+  <link rel="icon" href="/assets/brand.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/rubik-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/assets/map/leaflet.css">
+  <link rel="stylesheet" href="/location.css">
+  <link rel="stylesheet" href="/search.css">
+</head>
+<body>
+  <a class="skip" href="#catalog">Skip to products</a>
+  <header class="header">
+    <div class="wrap header-row">
+      <a class="logo" href="#top" aria-label="SiekhShuk home"><img src="/assets/brand.svg" alt="" width="40" height="40">SiekhShuk<span class="brand-dot">.</span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item current" id="nav-catalog" type="button">Products</button>
+        <button class="nav-item" id="nav-compare" type="button">Compare basket</button>
+        <button class="nav-item" data-action="about" type="button">How it works</button>
+      </nav>
+      <div class="header-actions">
+        <a id="language-switch" class="language-switch" href="/?lang=he" hreflang="he" lang="he">עברית</a>
+        <button class="area-button" data-action="area" aria-label="Select location and shopping method"><i data-icon="map-pin"></i><span id="area-label">Choose area</span><i data-icon="chevron-down"></i></button>
+        <button class="bag-button" id="nav-basket" aria-label="Open basket"><i data-icon="bag"></i><span id="nav-count">0</span></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" id="top">
+    <section class="hero" aria-labelledby="main-title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="little-rule"></span>Grocery price comparison</div>
+        <h1 id="main-title">Your basket.<br><span class="underlined">Where is it cheapest?<svg viewBox="0 0 220 12" preserveAspectRatio="none" aria-hidden="true"><path d="M4 8Q90 0 216 5" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg></span></h1>
+        <p>Choose your products and compare the cost of your basket in local stores and online.</p>
+        <form class="search-box" id="search-form" role="search">
+          <i data-icon="search"></i>
+          <input id="search" type="search" maxlength="100" placeholder="Search by product, brand or barcode" aria-label="Search by product, brand or barcode" autocomplete="off">
+          <button id="search-clear" type="button" aria-label="Clear search" hidden><i data-icon="x"></i></button>
+          <button type="submit" class="search-submit" aria-label="Show search results"><i data-icon="arrow-left"></i></button>
+        </form>
+      </div>
+      <div class="hero-visual" aria-hidden="true"><div class="hero-disc"></div><span class="hero-spark spark-one">✳</span><span class="hero-spark spark-two">✳</span><img src="/assets/design/grocery-hero.webp" alt="" fetchpriority="high" width="920" height="613"></div>
+    </section>
+    <section id="area-guide" class="area-guide" hidden aria-label="Shopping options nearby"></section>
+    <div class="workspace">
+      <section class="catalog" id="catalog" aria-labelledby="catalog-title" tabindex="-1">
+        <div class="section-header"><h2 id="catalog-title">Product catalog</h2><span id="result-count" class="section-stat"></span></div>
+        <div id="product-intents" class="product-intents" role="group" aria-label="Product type" hidden></div>
+        <div id="categories" class="categories" aria-label="Filter by category"></div>
+        <details id="product-filters" class="product-filters" hidden>
+          <summary>Filter by brand and pack size</summary>
+          <div class="product-filter-fields">
+            <label>Brand or manufacturer<select id="brand-filter"></select></label>
+            <label>Pack size<select id="size-filter"></select></label>
+            <button type="button" data-action="reset-filters" id="reset-product-filters" hidden>Clear filters</button>
+          </div>
+        </details>
+        <div class="catalog-status" id="catalog-status" role="status"></div>
+        <div id="cards" class="cards" aria-busy="true"><div class="loading">Loading products…</div></div>
+        <button class="load-more" id="load-more" hidden>Show more products <i data-icon="chevron-down"></i></button>
+      </section>
+      <aside id="basket" class="basket" aria-labelledby="basket-title" tabindex="-1">
+        <div class="basket-cap"><div class="basket-heading"><i data-icon="basket"></i><h2 id="basket-title">My basket</h2></div><span id="basket-count" class="oval">0</span></div>
+        <div id="basket-body"></div>
+      </aside>
+    </div>
+    <section id="comparison" class="comparison" hidden tabindex="-1"></section>
+    <footer><a class="logo footer-logo" href="#top"><img alt="" src="/assets/brand.svg" width="28" height="28">SiekhShuk<span class="brand-dot">.</span></a><div class="footer-links"><button data-action="about">Data sources</button><a href="/en/photo-credits/">Product photos</a><a href="/en/project/">Project updates</a></div></footer>
+  </main>
+  <button id="mobile-basket" class="mobile-basket" hidden><i data-icon="basket"></i><span id="mobile-count"></span><i data-icon="arrow-left"></i></button>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
+  <div id="notice" class="notice" role="status" hidden></div>
+  <div aria-live="polite" class="sr-only" id="announcer"></div>
+  <script src="/app.js" type="module"></script>
+</body></html>

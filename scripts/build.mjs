@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {build} from 'esbuild';
 
 execFileSync('python',['scripts/project-pages.py'],{stdio:'inherit'});
+execFileSync(process.execPath,['scripts/photo-credits.mjs'],{stdio:'inherit'});
 const root = resolve('dist');
 const mime = {'.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.svg':'image/svg+xml','.html':'text/html; charset=utf-8','.css':'text/css','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.txt':'text/plain; charset=utf-8'};
 const assets = {};
@@ -37,7 +38,7 @@ await build({
   plugins:[{
     name:'public-files',
     setup(builder) {
-      builder.onResolve({filter:/^sal-mekomi:assets$/},()=>({path:'files',namespace:'sal-assets'}));
+      builder.onResolve({filter:/^siekhshuk:assets$/},()=>({path:'files',namespace:'sal-assets'}));
       builder.onLoad({filter:/.*/,namespace:'sal-assets'},()=>({contents:JSON.stringify(assets),loader:'json'}));
     }
   }]

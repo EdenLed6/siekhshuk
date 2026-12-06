@@ -1,3 +1,5 @@
+import {displayName,sourceQuery} from './english-data.mjs';
+
 export function catalogText(text) {
   return String(text || '').toLowerCase()
     .replace(/[\u0591-\u05c7]/g,'')
@@ -23,7 +25,7 @@ const ingredients=[
   ['carrot',['גזר','גזרים']],['onion',['בצל','בצלים']],['pear',['אגס','אגסים']]
 ].map(([id,words])=>({id,words,word:new RegExp('(?:^|[^א-תa-z])(?:ו|ב|ה|וב)?(?:'+words.slice().sort((a,b)=>b.length-a.length).join('|')+')(?=$|[^א-תa-z])')}));
 function intentOf(query) {
-  const q=catalogText(query);
+  const q=catalogText(sourceQuery(query));
   for(const family of ingredients){
     const match=family.word.exec(q);
     if(!match)continue;
@@ -69,8 +71,17 @@ function familyMatch(product,intent) {
   const key=product.searchKey || catalogText([title,product.brand,product.size,product.category].join(' '));
   return intent.rest.every(word=>key.includes(word));
 }
+// Cache lazily: a Hebrew query or a known English term never needs the Latin version of a source title.
+const latinSearchKeys=new WeakMap();
+function latinSearchKey(product) {
+  if(!latinSearchKeys.has(product)) {
+    const fields=[product.name,product.brand,product.size,product.category].filter(Boolean);
+    latinSearchKeys.set(product,catalogText(fields.map(displayName).join(' ')));
+  }
+  return latinSearchKeys.get(product);
+}
 export function searchIndexed(local,remote,query) {
-  const q=catalogText(query);
+  const q=catalogText(sourceQuery(query));
   if(!q)return local;
   const numeric=/^\d{7,14}$/.test(q);
   const words=q.split(' '),intent=numeric?null:intentOf(q);
@@ -83,7 +94,7 @@ export function searchIndexed(local,remote,query) {
       if(id!==skuIdentity(q))return;
     }else if(intent){
       if(!familyMatch(p,intent))return;
-    }else if(!words.every(w=>p.searchKey.includes(w)))return;
+    }else if(!words.every(w=>p.searchKey.includes(w)||(/[a-z]/i.test(w)&&latinSearchKey(p).includes(w))))return;
     const title=p.titleKey;
     let score=numeric || title===q?50:title.startsWith(q)?40:title.includes(q)?30:words.every(w=>title.includes(w))?20:10;
     if(intent && !intent.rest.length){
