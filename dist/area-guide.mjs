@@ -1,10 +1,10 @@
-export function merchantOptions(offers,esc,link) {
+export function merchantOptions(offers,esc,link,action=()=> '') {
   return offers.map(s=>{
     const fee=Number.isSafeInteger(s.deliveryFeeAgorot)?'משלוח '+s.deliveryFeeAgorot/100+' ₪':'';
     const minimum=Number.isSafeInteger(s.minimumAgorot)?'הזמנה מ־'+s.minimumAgorot/100+' ₪':'';
     const details=[s.category,s.coverageNote||s.deliveryNote,fee,minimum].filter(Boolean).join(' · ');
     const verification=s.coverageUrl&&s.coverageUrl!==s.orderUrl?' · '+link(s.coverageUrl,'אזורי משלוח'):'';
-    return '<li><strong>'+esc(s.name)+'</strong>'+(details?'<span>'+esc(details)+'</span>':'')+'<div>'+link(s.orderUrl||s.coverageUrl,'לאתר ההזמנות')+verification+'</div></li>';
+    return '<li><strong>'+esc(s.name)+'</strong>'+(details?'<span>'+esc(details)+'</span>':'')+'<div>'+link(s.orderUrl||s.coverageUrl,'לאתר ההזמנות')+verification+'</div>'+action(s)+'</li>';
   }).join('');
 }
 
