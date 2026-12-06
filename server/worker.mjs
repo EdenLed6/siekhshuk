@@ -26,6 +26,7 @@ export default {
       'Content-Type':type,
       'X-Content-Type-Options':'nosniff',
       'Permissions-Policy':'geolocation=(self)',
+      'Referrer-Policy':'strict-origin-when-cross-origin',
       'Cache-Control':path.startsWith('/assets/') ? 'private, max-age=3600' : 'private, no-cache'
     };
     if (request.method === 'HEAD') return new Response(null,{headers});

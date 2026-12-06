@@ -12,6 +12,7 @@ import {canonicalCity,canonicalStreet,cityNames,geoFailureMessage,locateDevice,l
 import {bestTwoStoresAsync} from './split.mjs';
 import {nearbyStoreMap,mapCoverage,storeMapId} from './store-map.mjs';
 import {rankCompleteBaskets} from './comparison-ranking.mjs';
+import {areaForStorage} from './privacy.mjs';
 
 const $ = selector => document.querySelector(selector);
 function escapeHtml(value) {
@@ -29,7 +30,7 @@ function readSaved(key, fallback) {
   if(isolatedDemo)return fallback;
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
 }
-function save(key,value) { if(isolatedDemo)return;try {localStorage.setItem(key, JSON.stringify(value));} catch {} }
+function save(key,value) { if(isolatedDemo)return;try {localStorage.setItem(key, JSON.stringify(key===areaKey?areaForStorage(value):value));} catch {} }
 const basketKey='sal-katan:basket:v1', productKey='sal-katan:products:v1', areaKey='sal-katan:area:v1';
 let basket=Object.fromEntries(validItems(readSaved(basketKey,{})));
 const savedProducts=readSaved(productKey,[]);
@@ -668,16 +669,18 @@ function showArea(){
   const languageLink=firstSetup?'<a class="dialog-language" href="?lang='+ui('en','he')+'" lang="'+ui('en','he')+'">'+ui('English','עברית')+'</a>':'';
   const content='<form id="city-form">'+languageLink+'<fieldset class="mode-choice"><legend>'+ui('איפה קונים?','How do you want to shop?')+'</legend><div class="mode-options">'+choices+'</div></fieldset>'+
     '<div class="location-section"><label class="field-title" for="place-type">'+ui('איפה להשוות?','Where should we compare prices?')+'</label><div class="loc-method"><select id="place-type" aria-label="'+ui('דרך בחירת האזור','Location selection method')+'">'+options+'</select><button type="button" class="gps-choice" data-action="gps">'+icon('locate')+ui(' שימוש במיקום הנוכחי',' Use current location')+'</button></div>'+
+    '<p class="hint">'+ui('מסירת מיקום מדויק היא בחירה. המיקום והסל נשלחים לשירות ההשוואה שלנו (Cloudflare); ספקי מחיר מקבלים מזהי מוצרים וסניפים או יישוב, ולא את נקודת ה-GPS. אפשר לבחור יישוב בלבד.','Precise location is optional. Your location and basket are sent to our comparison service (Cloudflare); price sources receive product and branch identifiers or a town, not your GPS point. You can choose a town only.')+' <a href="'+ui('/privacy/','/en/privacy/')+'" target="_blank" rel="noopener noreferrer">'+ui('פרטיות ואחסון','Privacy and storage')+'</a></p>'+
     '<div class="dialog-field"><label id="city-label" for="city">'+ui('עיר או יישוב','City or town')+'</label><input id="city" required list="cities" autocomplete="off" maxlength="80" value="'+escapeHtml(displayCity(area.city))+'" placeholder="'+ui('למשל, רמת גן','e.g. Ramat Gan')+'"><datalist id="cities">'+cityOptions(cities)+'</datalist></div>'+
     '<div id="detail-fields" hidden><div class="place-search-fields"><div class="dialog-field"><label id="place-query-label" for="place-query">'+ui('שם הרחוב','Street name')+'</label><input id="place-query" maxlength="100" autocomplete="off" value="'+escapeHtml(displayName(draftPlace?.query))+'"></div>'+
     '<div class="dialog-field" id="house-field"><label for="house-number">'+ui('מספר בית','House number')+'</label><input id="house-number" maxlength="10" autocomplete="off" value="'+escapeHtml(draftPlace?.number)+'" placeholder="'+ui('למשל 12א','e.g. 12')+'"></div></div>'+
     '<button class="secondary wide" type="button" data-action="search-place">'+icon('search')+ui(' איתור במפה',' Find on map')+'</button><div id="place-results"></div><div id="official-search" hidden><p class="hint">'+ui('לחיצה תשלח את היישוב, הרחוב ומספר הבית למרשם הכתובות דרך גרסאות לעם.','This sends the town, street and house number to the address registry through Girsot La’am.')+'</p><button type="button" class="secondary wide" data-action="search-register">'+ui('חיפוש נוסף במרשם הכתובות','Search the address registry')+'</button></div>'+
     '<p class="hint" id="street-accuracy" hidden>'+ui('הרדיוס נמדד מנקודת ייחוס ברחוב או בשכונה שבחרתם.','The radius is measured from a reference point on the selected street or in the neighborhood.')+'</p><p class="hint place-credit">'+ui('נתוני ','Map data ')+'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · <a href="/data/places/NOTICE.txt" target="_blank" rel="noopener noreferrer">'+ui('מקורות ורישיון','Sources and license')+'</a></p></div>'+
-    '<div id="pin-fields" hidden><p class="hint">'+ui('לחצו במפה לסימון נקודה. מפת הרקע מוצגת באמצעות OpenStreetMap.','Tap the map to select a point. Map tiles are supplied by OpenStreetMap.')+'</p><div id="point-map" aria-label="'+ui('מפה לבחירת נקודה','Map for selecting a point')+'" tabindex="0"></div><details class="pin-entry" id="pin-entry"><summary>'+ui('הזנת קואורדינטות','Enter coordinates')+'</summary><label for="pin-coordinates">'+ui('קו רוחב, קו אורך','Latitude, longitude')+'</label><input id="pin-coordinates" dir="ltr" placeholder="32.07090, 34.78330"><button type="button" class="secondary" data-action="pin-coordinates">'+ui('בחירת הנקודה','Select this point')+'</button></details></div>'+
+    '<div id="pin-fields" hidden><p class="hint">'+ui('לחצו במפה לסימון נקודה. טעינת רקע הרחובות של OpenStreetMap עשויה לחשוף את אזור המפה ואת כתובת ה-IP לספק. אפשר להזין קואורדינטות במקום.','Tap the map to select a point. Loading OpenStreetMap street tiles may disclose the map area and IP address to the provider. You can enter coordinates instead.')+'</p><div id="point-map" aria-label="'+ui('מפה לבחירת נקודה','Map for selecting a point')+'" tabindex="0"></div><details class="pin-entry" id="pin-entry"><summary>'+ui('הזנת קואורדינטות','Enter coordinates')+'</summary><label for="pin-coordinates">'+ui('קו רוחב, קו אורך','Latitude, longitude')+'</label><input id="pin-coordinates" dir="ltr" placeholder="32.07090, 34.78330"><button type="button" class="secondary" data-action="pin-coordinates">'+ui('בחירת הנקודה','Select this point')+'</button></details></div>'+
     '<div id="pick-confirm" class="picked-place" hidden>'+icon('map-pin')+'<span id="selection-info"></span></div>'+
     '<div class="physical-scope" id="physical-scope-field"><label for="physical-scope">'+ui('אילו סניפים לבדוק?','Which stores should we check?')+'</label><select id="physical-scope" aria-describedby="physical-scope-note">'+scopeOptions+'</select><p class="hint" id="physical-scope-note"></p></div>'+
     '<div id="radius-settings" class="radius-controls" hidden><label for="radius">'+ui('מרחק בקו אווירי','Straight-line distance')+'</label><select id="radius">'+radiusOptions+'</select></div>'+
     '<p class="hint" id="delivery-scope" hidden>'+ui('נבדוק את הנקודה מול מפות משלוחים זמינות. ספקים אחרים מפרסמים כיסוי לפי יישוב. הזמינות הסופית נבדקת אצל הספק.','We check the point against published delivery maps. Other providers publish town-level coverage. The retailer confirms availability at your address.')+'</p>'+
+    '<label class="hint"><input id="remember-precise" type="checkbox" '+(area.rememberPrecise?'checked':'')+'> '+ui('לזכור את המיקום המדויק במכשיר הזה גם בביקור הבא (אחרת יישמר רק היישוב והעדפות הקנייה).','Remember precise location on this device for future visits (otherwise only town and shopping preferences are saved).')+'</label>'+
     '<p id="area-error" class="dialog-status" role="status" aria-live="polite"></p><a id="geo-new-tab" href="'+sameSite+'" target="_blank" rel="noopener noreferrer" hidden>'+ui('פתיחת האתר בלשונית דפדפן נפרדת ↗','Open the site in a separate browser tab ↗')+'</a></div>'+
     '<button type="submit" class="primary wide">'+(firstSetup?ui('הצגת הקטלוג','View catalog'):ui('שמירת העדפות','Save preferences'))+' '+icon('arrow-left')+'</button></form>';
   showDialog('area',firstSetup?ui('איך להשוות את הסל שלך?','How would you like to shop?'):ui('העדפות ההשוואה','Comparison preferences'),content);
@@ -730,6 +733,7 @@ function showArea(){
       if(next.physicalScope==='radius')next.radiusKm=Number($('#radius').value)||5;
     }
     if(kind!=='city'){
+      next.rememberPrecise=$('#remember-precise').checked===true;
       next.locationType=kind;next.locationLabel=draftPlace.label;
       if(draftPlace.query)next.placeQuery=draftPlace.query;
       if(kind==='address'&&draftPlace.number)next.houseNumber=draftPlace.number;
@@ -763,6 +767,24 @@ function requestPosition(){
     $('#place-type').value='city';$('#physical-scope').value='auto';updatePlaceInputs();
     showLocationNote(geoFailureMessage(error.code),['policy','unsupported','insecure',1,2,3].includes(error.code));
   }).finally(()=>{if(button.isConnected&&request===gpsRequest)button.disabled=false;});
+}
+function privacyInfo(){
+  if(currentDialog==='area'){
+    // Keep unfinished area settings intact; a static notice opens in a separate tab.
+    return;
+  }
+  showDialog('privacy',ui('פרטיות ואחסון במכשיר','Privacy and device storage'),
+    '<p>'+ui('בגרסת האורח הסל, פרטי המוצרים, השפה והעדפות הקנייה נשמרים באחסון המקומי של הדפדפן. מיקום מדויק נשמר לביקור הבא רק אם בחרתם בכך.','In guest mode the basket, product details, language and shopping preferences are stored in your browser. Precise location is saved for later visits only if you opt in.')+'</p>'+
+    '<p>'+ui('בעת השוואה הנתונים הנחוצים נשלחים לשרת Cloudflare. חיפוש כתובת חיצוני מתבצע רק לאחר בחירה מפורשת. טעינת מפות רחובות פונה ל-OpenStreetMap; קישורים לחנויות כפופים למדיניות שלהן. אין בקוד האתר הנוכחי כלי מעקב לפרסום או אנליטיקה. ספקי תשתית עשויים לעבד נתוני תפעול, לרבות כתובת IP.','Comparison requests go to the Cloudflare server. External address lookup is only requested explicitly. Street maps contact OpenStreetMap; retailer links follow retailer policies. The current application code has no advertising or analytics trackers. Infrastructure providers may process operational data, including IP addresses.')+'</p>'+
+    '<p>'+ui('ניתן להסיר את המיקום המדויק בלי למחוק את הסל, ולמחוק את נתוני האתר דרך הגדרות הדפדפן.','Remove precise location without losing your basket, or clear site data in your browser settings.')+'</p>'+
+    '<button type="button" class="secondary wide" data-action="forget-location">'+ui('מחיקת מיקום מדויק ושימוש ביישוב בלבד','Forget precise location and use town only')+'</button>');
+}
+function forgetLocation(){
+  const next={city:area.city,mode:area.mode,physicalScope:'city'};
+  mapTilesAllowed=false;removeStoreMap();removeMap();
+  comparisonOpen=false;changeArea(next);showView('catalog');
+  if(!readyArea()){firstSetup=true;showArea();}
+  else showNotice(ui('המיקום המדויק הוסר מהמכשיר. הסל נשמר.','Precise location removed. Your basket was kept.'));
 }
 function about(){
   const dates=catalog.asOf?'<p class="source-p">'+ui('מועדי נתוני הקטלוג השמור ','Saved catalog dates: ')+snapshotDates()+'.</p>':'';
@@ -1239,6 +1261,8 @@ document.addEventListener('click',event=>{
     case 'decrease':updateQuantity(id,-1);break;
     case 'product':showProduct(id);break;
     case 'about':about();break;
+    case 'privacy-info':privacyInfo();break;
+    case 'forget-location':forgetLocation();break;
     case 'enable-map-tiles':mapTilesAllowed=true;btn.hidden=true;void showStoresMap();break;
     case 'area':showArea();break;
     case 'close':$('#dialog').close();break;
@@ -1301,13 +1325,15 @@ async function initialize(){
   catalog.products=[...catalog.products,...loose].map(p=>indexItem({...p,id:String(p.id)}));
   lastSearchList=null;
   for(const p of catalog.products){products.set(p.id,p);}
-  const saved=readSaved(areaKey,{});
+  const stored=readSaved(areaKey,{}),saved=areaForStorage(stored);
+  if(JSON.stringify(stored)!==JSON.stringify(saved))save(areaKey,saved);
   area={city:typeof saved?.city==='string'?saved.city:'',mode:Object.hasOwn(modeLabels,saved?.mode)?saved.mode:''};
   if(Object.hasOwn(locationModes,saved?.locationType)&&saved.locationType!=='city'&&validGeoPoint(saved?.position?.lat,saved?.position?.lon)){
     Object.assign(area,{position:{lat:saved.position.lat,lon:saved.position.lon},useRadius:true,locationType:saved.locationType,
       locationLabel:String(saved.locationLabel||locationModes[saved.locationType]).slice(0,160),
       locationAccuracy:Number.isFinite(saved.locationAccuracy)?saved.locationAccuracy:null,placeQuery:String(saved.placeQuery||'').slice(0,100),houseNumber:String(saved.houseNumber||'').slice(0,10),radiusKm:radii.includes(saved.radiusKm)?saved.radiusKm:3});
   }
+  if(saved.rememberPrecise===true&&area.position)area.rememberPrecise=true;
   if(['nearest','radius','city'].includes(saved?.physicalScope))area.physicalScope=saved.physicalScope;
   if(!area.position && ['nearest','radius'].includes(area.physicalScope)&&validGeoPoint(saved?.settlementAnchor?.lat,saved?.settlementAnchor?.lon)){
     const {lat,lon,source,year}=saved.settlementAnchor;
