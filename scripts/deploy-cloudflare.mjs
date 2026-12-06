@@ -1,0 +1,64 @@
+// Deploy the already-built, self-contained Worker using the Cloudflare REST API.
+// Credentials come from the Cloudflare build environment, never the repository.
+import {readFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+
+const name = 'siekhshuk';
+const compatibilityDate = '2026-12-06';
+const sourcePath = new URL('../dist/server/index.js', import.meta.url);
+const bytes = await readFile(sourcePath);
+assert(bytes.length > 0 && bytes.length <= 64 * 1024 * 1024, 'Invalid Worker bundle size');
+
+// Verify that the exact deployment artifact handles pages and the API.
+const {default: worker} = await import(sourcePath.href);
+const origin = 'https://siekhshuk.edenledom6.workers.dev';
+async function smoke(handler) {
+  for (const path of ['/', '/project/', '/data/catalog.json']) {
+    const response = await handler(new Request(origin + path));
+    assert.equal(response.status, 200, path);
+    if (path.endsWith('.json')) assert(response.headers.get('content-type').includes('application/json'));
+    else assert((await response.text()).includes('<html'), path);
+  }
+  const invalid = await handler(new Request(origin + '/api/basket', {
+    method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}'
+  }));
+  assert.equal(invalid.status, 400);
+  assert.equal((await invalid.json()).error, 'basket');
+}
+await smoke(request => worker.fetch(request));
+console.log('Built Worker smoke checks passed; bundle bytes:', bytes.length);
+if (process.argv.includes('--dry-run')) process.exit(0);
+
+const token = process.env.CLOUDFLARE_API_TOKEN;
+const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+assert(token, 'Cloudflare build token missing (CLOUDFLARE_API_TOKEN)');
+assert(account && /^[a-f0-9]{32}$/i.test(account), 'Cloudflare account ID missing or invalid');
+const endpoint = 'https://api.cloudflare.com/client/v4/accounts/' + account + '/workers/scripts/' + name;
+const headers = {Authorization: 'Bearer ' + token};
+async function call(url, method, body, extra = {}) {
+  const response = await fetch(url, {method, headers: {...headers,...extra}, body, signal: AbortSignal.timeout(180000)});
+  const json = await response.json();
+  if (!response.ok || !json.success) throw new Error('Cloudflare ' + method + ' failed: ' + response.status + ' ' + JSON.stringify(json.errors || []));
+  return json.result;
+}
+const form = new FormData();
+form.append('metadata', new Blob([JSON.stringify({
+  main_module: 'index.js', compatibility_date: compatibilityDate,
+})], {type:'application/json'}));
+form.append('index.js', new Blob([bytes], {type:'application/javascript+module'}), 'index.js');
+await call(endpoint, 'PUT', form);
+await call(endpoint + '/subdomain', 'POST', JSON.stringify({enabled:true,previews_enabled:false}), {'Content-Type':'application/json'});
+console.log('Worker uploaded; checking production endpoint.');
+// Allow for edge propagation. Do not announce success without successful HTTP checks.
+let lastError;
+for (let attempt=0; attempt<8; attempt++) {
+  try {
+    await smoke(request => fetch(request, {signal:AbortSignal.timeout(20000)}));
+    console.log('Production smoke checks passed:', origin);
+    process.exit(0);
+  } catch(error) {
+    lastError = error;
+    await new Promise(resolve=>setTimeout(resolve,3000));
+  }
+}
+throw lastError;

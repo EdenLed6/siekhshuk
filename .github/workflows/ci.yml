@@ -25,3 +25,5 @@ jobs:
       - name: Test native Markdown renderer
         run: python -m unittest discover -s tests -p 'test_markdown_html.py'
       - run: npm run build
+      - name: Verify Cloudflare Worker bundle
+        run: node scripts/deploy-cloudflare.mjs --dry-run
