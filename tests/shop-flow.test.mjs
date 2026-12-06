@@ -382,3 +382,31 @@ test('switching between Hebrew and English preserves the cart and selected retai
   assert.match(displayedText(he.get('#basket-body').innerHTML),/[א-ת]/);
   assert.deepEqual(JSON.parse(he.saved.get('sal-katan:basket:v1')),basket);
 });
+
+test('catalog, basket and comparison are mutually exclusive on both storefronts; returning preserves quantities',async()=>{
+  for(const pageUrl of ['https://qa.example/','https://qa.example/en/']){
+    const {get,saved}=await mount('physical',false,{pageUrl});
+    const view=(name)=>{
+      assert.equal(get('#catalog').hidden,name!=='catalog');
+      assert.equal(get('#basket').hidden,name!=='basket');
+      assert.equal(get('#comparison').hidden,name!=='comparison');
+      assert.equal(get('.hero').hidden,name!=='catalog');
+      assert.equal(get('.workspace').hidden,name==='comparison');
+    };
+    view('catalog');
+    await get('#nav-basket').emit('click');view('basket');
+    assert.ok(!get('#dialog').open);
+    await get('#nav-compare').emit('click');view('comparison');
+    await get('#nav-basket').emit('click');view('basket');
+    await get('#nav-catalog').emit('click');view('catalog');
+    await get('#mobile-basket').emit('click');view('basket');
+    assert.deepEqual(JSON.parse(saved.get('sal-katan:basket:v1')),{[code]:2});
+  }
+});
+
+test('a saved basket deep link opens only the basket',async()=>{
+  const {get}=await mount('physical',false,{pageUrl:'https://qa.example/#basket'});
+  assert.equal(get('#basket').hidden,false);
+  assert.equal(get('#catalog').hidden,true);
+  assert.equal(get('#comparison').hidden,true);
+});
