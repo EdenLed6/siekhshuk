@@ -15,20 +15,19 @@ SOURCES = (
     ("api-regional", "refresh_snapshot.py", "dist/data/catalog.json", "catalog", 360),
     ("api-national", "refresh_branch_prices.py", "dist/data/branch-prices.json", "national", 360),
     ("retailer-shufersal", "refresh_retailer_pricebooks.py", "server/retailer-pricebooks.json", "retailer", 360),
-    ("online-delivery-coverage", "refresh_online_coverage.py", "dist/data/online-stores.json", "online", 600),
     ("api-online", "refresh_online_prices.py", "dist/data/online-stores.json", "online", 360),
-    ("retailer-online-local", "refresh_online_local.py", "dist/data/online-stores.json", "online", 600),
     ("api-produce", "refresh_produce.py", "server/produce-observations.json", "produce", 900),
     ("catalog-price-ranges", "refresh_price_ranges.py", "dist/data/price-ranges.json", "ranges", 1500),
 )
 # Full-chain exports are much heavier than normal price requests; refresh weekly.
-WEEKLY = {"catalog-price-ranges", "online-delivery-coverage"}
+WEEKLY = {"catalog-price-ranges"}
+# Do not run commercial storefront collectors until documented permissions are reviewed.
+PAUSED_SOURCES = ("online-delivery-coverage", "retailer-online-local")
 METADATA = (
     ("branch-directory", "refresh_branches.py", ("dist/data/branches.json",), 900),
     ("assortment-catalog", "refresh_assortment.py", ("dist/data/assortment.json", "dist/data/featured-labels.json"), 600),
 )
 RELATED = {
-    "retailer-online-local": ("dist/data/online-local.json",),
     "api-produce": ("server/produce-aliases.json", "dist/data/produce.json"),
 }
 HISTORY_LIMIT = 256 * 1024 * 1024
@@ -140,9 +139,18 @@ def summary(rows, kind=None):
             **({} if kind == "ranges" else {"stores": len({s for s, _ in rows})}),
             "oldestPublication": min(earliest).isoformat(), "latestPublication": max(latest).isoformat()}
 
+def archival_source_data(data, kind):
+    if kind != "online":
+        return data
+    # Archive statutory price facts, not third-party checkout contents or delivery polygons.
+    keys = ("id", "chainId", "subChainId", "storeId", "chain", "asOf", "priceSourceUrl", "prices")
+    return {"stores": [{k: s[k] for k in keys if k in s}
+                       for s in data["stores"] if s.get("pricebookScope") != "checkout-snapshot"]}
+
 def archive_snapshot(data, kind, today, *, root=None):
     """Immutable, content-addressed snapshots. Source dates are never replaced by capture dates."""
     root = HISTORY_ROOT if root is None else root
+    data = archival_source_data(data, kind)
     rows = observations(data, kind, today)
     scope = HISTORY_SCOPE[kind]
     # Ignore collection timestamps: identical reported price facts do not make new history.
@@ -181,7 +189,7 @@ def refresh(source, today, full=False):
         return {"source": name, "status": "not-due", "cadence": "weekly", "history": baseline, **summary(old, kind)}
     try:
         with tempfile.TemporaryDirectory() as cache:
-            extra = ["--cache", cache] if name in {"api-produce", "catalog-price-ranges", "retailer-online-local", "online-delivery-coverage"} else []
+            extra = ["--cache", cache] if name in {"api-produce", "catalog-price-ranges"} else []
             subprocess.run([sys.executable, str(ROOT / "scripts" / script), *extra],
                            cwd=ROOT, check=True, timeout=timeout)
         candidate = json.loads(path.read_bytes())
@@ -223,7 +231,7 @@ def refresh_metadata(source, full):
         return {"source": name, "status": "not-due", "cadence": "weekly"}
     try:
         with tempfile.TemporaryDirectory() as cache:
-            extra = ["--cache", cache]
+            extra = ["--cache", cache] + (["--public-register-only"] if name == "branch-directory" else [])
             subprocess.run([sys.executable, str(ROOT / "scripts" / script), *extra],
                            cwd=ROOT, check=True, timeout=timeout)
         new = json.loads((ROOT / paths[0]).read_bytes())
@@ -280,11 +288,12 @@ def main():
     # Weekly metadata precedes price refreshes, which depend on the branch and product indexes.
     results = [refresh_metadata(source, full) for source in METADATA]
     results.extend(refresh(source, today, full) for source in SOURCES)
+    results.extend({"source": name, "status": "permission-review", "reason": "Direct storefront collection paused pending permission review"} for name in PAUSED_SOURCES)
     report = {"runId": args.run_id, "attemptedAt": now.isoformat(), "localDate": today.isoformat(),
               "fullRefresh": full, "sources": results,
               "historyBytes": sum(p.stat().st_size for p in HISTORY_ROOT.rglob("*.json.gz")),
               "historyLimitBytes": HISTORY_LIMIT,
-              "scope": "Daily verified price sources; weekly directory, assortment, delivery coverage and broad ranges; exact observations and aggregate range history are distinct"}
+              "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct"}
     atomic_bytes(dest, (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode())
     print(json.dumps(report, ensure_ascii=False), flush=True)
 

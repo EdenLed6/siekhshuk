@@ -84,12 +84,12 @@ test('שבעה מוקדי משלוח מסחריים משויכים ליישוב�
   }
 });
 
-test('סכום מרמי לוי בנתיב העשרה נשען על המחיר שנצפה במרכז הליקוט שהחזיר טופס ההזמנה', async ctx=>{
+test('מחירון קופה ישיר של רמי לוי מושהה עד אישור שימוש; קישור להזמנה נשאר זמין', async ctx=>{
   const {api}=await import('../server/api.mjs');
-  const {deliveryOptionsFor}=await import('../server/online-local.mjs');
+  const {deliveryOptionsFor,checkoutPriceIsCurrent}=await import('../server/online-local.mjs');
   const {default:config}=await import('../dist/data/online-local.json',{with:{type:'json'}});
   const query=items=>api(new Request('https://example.test/api/online',{method:'POST',body:JSON.stringify({city:'נתיב העשרה',items})}),
-    ()=>{throw Error('Checkout snapshots cannot issue a transparency price request')}).then(r=>r.json());
+    ()=>{throw Error('Unapproved checkout sources must not issue a transparency price request')}).then(r=>r.json());
   const milk='7290004131074';
   const observed=config.evidence.find(r=>r.observations && r.checkoutStoreId===1197);
   const observedTime=Date.parse(observed.checkedAt+'T00:00:00Z');
@@ -98,13 +98,17 @@ test('סכום מרמי לוי בנתיב העשרה נשען על המחיר ש
   assert.ok(slots.observedSlots.every(s=>s.storeId===observed.checkoutStoreId));
   assert.ok(observed.observations[milk].agorot>0);
   const data=await query({[milk]:2});
-  const rami=data.results.find(r=>r.store.chainId==='rami-checkout');
-  assert.equal(rami.totalAgorot,observed.observations[milk].agorot*2);
-  assert.equal(rami.deliveryTotalAgorot,null);
-  assert.equal(rami.store.dataMode,'snapshot');
-  assert.equal(rami.store.priceSourceUrls[milk],'https://www.rami-levy.co.il/he/online/market?item='+milk);
+  assert.ok(!data.results.some(r=>r.store.chainId==='rami-checkout'));
   assert.ok(data.deliveryOptions.some(x=>x.id==='shufersal-guest'));
-  assert.ok(!data.deliveryOptions.some(x=>x.id==='rami-levy-guest'));
+  assert.ok(data.deliveryOptions.some(x=>x.id==='rami-levy-guest'));
+  const published=data.deliveryOptions.find(x=>x.id==='rami-levy-guest');
+  assert.equal(published.publishedDeliveryFeeAgorot,3590);
+  assert.equal(published.publishedMinimumAgorot,0);
+  assert.equal(published.deliveryFeeAgorot,null);
+  const approved={pricebookScope:'checkout-snapshot',collectionPermission:'approved',asOf:observed.checkedAt};
+  assert.equal(checkoutPriceIsCurrent(approved,observedTime+30*86400000-1),true);
+  assert.equal(checkoutPriceIsCurrent(approved,observedTime+30*86400000),false);
+  assert.equal(checkoutPriceIsCurrent({...approved,collectionPermission:undefined},observedTime),false);
   const missing=await query({'7290001794852':1});
   assert.equal(missing.results.length,0);
   assert.ok(missing.deliveryOptions.some(x=>x.id==='rami-levy-guest'));
@@ -117,7 +121,7 @@ test('סכום מרמי לוי בנתיב העשרה נשען על המחיר ש
   assert.equal(specialty.category,'מגשי פירות');
   assert.deepEqual(deliveryOptionsFor('',{lat:31.574,lon:34.541}),[]);
   ctx.mock.timers.setTime(observedTime+30*86400000-1);
-  assert.equal((await query({[milk]:1})).totalStores,1);
+  assert.equal((await query({[milk]:1})).totalStores,0);
   ctx.mock.timers.setTime(observedTime+30*86400000);
   const old=await query({[milk]:1});
   assert.equal(old.totalStores,0);

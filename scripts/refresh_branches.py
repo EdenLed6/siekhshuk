@@ -29,6 +29,7 @@ parser.add_argument('--cache', type=pathlib.Path, default=pathlib.Path('/tmp/sal
 parser.add_argument('--register', action='store_true')
 parser.add_argument('--iron',type=pathlib.Path)
 parser.add_argument('--output',type=pathlib.Path,default=DATA/'branches.json')
+parser.add_argument('--public-register-only', action='store_true', help='Use statutory/public geographic sources only; skip direct retailer sites')
 parser.add_argument('--carrefour', type=pathlib.Path)
 parser.add_argument('--victory', type=pathlib.Path)
 args = parser.parse_args()
@@ -260,7 +261,7 @@ def point_city(lat,lon):
             found.add(city)
     return found.pop() if len(found)==1 else None
 
-carrows,vrows=retailer_points()
+carrows,vrows=({},[]) if args.public_register_only else retailer_points()
 ironrows,ironstores=iron_points()
 roads={}
 def osm_point(city,parsed):

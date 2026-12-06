@@ -65,3 +65,16 @@ class TestNightlyPriceRefresh(unittest.TestCase):
         data["rows"]["7290000066318"][1]=300
         with self.assertRaises(ValueError):
             observations(data,"ranges",TODAY)
+
+    def test_direct_storefront_collectors_are_paused_and_not_archived(self):
+        from nightly_price_refresh import SOURCES, METADATA, PAUSED_SOURCES, archival_source_data
+        active = {s[0] for s in SOURCES + METADATA}
+        self.assertFalse(active.intersection(PAUSED_SOURCES))
+        self.assertIn("retailer-online-local", PAUSED_SOURCES)
+        self.assertIn("online-delivery-coverage", PAUSED_SOURCES)
+        source = {"stores":[{"chainId":"official","subChainId":"1","storeId":"1","asOf":"2026-12-05","prices":{"7290000066318":500},"deliveryArea":{"private":"irrelevant"}},
+                            {"chainId":"direct","subChainId":"online","storeId":"2","pricebookScope":"checkout-snapshot","prices":{"7290000066318":1}}]}
+        archive = archival_source_data(source,"online")
+        self.assertEqual(len(archive["stores"]),1)
+        self.assertNotIn("deliveryArea",archive["stores"][0])
+        self.assertEqual(archive["stores"][0]["prices"]["7290000066318"],500)
