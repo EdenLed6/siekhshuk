@@ -69,7 +69,7 @@ function sourceLink(url,text=ui('למקור המחירים','Price source')) {
 }
 function physicalPoint(preference=area){return preference.position || preference.settlementAnchor || null;}
 function storeScope(){
-  const point=physicalPoint();
+  const point=area.physicalScope==='city'?null:physicalPoint();
   // The small price snapshot alone cannot establish the nationally nearest branch identities.
   if(area.physicalScope==='nearest')return [];
   return selectStores(catalog.stores,point?{position:point,radiusKm:area.radiusKm}:{city:area.city});
@@ -977,7 +977,6 @@ function renderComparison(rows,scope,{mode,totalStores,truncated,asOf,sourceUrl,
   storePriceCoverage=mapCoverage(rows,locations);mapPriceRows=new Map(rows.map(r=>[storeMapId(r.store.id),r]));
   const container=$('#physical-results');
   const valid=rows.filter(r=>r.matched>0), full=valid.filter(r=>r.complete);
-  const ties=full.length?full.filter(r=>r.totalAgorot===full[0].totalAgorot).length:0;
   const count=Number.isSafeInteger(totalStores)?totalStores:rows.length;
   const byRadius=['nearby','gps','fallback-radius'].includes(mode);
   const place=localizedPlaceLabel(area.locationType,area.locationLabel) || displayCity(area.city);
@@ -1136,6 +1135,7 @@ function clearComparison(){
   if(activeView==='comparison')showView('basket',{replace:true});
 }
 function scheduleRecompare(){
+  removeStoreMap();currentPhysical=null;
   ++compareEpoch; clearTimeout(comparisonTimer);
   if(!validItems(basket).length){clearComparison();return;}
   $('#comparison').innerHTML=renderComparisonHeading()+'<p class="comparison-note" role="status">'+ui('מעדכנים את ההשוואה…','Updating your comparison…')+'</p>';
