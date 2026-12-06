@@ -1,4 +1,4 @@
-import {ui,isEnglish,displayName,displayCity} from './locale.mjs';
+import {ui,isEnglish,displayName,displayCity,storeHeading} from './locale.mjs';
 
 const deliveryNotes=new Map([
   ['בחירת אזור המשלוח באתר הרשת כוללת את היישוב. זמינות לכתובת ודמי משלוח נקבעים בקופה.', 'The retailer lists this town. Confirm your address and delivery fee at checkout.'],
@@ -39,7 +39,7 @@ export function guideMarkup(data,mode,esc,link,money) {
   const groups=[];
   const distance=s=>Number.isFinite(s.distanceKm)?' · '+s.distanceKm.toFixed(1)+ui(' ק״מ',' km'):'';
   if(mode!=='online'&&data.stores?.length){
-    const stores=data.stores.map(s=>'<li><strong>'+esc(displayName(s.name))+'</strong><span>'+esc([displayName(s.chain),displayName(s.address),displayCity(s.city)].filter(Boolean).join(' · ')+distance(s))+'</span></li>').join('');
+    const stores=data.stores.map(s=>'<li><strong>'+esc(storeHeading(s))+'</strong><span>'+esc([displayName(s.address),displayCity(s.city)].filter(Boolean).join(' · ')+distance(s))+'</span></li>').join('');
     const origin=data.approximate?ui('מרחק אווירי מנקודת הייחוס ביישוב.','Straight-line distance from the town’s reference point.'):ui('מרחק אווירי מהנקודה שבחרת.','Straight-line distance from your selected location.');
     groups.push('<section><h3>'+ui('סניפים קרובים','Nearby stores')+'</h3><p>'+origin+'</p><ul>'+stores+'</ul></section>');
   }

@@ -410,3 +410,25 @@ test('a saved basket deep link opens only the basket',async()=>{
   assert.equal(get('#catalog').hidden,true);
   assert.equal(get('#comparison').hidden,true);
 });
+
+test('comparison separates grocery offers from unrelated specialties and duplicate references',async()=>{
+  const {get}=await mount('both',false,{
+    physicalResults:[{id:'cerberus:paz_bo|1|100',chainId:'cerberus:paz_bo',name:'שם פנימי',chain:'פז קמעונאות ואנרגיה בע"מ',address:'רחוב בדיקה 1',prices:{[code]:400}}],
+    onlineResults:[{id:'rami-checkout|online|1197',chain:'רמי לוי',name:'רמי לוי באינטרנט',channel:'online',orderUrl:'https://www.rami-levy.co.il/he/online/market',prices:{[code]:400}}],
+    onlineMetadata:{deliveryOptions:[
+      {id:'salsela',name:'הסלסילה שלי',category:'מגשי פירות',orderUrl:'https://salsela.co.il/',maximumDeliveryFeeAgorot:13700},
+      {name:'רמי לוי באינטרנט',chain:'רמי לוי',orderUrl:'https://www.rami-levy.co.il/he/online/market/'},
+      {name:'סופר נוסף',orderUrl:'https://other.example/shop'}
+    ],references:[
+      {name:'מרלוג אינטרנט',chain:'רמי לוי',orderUrl:'https://www.rami-levy.co.il/he/online/market'},
+      {name:'מחסן פנימי',chain:'סופר נוסף',orderUrl:'https://other.example/shop'}
+    ]}
+  });
+  await get('#nav-compare').emit('click');
+  const physical=get('#physical-results').innerHTML,online=get('#online-results').innerHTML;
+  assert.match(physical,/Yellow/);assert.match(physical,/חנות נוחות/);assert.doesNotMatch(physical,/פז קמעונאות|שם פנימי/);
+  assert.doesNotMatch(online,/הסלסילה שלי|מרלוג אינטרנט|מחסן פנימי|137/);
+  assert.equal((online.match(/<strong>סופר נוסף<\/strong>/g)||[]).length,1);
+  assert.equal((online.match(/data-action="order-prompt"/g)||[]).length,2);
+  assert.equal((online.match(/class="online-reference"/g)||[]).length,1);
+});

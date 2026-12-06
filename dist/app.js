@@ -1,4 +1,4 @@
-import {ui,isEnglish,displayName,displayCity} from './locale.mjs';
+import {ui,isEnglish,displayName,displayCity,storeHeading} from './locale.mjs';
 import {loadPriceRanges,getSavedRange} from './price-ranges.mjs';
 import {basketEstimate} from './estimates.mjs';
 import {guideMarkup,merchantOptions,deliveryText} from './area-guide.mjs';
@@ -6,7 +6,7 @@ import {mappedBranches,nearestCount,radii} from './physical-scope.mjs';
 import {compareBasket,selectStores,validItems,distanceKm} from './compare.mjs';
 import {icon} from './icons.mjs';
 import {facetCounts,indexItem,isIngredientSearch,productFacet,searchIndexed,skuIdentity} from './catalog-search.mjs';
-import {onlineCosts} from './online.mjs';
+import {onlineCosts,additionalDeliveryOptions} from './online.mjs';
 import {orderLink,orderPrompt} from './order-prompt.mjs';
 import {canonicalCity,canonicalStreet,cityNames,geoFailureMessage,locateDevice,localityAnchor,localityCenter,searchPlaces,suggestLocality,validGeoPoint} from './location.mjs';
 import {bestTwoStoresAsync} from './split.mjs';
@@ -491,7 +491,7 @@ const storeMapStates={
   none:['#8d3f48',()=>ui('אין מחיר מאומת לסל','No verified basket price')],
   unchecked:['#64748b',()=>ui('טרם נבדק עבור הסל','Not checked for this basket')]
 };
-function storeMapName(s){return [...new Set([s.chain,s.name].filter(Boolean))].map(displayName).join(' · ');}
+function storeMapName(s){return storeHeading(s);}
 function storeMapDescription(s){
   const [color,label]=storeMapStates[s.priceStatus];
   const distance=Number.isFinite(s.distanceKm)?s.distanceKm.toFixed(1)+ui(' ק״מ',' km'):'';
@@ -805,13 +805,12 @@ function detailMarkup(row,scope){
   const links=online?[sourceLink(store.coverageUrl,ui('אזורי משלוח','Delivery areas')),sourceLink(store.orderUrl,ui('לאתר ההזמנות','Shop online'))].filter(Boolean).join(' · '):'';
   const filename=store.retailerFilename?'<div class="source-line">'+ui('קובץ המחירים של הסניף · ','Branch price file · ')+'<bdi>'+escapeHtml(store.retailerFilename)+'</bdi></div>':'';
   let delivery='';
-  if(online)delivery=onlineFacts(row)+'<p class="source-line">'+escapeHtml([deliveryScopeText(store),deliveryText(store.deliveryNote),deliveryText(store.deliveryCondition)].filter(Boolean).join(' · '))+'</p><p class="source-line">'+links+'</p>';
+  if(online)delivery='<p class="source-line">'+escapeHtml([...new Set([deliveryText(store.deliveryNote),deliveryText(store.deliveryCondition)].filter(Boolean))].join(' · '))+'</p><p class="source-line">'+links+'</p>';
   return delivery+'<table class="item-prices"><thead><tr><th>'+ui('מוצר','Item')+'</th><th>'+ui('כמות','Quantity')+'</th><th>'+ui('ליחידה','Unit price')+'</th><th>'+ui('סה״כ','Total')+'</th></tr></thead><tbody>'+lines+'</tbody></table><div class="source-line">'+ui('מועד הנתון: ','Price date: ')+dateFmt(store.asOf)+recordMode+' '+(source?' · '+source:'')+'</div>'+filename;
 }
 function storeMarkup(row,bestLabel,scope){
   const {store,matched,complete,totalAgorot}=row;
-  const name=displayName(store.name||store.chain)||ui('סניף','Branch');
-  const heading=[store.chain,store.name].filter((v,i,a)=>v && a.indexOf(v)===i).map(displayName).join(' · ') || name;
+  const heading=storeHeading(store);
   const address=Array.from(new Set([displayName(store.address),displayCity(store.city)].filter(Boolean))).join(', ');
   const online=store.channel==='online';
   const dist=!online&&physicalPoint()?distanceKm(physicalPoint(),store):null;
@@ -886,7 +885,7 @@ function splitMarkup(plan,bestSingle) {
   if (delta < 0) comparison = ui('קנייה בסניף אחד זולה יותר ב־','Shopping at one store costs less by ')+money(-delta)+'.';
   const stops = plan.stops.map(stop => {
     const {store} = stop;
-    const heading = [store.chain,store.name].filter((v,i,a)=>v&&a.indexOf(v)===i).map(displayName).join(' · ');
+    const heading = storeHeading(store);
     const address = [displayName(store.address),displayCity(store.city)].filter(Boolean).join(', ');
     const lines = stop.lines.map(line => {
       const product = cachedProduct(line.id);
@@ -925,16 +924,17 @@ async function showSplit(details) {
 function locationList(locations,rows){
   if(!locations.length)return '';
   const coverage=new Map(rows.map(row=>[row.store.id,row]));
-  const ordered=[...locations].sort((a,b)=>a.distanceKm-b.distanceKm);
+  const ordered=locations.filter(s=>!coverage.get(s.id)?.complete).sort((a,b)=>a.distanceKm-b.distanceKm);
+  if(!ordered.length)return '';
   const item=store=>{
     const row=coverage.get(store.id);
     const availability=row?.complete?ui('יש מחיר לכל הסל','Prices available for the whole basket'):row?.matched?ui('אין מחיר מאומת לכל הסל','Prices verified for some items only'):ui('לא נמצא מחיר מאומת למוצרי הסל','No verified prices for these items');
-    const name=[store.chain,store.name].filter((v,i,arr)=>v&&arr.indexOf(v)===i).map(displayName).join(' · ');
+    const name=storeHeading(store);
     return '<li><strong>'+escapeHtml(name)+'</strong> · '+store.distanceKm.toFixed(1)+ui(' ק״מ',' km')+
       '<small>'+escapeHtml([displayName(store.address),displayCity(store.city),availability].filter(Boolean).join(' · '))+'</small></li>';
   };
   const rest=ordered.length>3?'<details><summary>'+ui('עוד ','Show ')+(ordered.length-3)+ui(' סניפים לפי מרחק',' more stores by distance')+'</summary><ul>'+ordered.slice(3).map(item).join('')+'</ul></details>':'';
-  return '<section class="branch-locations"><h3>'+ui('הסניפים הקרובים לפי מרחק','Nearby stores by distance')+'</h3><ul>'+ordered.slice(0,3).map(item).join('')+'</ul>'+rest+'</section>';
+  return '<details class="branch-locations"><summary>'+ui('סניפים נוספים ללא מחיר לסל מלא','Other stores without a complete basket price')+' ('+ordered.length+')</summary><ul>'+ordered.slice(0,3).map(item).join('')+'</ul>'+rest+'</details>';
 }
 async function compareNearest(){
   const target=area;
@@ -970,13 +970,13 @@ function renderComparison(rows,scope,{mode,totalStores,truncated,asOf,sourceUrl,
     const winner=full[0], amount=money(winner.totalAgorot);
     let conclusion=ui('סל מלא אחד נמצא במחיר ','One complete basket found at ')+amount;
     if(ties>1)conclusion=ties+ui(' סניפים חולקים את המחיר הנמוך לסל מלא · ',' stores share the lowest complete basket price · ')+amount;
-    else if(full.length>1)conclusion=ui('הסל המלא הזול ביותר · ','Lowest complete basket · ')+amount+ui(' ב',' at ')+[winner.store.chain,winner.store.name].filter((v,i,a)=>v&&a.indexOf(v)===i).map(displayName).join(' · ');
+    else if(full.length>1)conclusion=ui('הסל המלא הזול ביותר · ','Lowest complete basket · ')+amount+ui(' ב',' at ')+storeHeading(winner.store);
     html+='<div class="verdict">'+icon('scale')+'<strong>'+escapeHtml(conclusion)+'</strong></div>';
     if(byRadius){
       const closest=[...full].sort((a,b)=>distanceKm(physicalPoint(),a.store)-distanceKm(physicalPoint(),b.store))[0];
       const distance=distanceKm(physicalPoint(),closest.store);
       if(Number.isFinite(distance))html+='<p class="closest-full">'+ui('הסל המלא הקרוב ביותר מבין הסניפים שנבדקו · ','Nearest store with a complete basket · ')+
-        escapeHtml([closest.store.chain,closest.store.name].filter(Boolean).map(displayName).join(' · '))+' · '+distance.toFixed(1)+ui(' ק״מ · ',' km · ')+money(closest.totalAgorot)+'</p>';
+        escapeHtml(storeHeading(closest.store))+' · '+distance.toFixed(1)+ui(' ק״מ · ',' km · ')+money(closest.totalAgorot)+'</p>';
     }
     const coverage=full.length===1?ui('בסניף אחד נמצא מחיר לכל הסל.','One store has prices for the whole basket.'):ui('ב־','At ')+full.length+ui(' סניפים נמצא מחיר לכל הסל.',' stores, prices are available for the whole basket.');
     html+='<p class="pricing-terms">'+ui('נבדקו ','Checked ')+count+(byRadius?ui(' סניפים בעלי מיקום מאומת בטווח. ',' mapped stores in the selected area. '):ui(' סניפים באזור. ',' stores in the area. '))+coverage+ui(' מחירי המדף המדווחים אינם מבטיחים מלאי בפועל.',' Shelf prices do not confirm stock availability.')+'</p>';
@@ -1013,13 +1013,14 @@ function renderOnline(rows,scope,data){
   const full=orderCandidates.filter(r=>!precise||r.store.coverageMatch==='published-area');
   const needsAddress=precise?orderCandidates.filter(r=>r.store.coverageMatch!=='published-area'):[];
   const below=valid.filter(r=>r.complete&&onlineCosts(r).belowMinimum);
+  const additional=additionalDeliveryOptions([...full,...needsAddress,...below],data.deliveryOptions||[],data.references||[]);
   const date=branchDates(valid,data.asOf);
   let html=channelHeading('online')+'<p class="comparison-note">'+escapeHtml(deliveryText(data.coverageNote)||ui('נבדקו ספקי אונליין עם מקור לכיסוי היישוב. הזמינות לכתובת המדויקת נבדקת אצל הספק.','These retailers publish delivery coverage for your town. Confirm delivery to your address with the retailer.'))+'</p>';
   const savedMode=data.dataMode==='snapshot'||data.dataMode==='mixed';
   if(savedMode)html+='<p class="source-p data-notice">'+escapeHtml(data.dataMode==='snapshot'?ui('המחירים מבוססים על העותק השמור','Prices are from saved records'):ui('חלק מהמחירים מבוססים על העותק השמור','Some prices are from saved records'))+(date?' · '+escapeHtml(date):'')+'</p>';
   if(!valid.length&&savedMode){
     html+='<div class="compare-empty">'+icon('truck')+'<h3>'+ui('לא נמצאו מחירים למוצרי הסל בעותק השמור','No prices for these items in the saved records')+'</h3><p>'+ui('מקור המחירים החי אינו זמין לחלק מהספקים. אפשר לנסות שוב או לשנות יישוב.','Some retailers’ live prices are unavailable. Try again or change your town.')+'</p><button class="secondary" data-action="compare">'+ui('ניסיון נוסף','Try again')+'</button></div>';
-  }else if(!valid.length&&data.deliveryOptions?.length){
+  }else if(!valid.length&&additional.length){
     html+='<p class="source-p">'+ui('נמצאו אפשרויות הזמנה ליישוב. אין עדיין מחיר מאומת לכל הסל אצל הספקים האלה.','These stores offer delivery to your town. A complete basket price has not yet been verified.')+'</p>';
   }else if(!valid.length){
     html+='<div class="compare-empty">'+icon('truck')+'<h3>'+ui('אין תוצאת אונליין מאומתת לסל באזור הזה','No verified online offers for your basket in this area')+'</h3><p>'+ui('אין כרגע נתוני מחיר וכיסוי מספיקים להשוואת הסל באונליין ליישוב שבחרת.','There is too little price and delivery data to compare this basket in your town.')+'</p><button class="secondary" data-action="area">'+ui('שינוי העדפות','Change preferences')+'</button></div>';
@@ -1030,17 +1031,13 @@ function renderOnline(rows,scope,data){
       html+='<div class="verdict">'+icon('truck')+'<strong>'+escapeHtml(lead)+' · '+money(best)+ui(' לפני משלוח',' before delivery')+'</strong></div>';
     }
     if(!full.length&&!below.length&&!needsAddress.length)html+='<div class="compare-empty"><h3>'+ui('אף הצעת אונליין באזור לא כוללת מחיר לכל הסל','No online store in the area has prices for the whole basket')+'</h3><button class="secondary" data-action="area">'+ui('שינוי אזור החיפוש','Change search area')+'</button></div>';
-    html+='<div class="result-counts"><span><b>'+full.length+'</b>'+ui(' סלים מלאים',full.length===1?' complete basket':' complete baskets')+'</span>'+(below.length?'<span><b>'+below.length+'</b>'+ui(' מתחת למינימום',' below minimum')+'</span>':'')+'</div>'+
-    '<p class="pricing-terms">'+ui('הדירוג לפי סכום המוצרים לפני משלוח. דמי משלוח, מינימום הזמנה וזמינות לכתובת משפיעים על העלות בפועל.','Ranked by item subtotal before delivery. Delivery fees, order minimums and address availability affect the amount payable.')+(date?' '+escapeHtml(date)+'.':'')+'</p>';
+    html+='<p class="pricing-terms">'+ui('הדירוג לפי מחיר המוצרים לפני משלוח; העלות הסופית והזמינות נקבעות אצל החנות.','Ranked by item subtotal before delivery; confirm final cost and availability with the store.')+(!savedMode&&date?' '+escapeHtml(date)+'.':'')+'</p>';
     if(full.length)html+=resultGroup('online-full',ui('סלים מלאים לפני משלוח','Complete baskets before delivery'),full,scope,()=> '');
     if(needsAddress.length)html+=resultGroup('online-address',ui('סלים שמחכים לאימות הכתובת','Baskets pending address verification'),needsAddress,scope,()=> '', ui('הרשת מפרסמת כיסוי ליישוב. כדי לדעת אם היא מגיעה לנקודה שלך יש לבדוק את הכתובת באתר ההזמנות.','The retailer lists your town. Enter your address on its website to confirm delivery to your location.'));
     if(below.length)html+=resultGroup('online-below',ui('סלים מתחת למינימום ההזמנה','Baskets below the minimum order'),below,scope,()=> ui('מתחת למינימום','below minimum'));
   }
-  if(Array.isArray(data.unavailableStores)&&data.unavailableStores.length)html+='<p class="source-p">'+ui('מקורות שלא החזירו מחירון חי בעת הבדיקה: ','Retailers without a live price list during this comparison: ')+escapeHtml(data.unavailableStores.map(displayName).join(' · '))+'.</p>';
-  if(data.deliveryOptions?.length)html+='<section class="delivery-discovery"><h3>'+ui('משלוחים נוספים ליישוב','More stores delivering to your town')+'</h3><p>'+ui('החנויות הבאות מפרסמות שירות ליישוב. ניתן לבדוק אצלן את המחירים ואת זמינות המשלוח.','These stores list delivery to your town. Check prices and availability on their websites.')+'</p><ul>'+merchantOptions(data.deliveryOptions,escapeHtml,sourceLink,orderButton)+'</ul></section>';
-  if(Array.isArray(data.references)&&data.references.length){
-    html+='<details class="online-reference"><summary>'+ui('ספקים עם כיסוי אזורי וללא מחירון תואם (','Retailers with regional coverage and no matching price list (')+data.references.length+')'+'</summary><p class="source-p">'+ui('הספקים האלה מפרסמים כיסוי ליישוב. לא נמצא מחירון מאומת לכתובת ולכן אינם נכללים בדירוג.','These retailers list your town. They are outside the ranking because their price list for this address could not be verified.')+'</p>'+data.references.map(ref=>'<p class="source-p"><strong>'+escapeHtml(displayName(ref.name||ref.chain))+'</strong> · '+[sourceLink(ref.coverageUrl,ui('אזורי משלוח','Delivery areas')),sourceLink(ref.orderUrl,ui('לאתר ההזמנות','Shop online'))].filter(Boolean).join(' · ')+orderButton(ref)+'</p>').join('')+'</details>';
-  }
+  if(Array.isArray(data.unavailableStores)&&data.unavailableStores.length)html+='<p class="fine-print">'+ui('מחירון חי לא היה זמין אצל חלק מהחנויות.','Live price lists were unavailable for some stores.')+'</p>';
+  if(additional.length)html+='<details class="online-reference"><summary>'+ui('חנויות נוספות למשלוח — ללא מחיר סל מאומת','Other delivery stores — no verified basket price')+' ('+additional.length+')</summary><p class="source-p">'+ui('אפשרויות קנייה בלבד; לא נכללו בהשוואת המחירים.','Shopping options only; excluded from the price ranking.')+'</p><ul>'+additional.map(s=>'<li><strong>'+escapeHtml(displayName(s.name||s.chain))+'</strong><div>'+[sourceLink(s.orderUrl,ui('לאתר ההזמנות','Shop online')),s.coverageUrl!==s.orderUrl?sourceLink(s.coverageUrl,ui('אזורי משלוח','Delivery areas')):''].filter(Boolean).join(' · ')+'</div>'+orderButton(s)+'</li>').join('')+'</ul></details>';
   if(data.sourceUrl)html+='<p class="fine-print">'+sourceLink(data.sourceUrl,ui('מקור מחירי האונליין','Online price source'))+'</p>';
   container.innerHTML=html;
 }

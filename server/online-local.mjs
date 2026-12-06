@@ -1,5 +1,6 @@
 import providers from '../dist/data/online-local.json' with {type:'json'};
 import {cityKey} from '../dist/compare.mjs';
+import {isGroceryDeliveryProvider} from '../dist/online.mjs';
 import {inDeliveryArea} from './delivery.mjs';
 
 export function checkoutPriceIsCurrent(book, now=Date.now()) {
@@ -14,6 +15,7 @@ export function deliveryOptionsFor(city, point=null, config=providers) {
   const key = cityKey(city);
   const options = [];
   for (const provider of config.providers) {
+    if(!isGroceryDeliveryProvider(provider))continue;
     const name = provider.cities.find(c => cityKey(c) === key);
     const checkPoint = Boolean(point && provider.deliveryArea);
     if (checkPoint ? !inDeliveryArea(provider.deliveryArea,point) : !name) continue;
