@@ -13,6 +13,14 @@ export function checkoutPriceIsCurrent(book, now=Date.now()) {
   return now >= since && now < since+30*86400000;
 }
 
+// Manually reviewed factual general tariff; never a checkout quote or a claim of exact address coverage.
+export function publishedDeliveryTerms(store) {
+  if (!['cerberus:ramilevi','rami-checkout','rami-levy-guest'].includes(store.chainId||store.id)) return {};
+  return {publishedDeliveryFeeAgorot:3590,publishedMinimumAgorot:0,deliveryTermsCheckedAt:'2026-12-07',
+    deliveryTermsUrl:'https://www.rami-levy.co.il/he/orders-and-deliveries',
+    minimumTermsUrl:'https://www.rami-levy.co.il/he/common-questions'};
+}
+
 export function deliveryOptionsFor(city, point=null, config=providers) {
   const key = cityKey(city);
   const options = [];
@@ -29,7 +37,7 @@ export function deliveryOptionsFor(city, point=null, config=providers) {
       orderUrl:provider.orderUrl,coverageUrl:provider.coverageUrl,verifiedAt:provider.verifiedAt,
       coverageMatch:checkPoint ? 'published-area' : 'city',coverageNote,deliveryNote:coverageNote,
       minimumAgorot:provider.minimumAgorot ?? null,deliveryFeeAgorot:fee,maximumDeliveryFeeAgorot:cap,
-      pricebookScope:'unpriced',addressConfirmationRequired:true,
+      pricebookScope:'unpriced',addressConfirmationRequired:true,...publishedDeliveryTerms(provider),
     });
   }
   return options;
