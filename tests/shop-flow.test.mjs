@@ -50,6 +50,7 @@ async function mount(savedMode, onlineFails=false, settings={}) {
     if(url.pathname==='/data/price-ranges.json')return Response.json({stores:['qa|1|1','qa|1|2'],dates:['2026-11-24'],rows:{[code]:[300,500,2,0,0,1,0,1]}});
     if(url.pathname==='/api/product-range')return Response.json({id:url.searchParams.get('id'),range:null});
     if(url.pathname==='/api/area-services')return Response.json({city,stores:[],kiosks:[],deliveryOptions:[]});
+    if(url.pathname==='/data/branches.json'||url.pathname==='/data/local-kiosks.json')return Response.json({stores:[]});
     if(url.pathname==='/data/photos.json') return Response.json({});
     if(url.pathname==='/data/assortment.json')return Response.json({rows:settings.assortmentRows || []});
     if(url.pathname==='/api/products' && settings.productSearch)return Response.json(await settings.productSearch());
