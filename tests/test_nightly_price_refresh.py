@@ -78,3 +78,18 @@ class TestNightlyPriceRefresh(unittest.TestCase):
         self.assertEqual(len(archive["stores"]),1)
         self.assertNotIn("deliveryArea",archive["stores"][0])
         self.assertEqual(archive["stores"][0]["prices"]["7290000066318"],500)
+
+    def test_bootstrap_and_recovery_avoid_duplicate_successful_runs(self):
+        from nightly_price_refresh import collection_due, full_collection_due
+        monday = dt.date(2026, 12, 7)
+        success = {"localDate":monday.isoformat(),"fullRefresh":True,"sources":[{"status":"updated"},{"status":"permission-review"}]}
+        failed = {**success,"sources":[{"status":"retained"}]}
+        self.assertTrue(collection_due({}, "push", monday.isoformat()))
+        self.assertFalse(collection_due(success,"schedule",monday.isoformat()))
+        self.assertFalse(collection_due(success,"push",monday.isoformat()))
+        self.assertTrue(collection_due(failed,"schedule",monday.isoformat()))
+        self.assertTrue(collection_due(success,"workflow_dispatch",monday.isoformat()))
+        self.assertTrue(full_collection_due({},monday))
+        self.assertTrue(full_collection_due(failed,monday))
+        self.assertFalse(full_collection_due(success,monday))
+        self.assertTrue(collection_due(success,"schedule","2026-12-08"))
