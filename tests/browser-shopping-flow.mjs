@@ -8,7 +8,7 @@ import {chromium} from 'playwright';
 const origin='http://127.0.0.1:3417';
 const server=spawn(process.execPath,['scripts/preview.mjs','--port','3417'],{stdio:'inherit'});
 const code='7290000066318';
-const physical={id:'cerberus:paz_bo|1|100',chainId:'cerberus:paz_bo',name:'שם בדיקה',chain:'פז קמעונאות ואנרגיה בע"מ',address:'רחוב בדיקה 1',city:'פתח תקווה',prices:{[code]:500},asOf:'2026-11-24'};
+const physical={lat:32.091798,lon:34.859482,id:'cerberus:paz_bo|1|147',chainId:'cerberus:paz_bo',name:'שם בדיקה',chain:'פז קמעונאות ואנרגיה בע"מ',address:'רחוב בדיקה 1',city:'פתח תקווה',prices:{[code]:500},asOf:'2026-11-24'};
 const online={id:'rami-checkout|online|1197',chain:'רמי לוי',name:'רמי לוי באינטרנט',channel:'online',orderUrl:'https://www.rami-levy.co.il/he/online/market',prices:{[code]:400},asOf:'2026-11-24',minimumAgorot:null,deliveryFeeAgorot:null};
 let browser;
 try {
@@ -69,9 +69,12 @@ try {
       assert.equal(await page.locator('#online-results [data-action="order-prompt"]').count(),1);
       await page.locator('#physical-results .result summary').first().click();
       await page.locator('#physical-results .item-prices tbody tr').first().waitFor();
-      await page.locator('#comparison [data-action="stores-map"]').click();
+      assert.equal(await page.locator('#catalog #search-form').count(),1);
+      await page.locator('#stores-map-canvas').waitFor({state:'visible',timeout:30000});
+      await page.locator('.map-list-details summary').click();
       await page.locator('#stores-map-list a[href*="hypermor.shopo.co.il"]').first().waitFor({timeout:30000});
-      await page.locator('#dialog [data-action="close"]').click();
+      assert.match(await page.locator('#stores-map-list').innerText(),/Yellow/);
+      await page.locator('#comparison-weight').fill('100');
       await page.goBack();
       await checkView('basket');
       assert.equal(await page.locator('#basket-count').textContent(),'2');
