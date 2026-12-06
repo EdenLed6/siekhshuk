@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {displayName} from '../dist/english-data.mjs';
 import assert from 'node:assert/strict';
 import {readFile, readdir} from 'node:fs/promises';
 
@@ -12,7 +13,7 @@ function title(html) {
 test('both shopping entry points name the same project, set native document direction, and expose the language switch',async()=>{
   const [he,en]=await Promise.all([page('index.html'),page('en/index.html')]);
   assert.match(title(he),/שיקשוק/);
-  assert.match(title(en),/SiekhShuk/i);
+  assert.match(title(en),/ChicShuk/i);
   for(const [html,lang,dir] of [[he,'he','rtl'],[en,'en','ltr']]){
     const element=html.match(/<html\b[^>]*>/i)?.[0]||'';
     assert.ok(element.includes('lang="'+lang+'"')&&element.includes('dir="'+dir+'"'),element);
@@ -60,4 +61,24 @@ test('language selection keeps the current route, query, fragment and saved bask
   assert.equal(visit(next.href),undefined,'redirect loops on the Hebrew route');
   assert.equal(visit('https://shop.test/'),undefined,'Hebrew selection must survive a return visit');
   assert.equal(saved.get('sal-katan:basket:v1'),'{"007":2}');
+});
+
+
+test('both storefronts explain the three shopping steps and disclose incomplete coverage',async()=>{
+  for(const path of ['index.html','en/index.html']){
+    const html=await page(path);
+    const steps=html.match(/<ol class="shopping-steps">([\s\S]*?)<\/ol>/)?.[1]||'';
+    assert.equal((steps.match(/<li>/g)||[]).length,3);
+    assert.match(html,/class="coverage-disclaimer"/);
+    assert.match(html,path.startsWith('en/')?/Not all stores or products are covered/:/לא כל החנויות והמוצרים מכוסים/);
+  }
+});
+test('dietary descriptions translate without changing claims or numeric pack details',()=>{
+  assert.equal(displayName('נטול לקטוז'),'Lactose-free');
+  assert.equal(displayName('נטולת לקטוז'),'Lactose-free');
+  assert.equal(displayName('חלב נטול לקטוז 3%'),'Milk Lactose-free 3%');
+  assert.equal(displayName('דל לקטוז'),'Low-lactose');
+  assert.equal(displayName('נטול גלוטן'),'Gluten-free');
+  assert.equal(displayName('נטול סוכר'),'Sugar-free');
+  assert.equal(displayName('ללא תוספת סוכר'),'No added sugar');
 });
