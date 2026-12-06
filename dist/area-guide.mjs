@@ -58,8 +58,7 @@ export function guideMarkup(data,mode,esc,link,money) {
     }).join('');
     groups.push('<section><h3>'+ui('קיוסקים ומכולות','Kiosks and grocers')+'</h3><ul>'+stores+'</ul></section>');
   }
-  const mapButton=mode!=='online'?'<button type="button" class="secondary store-map-button" data-action="stores-map">'+ui('מפת חנויות באזור','Nearby store map')+'</button>':'';
-  if(!groups.length)return mapButton;
+  if(!groups.length)return '';
   const firstStore=data.stores?.[0], local=data.kiosks?.find(s=>s.local);
   const summary=data.rural?[
     mode!=='online'&&local?displayName(local.name):'',
@@ -71,5 +70,5 @@ export function guideMarkup(data,mode,esc,link,money) {
     data.kiosks?.length?ui('קיוסקים ומכולות','Kiosks and grocers'):''
   ];
   const title=ui('אפשרויות קנייה באזור '+(data.city||'שבחרת'),'Shopping near '+(displayCity(data.city)||'your location'));
-  return mapButton+'<details><summary><strong>'+esc(title)+'</strong><span>'+esc(summary.filter(Boolean).join(' · '))+'</span></summary><div class="guide-columns">'+groups.join('')+'</div></details>';
+  return '<details><summary><strong>'+esc(title)+'</strong><span>'+esc(summary.filter(Boolean).join(' · '))+'</span></summary><div class="guide-columns">'+groups.join('')+'</div></details>';
 }
