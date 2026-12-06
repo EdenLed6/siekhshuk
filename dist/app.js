@@ -786,6 +786,33 @@ function forgetLocation(){
   if(!readyArea()){firstSetup=true;showArea();}
   else showNotice(ui('המיקום המדויק הוסר מהמכשיר. הסל נשמר.','Precise location removed. Your basket was kept.'));
 }
+async function showOnlineDirectory(){
+  showDialog('online-directory',ui('אתרי קניות באונליין','Online grocery websites'),'<p class="hint">'+ui('רשימת אתרים מוכרים, לא הצעות מחיר לסל. זמינות ומחיר משלוח יש לאמת באתר החנות.','Known grocery websites, not basket quotes. Confirm availability and fees at the retailer.')+'</p><div id="online-directory-list" role="status">'+ui('טוענים אתרים…','Loading websites…')+'</div>');
+  const target=$('#online-directory-list');
+  try{
+    const res=await fetch('/api/online-directory',{signal:AbortSignal.timeout(10000)});
+    if(!res.ok)throw Error('directory');
+    const data=await res.json();
+    if(currentDialog!=='online-directory'||!target.isConnected||!$('#dialog').open)return;
+    const selected=cityKey(area.city);
+    const hasCity=(list)=>Boolean(selected)&&list.some(city=>cityKey(city)===selected);
+    const row=s=>{
+      const matches=hasCity(s.cities), priced=hasCity(s.pricebookCities);
+      const localFee=Object.entries(s.cityFees||{}).find(([city])=>cityKey(city)===selected)?.[1];
+      const fee=Number.isSafeInteger(localFee)?localFee:s.publishedDeliveryFeeAgorot;
+      const label=Number.isSafeInteger(localFee)?ui('משלוח שפורסם ליישוב: ','Published town delivery fee: '):ui('תעריף משלוח כללי שפורסם: ','Published general delivery fee: ');
+      const coverage=matches?ui('כיסוי יישוב שתועד בעבר','Previously recorded town coverage'):ui('כיסוי באזור לא אומת','Coverage in your area not verified');
+      const book=priced?ui('מחירון משויך ליישוב ברשומות שלנו; נבדק מחדש בעת השוואה','A pricebook is linked to your town in our records; checked again during comparison'):s.pricebookCount?ui('מחירונים קיימים באזורים אחרים; לא אומתו ליישוב זה','Pricebooks exist for other areas; not verified for this town'):ui('אין מחירון מאומת ליישוב','No verified pricebook for this town');
+      return '<li class="directory-entry"><h3>'+escapeHtml(displayName(s.name))+'</h3><p>'+escapeHtml(selected?coverage:ui('יש לבדוק כתובת באתר החנות','Check your address at the retailer'))+' · '+escapeHtml(book)+'</p>'+
+        '<p class="hint">'+(Number.isSafeInteger(fee)?label+money(fee):ui('דמי משלוח: לא ידועים','Delivery fee: unknown'))+' · '+(Number.isSafeInteger(s.publishedMinimumAgorot)?ui('מינימום שפורסם: ','Published minimum: ')+money(s.publishedMinimumAgorot):ui('מינימום הזמנה: לא ידוע','Order minimum: unknown'))+'</p>'+
+        '<p class="hint">'+(s.coverageCheckedAt?ui('בדיקת כיסוי קודמת: ','Previous coverage review: ')+escapeHtml(s.coverageCheckedAt):'')+(s.deliveryTermsCheckedAt?' · '+ui('תנאים נבדקו: ','Terms reviewed: ')+escapeHtml(s.deliveryTermsCheckedAt):'')+'</p>'+
+        '<div>'+sourceLink(s.orderUrl,ui('לאתר ההזמנות','Shop online'))+(s.coverageUrl!==s.orderUrl?' · '+sourceLink(s.coverageUrl,ui('אזורי משלוח','Delivery areas')):'')+(s.deliveryTermsUrl&&s.deliveryTermsUrl!==s.coverageUrl?' · '+sourceLink(s.deliveryTermsUrl,ui('מקור התנאים','Terms source')):'')+'</div></li>';
+    };
+    const nearby=data.stores.filter(s=>hasCity(s.cities)),other=data.stores.filter(s=>!hasCity(s.cities));
+    target.innerHTML=(nearby.length?'<h3>'+ui('אתרים עם כיסוי שתועד באזור שבחרתם','Sites with previously recorded coverage in your area')+'</h3><ul class="online-directory">'+nearby.map(row).join('')+'</ul>':'')+
+      (other.length?'<h3>'+ui('אתרים נוספים — יש לבדוק כתובת','Other websites — check your address')+'</h3><ul class="online-directory">'+other.map(row).join('')+'</ul>':'');
+  }catch{if(currentDialog==='online-directory'&&target.isConnected)target.textContent=ui('לא ניתן לטעון את הרשימה כרגע','The directory is unavailable right now');}
+}
 function about(){
   const dates=catalog.asOf?'<p class="source-p">'+ui('מועדי נתוני הקטלוג השמור ','Saved catalog dates: ')+snapshotDates()+'.</p>':'';
   showDialog('about',ui('איך ההשוואה עובדת?','How does the comparison work?'),'<ol class="about-steps"><li>'+ui('בוחרים יישוב ואופן קנייה. אפשר לשנות את ההעדפות בכל רגע.','Choose a town and how you want to shop. You can change your preferences at any time.')+'</li><li>'+ui('מוסיפים אריזות לפי הברקוד או תוצרת בתפזורת לפי קילוגרם. אם נמצא מחיר מדווח, בכרטיס ובעגלה מופיע אומדן לפני ההשוואה.','Add packaged items by barcode or loose produce by kg. When a price has been reported, product cards and the basket show an estimate before you compare.')+'</li><li>'+ui('משווים את סכום הסל בסניפים או באונליין. לכל ערוץ תוצאות נפרדות. פותחים תוצאה כדי לבדוק מחיר לכל מוצר.','Compare basket totals in stores or online. Each shopping mode has its own results. Open a result to see individual prices.')+'</li></ol><hr class="divider"><h3>'+ui('מקורות וכיסוי','Sources and coverage')+'</h3><p class="source-p">'+ui('המחירים מבוססים על פרסומי הרשתות, מאגר over.org.il וקטלוגי משלוחים מזוהים. במדריך האזור אפשר למצוא גם פרטי מכולות ומחירי תפריטים שפורסמו. ההשוואה מציגה סלים שלמים. בסוף התוצאות אפשר לפתוח השוואה לקנייה בשני סניפים. מחיר מדווח אינו מבטיח מלאי או מחיר בקופה.','Prices come from retailer publications, over.org.il and identified delivery catalogs. The area guide also lists independent shops and published menu prices. Results compare complete baskets. At the end, you can opt into splitting your basket between two stores. Reported prices do not guarantee availability or the checkout price.')+'</p><p class="source-p">'+ui('באונליין מוצגים ספקים עם מקור לכיסוי היישוב. סכום המוצרים מופיע בנפרד מתנאי המשלוח ומינימום ההזמנה. הזמינות לכתובת המדויקת נקבעת אצל הספק.','Online results include sellers with documented delivery coverage for the town. The item total is shown separately from delivery terms and minimum order requirements. The retailer confirms availability at your specific address.')+'</p>'+dates+'<p class="source-p">'+sourceLink('https://www.over.org.il/api',ui('תיעוד מאגר המחירים','Price database documentation'))+'</p>');
@@ -1081,6 +1108,7 @@ function renderOnline(rows,scope,data){
   }
   if(Array.isArray(data.unavailableStores)&&data.unavailableStores.length)html+='<p class="fine-print">'+ui('מחירון חי לא היה זמין אצל חלק מהחנויות.','Live price lists were unavailable for some stores.')+'</p>';
   if(additional.length)html+='<details class="online-reference"><summary>'+ui('חנויות נוספות למשלוח — ללא מחיר סל מאומת','Other delivery stores — no verified basket price')+' ('+additional.length+')</summary><p class="source-p">'+ui('אפשרויות קנייה בלבד; לא נכללו בהשוואת המחירים.','Shopping options only; excluded from the price ranking.')+'</p><ul>'+additional.map(s=>'<li><strong>'+escapeHtml(displayName(s.name||s.chain))+'</strong>'+(Number.isSafeInteger(s.publishedDeliveryFeeAgorot)?'<p class="fine-print">'+ui('תעריף משלוח כללי שפורסם: ','Published general delivery fee: ')+money(s.publishedDeliveryFeeAgorot)+(s.publishedMinimumAgorot===0?ui(' · ללא מינימום לפי השאלות הנפוצות',' · no minimum according to FAQ'):'')+ui(' · יש לאמת בקופה',' · confirm at checkout')+' · '+sourceLink(s.deliveryTermsUrl,ui('מקור','Source'))+'</p>':'')+'<div>'+[sourceLink(s.orderUrl,ui('לאתר ההזמנות','Shop online')),s.coverageUrl!==s.orderUrl?sourceLink(s.coverageUrl,ui('אזורי משלוח','Delivery areas')):''].filter(Boolean).join(' · ')+'</div>'+orderButton(s)+'</li>').join('')+'</ul></details>';
+  html+='<button class="secondary wide" data-action="online-directory">'+ui('כל אתרי הקניות באונליין','All online grocery websites')+'</button>';
   if(data.sourceUrl)html+='<p class="fine-print">'+sourceLink(data.sourceUrl,ui('מקור מחירי האונליין','Online price source'))+'</p>';
   container.innerHTML=html;
 }
@@ -1261,6 +1289,7 @@ document.addEventListener('click',event=>{
     case 'decrease':updateQuantity(id,-1);break;
     case 'product':showProduct(id);break;
     case 'about':about();break;
+    case 'online-directory':void showOnlineDirectory();break;
     case 'privacy-info':privacyInfo();break;
     case 'forget-location':forgetLocation();break;
     case 'enable-map-tiles':mapTilesAllowed=true;btn.hidden=true;void showStoresMap();break;
