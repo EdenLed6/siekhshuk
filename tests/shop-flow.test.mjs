@@ -126,7 +126,10 @@ test('סניפים חלקיים אינם מוצגים כברירת מחדל, ו�
   const b={...std,id:'B',name:'חנות רימון',prices:{[other]:310}};
   const {get}=await mount('both',false,{basket,physicalResults:[a,b],onlineResults:[{...a,channel:'online',name:'ספק חלקי נסתר'}]});
   await get('#nav-compare').emit('click');
-  assert.doesNotMatch(get('#physical-results').innerHTML,/חנות אלון|חנות רימון/);
+  const physicalMarkup=get('#physical-results').innerHTML;
+  assert.match(physicalMarkup,/<details class="partial-offers"><summary>/);
+  assert.doesNotMatch(physicalMarkup,/id="ranked-physical"/);
+  assert.match(physicalMarkup,/חנות אלון/);
   assert.doesNotMatch(get('#online-results').innerHTML,/ספק חלקי נסתר/);
   const unopened=get('#split-choice').innerHTML;
   assert.match(unopened,/data-split/);
