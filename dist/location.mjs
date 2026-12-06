@@ -142,11 +142,13 @@ function streetMatches(name,needle,words) {
 export function matchPlaces(index,{kind,city,query,number=''}) {
   const english=/[a-z]/i.test(query);
   const stripStreet=value=>value.replace(/\b(?:street|st\.?|road|rd\.?|avenue|ave\.?|boulevard|blvd\.?)$/i,'').trim();
-  const term=english?stripStreet(query):String(query).replace(/^(?:רחוב|רח['׳’]|שדרות|שד['׳’])\s+/u,'').trim();
+  const stripHebrewStreet=value=>String(value).replace(/^(?:רחוב|רח['׳’]|שדרות|שד['׳’])\s+/u,'').trim();
+  const term=english?stripStreet(query):query;
+  const strippedTerm=english?term:stripHebrewStreet(term);
   const needle=placeKey(term);
   const words=nameWords(term);
   const rankName=name=>{
-    const native=streetMatches(name,needle,words);
+    const native=Math.max(streetMatches(name,needle,words),english?0:streetMatches(stripHebrewStreet(name),placeKey(strippedTerm),nameWords(strippedTerm)));
     if(native || !english)return native;
     const translated=displayName(name);
     return Math.max(streetMatches(translated,needle,words),streetMatches(stripStreet(translated),needle,words));
@@ -192,7 +194,6 @@ export async function searchPlaces({kind,city,query,number=''}) {
 
 // The address registry needs its exact Hebrew street label. Never guess between near matches.
 export async function canonicalStreet(query,city) {
-  if(!/[a-z]/i.test(query))return query;
   const matches=await searchPlaces({kind:'street',city,query}).catch(()=>[]);
   const best=matches.filter(match=>match.rank>=2 && match.rank===matches[0].rank);
   return best.length===1?best[0].label:query;
