@@ -15,13 +15,18 @@ SOURCES = (
     ("api-regional", "refresh_snapshot.py", "dist/data/catalog.json", "catalog", 360),
     ("api-national", "refresh_branch_prices.py", "dist/data/branch-prices.json", "national", 360),
     ("retailer-shufersal", "refresh_retailer_pricebooks.py", "server/retailer-pricebooks.json", "retailer", 360),
+    ("online-delivery-coverage", "refresh_online_coverage.py", "dist/data/online-stores.json", "online", 600),
     ("api-online", "refresh_online_prices.py", "dist/data/online-stores.json", "online", 360),
     ("retailer-online-local", "refresh_online_local.py", "dist/data/online-stores.json", "online", 600),
     ("api-produce", "refresh_produce.py", "server/produce-observations.json", "produce", 900),
     ("catalog-price-ranges", "refresh_price_ranges.py", "dist/data/price-ranges.json", "ranges", 1500),
 )
 # Full-chain exports are much heavier than normal price requests; refresh weekly.
-WEEKLY = {"catalog-price-ranges"}
+WEEKLY = {"catalog-price-ranges", "online-delivery-coverage"}
+METADATA = (
+    ("branch-directory", "refresh_branches.py", ("dist/data/branches.json",), 900),
+    ("assortment-catalog", "refresh_assortment.py", ("dist/data/assortment.json", "dist/data/featured-labels.json"), 600),
+)
 RELATED = {
     "retailer-online-local": ("dist/data/online-local.json",),
     "api-produce": ("server/produce-aliases.json", "dist/data/produce.json"),
@@ -176,7 +181,7 @@ def refresh(source, today, full=False):
         return {"source": name, "status": "not-due", "cadence": "weekly", "history": baseline, **summary(old, kind)}
     try:
         with tempfile.TemporaryDirectory() as cache:
-            extra = ["--cache", cache] if name in {"api-produce", "catalog-price-ranges", "retailer-online-local"} else []
+            extra = ["--cache", cache] if name in {"api-produce", "catalog-price-ranges", "retailer-online-local", "online-delivery-coverage"} else []
             subprocess.run([sys.executable, str(ROOT / "scripts" / script), *extra],
                            cwd=ROOT, check=True, timeout=timeout)
         candidate = json.loads(path.read_bytes())
@@ -210,22 +215,77 @@ def refresh(source, today, full=False):
         restore_files(files)
         raise
 
+def refresh_metadata(source, full):
+    name, script, paths, timeout = source
+    files = {ROOT / rel: (ROOT / rel).read_bytes() for rel in paths}
+    prior = json.loads(files[ROOT / paths[0]])
+    if not full:
+        return {"source": name, "status": "not-due", "cadence": "weekly"}
+    try:
+        with tempfile.TemporaryDirectory() as cache:
+            extra = ["--cache", cache]
+            subprocess.run([sys.executable, str(ROOT / "scripts" / script), *extra],
+                           cwd=ROOT, check=True, timeout=timeout)
+        new = json.loads((ROOT / paths[0]).read_bytes())
+        if name == "branch-directory":
+            old_stores = {s["id"]: s for s in prior["stores"]}
+            current = {s["id"]: s for s in new["stores"]}
+            if len(current) != len(new["stores"]) or len(current) * 5 < len(old_stores) * 4:
+                raise ValueError("Invalid or incomplete branch listing")
+            # Preserve previously verified coordinates only for identical store identity and address.
+            for key, store in current.items():
+                old = old_stores.get(key, {})
+                if store.get("status") == old.get("status") == "physical" and all(store.get(k)==old.get(k) for k in ("city","address")) and not store.get("coordinateSource") and old.get("coordinateSource"):
+                    for k in ("lat", "lon", "coordinateSource"):
+                        store[k] = old[k]
+            old_mapped = sum(bool(v.get("coordinateSource")) for v in old_stores.values())
+            mapped = [v for v in current.values() if v.get("coordinateSource") and v.get("status") == "physical"]
+            if len(mapped) * 5 < old_mapped * 4:
+                raise ValueError("Verified map coverage regressed")
+            coverage = new["coverage"]
+            coverage["mapped"] = len(mapped)
+            coverage["unmapped"] = coverage["physical"] - len(mapped)
+            coverage["mappedCities"] = len({v["city"] for v in mapped if v.get("city")})
+            coverage["mappedFeeds"] = len({v["chainId"] for v in mapped})
+            for chain, stats in coverage["byChain"].items():
+                stats["mapped"] = sum(v["chainId"] == chain for v in mapped)
+            atomic_bytes(ROOT / paths[0], (json.dumps(new, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
+        else:
+            keys = {str(r[0]).lstrip("0") for r in new["rows"]}
+            prior_keys = {str(r[0]).lstrip("0") for r in prior["rows"]}
+            if len(keys) != len(new["rows"]) or len(keys & prior_keys) * 5 < len(prior_keys) * 4:
+                raise ValueError("Incomplete product catalog")
+            if not json.loads((ROOT / paths[1]).read_bytes()):
+                raise ValueError("Empty featured labels")
+        return {"source": name, "status": "updated" if any(p.read_bytes()!=b for p,b in files.items()) else "unchanged", "cadence": "weekly"}
+    except (subprocess.SubprocessError, OSError, ValueError, TypeError, KeyError, IndexError) as error:
+        restore_files(files)
+        print(f"::warning::{name} retained ({type(error).__name__}: {error})", flush=True)
+        return {"source": name, "status": "retained", "cadence": "weekly", "reason": type(error).__name__}
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-id", required=True)
-    parser.add_argument("--full", action="store_true", help="Include full-chain range rebuild")
+    parser.add_argument("--full", action="store_true", help="Include weekly directory, assortment, delivery and range rebuild")
+    parser.add_argument("--recovery", action="store_true", help="Skip redundant nightly collection when a successful report already exists")
     args = parser.parse_args()
     now = dt.datetime.now(dt.timezone.utc)
     today = now.astimezone(ZoneInfo("Asia/Jerusalem")).date()
     dest = ROOT / "dist/data/price-refresh-status.json"
-    full = args.full or today.weekday() == 6 or not dest.exists()
-    results = [refresh(source, today, full) for source in SOURCES]
+    previous = json.loads(dest.read_text()) if dest.exists() else {}
+    if args.recovery and previous.get("localDate") == today.isoformat() and all(x.get("status") != "retained" for x in previous.get("sources", [])):
+        print("A successful local-day refresh already exists; no duplicate collection.")
+        return
+    full = args.full or today.weekday() == 6 or not previous
+    # Weekly metadata precedes price refreshes, which depend on the branch and product indexes.
+    results = [refresh_metadata(source, full) for source in METADATA]
+    results.extend(refresh(source, today, full) for source in SOURCES)
     report = {"runId": args.run_id, "attemptedAt": now.isoformat(), "localDate": today.isoformat(),
               "fullRefresh": full, "sources": results,
               "historyBytes": sum(p.stat().st_size for p in HISTORY_ROOT.rglob("*.json.gz")),
               "historyLimitBytes": HISTORY_LIMIT,
-              "scope": "Verified existing price sources; weekly catalog ranges; exact observations and aggregate range history are distinct"}
-    atomic_bytes(dest, (json.dumps(report, ensure_ascii=False, indent=2) + "\\n").encode())
+              "scope": "Daily verified price sources; weekly directory, assortment, delivery coverage and broad ranges; exact observations and aggregate range history are distinct"}
+    atomic_bytes(dest, (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode())
     print(json.dumps(report, ensure_ascii=False), flush=True)
 
 if __name__ == "__main__":
