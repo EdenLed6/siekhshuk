@@ -71,7 +71,7 @@ try {
       await page.locator('#physical-results .item-prices tbody tr').first().waitFor();
       assert.equal(await page.locator('#catalog #search-form').count(),1);
       await page.locator('#stores-map-canvas').waitFor({state:'visible',timeout:30000});
-      await page.locator('.map-list-details summary').click();
+      await page.locator('.map-list-details > summary').click();
       await page.locator('#stores-map-list a[href*="hypermor.shopo.co.il"]').first().waitFor({timeout:30000});
       assert.match(await page.locator('#stores-map-list').innerText(),/Yellow/);
       await page.locator('#comparison-weight').fill('100');
