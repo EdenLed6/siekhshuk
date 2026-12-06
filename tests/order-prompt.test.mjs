@@ -18,3 +18,10 @@ test('only an absolute merchant order link and a nonempty cart can produce instr
   assert.equal(orderPrompt({coverageUrl:'https://info.example'},'',{one:1},()=>({})),'');
   assert.equal(orderPrompt({orderUrl:'https://shop.example'},'',{},()=>({})),'');
 });
+
+test('single packages and merchant names with a definite article read naturally',()=>{
+  const s={name:'הסלסילה שלי',orderUrl:'https://shop.example'};
+  const text=orderPrompt(s,'',{'0012345678905':1},()=>({name:'חלב'}));
+  assert.match(text,/בחנות הסלסילה שלי/);
+  assert.match(text,/כמות אריזה אחת/);
+});

@@ -362,14 +362,14 @@ function orderButton(store) {
   if(!orderLink(store.orderUrl))return '';
   const key=String(orderStores.size);
   orderStores.set(key,store);
-  return '<button type="button" class="secondary order-prompt-button" data-action="order-prompt" data-store="'+key+'" aria-label="'+escapeHtml('הכנת פרומפט להזמנה ב'+(store.name||store.chain||'חנות'))+'">הכנת פרומפט להזמנה</button>';
+  return '<button type="button" class="secondary order-prompt-button" data-action="order-prompt" data-store="'+key+'" aria-label="'+escapeHtml('הכנת פרומפט להזמנה בחנות '+(store.name||store.chain||'חנות'))+'">הכנת פרומפט להזמנה</button>';
 }
 function showOrderPrompt(key) {
   const store=orderStores.get(key);
   if(!store||area.mode==='physical')return;
   const text=orderPrompt(store,area.city,basket,cachedProduct);
   if(!text)return;
-  showDialog('order-prompt','הזמנה ב'+(store.name||store.chain||'חנות'),'<p class="source-p">הדביקו את ההנחיות בצ׳אט עם שליטה בדפדפן. הצ׳אט ירכיב את הסל ויבקש אישור לפני ביצוע ההזמנה.</p>'+
+  showDialog('order-prompt','הזמנה בחנות '+(store.name||store.chain||'חנות'),'<p class="source-p">הדביקו את ההנחיות בצ׳אט עם שליטה בדפדפן. הצ׳אט ירכיב את הסל ויבקש אישור לפני ביצוע ההזמנה.</p>'+
     '<label for="order-prompt-text">הפרומפט לסל שלך</label><textarea id="order-prompt-text" class="order-prompt-text" rows="8" readonly dir="rtl"></textarea>'+
     '<button type="button" class="primary" data-action="copy-order-prompt">העתקת הפרומפט</button><p id="order-copy-status" role="status" aria-live="polite"></p>');
   $('#order-prompt-text').value=text;

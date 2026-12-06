@@ -22,14 +22,14 @@ export function orderPrompt(store,city,basket,getProduct) {
     const identifyingCode=!weighed&&/^\d{8,14}$/.test(id)?' · ברקוד '+id:'';
     const unit=store.prices?.[id];
     const quote=Number.isSafeInteger(unit)&&unit>0?' · מחיר שדווח בהשוואה '+amount(unit)+(weighed?' לק״ג':' לאריזה'):'';
-    return '• '+[...new Set(description)].join(' · ')+identifyingCode+' · כמות '+qty+(weighed?' ק״ג':' אריזות')+quote;
+    return '• '+[...new Set(description)].join(' · ')+identifyingCode+' · כמות '+(weighed?qty+' ק״ג':qty===1?'אריזה אחת':qty+' אריזות')+quote;
   });
   const minimum=store.minimumAgorot, fee=store.deliveryFeeAgorot;
   const terms=[];
   if(Number.isSafeInteger(minimum)&&minimum>=0)terms.push('מינימום הזמנה '+amount(minimum));
   if(Number.isSafeInteger(fee)&&fee>=0)terms.push('דמי משלוח '+amount(fee));
   return [
-    'השתמש בדפדפן (Computer Use) כדי להכין עבורי הזמנת משלוח ב'+merchant+'.',
+    'השתמש בדפדפן (Computer Use) כדי להכין עבורי הזמנת משלוח בחנות '+merchant+'.',
     url,
     city?'יישוב למשלוח: '+oneLine(city)+'. בדוק באתר שהמשלוח מגיע לכתובת שלי.':'בקש ממני את יישוב המשלוח כשיידרש.',
     '',
