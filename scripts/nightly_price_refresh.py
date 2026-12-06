@@ -22,8 +22,9 @@ SOURCES = (
 # Full-chain exports are much heavier than normal price requests; refresh weekly.
 WEEKLY = {"catalog-price-ranges"}
 # Do not run commercial storefront collectors until documented permissions are reviewed.
-PAUSED_SOURCES = ("online-delivery-coverage", "retailer-online-local", "branch-directory")
+PAUSED_SOURCES = ("online-delivery-coverage", "retailer-online-local")
 METADATA = (
+    ("branch-directory", "refresh_branches.py", ("dist/data/branches.json",), 900),
     ("assortment-catalog", "refresh_assortment.py", ("dist/data/assortment.json", "dist/data/featured-labels.json"), 600),
 )
 RELATED = {
@@ -230,7 +231,7 @@ def refresh_metadata(source, full):
         return {"source": name, "status": "not-due", "cadence": "weekly"}
     try:
         with tempfile.TemporaryDirectory() as cache:
-            extra = ["--cache", cache]
+            extra = ["--cache", cache] + (["--public-register-only"] if name == "branch-directory" else [])
             subprocess.run([sys.executable, str(ROOT / "scripts" / script), *extra],
                            cwd=ROOT, check=True, timeout=timeout)
         new = json.loads((ROOT / paths[0]).read_bytes())
