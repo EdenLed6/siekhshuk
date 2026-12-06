@@ -33,14 +33,9 @@
     <section class="hero" aria-labelledby="main-title">
       <div class="hero-copy">
         <div class="eyebrow"><span class="little-rule"></span>השוואת מחירי סופר</div>
-        <h1 id="main-title">הסל שלך.<br><span class="underlined">איפה הכי זול?<svg viewBox="0 0 220 12" preserveAspectRatio="none" aria-hidden="true"><path d="M4 8Q90 0 216 5" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg></span></h1>
+        <h1 id="main-title">שיקשוק</h1>
         <p>השוו את מחירי אותו סל קניות בין סופרים באזור שלכם ובחנויות אונליין.</p>
-        <form class="search-box" id="search-form" role="search">
-          <i data-icon="search"></i>
-          <input id="search" type="search" maxlength="100" placeholder="חיפוש מוצר, מותג או ברקוד" aria-label="חיפוש מוצר, מותג או ברקוד" autocomplete="off">
-          <button id="search-clear" type="button" aria-label="ניקוי החיפוש" hidden><i data-icon="x"></i></button>
-          <button type="submit" class="search-submit" aria-label="הצגת תוצאות החיפוש"><i data-icon="arrow-left"></i></button>
-        </form>
+
       </div>
       <div class="hero-visual" aria-hidden="true"><div class="hero-disc"></div><span class="hero-spark spark-one">✳</span><span class="hero-spark spark-two">✳</span><img src="./assets/design/grocery-hero.webp" alt="" fetchpriority="high" width="920" height="613"></div>
     </section>
@@ -49,6 +44,12 @@
     <div class="workspace">
       <section class="catalog" id="catalog" aria-labelledby="catalog-title" tabindex="-1">
         <div class="section-header"><h2 id="catalog-title">קטלוג המוצרים</h2><span id="result-count" class="section-stat"></span></div>
+        <form class="search-box" id="search-form" role="search">
+          <i data-icon="search"></i>
+          <input id="search" type="search" maxlength="100" placeholder="חיפוש מוצר, מותג או ברקוד" aria-label="חיפוש מוצר, מותג או ברקוד" autocomplete="off">
+          <button id="search-clear" type="button" aria-label="ניקוי החיפוש" hidden><i data-icon="x"></i></button>
+          <button type="submit" class="search-submit" aria-label="הצגת תוצאות החיפוש"><i data-icon="arrow-left"></i></button>
+        </form>
         <div id="product-intents" class="product-intents" role="group" aria-label="סוג המוצר שחיפשת" hidden></div>
         <div id="categories" class="categories" aria-label="סינון לפי קטגוריה"></div>
         <details id="product-filters" class="product-filters" hidden>
