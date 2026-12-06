@@ -101,6 +101,10 @@ test('מחירון קופה ישיר של רמי לוי מושהה עד אישו
   assert.ok(!data.results.some(r=>r.store.chainId==='rami-checkout'));
   assert.ok(data.deliveryOptions.some(x=>x.id==='shufersal-guest'));
   assert.ok(data.deliveryOptions.some(x=>x.id==='rami-levy-guest'));
+  const published=data.deliveryOptions.find(x=>x.id==='rami-levy-guest');
+  assert.equal(published.publishedDeliveryFeeAgorot,3590);
+  assert.equal(published.publishedMinimumAgorot,0);
+  assert.equal(published.deliveryFeeAgorot,null);
   const approved={pricebookScope:'checkout-snapshot',collectionPermission:'approved',asOf:observed.checkedAt};
   assert.equal(checkoutPriceIsCurrent(approved,observedTime+30*86400000-1),true);
   assert.equal(checkoutPriceIsCurrent(approved,observedTime+30*86400000),false);
