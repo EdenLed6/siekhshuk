@@ -278,7 +278,7 @@ export async function onlineBasket(city,items,fetcher,config=onlineConfig,point=
     coverageNote:point
       ? 'באפשרויות עם מפת משלוחים נבדקה הנקודה שנבחרה. בשאר הרשתות נבדק כיסוי היישוב. הרשת מאשרת כתובת, עלויות וחלון אספקה.'
       : 'מוצגים מחירוני חנויות שמפרסמות שירות לפחות בחלק מן היישוב. את הכיסוי לכתובת, העלויות וחלון האספקה מאשרים אצל הרשת.',
-    references:known.filter(s=>s.pricebookScope==='reference').map(({name,chain,coverageUrl,orderUrl,deliveryNote})=>({name,chain,coverageUrl,orderUrl,deliveryNote}))});
+    references:known.filter(s=>s.pricebookScope==='reference').map(({name,chain,chainId,coverageUrl,orderUrl,deliveryNote})=>({name:chain||name,chain,chainId,coverageUrl,orderUrl,deliveryNote}))});
 }
 
 export async function api(request,fetcher = fetch) {
