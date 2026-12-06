@@ -21,7 +21,7 @@ async function smoke(handler) {
       const html = await response.text();
       const english = path.startsWith('/en/');
       assert(html.includes(english ? 'lang="en"' : 'lang="he"'), path);
-      assert(html.includes(english ? 'SiekhShuk' : 'שיקשוק'), path);
+      assert(html.includes(english ? 'ChicShuk' : 'שיקשוק'), `Incorrect public brand on ${path}`);
     }
   }
   const invalid = await handler(new Request(origin + '/api/basket', {
