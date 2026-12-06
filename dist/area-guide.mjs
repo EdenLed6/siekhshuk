@@ -48,13 +48,13 @@ export function guideMarkup(data,mode,esc,link,money) {
   }
   if(data.kiosks?.length) {
     const stores=data.kiosks.map(s=>{
-      const channel=s.channel==='delivery-platform'?ui('מחירי תפריט משלוחים','Delivery menu prices'):s.items?.length?ui('מחירים שפורסמו בעסק','Prices published by the shop'):ui('פרטי עסק · לא אותר מחירון פומבי','Business listing · no public price list found');
+      const channel=s.status==='catalog-unmatched'?ui('אתר הזמנות זמין · אין עדיין מחירים בני השוואה','Online catalog available · no matched prices yet'):s.channel==='delivery-platform'?ui('מחירי תפריט משלוחים','Delivery menu prices'):s.items?.length?ui('מחירים שפורסמו בעסק','Prices published by the shop'):ui('פרטי עסק · לא אותר מחירון פומבי','Business listing · no public price list found');
       const norm=value=>String(value||'').toLowerCase().replace(/[^א-תa-z0-9]/g,'');
       const items=(s.items||[]).slice(0,4).map(item=>'<li>'+esc([item.name,item.size&&!norm(item.name).includes(norm(item.size))?item.size:''].filter(Boolean).map(displayName).join(' · '))+' <bdi>'+money(item.priceAgorot)+'</bdi></li>').join('');
       const checkedAt=isEnglish()?data.checkedAt:data.checkedAt?.split('-').reverse().join('.');
       const menu=items?'<details><summary>'+ui('דוגמאות מחירים','Sample prices')+'</summary><ul>'+items+'</ul><small>'+ui('נבדק ב־','Checked on ')+esc(checkedAt||'')+'</small></details>':'';
       const phone=s.phone && /^[0-9+() -]+$/.test(s.phone)?' · <a href="tel:'+esc(s.phone.replace(/[^+0-9]/g,''))+'"><bdi>'+esc(s.phone)+'</bdi></a>':'';
-      return '<li><strong>'+esc(displayName(s.name))+'</strong><span>'+esc(displayCity(s.city)+distance(s)+' · '+channel)+'</span>'+menu+'<div>'+link(s.sourceUrl,items?ui('למחירון המלא','Full price list'):ui('לפרטי העסק','Business listing'))+phone+'</div></li>';
+      return '<li><strong>'+esc(displayName(s.name))+'</strong><span>'+esc([s.address?displayName(s.address):'',displayCity(s.city)].filter(Boolean).join(' · ')+distance(s)+' · '+channel)+'</span>'+menu+'<div>'+link(s.sourceUrl,items?ui('למחירון המלא','Full price list'):ui('לפרטי העסק','Business listing'))+(s.orderUrl?' · '+link(s.orderUrl,ui('לאתר ההזמנות','Shop online')):'')+phone+'</div></li>';
     }).join('');
     groups.push('<section><h3>'+ui('קיוסקים ומכולות','Kiosks and grocers')+'</h3><ul>'+stores+'</ul></section>');
   }
