@@ -93,3 +93,11 @@ class TestNightlyPriceRefresh(unittest.TestCase):
         self.assertTrue(full_collection_due(failed,monday))
         self.assertFalse(full_collection_due(success,monday))
         self.assertTrue(collection_due(success,"schedule","2026-12-08"))
+
+    def test_new_produce_without_attributed_photo_keeps_price_identity(self):
+        from refresh_produce import produce_photo_fields
+        photos = {"produce:orange":{"localPath":"/assets/produce/orange.webp","caption":"Illustrative photo"}}
+        self.assertEqual(produce_photo_fields("produce:apple",photos),{"imageStatus":"unavailable"})
+        self.assertEqual(produce_photo_fields("produce:orange",photos),{"image":"/assets/produce/orange.webp","imageCaption":"Illustrative photo"})
+        with self.assertRaises(ValueError):
+            produce_photo_fields("produce:orange",{"produce:orange":{"localPath":"/assets/produce/orange.webp"}})
