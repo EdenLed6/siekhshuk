@@ -178,7 +178,7 @@ async function basket(city, items, fetcher, params) {
 function onlineStore(source,city,point) {
   const {cities,coverageByCity,prices,asOf,deliveryArea,...details} = source;
   const matchedCity = cities.find(entry => cityKey(entry) === cityKey(city));
-  return {...details,coverageMatch:point && deliveryArea ? 'published-area' : 'city',
+  return {...details,...publishedDeliveryTerms(source),coverageMatch:point && deliveryArea ? 'published-area' : 'city',
     coverageUrl:coverageByCity?.[matchedCity] || source.coverageUrl,id:[source.chainId,source.subChainId,source.storeId].join('|'),city,
     channel:'online',dataMode:'live',address:'',prices:{},asOf:'',
     sourceUrl:source.priceSourceUrl || base+'store/'+encodeURIComponent(source.chainId)+'/'+encodeURIComponent(source.storeId),

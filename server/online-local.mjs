@@ -1,4 +1,5 @@
 import providers from '../dist/data/online-local.json' with {type:'json'};
+import reviewedTerms from './delivery-terms.json' with {type:'json'};
 import {cityKey} from '../dist/compare.mjs';
 import {isGroceryDeliveryProvider} from '../dist/online.mjs';
 import {inDeliveryArea} from './delivery.mjs';
@@ -15,10 +16,12 @@ export function checkoutPriceIsCurrent(book, now=Date.now()) {
 
 // Manually reviewed factual general tariff; never a checkout quote or a claim of exact address coverage.
 export function publishedDeliveryTerms(store) {
-  if (!['cerberus:ramilevi','rami-checkout','rami-levy-guest'].includes(store.chainId||store.id)) return {};
-  return {publishedDeliveryFeeAgorot:3590,publishedMinimumAgorot:0,deliveryTermsCheckedAt:'2026-12-07',
-    deliveryTermsUrl:'https://www.rami-levy.co.il/he/orders-and-deliveries',
-    minimumTermsUrl:'https://www.rami-levy.co.il/he/common-questions'};
+  let host='';
+  try{host=new URL(store.orderUrl).hostname.replace(/^www\./,'');}catch{}
+  const entry=reviewedTerms.entries.find(t=>t.hosts.includes(host)||t.identities.includes(store.chainId)||t.identities.includes(store.id));
+  if(!entry)return {};
+  const {publishedDeliveryFeeAgorot,publishedMinimumAgorot,deliveryTermsCheckedAt,deliveryTermsUrl,minimumTermsUrl}=entry;
+  return {publishedDeliveryFeeAgorot,publishedMinimumAgorot,deliveryTermsCheckedAt,deliveryTermsUrl,minimumTermsUrl};
 }
 
 export function deliveryOptionsFor(city, point=null, config=providers) {

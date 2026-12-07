@@ -1,0 +1,55 @@
+{
+  "reviewedAt": "2026-12-07",
+  "entries": [
+    {
+      "id": "rami-levy",
+      "hosts": [
+        "rami-levy.co.il"
+      ],
+      "identities": [
+        "cerberus:ramilevi",
+        "rami-checkout",
+        "rami-levy-guest"
+      ],
+      "publishedDeliveryFeeAgorot": 3590,
+      "publishedMinimumAgorot": 0,
+      "deliveryTermsCheckedAt": "2026-12-07",
+      "deliveryTermsUrl": "https://www.rami-levy.co.il/he/orders-and-deliveries",
+      "minimumTermsUrl": "https://www.rami-levy.co.il/he/common-questions",
+      "reviewType": "manual-public-policy",
+      "conditions": "address-and-slot"
+    },
+    {
+      "id": "keshet",
+      "hosts": [
+        "keshet-teamim.co.il"
+      ],
+      "identities": [
+        "cerberus:keshet"
+      ],
+      "publishedDeliveryFeeAgorot": 3590,
+      "publishedMinimumAgorot": 35000,
+      "deliveryTermsCheckedAt": "2026-12-07",
+      "deliveryTermsUrl": "https://www.keshet-teamim.co.il/terms-and-conditions",
+      "minimumTermsUrl": "https://www.keshet-teamim.co.il/terms-and-conditions",
+      "reviewType": "manual-public-policy",
+      "conditions": "standard-fee-may-vary"
+    },
+    {
+      "id": "carrefour",
+      "hosts": [
+        "carrefour.co.il"
+      ],
+      "identities": [
+        "carrefour"
+      ],
+      "publishedDeliveryFeeAgorot": null,
+      "publishedMinimumAgorot": 20000,
+      "deliveryTermsCheckedAt": "2026-12-07",
+      "deliveryTermsUrl": "https://www.carrefour.co.il/terms-and-conditions",
+      "minimumTermsUrl": "https://www.carrefour.co.il/terms-and-conditions",
+      "reviewType": "manual-public-policy",
+      "conditions": "fee-not-verified"
+    }
+  ]
+}

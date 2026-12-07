@@ -1069,11 +1069,19 @@ function renderComparison(rows,scope,{mode,totalStores,truncated,asOf,sourceUrl,
   void showStoresMap();
   offerSplit(valid.map(r=>r.store),scope,full[0]);
 }
+function publishedTermsMarkup(store){
+  const fee=store.publishedDeliveryFeeAgorot,minimum=store.publishedMinimumAgorot;
+  const parts=[];
+  if(Number.isSafeInteger(fee)&&!Number.isSafeInteger(store.deliveryFeeAgorot))parts.push(ui('תעריף משלוח כללי שפורסם: ','Published general delivery fee: ')+money(fee));
+  if(Number.isSafeInteger(minimum)&&!Number.isSafeInteger(store.minimumAgorot))parts.push(minimum===0?ui('ללא מינימום לפי מקור הרשת','No minimum according to the retailer'):ui('מינימום שפורסם: ','Published minimum: ')+money(minimum));
+  if(!parts.length)return '';
+  return '<p class="fine-print">'+escapeHtml(parts.join(' · '))+ui(' · יש לאמת בקופה',' · confirm at checkout')+(store.deliveryTermsCheckedAt?' · '+escapeHtml(store.deliveryTermsCheckedAt):'')+' · '+sourceLink(store.deliveryTermsUrl||store.minimumTermsUrl,ui('מקור התנאים','Terms source'))+'</p>';
+}
 function onlineFacts(row){
   const {minimum,fee,belowMinimum,deliveredTotal}=onlineCosts(row);
   return '<div class="delivery-facts"><span>'+ui('דמי משלוח: ','Delivery fee: ')+(fee===null?ui('לא ידועים','unknown'):money(fee))+'</span><span>'+ui('מינימום הזמנה: ','Minimum order: ')+(minimum===null?ui('לא ידוע','unknown'):money(minimum))+'</span>'+
   (belowMinimum?'<strong>'+ui('סכום המוצרים נמוך ממינימום ההזמנה','Items are below the minimum order')+'</strong>':'')+
-  (deliveredTotal===null?'':'<strong>'+ui('סה״כ כולל משלוח: ','Total including delivery: ')+money(deliveredTotal)+'</strong>')+'</div>';
+  (deliveredTotal===null?'':'<strong>'+ui('סה״כ כולל משלוח: ','Total including delivery: ')+money(deliveredTotal)+'</strong>')+'</div>'+publishedTermsMarkup(row.store);
 }
 function renderOnline(rows,scope,data){
   const container=$('#online-results');
@@ -1107,7 +1115,7 @@ function renderOnline(rows,scope,data){
     if(below.length)html+=resultGroup('online-below',ui('סלים מתחת למינימום ההזמנה','Baskets below the minimum order'),below,scope,()=> ui('מתחת למינימום','below minimum'));
   }
   if(Array.isArray(data.unavailableStores)&&data.unavailableStores.length)html+='<p class="fine-print">'+ui('מחירון חי לא היה זמין אצל חלק מהחנויות.','Live price lists were unavailable for some stores.')+'</p>';
-  if(additional.length)html+='<details class="online-reference"><summary>'+ui('חנויות נוספות למשלוח — ללא מחיר סל מאומת','Other delivery stores — no verified basket price')+' ('+additional.length+')</summary><p class="source-p">'+ui('אפשרויות קנייה בלבד; לא נכללו בהשוואת המחירים.','Shopping options only; excluded from the price ranking.')+'</p><ul>'+additional.map(s=>'<li><strong>'+escapeHtml(displayName(s.name||s.chain))+'</strong>'+(Number.isSafeInteger(s.publishedDeliveryFeeAgorot)?'<p class="fine-print">'+ui('תעריף משלוח כללי שפורסם: ','Published general delivery fee: ')+money(s.publishedDeliveryFeeAgorot)+(s.publishedMinimumAgorot===0?ui(' · ללא מינימום לפי השאלות הנפוצות',' · no minimum according to FAQ'):'')+ui(' · יש לאמת בקופה',' · confirm at checkout')+' · '+sourceLink(s.deliveryTermsUrl,ui('מקור','Source'))+'</p>':'')+'<div>'+[sourceLink(s.orderUrl,ui('לאתר ההזמנות','Shop online')),s.coverageUrl!==s.orderUrl?sourceLink(s.coverageUrl,ui('אזורי משלוח','Delivery areas')):''].filter(Boolean).join(' · ')+'</div>'+orderButton(s)+'</li>').join('')+'</ul></details>';
+  if(additional.length)html+='<details class="online-reference"><summary>'+ui('חנויות נוספות למשלוח — ללא מחיר סל מאומת','Other delivery stores — no verified basket price')+' ('+additional.length+')</summary><p class="source-p">'+ui('אפשרויות קנייה בלבד; לא נכללו בהשוואת המחירים.','Shopping options only; excluded from the price ranking.')+'</p><ul>'+additional.map(s=>'<li><strong>'+escapeHtml(displayName(s.name||s.chain))+'</strong>'+publishedTermsMarkup(s)+'<div>'+[sourceLink(s.orderUrl,ui('לאתר ההזמנות','Shop online')),s.coverageUrl!==s.orderUrl?sourceLink(s.coverageUrl,ui('אזורי משלוח','Delivery areas')):''].filter(Boolean).join(' · ')+'</div>'+orderButton(s)+'</li>').join('')+'</ul></details>';
   html+='<button class="secondary wide" data-action="online-directory">'+ui('כל אתרי הקניות באונליין','All online grocery websites')+'</button>';
   if(data.sourceUrl)html+='<p class="fine-print">'+sourceLink(data.sourceUrl,ui('מקור מחירי האונליין','Online price source'))+'</p>';
   container.innerHTML=html;
