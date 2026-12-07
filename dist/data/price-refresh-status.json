@@ -1,0 +1,98 @@
+{
+  "runId": "47741132538-1",
+  "attemptedAt": "2026-12-07T03:15:44.832709+00:00",
+  "localDate": "2026-12-07",
+  "fullRefresh": true,
+  "sources": [
+    {
+      "source": "branch-directory",
+      "status": "updated",
+      "cadence": "weekly"
+    },
+    {
+      "source": "assortment-catalog",
+      "status": "updated",
+      "cadence": "weekly"
+    },
+    {
+      "source": "api-regional",
+      "status": "retained",
+      "reason": "CalledProcessError",
+      "history": "physical-regional/4e9fb02aeafc0daa2d2069d0070cb62d2d4a57bc2b8eb9ec17389db996c7e73c.json.gz",
+      "observations": 5473,
+      "stores": 235,
+      "oldestPublication": "2026-11-22",
+      "latestPublication": "2026-11-24"
+    },
+    {
+      "source": "api-national",
+      "status": "updated",
+      "history": "physical-national/323395251cd99d3dc745d5743721d08c57c96a4165bce69e479ee637bc417da6.json.gz",
+      "metadataChanged": true,
+      "changedPriceFacts": 26622,
+      "removedPriceFacts": 140,
+      "observations": 26649,
+      "stores": 1237,
+      "oldestPublication": "2026-11-13",
+      "latestPublication": "2026-12-04"
+    },
+    {
+      "source": "retailer-shufersal",
+      "status": "retained",
+      "reason": "ValueError",
+      "history": "physical-shufersal/e4ce26de6f00856af41e56cc79d385ca65f79e8a8472ed5787bdf6b84b81f774.json.gz",
+      "observations": 52260,
+      "stores": 8,
+      "oldestPublication": "2026-11-24",
+      "latestPublication": "2026-11-24"
+    },
+    {
+      "source": "api-online",
+      "status": "updated",
+      "history": "online-pricebooks/375a39ca34e614eba3616014a5bb228d645908f81e56efa1abae6722a63ee952.json.gz",
+      "metadataChanged": true,
+      "changedPriceFacts": 887,
+      "removedPriceFacts": 3,
+      "observations": 908,
+      "stores": 39,
+      "oldestPublication": "2026-11-24",
+      "latestPublication": "2026-12-04"
+    },
+    {
+      "source": "api-produce",
+      "status": "updated",
+      "history": "physical-produce/709365ddd8c773cd5cf60badb0dc0256924ea2b40e702315e1321b50bffe3b56.json.gz",
+      "metadataChanged": true,
+      "changedPriceFacts": 9487,
+      "removedPriceFacts": 138,
+      "observations": 9488,
+      "stores": 1028,
+      "oldestPublication": "2026-11-13",
+      "latestPublication": "2026-12-04"
+    },
+    {
+      "source": "catalog-price-ranges",
+      "status": "updated",
+      "history": "catalog-ranges/a9595ab0d6c957e15017a2d9d7acbf969e63e304731eeb0949161216e2527dfc.json.gz",
+      "metadataChanged": true,
+      "changedPriceFacts": 38453,
+      "removedPriceFacts": 1297,
+      "rangeRecords": 38457,
+      "oldestPublication": "2026-11-13",
+      "latestPublication": "2026-12-07"
+    },
+    {
+      "source": "online-delivery-coverage",
+      "status": "permission-review",
+      "reason": "Direct storefront collection paused pending permission review"
+    },
+    {
+      "source": "retailer-online-local",
+      "status": "permission-review",
+      "reason": "Direct storefront collection paused pending permission review"
+    }
+  ],
+  "historyBytes": 1107659,
+  "historyLimitBytes": 268435456,
+  "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct"
+}
