@@ -12,6 +12,18 @@ assert(bytes.length > 0 && bytes.length <= 64 * 1024 * 1024, 'Invalid Worker bun
 // Verify that the exact deployment artifact handles pages and the API.
 const {default: worker} = await import(sourcePath.href);
 const origin = 'https://siekhshuk.edenledom6.workers.dev';
+// The first-ever build may not yet have a refresh report. Once present, verify the
+// exact report in both the built bundle and production, not just a generic 200.
+let expectedReport;
+try {
+  expectedReport = JSON.parse(await readFile(new URL('../dist/data/price-refresh-status.json', import.meta.url), 'utf8'));
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
+if (expectedReport !== undefined) {
+  assert.match(expectedReport.runId, /^\d+-\d+$/);
+  assert(Array.isArray(expectedReport.sources) && expectedReport.sources.length > 0);
+}
 async function smoke(handler) {
   for (const path of ['/', '/en/', '/project/', '/en/project/', '/privacy/', '/en/privacy/', '/data/catalog.json']) {
     const response = await handler(new Request(origin + path));
@@ -23,6 +35,16 @@ async function smoke(handler) {
       assert(html.includes(english ? 'lang="en"' : 'lang="he"'), path);
       assert(html.includes(english ? 'ChicShuk' : 'שיקשוק'), `Incorrect public brand on ${path}`);
     }
+  }
+  if (expectedReport !== undefined) {
+    const url = origin + '/data/price-refresh-status.json?run=' + encodeURIComponent(expectedReport.runId);
+    const report = await handler(new Request(url,{headers:{'Cache-Control':'no-cache'}}));
+    assert.equal(report.status,200,'Refresh report HTTP status');
+    assert.match(report.headers.get('content-type') || '', /application\/json/i);
+    const actual = await report.json();
+    assert.equal(actual.runId, expectedReport.runId, 'Production refresh report identity differs from build');
+    assert.deepEqual(actual,expectedReport,'Refresh report contents differ from build');
+    console.log('Verified refresh report:',expectedReport.runId);
   }
   const invalid = await handler(new Request(origin + '/api/basket', {
     method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}'
@@ -63,6 +85,9 @@ for (let attempt=0; attempt<8; attempt++) {
     process.exit(0);
   } catch(error) {
     lastError = error;
+    console.warn('Production smoke attempt',attempt+1,error.name);
+    // Stop instead of polling when the production endpoint is rate-limited.
+    if (error.actual === 429) throw error;
     await new Promise(resolve=>setTimeout(resolve,3000));
   }
 }
