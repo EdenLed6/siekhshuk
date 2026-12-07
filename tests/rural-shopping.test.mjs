@@ -9,16 +9,17 @@ import {branchById} from '../server/nearby.mjs';
 import {collectProduce} from '../server/produce-prices.mjs';
 import aliases from '../server/produce-aliases.json' with {type:'json'};
 
-test('Netiv guide distinguishes local directory contacts, regional menus and reported-price branches even without a basket',()=>{
+test('Netiv guide distinguishes local directory contacts, regional menu links and reported-price branches even without a basket',()=>{
   const guide=areaGuide('נתיב העשרה');
   assert.equal(guide.approximate,true);
   assert.ok(guide.stores.length>0);
   assert.ok(guide.kiosks.some(s=>s.local&&s.status==='directory-only'&&!s.items.length));
-  assert.ok(guide.kiosks.some(s=>s.status==='menu'&&s.items.some(i=>i.priceAgorot>0)));
+  assert.ok(guide.kiosks.some(s=>s.status==='menu-permission-review'&&s.sourceUrl));
+  assert.ok(guide.kiosks.every(s=>s.items.length===0));
   assert.ok(guide.deliveryOptions.length>0);
   assert.equal(guide.deliveryOptions.filter(s=>s.orderUrl?.includes('rami-levy')).length,1);
   const html=guideMarkup(guide,'both',String,(url,name)=>name,a=>'₪'+a/100);
-  for(const word of ['קיוסקים ומכולות','דוגמאות מחירים','אותר מחירון','משלוחים ליישוב','סניפים קרובים'])assert.ok(html.includes(word));
+  for(const word of ['קיוסקים ומכולות','המחירים אינם מוצגים עד לבירור הרשאה','אותר מחירון','משלוחים ליישוב','סניפים קרובים'])assert.ok(html.includes(word));
 });
 
 test('an incomplete estimated basket never treats missing prices as free, and same item quantities multiply the range',()=>{

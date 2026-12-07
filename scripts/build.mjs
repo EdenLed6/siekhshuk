@@ -9,7 +9,7 @@ execFileSync(process.execPath,['scripts/photo-credits.mjs'],{stdio:'inherit'});
 const root = resolve('dist');
 const mime = {'.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.svg':'image/svg+xml','.html':'text/html; charset=utf-8','.css':'text/css','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.txt':'text/plain; charset=utf-8'};
 const assets = {};
-const serverDirectories = new Set(['/data/price-ranges.json','/data/branches.json','/data/online-stores.json','/data/online-local.json','/data/branch-prices.json']);
+const serverDirectories = new Set(['/data/price-ranges.json','/data/branches.json','/data/online-stores.json','/data/online-local.json','/data/local-kiosks.json','/data/branch-prices.json']);
 function collect(dir) {
   for (const item of readdirSync(dir,{withFileTypes:true})) {
     if (item.name.startsWith('.') || (dir === root && item.name === 'server')) continue;

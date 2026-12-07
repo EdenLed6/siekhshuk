@@ -48,7 +48,7 @@ export function guideMarkup(data,mode,esc,link,money) {
   }
   if(data.kiosks?.length) {
     const stores=data.kiosks.map(s=>{
-      const channel=s.status==='catalog-unmatched'?ui('אתר הזמנות זמין · אין עדיין מחירים בני השוואה','Online catalog available · no matched prices yet'):s.channel==='delivery-platform'?ui('מחירי תפריט משלוחים','Delivery menu prices'):s.items?.length?ui('מחירים שפורסמו בעסק','Prices published by the shop'):ui('פרטי עסק · לא אותר מחירון פומבי','Business listing · no public price list found');
+      const channel=s.status==='menu-permission-review'?ui('קישור לתפריט · המחירים אינם מוצגים עד לבירור הרשאה','Menu link · prices withheld pending permission review'):s.status==='catalog-unmatched'?ui('אתר הזמנות זמין · אין עדיין מחירים בני השוואה','Online catalog available · no matched prices yet'):s.channel==='delivery-platform'?ui('מחירי תפריט משלוחים','Delivery menu prices'):s.items?.length?ui('מחירים שפורסמו בעסק','Prices published by the shop'):ui('פרטי עסק · לא אותר מחירון פומבי','Business listing · no public price list found');
       const norm=value=>String(value||'').toLowerCase().replace(/[^א-תa-z0-9]/g,'');
       const items=(s.items||[]).slice(0,4).map(item=>'<li>'+esc([item.name,item.size&&!norm(item.name).includes(norm(item.size))?item.size:''].filter(Boolean).map(displayName).join(' · '))+' <bdi>'+money(item.priceAgorot)+'</bdi></li>').join('');
       const checkedAt=isEnglish()?data.checkedAt:data.checkedAt?.split('-').reverse().join('.');

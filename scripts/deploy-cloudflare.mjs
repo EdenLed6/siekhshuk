@@ -58,6 +58,17 @@ async function smoke(handler) {
   assert(Array.isArray(publicLocal.providers)&&publicLocal.providers.length>0);
   assert(!Object.hasOwn(publicLocal,'evidence'),'Raw checkout evidence must not be served');
   console.log('Public checkout data boundary verified');
+  const kiosks=await handler(new Request(origin+'/data/local-kiosks.json'));
+  assert.equal(kiosks.status,200);
+  const publicKiosks=await kiosks.json();
+  assert(Array.isArray(publicKiosks.stores)&&publicKiosks.stores.length>0);
+  assert(publicKiosks.stores.every(s=>Array.isArray(s.items)&&s.items.length===0));
+  assert(publicKiosks.stores.some(s=>s.status==='menu-permission-review'&&s.sourceUrl));
+  const guide=await handler(new Request(origin+'/api/area-services',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({city:'נתיב העשרה'})}));
+  assert.equal(guide.status,200);
+  const area=await guide.json();
+  assert(area.kiosks.length>0&&area.kiosks.every(s=>s.items.length===0));
+  console.log('Public kiosk menu boundary verified');
   const invalid = await handler(new Request(origin + '/api/basket', {
     method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}'
   }));

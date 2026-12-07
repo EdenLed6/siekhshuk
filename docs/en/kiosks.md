@@ -20,16 +20,21 @@ A delivery-site search for Yad Mordechai also finds honey and oil of that brand 
 | Locality | Business | Example checked on November 24, 2026 |
 | --- | --- | --- |
 | Ben Ami | Ben Ami Grocery, 1 Shvil HaRakafot | The minimarket has a directory entry. No published package price could be attributed to it. [B144](https://www.b144.co.il/b144_sip/401D0D1A4370655D4F1D041047/) |
-| Nahariya | Mustop, 71 Weizmann | Bamba, 80 g, ₪8.00 on Wolt. Nahariya and Ben Ami are separate localities. [Store menu](https://wolt.com/he/isr/acre-nahariya-area/venue/mustop-nahariya/items/menucategory-29) |
+| Nahariya | Mustop, 71 Weizmann | Ordering menu link; prices withheld pending permission review. [Store menu](https://wolt.com/he/isr/acre-nahariya-area/venue/mustop-nahariya/items/menucategory-29) |
 | Gan HaDarom | Shalom and Sons Grocery, 228 HaGefen | Address and business phone found. No item price list found. [Easy listing](https://easy.co.il/page/27478064) |
-| Gan Yavne | Sweet 365, 22 Ofra | Bamba, 80 g, ₪10.00 on Wolt. Calculating distance to Gan HaDarom requires a known origin. [Store menu](https://wolt.com/he/isr/ashdod-and-lachish-area/venue/sweet-365-gan-yavne/items/menucategory-30) |
-| Haifa | Pitzutzei HaNasi, 35 HaNasi Boulevard | Coca-Cola, 330 ml can, ₪10.00 on Wolt. [Store menu](https://wolt.com/he/isr/haifa/venue/pitzochey-hanasi-haifa) |
-| Tel Aviv-Yafo | Market Time, 97 Kibbutz Galuyot | Osem falafel Bissli, 55 g, ₪8.90 on Wolt. [Store menu](https://wolt.com/he/isr/tel-aviv/venue/market-time/items/menucategory-40) |
-| Be’er Sheva | Service Point, 85 KKL | Coca-Cola, 330 ml can, ₪11.00 on Wolt. [Store menu](https://wolt.com/he/isr/beer-sheva/venue/service-point/items/menucategory-71) |
-| Eilat | A World of Products, 294 Sheshet HaYamim Boulevard | Strawberry-flavored sweet Bamba, 30 g, ₪5.50 on Wolt. [Store menu](https://wolt.com/he/isr/eilat/venue/a-world-of-products/items/menucategory-72) |
+| Gan Yavne | Sweet 365, 22 Ofra | Ordering menu link; prices withheld pending permission review. [Store menu](https://wolt.com/he/isr/ashdod-and-lachish-area/venue/sweet-365-gan-yavne/items/menucategory-30) |
+| Haifa | Pitzutzei HaNasi, 35 HaNasi Boulevard | Ordering menu link; prices withheld pending permission review. [Store menu](https://wolt.com/he/isr/haifa/venue/pitzochey-hanasi-haifa) |
+| Tel Aviv-Yafo | Market Time, 97 Kibbutz Galuyot | Ordering menu link; prices withheld pending permission review. [Store menu](https://wolt.com/he/isr/tel-aviv/venue/market-time/items/menucategory-40) |
+| Be’er Sheva | Service Point, 85 KKL | Ordering menu link; prices withheld pending permission review. [Store menu](https://wolt.com/he/isr/beer-sheva/venue/service-point/items/menucategory-71) |
+| Eilat | A World of Products, 294 Sheshet HaYamim Boulevard | Ordering menu link; prices withheld pending permission review. [Store menu](https://wolt.com/he/isr/eilat/venue/a-world-of-products/items/menucategory-72) |
 
 ## Reading a price and its source
 
 Each observation records the package name, supplier unit, price in agorot, menu URL, merchant item identifier and check date. When a GTIN passes its check digit, both its original and comparison values are retained. A 14-digit GTIN starting with zero can match the remaining 13 digits. A product lacking a barcode can be browsed by name and size. Joining an exact basket requires a corresponding barcode.
 
-Wolt menu prices are the ordering-channel prices before delivery or additional charges. The check date records when the source was read. Shelf price, current stock, delivery eligibility for an address and the merchant's update time require separate verification. Entries without prices are excluded from basket rankings. For a refresh, reopen the branch menu and verify barcode, size, channel and price, then save the new check date.
+Wolt menu prices are the ordering-channel prices before delivery or additional charges. The check date records when the source was read. Shelf price, current stock, delivery eligibility for an address and the merchant's update time require separate verification. Entries without prices are excluded from basket rankings. Do not collect or redistribute menu prices until documented permission and freshness requirements are reviewed.
+
+
+## December 7, 2026 — publication review
+
+The 28 historical observations in seven menus are retained in source records but withheld from the public JSON and area guide pending permission review. Business and ordering links remain. Historical counts are not current price coverage. No new menu collection was performed.

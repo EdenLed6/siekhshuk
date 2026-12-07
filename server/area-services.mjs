@@ -1,5 +1,5 @@
 import {BodyTooLarge,readBoundedJSON} from './request-json.mjs';
-import kioskDirectory from '../dist/data/local-kiosks.json' with {type:'json'};
+import {publicKiosks} from './public-kiosks.mjs';
 import online from '../dist/data/online-stores.json' with {type:'json'};
 import {cityKey,distanceKm} from '../dist/compare.mjs';
 import {closestForLocality} from './nearby.mjs';
@@ -7,6 +7,7 @@ import {inDeliveryArea,readDeliveryPoint} from './delivery.mjs';
 import {checkoutPriceIsCurrent,deliveryOptionsFor} from './online-local.mjs';
 
 export function areaGuide(city,point=null) {
+  const kioskDirectory=publicKiosks();
   const {origin,stores}=closestForLocality(city,point);
   const key=cityKey(city || origin?.city);
   const closeKiosks=kioskDirectory.stores.map(store=>{
@@ -16,8 +17,8 @@ export function areaGuide(city,point=null) {
   }).filter(s=>s.local||s.distanceKm!==null&&s.distanceKm<=25)
     .sort((a,b)=>Number(b.local)-Number(a.local)||(a.distanceKm??Infinity)-(b.distanceKm??Infinity));
   const kiosks=closeKiosks.slice(0,4);
-  if(!kiosks.some(s=>s.items?.length)){
-    const nearestMenu=closeKiosks.find(s=>s.items?.length);
+  if(!kiosks.some(s=>s.status==='menu-permission-review')){
+    const nearestMenu=closeKiosks.find(s=>s.status==='menu-permission-review');
     if(nearestMenu)kiosks.push(nearestMenu);
   }
   const options=[...deliveryOptionsFor(city,point)];
