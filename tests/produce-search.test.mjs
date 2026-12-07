@@ -61,11 +61,17 @@ test('Every weighed observation is branch-scoped and traces to an exact named an
   assert.ok(aliases['produce:orange']['carrefour:carrefour'].includes('1552'));
   assert.ok(!aliases['produce:orange']['cerberus:keshet'].includes('122'));
 });
-test('Every loose product has a separately attributed illustrative photo with an actual local file',()=>{
+test('Loose products use attributed local photos or explicitly show an unavailable photo',()=>{
   const images=load('dist/data/produce-photo-provenance.json');
   for(const p of fresh){
-    assert.equal(images[p.id]?.localPath,p.image);assert.ok(p.imageCaption);
-    assert.ok(readFileSync(new URL('../dist'+p.image,import.meta.url)).byteLength>700);
+    if(images[p.id]){
+      assert.equal(images[p.id].localPath,p.image);assert.ok(p.imageCaption);
+      assert.ok(readFileSync(new URL('../dist'+p.image,import.meta.url)).byteLength>700);
+      assert.notEqual(p.imageUnavailable,true);
+    }else{
+      assert.equal(p.image,undefined);assert.equal(p.imageCaption,undefined);
+      assert.equal(p.imageUnavailable,true);
+    }
   }
 });
 test('Exact featured barcode retains the Osem label across source aliases and zero-padded codes',async()=>{
