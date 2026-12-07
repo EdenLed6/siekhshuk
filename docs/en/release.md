@@ -1,5 +1,9 @@
 # ChicShuk release notes
 
+## Kiosk menu publication gate — release candidate
+
+Seven ordering menus (28 historical observations) are withheld from public JSON and the area guide pending permission review. Business links and map discovery remain, with a clear notice. Price examples were removed from public kiosk and shopper pages. API and Worker checks were added; original source records are unchanged, with no new collection or legal clearance. CI and production verification are required.
+
 ## Checkout data publication gate — release candidate
 
 Public online pricebook downloads apply the same permission and expiry checks as basket rankings. The local online data response excludes raw checkout evidence; ordering links remain available. Unit and Worker smoke checks cover the boundary. Source records and Git history are not deleted. Delivery geometry, local menus, photo rights and repository redistribution still need review; no legal clearance or account launch is claimed.
