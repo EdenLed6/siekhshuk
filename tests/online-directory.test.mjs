@@ -16,3 +16,18 @@ test('online website directory groups commercial sites and distinguishes referen
   assert.equal(response.status,200);assert.equal((await response.json()).stores.length,rows.length);
   assert.equal(onlineDirectoryAPI(new Request('https://example.test/api/online-directory',{method:'POST'})).status,405);
 });
+
+
+test('reviewed general tariff remains separate from checkout-confirmed costs',async()=>{
+  const {publishedDeliveryTerms}=await import('../server/online-local.mjs');
+  const {onlineCosts}=await import('../dist/online.mjs');
+  const rows=onlineDirectory();
+  const keshet=rows.find(s=>s.id==='keshet-teamim.co.il');
+  const carrefour=rows.find(s=>s.id==='carrefour.co.il');
+  assert.equal(keshet.publishedDeliveryFeeAgorot,3590);
+  assert.equal(keshet.publishedMinimumAgorot,35000);
+  assert.equal(carrefour.publishedDeliveryFeeAgorot,null);
+  assert.equal(carrefour.publishedMinimumAgorot,20000);
+  assert.deepEqual(publishedDeliveryTerms({orderUrl:'https://example.test/'}),{});
+  assert.equal(onlineCosts({store:{...publishedDeliveryTerms({chainId:'cerberus:keshet'}),deliveryFeeAgorot:null,minimumAgorot:null},totalAgorot:40000,complete:true}).deliveredTotal,null);
+});
