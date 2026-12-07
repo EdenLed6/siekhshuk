@@ -12,10 +12,10 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
-    ("api-regional", "refresh_snapshot.py", "dist/data/catalog.json", "catalog", 360),
-    ("api-national", "refresh_branch_prices.py", "dist/data/branch-prices.json", "national", 360),
+    ("api-regional", "refresh_snapshot.py", "dist/data/catalog.json", "catalog", 600),
+    ("api-national", "refresh_branch_prices.py", "dist/data/branch-prices.json", "national", 900),
     ("retailer-shufersal", "refresh_retailer_pricebooks.py", "server/retailer-pricebooks.json", "retailer", 360),
-    ("api-online", "refresh_online_prices.py", "dist/data/online-stores.json", "online", 360),
+    ("api-online", "refresh_online_prices.py", "dist/data/online-stores.json", "online", 600),
     ("api-produce", "refresh_produce.py", "server/produce-observations.json", "produce", 900),
     ("catalog-price-ranges", "refresh_price_ranges.py", "dist/data/price-ranges.json", "ranges", 1500),
 )
@@ -118,7 +118,19 @@ def validate(old, new, kind=None):
         raise ValueError("Price observation coverage fell by more than 20%")
     if len({s for s, _ in new}) * 5 < len({s for s, _ in old}) * 4:
         raise ValueError("Store coverage fell by more than 20%")
-    if kind != "ranges" and {c for _, c in old} - {c for _, c in new}:
+    old_codes = {c for _, c in old}
+    missing_codes = old_codes - {c for _, c in new}
+    # A verified retailer full publication can legitimately delist items.
+    # Historical observations remain archived; never carry a delisted SKU forward as current.
+    if kind == "retailer":
+        if len(missing_codes) * 20 > len(old_codes):
+            raise ValueError("More than 5% of full-publication barcodes disappeared")
+        for sid in {s for s, _ in old}:
+            previous = sum(s == sid for s, _ in old)
+            current = sum(s == sid for s, _ in new)
+            if current * 5 < previous * 4:
+                raise ValueError("Retailer branch coverage fell by more than 20%")
+    elif kind != "ranges" and missing_codes:
         raise ValueError("Previously covered barcodes disappeared")
     if len(old.keys() & new.keys()) * 5 < len(old) * 4:
         raise ValueError("Too many previous price identities disappeared")
@@ -214,7 +226,8 @@ def refresh(source, today, full=False):
         metadata_changed = any(p.read_bytes() != old_bytes for p, old_bytes in files.items())
         status = "updated" if changed or removed else "unchanged"
         return {"source": name, "status": status, "history": history, "metadataChanged": metadata_changed,
-                "changedPriceFacts": changed, "removedPriceFacts": removed, **summary(new, kind)}
+                "changedPriceFacts": changed, "removedPriceFacts": removed,
+                "removedBarcodes": len({c for _, c in old} - {c for _, c in new}), **summary(new, kind)}
     except (subprocess.SubprocessError, OSError, ValueError, TypeError, KeyError, IndexError) as error:
         restore_files(files)
         print(f"::warning::{name} refresh rejected; previous data retained ({type(error).__name__}: {error})", flush=True)
