@@ -143,7 +143,11 @@ function updateQuantity(id,delta){
   if(parentScope && oldAction){
     const match=[...parentScope.querySelectorAll('[data-id]')].find(btn=>btn.dataset.id===id &&
       (btn.dataset.action===oldAction || (oldAction==='add'&&btn.dataset.action==='increase') || (!count&&btn.dataset.action==='add')));
-    match?.focus({preventScroll:true});
+    // Removing the last unit removes its control from the DOM. Keep keyboard
+    // focus inside the basket, on another row or the continue-shopping action.
+    const fallback=!match&&count<=0&&oldAction==='decrease'&&parentScope.id==='basket'
+      ?parentScope.querySelector('[data-action="decrease"], [data-action="catalog-nav"]'):null;
+    (match||fallback)?.focus({preventScroll:true});
   }
   $('#announcer').textContent=displayName(cachedProduct(id).name)+' · '+(count?(weighedItem(id)?count+ui(' ק״ג',' kg'):unitsLabel(count))+ui(' בסל',' in basket'):ui('הוסר מהסל','removed from basket'));
   if(comparisonOpen) scheduleRecompare();

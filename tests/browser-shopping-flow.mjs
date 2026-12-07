@@ -18,8 +18,10 @@ try {
     await sleep(250);
   }
   browser=await chromium.launch({headless:true});
-  for(const [lang,viewport] of [['he',{width:390,height:844}],['en',{width:1440,height:900}]]){
-    const context=await browser.newContext({viewport,isMobile:lang==='he',hasTouch:lang==='he',locale:lang==='he'?'he-IL':'en-US'});
+  // Exercise both writing directions on desktop and mobile, not just one of each.
+  for(const lang of ['he','en'])for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
+    const mobile=viewport.width<600;
+    const context=await browser.newContext({viewport,isMobile:mobile,hasTouch:mobile,locale:lang==='he'?'he-IL':'en-US'});
     try {
       await context.addInitScript(({code,lang})=>{
         if(!localStorage.getItem('sal-katan:area:v1')){
@@ -81,6 +83,19 @@ try {
       await page.reload();
       await checkView('basket');
       assert.equal(await page.locator('#basket-count').textContent(),'2');
+      // Keyboard users must not lose focus when a quantity control is replaced
+      // or the last basket row disappears. No price-source calls are needed.
+      const decrease=page.locator('#basket [data-action="decrease"][data-id="'+code+'"]');
+      await decrease.focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await page.locator('#basket-count').textContent(),'1');
+      assert.ok(await decrease.evaluate(el=>document.activeElement===el),lang+': focus after decrement');
+      await page.keyboard.press('Enter');
+      assert.equal(await page.locator('#basket-count').textContent(),'0');
+      assert.ok(await page.locator('#basket [data-action="compare"]').isDisabled());
+      assert.ok(await page.locator('#basket [data-action="catalog-nav"]').evaluate(el=>document.activeElement===el),lang+': focus after removing last item');
+      await page.keyboard.press('Enter');
+      await checkView('catalog');
       assert.deepEqual(errors,[],lang+' page errors');
       console.log('Browser scenario passed:',lang,viewport.width+'x'+viewport.height);
     }finally{await context.close();}
