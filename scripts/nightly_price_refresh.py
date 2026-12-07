@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
-    ("api-regional", "refresh_snapshot.py", "dist/data/catalog.json", "catalog", 360),
+    ("api-regional", "refresh_snapshot.py", "dist/data/catalog.json", "catalog", 600),
     ("api-national", "refresh_branch_prices.py", "dist/data/branch-prices.json", "national", 360),
     ("retailer-shufersal", "refresh_retailer_pricebooks.py", "server/retailer-pricebooks.json", "retailer", 360),
     ("api-online", "refresh_online_prices.py", "dist/data/online-stores.json", "online", 360),
@@ -276,6 +276,10 @@ def collection_due(previous, event, local_date):
     """One successful collection per local day; manual dispatch may explicitly override."""
     if event == "workflow_dispatch":
         return True
+    # The push trigger exists for bootstrap only. Editing the workflow must not
+    # cause another upstream collection after a partial report or rate limit.
+    if event == "push":
+        return not previous
     sources = previous.get("sources", [])
     return (previous.get("localDate") != local_date or not sources
             or any(source.get("status") == "retained" for source in sources))

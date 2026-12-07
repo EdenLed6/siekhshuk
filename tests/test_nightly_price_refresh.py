@@ -88,6 +88,8 @@ class TestNightlyPriceRefresh(unittest.TestCase):
         self.assertFalse(collection_due(success,"schedule",monday.isoformat()))
         self.assertFalse(collection_due(success,"push",monday.isoformat()))
         self.assertTrue(collection_due(failed,"schedule",monday.isoformat()))
+        self.assertFalse(collection_due(failed,"push",monday.isoformat()))
+        self.assertFalse(collection_due(success,"push","2026-12-08"))
         self.assertTrue(collection_due(success,"workflow_dispatch",monday.isoformat()))
         self.assertTrue(full_collection_due({},monday))
         self.assertTrue(full_collection_due(failed,monday))
@@ -101,3 +103,17 @@ class TestNightlyPriceRefresh(unittest.TestCase):
         self.assertEqual(produce_photo_fields("produce:orange",photos),{"image":"/assets/produce/orange.webp","imageCaption":"Illustrative photo"})
         with self.assertRaises(ValueError):
             produce_photo_fields("produce:orange",{"produce:orange":{"localPath":"/assets/produce/orange.webp"}})
+
+    def test_regional_429_stops_queued_network_requests_without_retry(self):
+        import tempfile
+        from unittest.mock import patch
+        from urllib.error import HTTPError
+        import refresh_snapshot as regional
+        url = "https://example.invalid/prices"
+        with tempfile.TemporaryDirectory() as directory, patch.object(regional, "_rate_limited", False), patch.object(regional, "_next_request", 0.0), patch.object(regional, "urlopen", side_effect=HTTPError(url,429,"Too Many Requests",{},None)) as request, patch.object(regional.time,"sleep") as sleep:
+            with self.assertRaises(HTTPError):
+                regional.load(url,Path(directory))
+            with self.assertRaises(ValueError):
+                regional.load(url+"?next=1",Path(directory))
+            request.assert_called_once()
+            sleep.assert_not_called()

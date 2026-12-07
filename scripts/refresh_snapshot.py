@@ -3,6 +3,7 @@ import argparse
 import csv
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
 from datetime import datetime, timezone
 from decimal import Decimal
 import hashlib
@@ -30,15 +31,37 @@ COLUMNS = "chain,sub_chain_id,store_id,item_code,item_code_bare,item_price,is_we
 EXCLUDED = re.compile(r"אינטרנט|אונליין|ליקוט|משלוחים|סיטונ|\bBE\b|online", re.I)
 
 
+# Serialize upstream network calls across the regional collector's worker pool.
+# A 429 stops subsequent network calls in this process; cached pages remain usable.
+_request_lock = Lock()
+_next_request = 0.0
+_rate_limited = False
+
+def fetch_json(url):
+    global _next_request, _rate_limited
+    with _request_lock:
+        if _rate_limited:
+            raise ValueError("Regional source paused after HTTP 429")
+        delay = _next_request - time.monotonic()
+        if delay > 0:
+            time.sleep(delay)
+        _next_request = time.monotonic() + 2.1
+        req = Request(url, headers={"Accept": "application/json", "User-Agent": "SiekhShuk/1.0"})
+        try:
+            with urlopen(req, timeout=45) as response:
+                return json.load(response)
+        except HTTPError as error:
+            if error.code == 429:
+                _rate_limited = True
+            raise
+
 def load(url, cache):
     path = cache / (hashlib.sha256(url.encode()).hexdigest() + ".json")
     if path.exists():
         return json.loads(path.read_text())
     for attempt in range(3):
         try:
-            req = Request(url, headers={"Accept": "application/json", "User-Agent": "SiekhShuk/1.0"})
-            with urlopen(req, timeout=45) as response:
-                result = json.load(response)
+            result = fetch_json(url)
             if "error" in result:
                 raise ValueError(str(result["error"]))
             with tempfile.NamedTemporaryFile("w", dir=cache, delete=False) as stream:
@@ -47,7 +70,7 @@ def load(url, cache):
             complete_response.replace(path)
             return result
         except (TimeoutError, OSError) as error:
-            if isinstance(error, HTTPError) and error.code < 500 and error.code != 429:
+            if isinstance(error, HTTPError) and error.code < 500:
                 raise
             if attempt == 2:
                 raise
