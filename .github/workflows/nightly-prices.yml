@@ -5,6 +5,11 @@ on:
       timezone: 'Asia/Jerusalem'
     - cron: '15 3 * * *'
       timezone: 'Asia/Jerusalem'
+  # A narrow push trigger bootstraps the first collection when this workflow is published.
+  # The bot only commits data/history, never this file, so this cannot loop.
+  push:
+    branches: [main]
+    paths: ['.github/workflows/nightly-prices.yml']
   workflow_dispatch:
     inputs:
       full:
@@ -38,13 +43,14 @@ jobs:
           SCHEDULE: ${{ github.event.schedule }}
         run: |
           python - <<'PY'
-          import json, os, pathlib, datetime
+          import json, os, pathlib, datetime, sys
           from zoneinfo import ZoneInfo
+          sys.path.insert(0, "scripts")
+          from nightly_price_refresh import collection_due
           p = pathlib.Path("dist/data/price-refresh-status.json")
           today = datetime.datetime.now(ZoneInfo("Asia/Jerusalem")).date().isoformat()
           previous = json.loads(p.read_text()) if p.exists() else {}
-          recovery = os.environ["EVENT"] == "schedule" and os.environ["SCHEDULE"] == "15 3 * * *"
-          due = not recovery or previous.get("localDate") != today or not previous.get("sources") or any(s.get("status") == "retained" for s in previous.get("sources", []))
+          due = collection_due(previous, os.environ["EVENT"], today)
           with open(os.environ["GITHUB_OUTPUT"],"a") as out:
               print("collect="+str(due).lower(),file=out)
           PY
@@ -68,6 +74,14 @@ jobs:
         run: npm test
       - if: steps.due.outputs.collect == 'true'
         run: python -m unittest discover -s tests -p 'test_markdown_html.py'
+      - name: Install pinned browser QA tooling (CI only)
+        if: steps.due.outputs.collect == 'true'
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.65.2
+          npx --no-install playwright install --with-deps chromium
+      - name: Test real browser navigation and comparison
+        if: steps.due.outputs.collect == 'true'
+        run: node tests/browser-shopping-flow.mjs
       - if: steps.due.outputs.collect == 'true'
         run: npm run build
       - if: steps.due.outputs.collect == 'true'
@@ -80,6 +94,7 @@ jobs:
           git add -f -- dist/data/catalog.json dist/data/branch-prices.json server/retailer-pricebooks.json dist/data/online-stores.json dist/data/online-local.json server/produce-observations.json server/produce-aliases.json dist/data/produce.json dist/data/price-ranges.json dist/data/branches.json dist/data/assortment.json dist/data/featured-labels.json dist/data/price-refresh-status.json price-history
           git diff --cached --quiet && exit 0
           git commit -m "Refresh verified prices and append historical source snapshots"
+          # Fail safely on a concurrent main change. Never overwrite newer development.
           git push origin HEAD:main
       - name: Verify production refresh, optionally retry build using a deploy hook
         env:

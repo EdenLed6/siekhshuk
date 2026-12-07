@@ -210,9 +210,10 @@ def refresh(source, today, full=False):
         history = archive_snapshot(candidate, kind, today)
         changed = sum(old.get(key) != value for key, value in new.items())
         removed = len(old.keys() - new.keys())
-        # Keep fresh delivery/coverage metadata even when shelf prices are unchanged.
-        status = "updated" if any(p.read_bytes() != old_bytes for p, old_bytes in files.items()) else "unchanged"
-        return {"source": name, "status": status, "history": history,
+        # A new collection date alone is not a new price observation.
+        metadata_changed = any(p.read_bytes() != old_bytes for p, old_bytes in files.items())
+        status = "updated" if changed or removed else "unchanged"
+        return {"source": name, "status": status, "history": history, "metadataChanged": metadata_changed,
                 "changedPriceFacts": changed, "removedPriceFacts": removed, **summary(new, kind)}
     except (subprocess.SubprocessError, OSError, ValueError, TypeError, KeyError, IndexError) as error:
         restore_files(files)
@@ -271,6 +272,21 @@ def refresh_metadata(source, full):
         print(f"::warning::{name} retained ({type(error).__name__}: {error})", flush=True)
         return {"source": name, "status": "retained", "cadence": "weekly", "reason": type(error).__name__}
 
+def collection_due(previous, event, local_date):
+    """One successful collection per local day; manual dispatch may explicitly override."""
+    if event == "workflow_dispatch":
+        return True
+    sources = previous.get("sources", [])
+    return (previous.get("localDate") != local_date or not sources
+            or any(source.get("status") == "retained" for source in sources))
+
+def full_collection_due(previous, today, force=False):
+    # Retry a failed weekly/initial full collection on the same local day.
+    return (force or today.weekday() == 6 or not previous
+            or (previous.get("localDate") == today.isoformat()
+                and previous.get("fullRefresh") is True
+                and any(source.get("status") == "retained" for source in previous.get("sources", []))))
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-id", required=True)
@@ -281,10 +297,10 @@ def main():
     today = now.astimezone(ZoneInfo("Asia/Jerusalem")).date()
     dest = ROOT / "dist/data/price-refresh-status.json"
     previous = json.loads(dest.read_text()) if dest.exists() else {}
-    if args.recovery and previous.get("localDate") == today.isoformat() and all(x.get("status") != "retained" for x in previous.get("sources", [])):
+    if args.recovery and not collection_due(previous, "schedule", today.isoformat()):
         print("A successful local-day refresh already exists; no duplicate collection.")
         return
-    full = args.full or today.weekday() == 6 or not previous
+    full = full_collection_due(previous, today, args.full)
     # Weekly metadata precedes price refreshes, which depend on the branch and product indexes.
     results = [refresh_metadata(source, full) for source in METADATA]
     results.extend(refresh(source, today, full) for source in SOURCES)
