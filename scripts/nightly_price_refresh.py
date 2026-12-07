@@ -5,6 +5,7 @@ import json
 import gzip
 import hashlib
 from pathlib import Path
+from collections import defaultdict
 import subprocess
 import sys
 import tempfile
@@ -113,6 +114,24 @@ def observations(data, kind, today):
         raise ValueError("Empty price observations")
     return rows
 
+def retailer_coverage_change(old, new):
+    """Aggregate exact identity changes; a net row count cannot reveal delistings."""
+    old_codes = {code for _, code in old}
+    new_codes = {code for _, code in new}
+    def group(rows):
+        result = defaultdict(set)
+        for sid, code in rows:
+            result[sid].add(code)
+        return result
+    def changes(before, after):
+        return {"previous": len(before), "candidate": len(after),
+                "missing": len(before - after), "added": len(after - before)}
+    old_stores, new_stores = group(old), group(new)
+    return {"barcodes": changes(old_codes, new_codes),
+            "observations": changes(old.keys(), new.keys()),
+            "branches": [{"id": sid, **changes(old_stores.get(sid, set()), new_stores.get(sid, set()))}
+                         for sid in sorted(old_stores.keys() | new_stores.keys())]}
+
 def validate(old, new, kind=None):
     if len(new) * 5 < len(old) * 4:
         raise ValueError("Price observation coverage fell by more than 20%")
@@ -187,6 +206,7 @@ def refresh(source, today, full=False):
     baseline = archive_snapshot(prior, kind, today)
     if name in WEEKLY and not full:
         return {"source": name, "status": "not-due", "cadence": "weekly", "history": baseline, **summary(old, kind)}
+    candidate_coverage = None
     try:
         with tempfile.TemporaryDirectory() as cache:
             extra = ["--cache", cache] if name in {"api-produce", "catalog-price-ranges"} else []
@@ -194,6 +214,8 @@ def refresh(source, today, full=False):
                            cwd=ROOT, check=True, timeout=timeout)
         candidate = json.loads(path.read_bytes())
         new = observations(candidate, kind, today)
+        if kind == "retailer":
+            candidate_coverage = retailer_coverage_change(old, new)
         validate(old, new, kind)
         for related in files:
             if related != path:
@@ -218,8 +240,14 @@ def refresh(source, today, full=False):
     except (subprocess.SubprocessError, OSError, ValueError, TypeError, KeyError, IndexError) as error:
         restore_files(files)
         print(f"::warning::{name} refresh rejected; previous data retained ({type(error).__name__}: {error})", flush=True)
-        return {"source": name, "status": "retained", "reason": type(error).__name__,
-                "history": baseline, **summary(old, kind)}
+        result = {"source": name, "status": "retained", "reason": type(error).__name__,
+                  "history": baseline, **summary(old, kind)}
+        if candidate_coverage is not None:
+            # Counts are diagnostic only; never publish rejected prices or replace
+            # the date/coverage of the last verified data.
+            result["candidateCoverage"] = candidate_coverage
+            print("Rejected retailer candidate coverage: " + json.dumps(candidate_coverage, sort_keys=True), flush=True)
+        return result
     except BaseException:
         restore_files(files)
         raise
