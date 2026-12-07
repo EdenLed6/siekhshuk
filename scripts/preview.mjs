@@ -3,6 +3,7 @@ import {Readable} from 'node:stream';
 import {readFile, stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {api} from '../server/api.mjs';
+import {publicOnlineData} from '../server/public-online-data.mjs';
 
 const root = resolve('dist');
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.mjs':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'};
@@ -25,6 +26,12 @@ http.createServer(async (req,res) => {
     }
     let path = resolve(root,'.'+decodeURIComponent(url.pathname));
     if (path !== root && !path.startsWith(root+sep)) {res.writeHead(404).end();return;}
+    const publicData=publicOnlineData('/'+path.slice(root.length+1).split(sep).join('/'),req.method);
+    if(publicData){
+      res.writeHead(publicData.status,Object.fromEntries(publicData.headers));
+      if(publicData.body)Readable.fromWeb(publicData.body).pipe(res);else res.end();
+      return;
+    }
     if ((await stat(path)).isDirectory()) path = resolve(path,'index.html');
     res.writeHead(200,{'Content-Type':types[extname(path)] || 'application/octet-stream','Permissions-Policy':'geolocation=(self)'});
     res.end(await readFile(path));

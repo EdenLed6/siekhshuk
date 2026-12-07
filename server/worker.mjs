@@ -3,9 +3,9 @@ import assets from 'siekhshuk:assets';
 import ranges from '../dist/data/price-ranges.json' with {type:'json'};
 import branches from '../dist/data/branches.json' with {type:'json'};
 import branchPrices from '../dist/data/branch-prices.json' with {type:'json'};
-import onlineStores from '../dist/data/online-stores.json' with {type:'json'};
+import {publicOnlineData} from './public-online-data.mjs';
 
-const directories = new Map([['/data/price-ranges.json',ranges],['/data/branches.json',branches],['/data/online-stores.json',onlineStores],['/data/branch-prices.json',branchPrices]]);
+const directories = new Map([['/data/price-ranges.json',ranges],['/data/branches.json',branches],['/data/branch-prices.json',branchPrices]]);
 
 export default {
   async fetch(request) {
@@ -15,6 +15,8 @@ export default {
       return new Response(null, {status:405,headers:{Allow:'GET, HEAD'}});
     }
     const path = url.pathname.replace(/\/+$/, '');
+    const publicData=publicOnlineData(path,request.method);
+    if(publicData)return publicData;
     if (directories.has(path)) {
       const headers={'Content-Type':'application/json','Cache-Control':'private, no-cache','X-Content-Type-Options':'nosniff'};
       return new Response(request.method==='HEAD' ? null : JSON.stringify(directories.get(path)),{headers});
