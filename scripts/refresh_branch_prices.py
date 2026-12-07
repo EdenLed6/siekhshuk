@@ -10,6 +10,8 @@ import re
 import time
 import urllib.parse
 import urllib.request
+from urllib.error import HTTPError
+from refresh_snapshot import load
 import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -29,17 +31,9 @@ def responses(code):
     while True:
         params={'item_code':code,'columns':'chain,sub_chain_id,store_id,item_code_bare,item_price,is_weighted,item_status,is_current,as_of,city_code','current':'true','order':'chain,sub_chain_id,store_id,item_code_bare','limit':'1000','offset':str(len(rows))}
         url=TABLE+'?'+urllib.parse.urlencode(params);file=CACHE/(hashlib.sha256(url.encode()).hexdigest()+'.json')
-        for trial in range(3):
-            try:
-                if not file.exists():
-                    data=urllib.request.urlopen(url,timeout=35).read();payload=json.loads(data)
-                    if not isinstance(payload.get('rows'),list):raise ValueError('Malformed price feed')
-                    file.write_bytes(data)
-                page=json.loads(file.read_bytes())
-                break
-            except (ValueError,OSError):
-                if trial==2: raise
-                time.sleep(trial+1)
+        # Shared paced loader; 429 ends this attempt instead of hammering the provider.
+        page=load(url,CACHE)
+        if not isinstance(page.get('rows'),list):raise ValueError('Malformed price feed')
         rows.extend(page['rows'])
         if not page['has_more']:return rows
         if not page['rows']:raise ValueError('Unverified pagination')
@@ -65,7 +59,7 @@ def batch(code):
     return code,prices
 
 
-with ThreadPoolExecutor(max_workers=4) as pool:
+with ThreadPoolExecutor(max_workers=1) as pool:
     for code,rows in pool.map(batch,codes):
         for k,(price,date) in rows.items():
             if date not in dates:dates.append(date)
