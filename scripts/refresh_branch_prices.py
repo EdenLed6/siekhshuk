@@ -1,6 +1,5 @@
 """Save exact published observations for the core shopping list across every feed branch."""
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
 import datetime
 from decimal import Decimal, InvalidOperation
 import hashlib
@@ -10,6 +9,7 @@ import re
 import time
 import urllib.parse
 import urllib.request
+import urllib.error
 import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -22,6 +22,17 @@ codes=[p['id'] for p in json.loads((DATA/'catalog.json').read_text())['products'
 branches={s['id']:s for s in json.loads((DATA/'branches.json').read_text())['stores'] if s['status']=='physical'}
 dates=[]
 observations={}
+# Keep requests below the documented 60/minute limit and stop this collector on 429.
+# A subsequent scheduled run may retry; do not immediately repeat a rejected request.
+next_request=0.0
+
+def fetch_page(url):
+    global next_request
+    wait=next_request-time.monotonic()
+    if wait>0:time.sleep(wait)
+    next_request=time.monotonic()+2.1
+    with urllib.request.urlopen(url,timeout=35) as response:
+        return response.read()
 
 
 def responses(code):
@@ -32,11 +43,15 @@ def responses(code):
         for trial in range(3):
             try:
                 if not file.exists():
-                    data=urllib.request.urlopen(url,timeout=35).read();payload=json.loads(data)
+                    data=fetch_page(url);payload=json.loads(data)
                     if not isinstance(payload.get('rows'),list):raise ValueError('Malformed price feed')
                     file.write_bytes(data)
                 page=json.loads(file.read_bytes())
                 break
+            except urllib.error.HTTPError as error:
+                if error.code==429 or trial==2:raise
+                if error.code not in {502,503,504}:raise
+                time.sleep(3*(trial+1))
             except (ValueError,OSError):
                 if trial==2: raise
                 time.sleep(trial+1)
@@ -65,12 +80,12 @@ def batch(code):
     return code,prices
 
 
-with ThreadPoolExecutor(max_workers=4) as pool:
-    for code,rows in pool.map(batch,codes):
-        for k,(price,date) in rows.items():
-            if date not in dates:dates.append(date)
-            observations.setdefault(k,[]).extend((codes.index(code),price,dates.index(date)))
-        print(code,len(rows),flush=True)
+for code in codes:
+    code,rows=batch(code)
+    for k,(price,date) in rows.items():
+        if date not in dates:dates.append(date)
+        observations.setdefault(k,[]).extend((codes.index(code),price,dates.index(date)))
+    print(code,len(rows),flush=True)
 
 output={'asOf':TODAY,'sourceUrl':TABLE,'codes':codes,'dates':dates,'stores':observations}
 if not observations:raise ValueError('No confirmed item prices')
