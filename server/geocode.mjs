@@ -1,10 +1,11 @@
+import {BodyTooLarge,readBoundedJSON} from './request-json.mjs';
 import {houseKey} from '../dist/location.mjs';
 // Only submitted complete addresses reach the national register. Coordinates never go to this service.
 export async function geocodeAddress(request,fetcher=fetch) {
   const answer=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'private, no-store'}});
   if(request.method!=='POST')return answer({error:'method'},405);
   let args;
-  try {args=await request.json();} catch {return answer({error:'invalid_address'},400);}
+  try {args=await readBoundedJSON(request,4096);} catch(error) {return error instanceof BodyTooLarge ? answer({error:'size'},413) : answer({error:'invalid_address'},400);}
   const {city,street,number}=args || {};
   if (typeof city!=='string'||typeof street!=='string'||typeof number!=='string'||
     !city.trim()||city.length>80||!street.trim()||street.length>100||!/^\d{1,5}(?:[א-תa-zA-Z]|[/-]\d{1,3})?$/.test(number.trim())) return answer({error:'invalid_address'},400);

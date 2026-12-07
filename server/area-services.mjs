@@ -1,3 +1,4 @@
+import {BodyTooLarge,readBoundedJSON} from './request-json.mjs';
 import kioskDirectory from '../dist/data/local-kiosks.json' with {type:'json'};
 import online from '../dist/data/online-stores.json' with {type:'json'};
 import {cityKey,distanceKm} from '../dist/compare.mjs';
@@ -39,7 +40,7 @@ export function areaGuide(city,point=null) {
 export async function areaServicesAPI(request) {
   if(request.method!=='POST')return Response.json({error:'method'},{status:405});
   let args;
-  try{args=await request.json();}catch{return Response.json({error:'request'},{status:400});}
+  try{args=await readBoundedJSON(request,4096);}catch(error){return Response.json({error:error instanceof BodyTooLarge?'size':'request'},{status:error instanceof BodyTooLarge?413:400,headers:{'Cache-Control':'private, no-store'}});}
   if (!args||typeof args!=='object'||typeof args.city!=='string'||args.city.length>80)return Response.json({error:'city'},{status:400});
   const params=new URLSearchParams();
   for(const name of ['lat','lon'])if(args[name]!=null)params.set(name,String(args[name]));
