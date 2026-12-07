@@ -160,8 +160,16 @@ def save(aliases,obs):
         id='produce:'+key
         if id not in mapping:continue
         products.append({'id':id,'name':name,'unit':'kg','kind':'weighed','size':'לפי ק״ג','category':'פירות וירקות','searchTerms':[search],'chainCount':len(mapping[id])})
-        if id in photos:
-            products[-1].update(image=photos[id]['localPath'],imageCaption=photos[id]['caption'])
+        photo=photos.get(id)
+        # New types must not inherit unrelated or unlicensed illustrative images.
+        if photo:
+            path=photo.get('localPath','')
+            caption=photo.get('caption','')
+            if not path.startswith('/assets/produce/') or not caption or not (ROOT/'dist'/path.lstrip('/')).is_file():
+                raise ValueError('Invalid produce photo provenance: '+id)
+            products[-1].update(image=path,imageCaption=caption)
+        else:
+            products[-1]['imageUnavailable']=True
     atomic(ROOT/'server/produce-aliases.json',mapping)
     atomic(ROOT/'server/produce-observations.json',{'updated':date,'freshness':{'days':WINDOW_DAYS,'from':FIRST_DATE.isoformat(),'through':date},'stores':obs})
     atomic(ROOT/'dist/data/produce.json',{'updated':date,'freshness':{'days':WINDOW_DAYS,'from':FIRST_DATE.isoformat(),'through':date},'products':products})
