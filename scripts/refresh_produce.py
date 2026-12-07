@@ -151,6 +151,16 @@ def market_values(data,chain,code_map):
         url=BASE+'prices_market?'+urlencode(dict(chain=chain,sub_chain_id=row['sub_chain_id'],store_id=row['store_id'],item_code=code,date=row['as_of']))
         out.append((store,code_map[code],agorot(row['item_price']),row['as_of'],url,code))
     return out
+def produce_photo_fields(product_id, photos):
+    record=photos.get(product_id)
+    if record is None:
+        # Newly discovered weighed products may not yet have an attributed photo.
+        # The UI already renders its explicit "Photo unavailable" placeholder.
+        return {'imageStatus':'unavailable'}
+    if not record.get('localPath') or not record.get('caption'):
+        raise ValueError('Incomplete produce photo provenance: '+product_id)
+    return {'image':record['localPath'],'imageCaption':record['caption']}
+
 def save(aliases,obs):
     date=RUN_DATE.isoformat()
     mapping={k:{chain:sorted(codes) for chain,codes in v.items()} for k,v in aliases.items()}
@@ -160,8 +170,7 @@ def save(aliases,obs):
         id='produce:'+key
         if id not in mapping:continue
         products.append({'id':id,'name':name,'unit':'kg','kind':'weighed','size':'לפי ק״ג','category':'פירות וירקות','searchTerms':[search],'chainCount':len(mapping[id])})
-        if id in photos:
-            products[-1].update(image=photos[id]['localPath'],imageCaption=photos[id]['caption'])
+        products[-1].update(produce_photo_fields(id,photos))
     atomic(ROOT/'server/produce-aliases.json',mapping)
     atomic(ROOT/'server/produce-observations.json',{'updated':date,'freshness':{'days':WINDOW_DAYS,'from':FIRST_DATE.isoformat(),'through':date},'stores':obs})
     atomic(ROOT/'dist/data/produce.json',{'updated':date,'freshness':{'days':WINDOW_DAYS,'from':FIRST_DATE.isoformat(),'through':date},'products':products})
