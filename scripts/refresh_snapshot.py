@@ -3,6 +3,7 @@ import argparse
 import csv
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
 from datetime import datetime, timezone
 from decimal import Decimal
 import hashlib
@@ -30,12 +31,31 @@ COLUMNS = "chain,sub_chain_id,store_id,item_code,item_code_bare,item_price,is_we
 EXCLUDED = re.compile(r"אינטרנט|אונליין|ליקוט|משלוחים|סיטונ|\bBE\b|online", re.I)
 
 
+# Serialize request starts across worker threads; respect the upstream budget.
+_REQUEST_LOCK = Lock()
+_NEXT_REQUEST = 0.0
+_RATE_LIMITED = False
+
+def pace():
+    global _NEXT_REQUEST
+    with _REQUEST_LOCK:
+        if _RATE_LIMITED:
+            raise RuntimeError("Price API rate limit reached; defer this source")
+        delay = _NEXT_REQUEST - time.monotonic()
+        if delay > 0:
+            time.sleep(delay)
+        if _RATE_LIMITED:
+            raise RuntimeError("Price API rate limit reached; defer this source")
+        _NEXT_REQUEST = time.monotonic() + 2.1
+
 def load(url, cache):
+    global _RATE_LIMITED
     path = cache / (hashlib.sha256(url.encode()).hexdigest() + ".json")
     if path.exists():
         return json.loads(path.read_text())
     for attempt in range(3):
         try:
+            pace()
             req = Request(url, headers={"Accept": "application/json", "User-Agent": "SiekhShuk/1.0"})
             with urlopen(req, timeout=45) as response:
                 result = json.load(response)
@@ -47,7 +67,11 @@ def load(url, cache):
             complete_response.replace(path)
             return result
         except (TimeoutError, OSError) as error:
-            if isinstance(error, HTTPError) and error.code < 500 and error.code != 429:
+            if isinstance(error, HTTPError) and error.code == 429:
+                with _REQUEST_LOCK:
+                    _RATE_LIMITED = True
+                raise
+            if isinstance(error, HTTPError) and error.code < 500:
                 raise
             if attempt == 2:
                 raise
