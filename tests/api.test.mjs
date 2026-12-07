@@ -109,3 +109,24 @@ test('תיקון שיוך שגוי של סניף במקור חל על הצירו
     assert.equal((await res.json()).results.length, expect?1:0);
   }
 });
+
+test('POST routes reject oversized JSON bytes before contacting sources, including streamed input',async()=>{
+  const routes=[['/api/basket',24000],['/api/online',24000],['/api/geocode',4096],['/api/area-services',4096]];
+  let upstreamCalls=0;
+  const unexpected=async()=>{upstreamCalls++;throw Error('unexpected upstream');};
+  for(const [path,limit] of routes){
+    const body=JSON.stringify({padding:'א'.repeat(limit)});
+    const req=new Request('https://qa.example'+path,{method:'POST',body,headers:{'Content-Type':'application/json'}});
+    const res=await api(req,unexpected);
+    assert.equal(res.status,413,path);
+    assert.equal((await res.json()).error,'size');
+    let cancelled=false;
+    const stream=new ReadableStream({pull(controller){controller.enqueue(new Uint8Array(limit+1));},cancel(){cancelled=true;}});
+    const streamed=new Request('https://qa.example'+path,{method:'POST',body:stream,duplex:'half'});
+    assert.equal((await api(streamed,unexpected)).status,413,path);
+    assert.ok(cancelled);
+    const malformed=new Request('https://qa.example'+path,{method:'POST',body:'{'});
+    assert.equal((await api(malformed,unexpected)).status,400,path);
+  }
+  assert.equal(upstreamCalls,0);
+});

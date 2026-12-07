@@ -1,3 +1,4 @@
+import {BodyTooLarge,readBoundedJSON} from './request-json.mjs';
 import {recentEstimateDate} from '../dist/price-ranges.mjs';
 import {productRangeAPI} from './product-range.mjs';
 import {areaServicesAPI} from './area-services.mjs';
@@ -292,10 +293,8 @@ export async function api(request,fetcher = fetch) {
   if (request.method === 'POST' && ['/api/basket','/api/online'].includes(url.pathname)) {
     let filter;
     try {
-      const body = await request.text();
-      if (body.length > 24000) return json({error:'size'},413);
-      filter = JSON.parse(body);
-    } catch {return json({error:'basket'},400);}
+      filter = await readBoundedJSON(request,24000);
+    } catch(error) {return error instanceof BodyTooLarge ? json({error:'size'},413) : json({error:'basket'},400);}
     if (!filter || typeof filter !== 'object') return json({error:'basket'},400);
     const keys = ['city','lat','lon','radiusKm','searchMode'];
     url.search = '';
