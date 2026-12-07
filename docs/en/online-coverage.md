@@ -65,3 +65,8 @@ node --test tests/delivery.test.mjs tests/online.test.mjs
 ```
 
 [Israeli Wolt areas](https://wolt.com/he/isr) · [CBS boundaries](https://gis.cbs.gov.il/arcgis/rest/services/כללי/MapServer/7) · [Over API guide](https://www.over.org.il/api)
+
+
+## Permission review — December 7, 2026
+
+Direct storefront and delivery-map collectors described above are paused pending documented permission. Do not run them without authorization. Checkout pricebooks require explicit approval and a valid observation date to qualify for ranking. Release candidate: public pricebook downloads apply the same gate and the public local online response excludes raw checkout evidence. Ordering links remain available. Original repository records are retained for review, not cleared for redistribution. Existing commercial delivery geometry, menu data and image rights still need review.

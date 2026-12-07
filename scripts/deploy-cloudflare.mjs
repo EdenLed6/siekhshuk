@@ -46,6 +46,18 @@ async function smoke(handler) {
     assert.deepEqual(actual,expectedReport,'Refresh report contents differ from build');
     console.log('Verified refresh report:',expectedReport.runId);
   }
+  // The public data endpoints must not bypass the ranking permission gate.
+  const books = await handler(new Request(origin+'/data/online-stores.json'));
+  assert.equal(books.status,200);
+  const publicBooks=await books.json();
+  assert(Array.isArray(publicBooks.stores)&&publicBooks.stores.length>0);
+  assert(publicBooks.stores.every(s=>s.pricebookScope!=='checkout-snapshot'||s.collectionPermission==='approved'));
+  const local=await handler(new Request(origin+'/data/online-local.json'));
+  assert.equal(local.status,200);
+  const publicLocal=await local.json();
+  assert(Array.isArray(publicLocal.providers)&&publicLocal.providers.length>0);
+  assert(!Object.hasOwn(publicLocal,'evidence'),'Raw checkout evidence must not be served');
+  console.log('Public checkout data boundary verified');
   const invalid = await handler(new Request(origin + '/api/basket', {
     method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}'
   }));

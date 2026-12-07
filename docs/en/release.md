@@ -1,4 +1,8 @@
-# SiekhShuk release notes
+# ChicShuk release notes
+
+## Checkout data publication gate — release candidate
+
+Public online pricebook downloads apply the same permission and expiry checks as basket rankings. The local online data response excludes raw checkout evidence; ordering links remain available. Unit and Worker smoke checks cover the boundary. Source records and Git history are not deleted. Delivery geometry, local menus, photo rights and repository redistribution still need review; no legal clearance or account launch is claimed.
 
 ## December 6, 2026 · SiekhShuk in Hebrew and English
 
