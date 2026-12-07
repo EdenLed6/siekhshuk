@@ -9,7 +9,12 @@ on:
   # The bot only commits data/history, never this file, so this cannot loop.
   push:
     branches: [main]
-    paths: ['.github/workflows/nightly-prices.yml']
+    paths:
+      - '.github/workflows/nightly-prices.yml'
+      - 'scripts/nightly_price_refresh.py'
+      - 'scripts/refresh_branch_prices.py'
+      - 'scripts/refresh_snapshot.py'
+      - 'scripts/refresh_produce.py'
   workflow_dispatch:
     inputs:
       full:
