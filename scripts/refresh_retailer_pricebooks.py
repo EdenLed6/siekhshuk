@@ -54,15 +54,41 @@ def one(number):
     identity='shufersal:shufersal|'+str(int(m[1]))+'|'+number
     if identity not in VALID_BRANCHES:raise ValueError('Retailer ID does not match the current independent branch directory')
     prices={}; rejected=set()
+    previous=saved['stores'].get(identity, {})
+    previous_codes={saved['codes'][previous['prices'][i]] for i in range(0,len(previous.get('prices', [])),2)}
+    prior_rejections={}
+    def note_rejection(code, reason):
+        if code in previous_codes:
+            prior_rejections.setdefault(code,set()).add(reason)
+    raw_rows=0
     for item in root.iter('Item'):
+        raw_rows+=1
         code=canonical(item.findtext('ItemCode'))
-        if not code or item.findtext('bIsWeighted')!='0' or item.findtext('ItemStatus')=='0':continue
+        if not code:continue
+        if item.findtext('bIsWeighted')!='0':
+            note_rejection(code,'weighted_or_unknown_unit');continue
+        if item.findtext('ItemStatus')=='0':
+            note_rejection(code,'explicitly_inactive');continue
         try:price=Decimal(item.findtext('ItemPrice'))*100
-        except (InvalidOperation,TypeError):continue
-        if not price.is_finite() or price!=int(price) or price<=0:continue
+        except (InvalidOperation,TypeError):
+            note_rejection(code,'invalid_price');continue
+        if not price.is_finite() or price!=int(price) or price<=0:
+            note_rejection(code,'invalid_price');continue
         if code in prices and prices[code]!=int(price):rejected.add(code)
         prices[code]=int(price)
-    for c in rejected: prices.pop(c,None)
+    for c in rejected:
+        prices.pop(c,None)
+        note_rejection(c,'conflicting_prices')
+    # A missing canonical GTIN may be absent from the publication or no longer
+    # parseable as the same GTIN. Do not infer stock status from absence alone.
+    missing=previous_codes-prices.keys()
+    reasons=Counter()
+    for code in missing:
+        flags=prior_rejections.get(code,set())
+        reasons[next(iter(flags)) if len(flags)==1 else ('multiple_reasons' if flags else 'absent_or_unparseable')]+=1
+    print('Retailer full-file diagnostics',json.dumps({'branch':identity,'file':file,'rawRows':raw_rows,
+        'previous':len(previous_codes),'candidate':len(prices),'missing':len(missing),
+        'added':len(prices.keys()-previous_codes),'missingReasons':dict(reasons)},sort_keys=True),flush=True)
     if not prices:raise ValueError('Empty retailer price publication')
     return identity,{'asOf':datetime.strptime(m[3],'%Y%m%d').date().isoformat(),'sourceUrl':url,'file':file,'prices':prices}
 

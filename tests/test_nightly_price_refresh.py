@@ -117,3 +117,28 @@ class TestNightlyPriceRefresh(unittest.TestCase):
                 regional.load(url+"?next=1",Path(directory))
             request.assert_called_once()
             sleep.assert_not_called()
+
+    def test_retailer_candidate_diagnostics_do_not_hide_missing_codes_behind_new_codes(self):
+        from nightly_price_refresh import retailer_coverage_change
+        old={("branch1","100"):(500,TODAY),("branch1","200"):(500,TODAY),("branch2","100"):(500,TODAY)}
+        new={("branch1","100"):(550,TODAY),("branch1","300"):(500,TODAY),("branch2","100"):(500,TODAY)}
+        report=retailer_coverage_change(old,new)
+        self.assertEqual(report["barcodes"],{"previous":2,"candidate":2,"missing":1,"added":1})
+        self.assertEqual(report["observations"],{"previous":3,"candidate":3,"missing":1,"added":1})
+        self.assertEqual(report["branches"][0],{"id":"branch1","previous":2,"candidate":2,"missing":1,"added":1})
+        self.assertEqual(report["branches"][1]["missing"],0)
+        with self.assertRaisesRegex(ValueError,"Previously covered barcodes disappeared"):
+            # Four additional common observations ensure aggregate coverage passes.
+            common={("branch2",str(i)):(500,TODAY) for i in range(400,404)}
+            validate({**old,**common},{**new,**common},"retailer")
+
+    def test_retailer_diagnostics_include_disappeared_and_new_branches(self):
+        from nightly_price_refresh import retailer_coverage_change
+        old={("a","100"):(500,TODAY)}
+        new={("b","100"):(500,TODAY)}
+        report=retailer_coverage_change(old,new)
+        self.assertEqual(report["barcodes"]["missing"],0)
+        self.assertEqual(report["observations"]["missing"],1)
+        self.assertEqual(report["branches"],[
+            {"id":"a","previous":1,"candidate":0,"missing":1,"added":0},
+            {"id":"b","previous":0,"candidate":1,"missing":0,"added":1}])
