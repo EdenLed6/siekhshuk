@@ -93,3 +93,15 @@ class TestNightlyPriceRefresh(unittest.TestCase):
         self.assertTrue(full_collection_due(failed,monday))
         self.assertFalse(full_collection_due(success,monday))
         self.assertTrue(collection_due(success,"schedule","2026-12-08"))
+
+    def test_full_retailer_publication_can_delist_small_number_of_products(self):
+        old = {("chain|1|1", str(i)): (500, TODAY) for i in range(1, 101)}
+        new = {k:v for k,v in old.items() if int(k[1]) > 3}
+        validate(old,new,"retailer")
+        with self.assertRaises(ValueError):
+            validate(old,new,"national")
+        with self.assertRaises(ValueError):
+            validate(old,{k:v for k,v in old.items() if int(k[1]) > 6},"retailer")
+        two = {**old,**{("chain|1|2",str(i)):(500,TODAY) for i in range(1,101)}}
+        with self.assertRaises(ValueError):
+            validate(two,{k:v for k,v in two.items() if k[0]=="chain|1|1" or int(k[1])>21},"retailer")
