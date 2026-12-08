@@ -252,6 +252,36 @@ def refresh(source, today, full=False):
         restore_files(files)
         raise
 
+def sync_produce_ranges(today):
+    """Recompute the cheap derived rows after accepted or retained sources.
+    
+    An unsafe derived index aborts the refresh before any data can be committed.
+    The weekly package collection and its coverage checks remain unchanged.
+    """
+    from produce_range_index import rebuild_produce_ranges
+    path = ROOT / "dist/data/price-ranges.json"
+    prior = json.loads(path.read_bytes())
+    produce = json.loads((ROOT / "server/produce-observations.json").read_bytes())
+    directory = json.loads((ROOT / "dist/data/branches.json").read_bytes())
+    observations(produce, "produce", today)
+    old = observations(prior, "ranges", today)
+    candidate = rebuild_produce_ranges(prior, produce, directory, today)
+    new = observations(candidate, "ranges", today)
+    validate(old, new, "ranges")
+    if candidate["coverage"]["observations"] * 5 < prior["coverage"]["observations"] * 4:
+        raise ValueError("Underlying range observation coverage regressed")
+    # Preserve both the previous and accepted derived facts before publication.
+    archive_snapshot(prior, "ranges", today)
+    history = archive_snapshot(candidate, "ranges", today)
+    changed = sum(old.get(key) != value for key, value in new.items())
+    removed = len(old.keys() - new.keys())
+    if candidate != prior:
+        atomic_bytes(path, (json.dumps(candidate, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
+    return {"source": "produce-price-ranges", "status": "updated" if changed or removed else "unchanged",
+            "cadence": "daily-derived", "history": history, "metadataChanged": candidate != prior,
+            "changedPriceFacts": changed, "removedPriceFacts": removed, **summary(new, "ranges")}
+
+
 def refresh_metadata(source, full):
     name, script, paths, timeout = source
     files = {ROOT / rel: (ROOT / rel).read_bytes() for rel in paths}
@@ -336,6 +366,8 @@ def main():
     # Weekly metadata precedes price refreshes, which depend on the branch and product indexes.
     results = [refresh_metadata(source, full) for source in METADATA]
     results.extend(refresh(source, today, full) for source in SOURCES)
+    # Always synchronize weighed ranges, even when the weekly package index is not due or retained.
+    results.append(sync_produce_ranges(today))
     results.extend({"source": name, "status": "permission-review", "reason": "Direct storefront collection paused pending permission review"} for name in PAUSED_SOURCES)
     report = {"runId": args.run_id, "attemptedAt": now.isoformat(), "localDate": today.isoformat(),
               "fullRefresh": full, "sources": results,
