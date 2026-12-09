@@ -35,3 +35,82 @@ jobs:
       - run: npm run build
       - name: Verify Cloudflare Worker bundle
         run: node scripts/deploy-cloudflare.mjs --dry-run
+
+  # One user-authorized collection, isolated from production. Remove before any merge.
+  collect-once:
+    if: github.event_name == 'pull_request' && github.event.action == 'opened' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/full-price-refresh-once-20261209' && github.base_ref == 'main' && github.run_attempt == 1
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    concurrency:
+      group: nightly-price-refresh
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v4
+        with:
+          python-version: '3.12'
+      - name: Install existing statutory collector dependencies
+        run: python -m pip install 'lxml>=5,<7' 'shapely>=2,<3' 'pyproj>=3,<4'
+      - name: Collect full price candidate and preserve source evidence
+        id: collect
+        run: |
+          python scripts/nightly_price_refresh.py --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --full --weekly-evidence-dir "$RUNNER_TEMP/weekly-price-evidence"
+      - name: Preserve bounded diagnostic source evidence even when validation fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-price-evidence-once-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/weekly-price-evidence/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: ignore
+      - name: Verify refresh report belongs to this run
+        run: |
+          python - <<'PY'
+          import json, os
+          p=json.load(open('dist/data/price-refresh-status.json'))
+          assert p['runId']==os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
+          assert p['fullRefresh'] is True
+          print(json.dumps(p,ensure_ascii=False))
+          PY
+      - run: npm ci
+      - run: npm test
+      - run: python -m unittest discover -s tests -p 'test_nightly_price_refresh.py'
+      - run: python -m unittest discover -s tests -p 'test_markdown_html.py'
+      - run: npm run build
+      - run: node scripts/deploy-cloudflare.mjs --dry-run
+      - name: Package verified candidate snapshots, excluding direct checkout records
+        run: python scripts/prepare-refresh-review.py "$RUNNER_TEMP/verified-price-candidate"
+      - name: Save checked candidate for review, not publication
+        uses: actions/upload-artifact@v4
+        with:
+          name: validated-price-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/verified-price-candidate/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Compare fresh snapshots against canonical projection
+        run: |
+          mkdir -p "$RUNNER_TEMP/shadow-review"
+          node scripts/canonical-dual-run.mjs > "$RUNNER_TEMP/shadow-review/dual-run.json"
+          node scripts/canonical-source-replay.mjs > "$RUNNER_TEMP/shadow-review/source-replay.json"
+      - name: Replay captured weekly sources without any new requests
+        if: success()
+        timeout-minutes: 25
+        run: python scripts/replay-weekly-review.py "$RUNNER_TEMP/weekly-price-evidence" "$RUNNER_TEMP/shadow-review"
+      - name: Preserve offline replay reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: canonical-shadow-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/shadow-review/
+          retention-days: 7
+          if-no-files-found: ignore
