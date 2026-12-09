@@ -359,3 +359,35 @@ class WeeklyCollectionRateLimitTest(unittest.TestCase):
                 ranges.download({'dataset_id':'test'},'מחירים',Path(d))
             call.assert_called_once();sleep.assert_not_called()
 
+class ArchivePublicationOrderTest(unittest.TestCase):
+    def test_newer_national_prices_win_even_when_archive_is_complete(self):
+        from refresh_price_ranges import merge_archive_with_national
+        national={'old':(500,'2026-12-07'),'new':(600,'2026-12-09'),'absentNew':(700,'2026-12-09'),
+                  'absentOld':(800,'2026-12-07'),'inactiveOld':(900,'2026-12-09'),'tie':(100,'2026-12-08')}
+        archive=('2026-12-08',{'old':450,'new':650,'inactiveOld':None,'tie':None,'archiveOnly':250})
+        self.assertEqual(merge_archive_with_national(national,archive),
+                         {'old':(450,'2026-12-08'),'new':(600,'2026-12-09'),'absentNew':(700,'2026-12-09'),
+                          'inactiveOld':(900,'2026-12-09'),'tie':(None,'2026-12-08'),'archiveOnly':(250,'2026-12-08')})
+        self.assertEqual(national['absentOld'],(800,'2026-12-07'))
+
+    def test_missing_branch_and_partial_archive_are_not_product_removals(self):
+        from refresh_price_ranges import merge_archive_with_national
+        n={'a':(500,'2026-12-07')}
+        self.assertEqual(merge_archive_with_national(n,None),n)
+        self.assertEqual(merge_archive_with_national(n,('2026-12-08',{}),True),n)
+        self.assertEqual(merge_archive_with_national(n,('2026-12-08',{})),{})
+        self.assertEqual(merge_archive_with_national(n,('2026-12-08',{'a':None})),{'a':(None,'2026-12-08')})
+
+    def test_range_regression_diagnostics_do_not_relax_validation(self):
+        from nightly_price_refresh import range_candidate_diagnostics
+        def fact(stamp,count): return (500,dt.date.fromisoformat(stamp),700,dt.date.fromisoformat(stamp),'a','b',count,1)
+        old={('physical','111'):fact('2026-12-08',10),('physical','222'):fact('2026-12-08',5),('physical','333'):fact('2026-12-08',1)}
+        new={('physical','111'):fact('2026-12-07',6),('online','222'):fact('2026-12-08',1),('physical','333'):fact('2026-12-08',1)}
+        report=range_candidate_diagnostics(old,new,{'observations':16,'fullChainArchives':['a','b']},{'observations':8,'fullChainArchives':['a']})
+        self.assertEqual(report['regressedPublicationCount'],1)
+        self.assertEqual(report['regressedPublicationExamples'][0]['code'],'111')
+        self.assertEqual(report['smallerBranchCoverageCount'],1)
+        self.assertEqual(report['scopeChangedCount'],1)
+        self.assertEqual(report['missingCompleteChains'],['b'])
+        self.assertNotIn('price',report['regressedPublicationExamples'][0])
+        with self.assertRaises(ValueError): validate(old,new,'ranges')

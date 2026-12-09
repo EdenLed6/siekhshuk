@@ -92,7 +92,7 @@ def replay(chain, cache, allowed, stores, as_of):
             raise ValueError("Qualifying row without source publication")
         stamp, filename = coverage[pair]
         cents = amount(r["item_price"])
-        status = "inactive" if r["item_status"].strip() == "0" else "available" if r["item_status"].strip() == "1" and cents else "unverified"
+        status = "inactive" if r["item_status"].strip() == "0" else "available" if r["item_status"].strip() in {"1","2"} and cents else "unverified"
         yield {"type":"event","branch":stores[pair],"channel":"physical","unit":"package",
                "currency":"ILS","code":raw,"date":stamp,"agorot":cents,"status":status,
                "evidence":{"family":"over","view":"weekly","url":source,"file":filename}}

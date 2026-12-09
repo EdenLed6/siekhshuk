@@ -150,7 +150,7 @@ def archived_chain(chain,cache,allowed,stores,sample_limit=0):
         per[code]=price
     if not foundRows and products and stores:print('No qualifying shelf rows',chain['chain'],flush=True)
     if not observed:return None
-    return ({stores[p]:(dates[p],v) for p,v in branch_prices.items()},partial,observed)
+    return ({stores[p]:(dates[p],branch_prices.get(p,{})) for p in dates if p in stores},partial,observed)
 
 
 ONLINE_SOURCE='https://prices.shufersal.co.il/FileObject/UpdateCategory?catID=2&storeId=413'
@@ -187,6 +187,25 @@ def online_quotes(cache,wanted,offline):
         values[code]=amount
     return {k:v for k,v in values.items() if v},date
 
+def merge_archive_with_national(national, archive, partial=False):
+    """Compare exact branch/code observations, without backdating newer facts."""
+    if archive is None:
+        return dict(national)
+    stamp, prices = archive
+    result = {code:(amount,stamp) for code,amount in prices.items()}
+    for code,(amount,date) in national.items():
+        if code not in result:
+            if partial or date>stamp:
+                result[code]=(amount,date)
+            continue
+        old_amount,old_date=result[code]
+        if date>old_date:
+            result[code]=(amount,date)
+        elif date==old_date and amount!=old_amount:
+            result[code]=(None,date)
+    return result
+
+
 def aggregate(chains,cache,sample_limit,offline):
     directory=read_json(DATA/'branches.json')
     store_ids=[s['id'] for s in directory['stores'] if s['status']=='physical']
@@ -213,19 +232,13 @@ def aggregate(chains,cache,sample_limit,offline):
         if partial:sampled[chain['chain']]=observed
         elif source is not None:done.append(chain['chain'])
         for sid in branches.values():
-            observations={}
-            # Dated product fallback for branches without a complete available chain archive.
-            # A complete archive, when available, supersedes older national observations.
-            if source is None or partial:
-                a=core['stores'].get(sid,[])
-                for j in range(0,len(a),3):
-                    observations[core['codes'][a[j]].lstrip('0')]=(a[j+1],core['dates'][a[j+2]])
-            if source is not None and sid in source:
-                date,prices=source[sid]
-                for code,amount in prices.items():
-                    prev=observations.get(code)
-                    if amount is None or not prev or date>prev[1]:observations[code]=(amount,date)
-                    elif date==prev[1] and amount!=prev[0]:observations[code]=(None,date)
+            national={}
+            a=core['stores'].get(sid,[])
+            for j in range(0,len(a),3):
+                code=core['codes'][a[j]].lstrip('0')
+                if code in allowed:
+                    national[code]=(a[j+1],core['dates'][a[j+2]])
+            observations=merge_archive_with_national(national,source.get(sid) if source is not None else None,partial)
             book=books['stores'].get(sid)
             if book:
                 items=book['prices']

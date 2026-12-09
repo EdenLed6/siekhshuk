@@ -10,6 +10,8 @@ function checks(assert){
  assert(live.agorot===500&&live.channel==='physical','exact live price');
  assert(liveEvents([page([{...row,item_price:'5.001'}])],args).events[0].status==='unverified','fractional cents blocked');
  assert(liveEvents([page([{...row,item_status:'0'}])],args).events[0].status==='inactive','inactive retained');
+ assert(liveEvents([page([{...row,item_status:'2'}])],args).events[0].status==='available','explicit statutory addition');
+ assert(liveEvents([page([{...row,item_status:''}])],args).events[0].status==='unverified','blank status remains unverified');
  assert(liveEvents([page([{...row,is_current:false}])],args).events[0].status==='unverified','noncurrent not accepted');
  assert(liveEvents([page([{...row,store_id:'99'}])],args).skipped===1,'out of scope ignored');
  let threw=false;try{liveEvents([page([row],true)],args)}catch{threw=true}assert(threw,'truncated pagination rejected');

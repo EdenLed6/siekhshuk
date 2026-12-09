@@ -132,6 +132,25 @@ def retailer_coverage_change(old, new):
             "branches": [{"id": sid, **changes(old_stores.get(sid, set()), new_stores.get(sid, set()))}
                          for sid in sorted(old_stores.keys() | new_stores.keys())]}
 
+def range_candidate_diagnostics(old, new, prior_coverage, candidate_coverage):
+    """Count rejected aggregate differences without exposing rejected prices."""
+    common=old.keys() & new.keys()
+    regressed=sorted(k for k in common if new[k][1]<old[k][1])
+    shrink=sorted(k for k in common if new[k][6]<old[k][6])
+    removed=sorted(old.keys()-new.keys())
+    changed_scope=({c for _,c in old}&{c for _,c in new})-{c for _,c in common}
+    return {"previousRows":len(old),"candidateRows":len(new),
+            "regressedPublicationCount":len(regressed),
+            "regressedPublicationExamples":[{"scope":k[0],"code":k[1],"previousLatest":old[k][1].isoformat(),
+                "candidateLatest":new[k][1].isoformat(),"previousBranches":old[k][6],"candidateBranches":new[k][6]} for k in regressed[:25]],
+            "smallerBranchCoverageCount":len(shrink),"removedRangeCount":len(removed),
+            "removedRangeExamples":[{"scope":k[0],"code":k[1]} for k in removed[:25]],
+            "scopeChangedCount":len(changed_scope),
+            "previousObservations":prior_coverage.get("observations"),
+            "candidateObservations":candidate_coverage.get("observations"),
+            "missingCompleteChains":sorted(set(prior_coverage.get("fullChainArchives",[]))-set(candidate_coverage.get("fullChainArchives",[])))}
+
+
 def validate(old, new, kind=None):
     if len(new) * 5 < len(old) * 4:
         raise ValueError("Price observation coverage fell by more than 20%")
@@ -207,6 +226,7 @@ def refresh(source, today, full=False, weekly_evidence_dir=None):
     if name in WEEKLY and not full:
         return {"source": name, "status": "not-due", "cadence": "weekly", "history": baseline, **summary(old, kind)}
     candidate_coverage = None
+    range_diagnostics = None
     try:
         with tempfile.TemporaryDirectory() as cache:
             extra = ["--cache", cache] if name in {"api-produce", "catalog-price-ranges"} else []
@@ -218,6 +238,8 @@ def refresh(source, today, full=False, weekly_evidence_dir=None):
         new = observations(candidate, kind, today)
         if kind == "retailer":
             candidate_coverage = retailer_coverage_change(old, new)
+        if kind == "ranges":
+            range_diagnostics = range_candidate_diagnostics(old, new, prior.get("coverage", {}), candidate.get("coverage", {}))
         validate(old, new, kind)
         for related in files:
             if related != path:
@@ -249,6 +271,9 @@ def refresh(source, today, full=False, weekly_evidence_dir=None):
             # the date/coverage of the last verified data.
             result["candidateCoverage"] = candidate_coverage
             print("Rejected retailer candidate coverage: " + json.dumps(candidate_coverage, sort_keys=True), flush=True)
+        if range_diagnostics is not None:
+            result["candidateRangeDiagnostics"] = range_diagnostics
+            print("Rejected range candidate diagnostics: " + json.dumps(range_diagnostics, sort_keys=True), flush=True)
         return result
     except BaseException:
         restore_files(files)

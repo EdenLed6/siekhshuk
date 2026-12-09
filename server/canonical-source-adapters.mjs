@@ -26,7 +26,7 @@ export function liveEvents(pages,{branches,codes,channel='physical',aliases={}})
    const logical=unit==='kg'?(aliases[r.chain]?.[codeKey(code)]):undefined;
    const active=['true','1'].includes(String(r.is_current)),status=String(r.item_status??'').trim();
    const agorot=exactAgorot(r.item_price);
-   const state=!active||!['0','1'].includes(status)||unit==='kg'&&!logical?'unverified':status==='0'?'inactive':agorot===null?'unverified':'available';
+   const state=!active||!['0','1','2'].includes(status)||unit==='kg'&&!logical?'unverified':status==='0'?'inactive':agorot===null?'unverified':'available';
    const url='https://www.over.org.il/api/prices/table/prices_market?chain='+encodeURIComponent(r.chain)+'&sub_chain_id='+encodeURIComponent(r.sub_chain_id)+'&store_id='+encodeURIComponent(r.store_id)+'&item_code='+encodeURIComponent(code)+'&date='+encodeURIComponent(r.as_of??'');
    const event={branch,code,unit,channel,currency:'ILS',status:state,date:r.as_of,agorot,evidence:{family:'over',view:'live',url},...(logical?{logical}:{})};
    if(!identity(event))throw Error('Invalid exact live identity');
