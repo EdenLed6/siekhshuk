@@ -1,0 +1,1522 @@
+{
+  "baseCommit": "174969eef577a068d3f9150bfe716b5b60ee3983",
+  "asOf": "2026-12-07",
+  "checks": [
+    "regional classifications exhaustive",
+    "basket outcomes exhaustive",
+    "fallback outcomes exhaustive",
+    "coverage gate blocks destructive migration",
+    "synthetic loss gate"
+  ],
+  "regional": {
+    "counts": {
+      "oldRows": 5472,
+      "sameAmountAndDate": 5469,
+      "sameAmountDifferentDate": 0,
+      "changedAmount": 0,
+      "missing": 0,
+      "nonPhysical": 3,
+      "added": 31923
+    },
+    "deltas": [
+      {
+        "branch": "shufersal:shufersal|5|322",
+        "code": "7290000066318",
+        "reason": "non-physical",
+        "oldAmount": 690
+      },
+      {
+        "branch": "shufersal:shufersal|5|322",
+        "code": "7290000075204",
+        "reason": "non-physical",
+        "oldAmount": 1320
+      },
+      {
+        "branch": "shufersal:shufersal|5|322",
+        "code": "7290100687109",
+        "reason": "non-physical",
+        "oldAmount": 710
+      }
+    ],
+    "baskets": {
+      "tested": 234,
+      "identical": 234,
+      "differences": []
+    }
+  },
+  "fallback": {
+    "counts": {
+      "overlap": 181,
+      "canonicalNewer": 181,
+      "canonicalOlder": 0,
+      "sameDate": 0,
+      "changedAmount": 0,
+      "missing": 0
+    },
+    "deltas": [
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290000042503",
+        "oldAgorot": 910,
+        "newAgorot": 910,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290000048185",
+        "oldAgorot": 587,
+        "newAgorot": 587,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290000060880",
+        "oldAgorot": 650,
+        "newAgorot": 650,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290000060903",
+        "oldAgorot": 790,
+        "newAgorot": 790,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290000064758",
+        "oldAgorot": 890,
+        "newAgorot": 890,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290000066134",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290000066318",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290000075204",
+        "oldAgorot": 1150,
+        "newAgorot": 1150,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290000076133",
+        "oldAgorot": 1300,
+        "newAgorot": 1300,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290000170077",
+        "oldAgorot": 890,
+        "newAgorot": 890,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290000176420",
+        "oldAgorot": 2590,
+        "newAgorot": 2590,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290000243566",
+        "oldAgorot": 1290,
+        "newAgorot": 1290,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290000345260",
+        "oldAgorot": 790,
+        "newAgorot": 790,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290000408316",
+        "oldAgorot": 460,
+        "newAgorot": 460,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290000497112",
+        "oldAgorot": 838,
+        "newAgorot": 838,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290003643004",
+        "oldAgorot": 1590,
+        "newAgorot": 1590,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290004127329",
+        "oldAgorot": 610,
+        "newAgorot": 610,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290004131074",
+        "oldAgorot": 735,
+        "newAgorot": 735,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290005201882",
+        "oldAgorot": 1990,
+        "newAgorot": 1990,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290017888729",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290018500361",
+        "oldAgorot": 1005,
+        "newAgorot": 1005,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290100687109",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290112494351",
+        "oldAgorot": 1990,
+        "newAgorot": 1990,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|229",
+        "code": "7290116931524",
+        "oldAgorot": 2560,
+        "newAgorot": 2560,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|7|380",
+        "code": "7290000048185",
+        "oldAgorot": 587,
+        "newAgorot": 587,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|7|380",
+        "code": "7290000060880",
+        "oldAgorot": 790,
+        "newAgorot": 790,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|7|380",
+        "code": "7290000060903",
+        "oldAgorot": 990,
+        "newAgorot": 990,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|7|380",
+        "code": "7290000064758",
+        "oldAgorot": 990,
+        "newAgorot": 990,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|7|380",
+        "code": "7290000066134",
+        "oldAgorot": 590,
+        "newAgorot": 590,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|7|380",
+        "code": "7290000066318",
+        "oldAgorot": 690,
+        "newAgorot": 690,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|7|380",
+        "code": "7290000075204",
+        "oldAgorot": 1290,
+        "newAgorot": 1290,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|7|380",
+        "code": "7290000170077",
+        "oldAgorot": 1090,
+        "newAgorot": 1090,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|7|380",
+        "code": "7290000176420",
+        "oldAgorot": 2790,
+        "newAgorot": 2790,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|7|380",
+        "code": "7290000243566",
+        "oldAgorot": 1390,
+        "newAgorot": 1390,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|7|380",
+        "code": "7290000345260",
+        "oldAgorot": 950,
+        "newAgorot": 950,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|7|380",
+        "code": "7290000408316",
+        "oldAgorot": 520,
+        "newAgorot": 520,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|7|380",
+        "code": "7290000497112",
+        "oldAgorot": 838,
+        "newAgorot": 838,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|7|380",
+        "code": "7290003643004",
+        "oldAgorot": 1790,
+        "newAgorot": 1790,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|7|380",
+        "code": "7290004127329",
+        "oldAgorot": 650,
+        "newAgorot": 650,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|7|380",
+        "code": "7290004131074",
+        "oldAgorot": 735,
+        "newAgorot": 735,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|7|380",
+        "code": "7290005201882",
+        "oldAgorot": 2150,
+        "newAgorot": 2150,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|7|380",
+        "code": "7290017888729",
+        "oldAgorot": 500,
+        "newAgorot": 500,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|7|380",
+        "code": "7290100687109",
+        "oldAgorot": 690,
+        "newAgorot": 690,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|7|380",
+        "code": "7290112494351",
+        "oldAgorot": 2490,
+        "newAgorot": 2490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|7|380",
+        "code": "7290116931524",
+        "oldAgorot": 2690,
+        "newAgorot": 2690,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290000042503",
+        "oldAgorot": 910,
+        "newAgorot": 910,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290000048185",
+        "oldAgorot": 587,
+        "newAgorot": 587,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290000060880",
+        "oldAgorot": 650,
+        "newAgorot": 650,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290000060903",
+        "oldAgorot": 790,
+        "newAgorot": 790,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290000064758",
+        "oldAgorot": 890,
+        "newAgorot": 890,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290000066134",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290000066318",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290000075204",
+        "oldAgorot": 1150,
+        "newAgorot": 1150,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290000076133",
+        "oldAgorot": 1300,
+        "newAgorot": 1300,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290000170077",
+        "oldAgorot": 890,
+        "newAgorot": 890,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290000176420",
+        "oldAgorot": 2590,
+        "newAgorot": 2590,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290000243566",
+        "oldAgorot": 1290,
+        "newAgorot": 1290,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290000345260",
+        "oldAgorot": 790,
+        "newAgorot": 790,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290000408316",
+        "oldAgorot": 460,
+        "newAgorot": 460,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290000497112",
+        "oldAgorot": 838,
+        "newAgorot": 838,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290003643004",
+        "oldAgorot": 1590,
+        "newAgorot": 1590,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290004127329",
+        "oldAgorot": 610,
+        "newAgorot": 610,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290004131074",
+        "oldAgorot": 735,
+        "newAgorot": 735,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290005201882",
+        "oldAgorot": 1990,
+        "newAgorot": 1990,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290017888729",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290018500361",
+        "oldAgorot": 1005,
+        "newAgorot": 1005,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290100687109",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290112494351",
+        "oldAgorot": 1990,
+        "newAgorot": 1990,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|114",
+        "code": "7290116931524",
+        "oldAgorot": 2560,
+        "newAgorot": 2560,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290000042503",
+        "oldAgorot": 910,
+        "newAgorot": 910,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290000048185",
+        "oldAgorot": 587,
+        "newAgorot": 587,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290000060880",
+        "oldAgorot": 650,
+        "newAgorot": 650,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290000060903",
+        "oldAgorot": 790,
+        "newAgorot": 790,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290000064758",
+        "oldAgorot": 890,
+        "newAgorot": 890,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290000066134",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290000066318",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290000075204",
+        "oldAgorot": 1150,
+        "newAgorot": 1150,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290000076133",
+        "oldAgorot": 1300,
+        "newAgorot": 1300,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290000170077",
+        "oldAgorot": 890,
+        "newAgorot": 890,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290000176420",
+        "oldAgorot": 2590,
+        "newAgorot": 2590,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290000345260",
+        "oldAgorot": 790,
+        "newAgorot": 790,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290000408316",
+        "oldAgorot": 460,
+        "newAgorot": 460,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290003643004",
+        "oldAgorot": 1590,
+        "newAgorot": 1590,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290004127329",
+        "oldAgorot": 610,
+        "newAgorot": 610,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290004131074",
+        "oldAgorot": 735,
+        "newAgorot": 735,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290005201882",
+        "oldAgorot": 1990,
+        "newAgorot": 1990,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290017888729",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290018500361",
+        "oldAgorot": 1005,
+        "newAgorot": 1005,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290100687109",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290112494351",
+        "oldAgorot": 1990,
+        "newAgorot": 1990,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|159",
+        "code": "7290116931524",
+        "oldAgorot": 2560,
+        "newAgorot": 2560,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290000042503",
+        "oldAgorot": 910,
+        "newAgorot": 910,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290000048185",
+        "oldAgorot": 587,
+        "newAgorot": 587,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290000060880",
+        "oldAgorot": 650,
+        "newAgorot": 650,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290000060903",
+        "oldAgorot": 790,
+        "newAgorot": 790,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290000064758",
+        "oldAgorot": 890,
+        "newAgorot": 890,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290000066134",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290000066318",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290000075204",
+        "oldAgorot": 1150,
+        "newAgorot": 1150,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290000076133",
+        "oldAgorot": 1300,
+        "newAgorot": 1300,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290000170077",
+        "oldAgorot": 890,
+        "newAgorot": 890,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290000176420",
+        "oldAgorot": 2590,
+        "newAgorot": 2590,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290000243566",
+        "oldAgorot": 1290,
+        "newAgorot": 1290,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290000345260",
+        "oldAgorot": 790,
+        "newAgorot": 790,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290000408316",
+        "oldAgorot": 460,
+        "newAgorot": 460,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290000497112",
+        "oldAgorot": 838,
+        "newAgorot": 838,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290003643004",
+        "oldAgorot": 1590,
+        "newAgorot": 1590,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290004127329",
+        "oldAgorot": 610,
+        "newAgorot": 610,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290004131074",
+        "oldAgorot": 735,
+        "newAgorot": 735,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290005201882",
+        "oldAgorot": 1990,
+        "newAgorot": 1990,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290017888729",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290018500361",
+        "oldAgorot": 1005,
+        "newAgorot": 1005,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290100687109",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290112494351",
+        "oldAgorot": 1990,
+        "newAgorot": 1990,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|248",
+        "code": "7290116931524",
+        "oldAgorot": 2560,
+        "newAgorot": 2560,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290000042503",
+        "oldAgorot": 770,
+        "newAgorot": 770,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290000048185",
+        "oldAgorot": 497,
+        "newAgorot": 497,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290000060880",
+        "oldAgorot": 550,
+        "newAgorot": 550,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290000060903",
+        "oldAgorot": 670,
+        "newAgorot": 670,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290000064758",
+        "oldAgorot": 750,
+        "newAgorot": 750,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290000066134",
+        "oldAgorot": 410,
+        "newAgorot": 410,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290000066318",
+        "oldAgorot": 410,
+        "newAgorot": 410,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290000075204",
+        "oldAgorot": 980,
+        "newAgorot": 980,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290000076133",
+        "oldAgorot": 1100,
+        "newAgorot": 1100,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290000170077",
+        "oldAgorot": 750,
+        "newAgorot": 750,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290000176420",
+        "oldAgorot": 2190,
+        "newAgorot": 2190,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290000345260",
+        "oldAgorot": 660,
+        "newAgorot": 660,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290000408316",
+        "oldAgorot": 390,
+        "newAgorot": 390,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290003643004",
+        "oldAgorot": 1350,
+        "newAgorot": 1350,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290004127329",
+        "oldAgorot": 510,
+        "newAgorot": 510,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290004131074",
+        "oldAgorot": 623,
+        "newAgorot": 623,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290005201882",
+        "oldAgorot": 1680,
+        "newAgorot": 1680,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290017888729",
+        "oldAgorot": 420,
+        "newAgorot": 420,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290018500361",
+        "oldAgorot": 852,
+        "newAgorot": 852,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290100687109",
+        "oldAgorot": 410,
+        "newAgorot": 410,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290112494351",
+        "oldAgorot": 1680,
+        "newAgorot": 1680,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|118",
+        "code": "7290116931524",
+        "oldAgorot": 2160,
+        "newAgorot": 2160,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290000042503",
+        "oldAgorot": 910,
+        "newAgorot": 910,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290000048185",
+        "oldAgorot": 587,
+        "newAgorot": 587,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290000060880",
+        "oldAgorot": 650,
+        "newAgorot": 650,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290000060903",
+        "oldAgorot": 790,
+        "newAgorot": 790,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290000064758",
+        "oldAgorot": 890,
+        "newAgorot": 890,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290000066134",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290000066318",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290000075204",
+        "oldAgorot": 1150,
+        "newAgorot": 1150,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290000076133",
+        "oldAgorot": 1300,
+        "newAgorot": 1300,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290000170077",
+        "oldAgorot": 890,
+        "newAgorot": 890,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290000176420",
+        "oldAgorot": 2590,
+        "newAgorot": 2590,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290000345260",
+        "oldAgorot": 790,
+        "newAgorot": 790,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290000408316",
+        "oldAgorot": 460,
+        "newAgorot": 460,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290003643004",
+        "oldAgorot": 1590,
+        "newAgorot": 1590,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290004127329",
+        "oldAgorot": 610,
+        "newAgorot": 610,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290004131074",
+        "oldAgorot": 735,
+        "newAgorot": 735,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290005201882",
+        "oldAgorot": 1990,
+        "newAgorot": 1990,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290017888729",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290018500361",
+        "oldAgorot": 1005,
+        "newAgorot": 1005,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290100687109",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290112494351",
+        "oldAgorot": 1990,
+        "newAgorot": 1990,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|226",
+        "code": "7290116931524",
+        "oldAgorot": 2560,
+        "newAgorot": 2560,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290000042503",
+        "oldAgorot": 910,
+        "newAgorot": 910,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290000048185",
+        "oldAgorot": 587,
+        "newAgorot": 587,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290000060880",
+        "oldAgorot": 650,
+        "newAgorot": 650,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290000060903",
+        "oldAgorot": 790,
+        "newAgorot": 790,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290000064758",
+        "oldAgorot": 890,
+        "newAgorot": 890,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290000066134",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290000066318",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290000075204",
+        "oldAgorot": 1150,
+        "newAgorot": 1150,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290000076133",
+        "oldAgorot": 1300,
+        "newAgorot": 1300,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290000170077",
+        "oldAgorot": 890,
+        "newAgorot": 890,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290000176420",
+        "oldAgorot": 2590,
+        "newAgorot": 2590,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290000345260",
+        "oldAgorot": 790,
+        "newAgorot": 790,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290000408316",
+        "oldAgorot": 460,
+        "newAgorot": 460,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290003643004",
+        "oldAgorot": 1590,
+        "newAgorot": 1590,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290004127329",
+        "oldAgorot": 610,
+        "newAgorot": 610,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290004131074",
+        "oldAgorot": 735,
+        "newAgorot": 735,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290005201882",
+        "oldAgorot": 1990,
+        "newAgorot": 1990,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290017888729",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290018500361",
+        "oldAgorot": 1005,
+        "newAgorot": 1005,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290100687109",
+        "oldAgorot": 490,
+        "newAgorot": 490,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290112494351",
+        "oldAgorot": 1990,
+        "newAgorot": 1990,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      },
+      {
+        "branch": "shufersal:shufersal|2|92",
+        "code": "7290116931524",
+        "oldAgorot": 2560,
+        "newAgorot": 2560,
+        "oldDate": "2026-11-24",
+        "newDate": "2026-12-04"
+      }
+    ]
+  },
+  "ranges": {
+    "oldPhysical": 32935,
+    "oldOnlineOnly": 5504,
+    "newPhysical": 9147,
+    "commonPhysical": 8732,
+    "missingOldPhysical": 24203,
+    "newPhysicalNotInOld": 415,
+    "ranges": {
+      "same": 2059,
+      "different": 6673,
+      "smallerCoverage": 6647,
+      "largerCoverage": 26
+    },
+    "gate": "blocked"
+  }
+}
