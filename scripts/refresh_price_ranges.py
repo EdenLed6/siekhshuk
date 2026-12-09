@@ -256,6 +256,7 @@ def main():
     parser.add_argument('--cache',type=Path,default=Path(tempfile.gettempdir())/('sal-range-'+str(TODAY)))
     parser.add_argument('--chains-json',type=Path)
     parser.add_argument('--offline',action='store_true')
+    parser.add_argument('--shadow-evidence-dir',type=Path,help='Retain bounded diagnostic source files outside the repository')
     parser.add_argument('--sample-rows',type=int,default=0,help='Bound the number of complete price records downloaded for each uncached chain. Sourced sample sizes are recorded.')
     args=parser.parse_args();args.cache.mkdir(parents=True,exist_ok=True)
     source=read_json(args.chains_json) if args.chains_json else json.load(urllib.request.urlopen(AGG+'chains',timeout=20))
@@ -267,5 +268,12 @@ def main():
     if args.sample_rows<0:parser.error('--sample-rows must be nonnegative')
     if not args.offline:download_all(chains,args.cache,args.sample_rows)
     aggregate(chains,args.cache,args.sample_rows,args.offline)
+    if args.shadow_evidence_dir is not None:
+        from weekly_evidence import capture_weekly
+        output=args.shadow_evidence_dir.resolve()
+        if output==ROOT or ROOT in output.parents:
+            raise ValueError('Evidence must be outside the repository')
+        manifest=capture_weekly(args.cache,output,chains,str(TODAY))
+        print('Weekly shadow evidence',json.dumps({'complete':manifest['complete'],'copiedBytes':manifest['copiedBytes'],'chains':[{k:c[k] for k in ('chain','status')} for c in manifest['chains']],'online':manifest['online']['status']},ensure_ascii=False),flush=True)
 
 if __name__=='__main__':main()

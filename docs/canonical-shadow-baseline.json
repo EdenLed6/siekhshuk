@@ -1,0 +1,101 @@
+{
+  "baseCommit": "174969eef577a068d3f9150bfe716b5b60ee3983",
+  "asOf": "2026-12-07",
+  "shadow": {
+    "inputCounts": {
+      "regional": 5472,
+      "national": 26649,
+      "retailer": 52260,
+      "produce": 9488
+    },
+    "excluded": {
+      "pharmacy": 3,
+      "not-in-directory": 1660,
+      "delivery": 136,
+      "conflictingLocality": 28,
+      "nonRetail": 18
+    },
+    "invalid": 0,
+    "invalidExamples": [],
+    "identities": 86374,
+    "outcomes": {
+      "available": 86374
+    },
+    "overlappingIdentities": 5535,
+    "equivalentReports": 5469,
+    "dateReconciliations": 181,
+    "priceChanges": 0,
+    "byView": {
+      "produce": {
+        "identities": 7646,
+        "available": 7646,
+        "notAvailable": 0
+      },
+      "national": {
+        "identities": 26649,
+        "available": 26649,
+        "notAvailable": 0
+      },
+      "regional": {
+        "identities": 5469,
+        "available": 5469,
+        "notAvailable": 0
+      },
+      "retailer": {
+        "identities": 52260,
+        "available": 52260,
+        "notAvailable": 0
+      }
+    }
+  },
+  "derived": {
+    "packageRanges": 9147,
+    "produceRanges": 18,
+    "ambiguous": [],
+    "produceDifferences": [],
+    "orange": {
+      "unit": "kg",
+      "minAgorot": 380,
+      "maxAgorot": 1290,
+      "branchCount": 737,
+      "chainCount": 10,
+      "asOf": "2026-12-02",
+      "latestAsOf": "2026-12-04",
+      "minStoreId": "cerberus:ramilevi|1|203",
+      "maxStoreId": "cerberus:doralon|3|649",
+      "minCode": "7290000000122",
+      "maxCode": "7290000041094",
+      "minEvidence": [
+        {
+          "family": "over",
+          "view": "produce",
+          "url": "https://www.over.org.il/api/prices/table/prices_market?chain=cerberus%3Aramilevi&sub_chain_id=1&store_id=203&item_code=7290000000122&date=2026-12-04"
+        }
+      ],
+      "maxEvidence": [
+        {
+          "family": "over",
+          "view": "produce",
+          "url": "https://www.over.org.il/api/prices/table/prices_market?chain=cerberus%3Adoralon&sub_chain_id=3&store_id=649&item_code=7290000041094&date=2026-12-04"
+        }
+      ]
+    }
+  },
+  "checks": [
+    "duplicate reports retain evidence",
+    "newer verified wins regardless of source",
+    "same-day disagreement quarantined",
+    "no older fallback on conflict",
+    "inactive blocks fallback",
+    "network failure not deletion",
+    "fractional newer rejected",
+    "future rejected",
+    "30 day inclusive boundary",
+    "channel and unit separation",
+    "invalid checksum rejected",
+    "order independent",
+    "partial basket never total",
+    "range and basket use same identity",
+    "unapproved alternate produce codes quarantined"
+  ]
+}

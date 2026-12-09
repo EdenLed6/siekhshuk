@@ -1,0 +1,35 @@
+{
+  "baseCommit": "174969eef577a068d3f9150bfe716b5b60ee3983",
+  "asOf": "2026-12-07",
+  "online": {
+    "inputBooks": 39,
+    "inputQuotes": 908,
+    "candidateBooks": 37,
+    "acceptedEvents": 862,
+    "excluded": {
+      "reference": 25,
+      "permission-review": 21
+    },
+    "resolved": {
+      "available": 862
+    }
+  },
+  "syntheticChecks": [
+    "exact live price",
+    "fractional cents blocked",
+    "inactive retained",
+    "noncurrent not accepted",
+    "out of scope ignored",
+    "truncated pagination rejected",
+    "weighed without kg mapping blocked",
+    "verified kg mapping retained",
+    "online exclusions",
+    "online conflict uses canonical resolver",
+    "same branch different channel",
+    "complete weekly stream",
+    "truncated weekly rejected",
+    "weekly and live same resolver"
+  ],
+  "weeklyActual": "not available; no collection started",
+  "physicalWeeklySynthetic": "pass"
+}
