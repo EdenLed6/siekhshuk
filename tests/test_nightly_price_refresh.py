@@ -288,3 +288,42 @@ class WeeklyEvidenceTest(unittest.TestCase):
             self.assertFalse(limited["complete"])
             self.assertFalse(any((root/"limited"/("one-"+t+".csv.gz")).exists() for t in TABLES))
 
+class WeeklyReplayPartitionsTest(unittest.TestCase):
+    def test_partition_preserves_branch_identity_duplicates_and_manifest(self):
+        import json, tempfile
+        from weekly_replay_partitions import partition_weekly
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp); raw=root/'events.ndjson'
+            header={'type':'header','version':1,'chain':'a','completeness':'cached-full-files','asOf':'2026-12-09','sha256':{}}
+            events=[{'type':'event','branch':'a|1|'+str(i%3),'code':str(i%2),'status':'unverified'} for i in range(9)]
+            raw.write_text('\n'.join(map(json.dumps,[header,*events,{'type':'end','count':len(events)}]))+'\n')
+            parts=partition_weekly(raw,root/'parts',parts=4)
+            found=[];branches={}
+            for path,count in parts:
+                rows=[json.loads(x) for x in path.read_text().splitlines()]
+                self.assertEqual(rows[0],header)
+                self.assertEqual(rows[-1],{'type':'end','count':count})
+                self.assertEqual(len(rows)-2,count)
+                for row in rows[1:-1]:
+                    self.assertEqual(branches.setdefault(row['branch'],path),path)
+                    found.append(json.dumps(row,sort_keys=True))
+            self.assertEqual(sorted(found),sorted(json.dumps(row,sort_keys=True) for row in events))
+
+    def test_truncation_count_wrong_chain_and_budget_fail_closed(self):
+        import json,tempfile
+        from weekly_replay_partitions import partition_weekly
+        header={'type':'header','version':1,'chain':'a','completeness':'cached-full-files'}
+        event={'type':'event','branch':'a|1|1','code':'7290000066318'}
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);raw=root/'events.ndjson'
+            cases=[[header,event],[header,event,{'type':'end','count':2}],
+                   [header,{**event,'branch':'wrong|1|1'},{'type':'end','count':1}],
+                   [header,event,{'type':'end','count':1},event]]
+            for i,rows in enumerate(cases):
+                raw.write_text('\n'.join(map(json.dumps,rows))+'\n')
+                with self.assertRaises(ValueError):
+                    partition_weekly(raw,root/str(i))
+            raw.write_text('\n'.join(map(json.dumps,[header,event,{'type':'end','count':1}]))+'\n')
+            with self.assertRaises(ValueError):
+                partition_weekly(raw,root/'budget',max_bytes=128)
+

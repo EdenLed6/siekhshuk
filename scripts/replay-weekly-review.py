@@ -1,10 +1,12 @@
 """Offline per-chain canonical replay; bounded and never a coverage approval."""
+import argparse
 import hashlib
 import json
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from weekly_replay_partitions import partition_weekly, MAX_INPUT_BYTES
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -16,7 +18,12 @@ def digest(path):
     return h.hexdigest()
 
 def main():
-    evidence,output=map(Path,sys.argv[1:3])
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('evidence',type=Path)
+    parser.add_argument('output',type=Path)
+    parser.add_argument('--chain',help='Replay only one captured chain; never claims complete coverage')
+    args=parser.parse_args()
+    evidence,output=args.evidence,args.output
     output.mkdir(parents=True,exist_ok=True)
     report={"status":"diagnostic-only","chains":[],"fullCoverageProven":False}
     dest=output/"weekly-replay-summary.json"
@@ -30,6 +37,7 @@ def main():
     report["asOf"]=manifest["generatedOn"]
     save()
     for chain in manifest["chains"]:
+        if args.chain and chain["chain"]!=args.chain:continue
         row={"chain":chain["chain"],"capture":chain["status"]}
         report["chains"].append(row)
         if chain["status"]!="captured":
@@ -45,19 +53,38 @@ def main():
                     "--cache",str(evidence),"--chains-json",str(evidence/"chains.json"),
                     "--chain",chain["chain"],"--as-of",manifest["generatedOn"],"--output",str(raw)],
                     cwd=ROOT,check=True,timeout=120,capture_output=True,text=True)
-                # Never materialize an unbounded NDJSON input in the Node process.
-                if raw.stat().st_size>384*1024*1024:
-                    row["replay"]="input-over-memory-budget";save();continue
-                result=subprocess.run(["node","--max-old-space-size=4096",str(ROOT/"scripts/canonical-source-replay.mjs"),"--weekly",str(raw)],
-                    cwd=ROOT,check=True,timeout=120,capture_output=True,text=True)
-                data=json.loads(result.stdout)
-                row.update(replay="completed",weeklyRows=data["weeklyRows"],physical=data["physical"],rangeCount=data["rangeCount"])
+                def replay_file(path):
+                    result=subprocess.run(["node","--max-old-space-size=4096",str(ROOT/"scripts/canonical-source-replay.mjs"),"--weekly",str(path)],
+                        cwd=ROOT,check=True,timeout=120,capture_output=True,text=True)
+                    return json.loads(result.stdout)
+                if raw.stat().st_size<=MAX_INPUT_BYTES:
+                    data=replay_file(raw)
+                    row.update(replay="completed",weeklyRows=data["weeklyRows"],physical=data["physical"],rangeCount=data["rangeCount"])
+                else:
+                    partitions=partition_weekly(raw,Path(d)/"partitions")
+                    totals={"identities":0,"available":0,"notAvailable":0}
+                    details=[]
+                    for path,count in partitions:
+                        data=replay_file(path)
+                        if data["weeklyRows"]!=count:
+                            raise ValueError("Canonical replay row count mismatch")
+                        weekly=data["physical"]["byView"].get("weekly",{})
+                        for key in totals:totals[key]+=weekly.get(key,0)
+                        details.append({"partition":path.stem,"weeklyRows":count,"weekly":weekly,
+                            "physical":data["physical"],"rangeCount":data["rangeCount"]})
+                    if totals["available"]+totals["notAvailable"]!=totals["identities"]:
+                        raise ValueError("Canonical weekly outcome count mismatch")
+                    row.update(replay="completed",weeklyRows=sum(count for _,count in partitions),
+                        weeklyIdentities=totals,partitions=details,
+                        note="Branch-disjoint weekly identities only; repeated physical baselines and range counts are not additive.")
         except (ValueError,KeyError,OSError,subprocess.SubprocessError) as e:
             row.update(replay="failed",reason=type(e).__name__)
             if isinstance(e,subprocess.CalledProcessError):
                 row["error"]=(e.stderr or "")[-1500:]
         save()
-    report["allCapturedChainsReplayed"]=all(c.get("replay")=="completed" for c in report["chains"])
+    captured={c["chain"] for c in manifest["chains"] if c["status"]=="captured"}
+    completed={c["chain"] for c in report["chains"] if c.get("replay")=="completed"}
+    report["allCapturedChainsReplayed"]=bool(captured) and captured==completed
     save()
 if __name__=="__main__":
     main()

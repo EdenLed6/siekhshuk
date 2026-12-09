@@ -114,3 +114,76 @@ jobs:
           path: ${{ runner.temp }}/shadow-review/
           retention-days: 7
           if-no-files-found: ignore
+
+  # Reuse the saved December 9 candidate and verified weekly cache, never collect again.
+  replay-captured:
+    if: github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'qa/full-price-refresh-once-20261209' && github.base_ref == 'main'
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Retrieve saved statutory evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: weekly-price-evidence-once-48357662065-1
+          run-id: 48357662065
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/saved-evidence
+      - name: Retrieve validated candidate, not published data
+        uses: actions/download-artifact@v4
+        with:
+          name: validated-price-candidate-48357662065-1
+          run-id: 48357662065
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/saved-candidate
+      - name: Verify source run and stage only the review candidate
+        run: |
+          python - <<'PY'
+          import json,os,shutil
+          from pathlib import Path
+          base=Path(os.environ['RUNNER_TEMP'])
+          candidate=base/'saved-candidate'
+          manifest=json.loads((base/'saved-evidence/manifest.json').read_text())
+          report=json.loads((candidate/'dist/data/price-refresh-status.json').read_text())
+          marker=json.loads((candidate/'REVIEW-NOT-PUBLISHED.json').read_text())
+          assert report['runId']==marker['runId']=='48357662065-1'
+          assert report['fullRefresh'] is True and marker['status']=='candidate-only'
+          assert manifest['generatedOn']==report['localDate']=='2026-12-09'
+          for path in ('dist/data/catalog.json','dist/data/branch-prices.json','server/retailer-pricebooks.json',
+                       'server/produce-observations.json','server/produce-aliases.json','dist/data/branches.json',
+                       'dist/data/assortment.json','dist/data/price-ranges.json','dist/data/online-stores.json'):
+              shutil.copyfile(candidate/path,path)
+          PY
+      - name: Replay oversized Rami Levi archive offline
+        run: |
+          python scripts/replay-weekly-review.py "$RUNNER_TEMP/saved-evidence" "$RUNNER_TEMP/replayed" --chain cerberus:ramilevi
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          result=json.loads((Path(os.environ['RUNNER_TEMP'])/'replayed/weekly-replay-summary.json').read_text())
+          assert result['status']=='diagnostic-only' and result['fullCoverageProven'] is False
+          assert len(result['chains'])==1 and result['chains'][0]['chain']=='cerberus:ramilevi'
+          row=result['chains'][0]
+          assert row['replay']=='completed',row
+          print(json.dumps({k:v for k,v in row.items() if k!='partitions'},ensure_ascii=False))
+          PY
+      - name: Preserve offline partition review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: partitioned-weekly-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/replayed/
+          retention-days: 7
+          if-no-files-found: ignore
