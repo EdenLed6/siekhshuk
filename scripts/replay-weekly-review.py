@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from weekly_replay_partitions import partition_weekly, MAX_INPUT_BYTES
+from weekly_replay_partitions import partition_weekly, MAX_INPUT_BYTES, weekly_outcomes, summarize_captured_chains
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -59,7 +59,8 @@ def main():
                     return json.loads(result.stdout)
                 if raw.stat().st_size<=MAX_INPUT_BYTES:
                     data=replay_file(raw)
-                    row.update(replay="completed",weeklyRows=data["weeklyRows"],physical=data["physical"],rangeCount=data["rangeCount"])
+                    counts,states=weekly_outcomes(data)
+                    row.update(replay="completed",weeklyRows=data["weeklyRows"],weeklyIdentities=counts,weeklyResolvedStatuses=states,physical=data["physical"],rangeCount=data["rangeCount"])
                 else:
                     partitions=partition_weekly(raw,Path(d)/"partitions")
                     totals={"identities":0,"available":0,"notAvailable":0}
@@ -69,11 +70,8 @@ def main():
                         data=replay_file(path)
                         if data["weeklyRows"]!=count:
                             raise ValueError("Canonical replay row count mismatch")
-                        weekly=data["physical"]["byView"].get("weekly",{})
-                        for key in totals:totals[key]+=weekly.get(key,0)
-                        breakdown=data["physical"]["byViewStatus"].get("weekly",{})
-                        if sum(breakdown.values())!=weekly.get("identities",0) or breakdown.get("available",0)!=weekly.get("available",0):
-                            raise ValueError("Weekly status breakdown mismatch")
+                        weekly,breakdown=weekly_outcomes(data)
+                        for key in totals:totals[key]+=weekly[key]
                         for status,count in breakdown.items():states[status]=states.get(status,0)+count
                         details.append({"partition":path.stem,"weeklyRows":count,"weekly":weekly,
                             "physical":data["physical"],"rangeCount":data["rangeCount"]})
@@ -90,6 +88,7 @@ def main():
     captured={c["chain"] for c in manifest["chains"] if c["status"]=="captured"}
     completed={c["chain"] for c in report["chains"] if c.get("replay")=="completed"}
     report["allCapturedChainsReplayed"]=bool(captured) and captured==completed
+    report["capturedChainSummary"]=summarize_captured_chains(report["chains"])
     save()
 if __name__=="__main__":
     main()

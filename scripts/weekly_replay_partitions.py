@@ -56,3 +56,44 @@ def partition_weekly(raw, directory, *, parts=8, max_bytes=MAX_INPUT_BYTES):
     if sum(counts.values()) != total:
         raise ValueError("Weekly partition count mismatch")
     return [(paths[i], counts[i]) for i in sorted(paths)]
+
+def weekly_outcomes(data):
+    """Count final canonical outcomes for identities touched by this weekly input.
+
+    These are not raw retailer stock flags and not the complete physical baseline.
+    """
+    rows=data["weeklyRows"]
+    physical=data["physical"]
+    counts=physical["byView"].get("weekly",{"identities":0,"available":0,"notAvailable":0})
+    states=physical["byViewStatus"].get("weekly",{})
+    keys={"identities","available","notAvailable"}
+    allowed={"available","unverified","inactive","conflict","stale","absent","failed"}
+    if (type(rows) is not int or rows<0 or set(counts)!=keys or not set(states)<=allowed or
+        any(type(n) is not int or n<0 for n in [*counts.values(),*states.values()]) or
+        counts["identities"]>rows or counts["available"]+counts["notAvailable"]!=counts["identities"] or
+        sum(states.values())!=counts["identities"] or states.get("available",0)!=counts["available"]):
+        raise ValueError("Weekly outcome count mismatch")
+    return dict(counts),dict(states)
+
+def summarize_captured_chains(records):
+    """Sum only branch-disjoint, chain-specific weekly identities, not ranges."""
+    identities={"identities":0,"available":0,"notAvailable":0}
+    states={}
+    seen=set()
+    completed=0
+    rows=0
+    for record in records:
+        chain=record["chain"]
+        if chain in seen:raise ValueError("Duplicate replay chain")
+        seen.add(chain)
+        if record.get("replay")!="completed":continue
+        if record["capture"]!="captured":raise ValueError("Uncaptured replay result")
+        counts,breakdown=weekly_outcomes({"weeklyRows":record["weeklyRows"],"physical":{
+            "byView":{"weekly":record["weeklyIdentities"]},
+            "byViewStatus":{"weekly":record["weeklyResolvedStatuses"]}}})
+        rows+=record["weeklyRows"]
+        completed+=1
+        for key,n in counts.items():identities[key]+=n
+        for key,n in breakdown.items():states[key]=states.get(key,0)+n
+    return {"chainsCompleted":completed,"weeklyRows":rows,"weeklyIdentities":identities,
+            "weeklyResolvedStatuses":states,"scope":"captured-chain weekly identities only"}

@@ -166,18 +166,21 @@ jobs:
                        'dist/data/assortment.json','dist/data/price-ranges.json','dist/data/online-stores.json'):
               shutil.copyfile(candidate/path,path)
           PY
-      - name: Replay oversized Rami Levi archive offline
+      - name: Replay all captured chains offline
         run: |
-          python scripts/replay-weekly-review.py "$RUNNER_TEMP/saved-evidence" "$RUNNER_TEMP/replayed" --chain cerberus:ramilevi
+          python scripts/replay-weekly-review.py "$RUNNER_TEMP/saved-evidence" "$RUNNER_TEMP/replayed"
           python - <<'PY'
           import json,os
           from pathlib import Path
           result=json.loads((Path(os.environ['RUNNER_TEMP'])/'replayed/weekly-replay-summary.json').read_text())
           assert result['status']=='diagnostic-only' and result['fullCoverageProven'] is False
-          assert len(result['chains'])==1 and result['chains'][0]['chain']=='cerberus:ramilevi'
-          row=result['chains'][0]
-          assert row['replay']=='completed',row
-          print(json.dumps({k:v for k,v in row.items() if k!='partitions'},ensure_ascii=False))
+          assert result['allCapturedChainsReplayed'] is True,[(r['chain'],r['replay']) for r in result['chains']]
+          assert result['manifestComplete'] is False
+          assert len(result['chains'])==29
+          assert result['capturedChainSummary']['chainsCompleted']==17
+          for row in result['chains']:
+              print(json.dumps({k:row[k] for k in ('chain','capture','replay','weeklyRows','weeklyIdentities','weeklyResolvedStatuses') if k in row},ensure_ascii=False))
+          print('Captured-chain status summary',json.dumps(result['capturedChainSummary'],ensure_ascii=False))
           PY
       - name: Preserve offline partition review
         if: always()

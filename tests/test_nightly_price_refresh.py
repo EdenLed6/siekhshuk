@@ -327,3 +327,78 @@ class WeeklyReplayPartitionsTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 partition_weekly(raw,root/'budget',max_bytes=128)
 
+class ProduceExactCodeTest(unittest.TestCase):
+    def setUp(self):
+        from unittest.mock import patch
+        import refresh_produce as produce
+        self.module=produce
+        self.day=dt.date(2026,12,8)
+        self.patches=[patch.object(produce,'RUN_DATE',self.day),patch.object(produce,'FIRST_DATE',self.day-dt.timedelta(days=29))]
+        for p in self.patches:
+            p.start()
+            self.addCleanup(p.stop)
+        self.store='a|1|2'
+        self.product='produce:orange'
+        self.aliases={self.product:{'a':{'12','13','14'}}}
+
+    def project(self,rows,aliases=None):
+        observations={}
+        for amount,day,code,url in rows:
+            self.module.note(observations,self.store,self.product,amount,day,url,code)
+        return self.module.project_observations(observations,self.aliases if aliases is None else aliases)
+
+    def test_conflicting_exact_code_is_excluded_not_replaced_by_older_price(self):
+        u='https://example.invalid/a'
+        rows=[(500,'2026-12-07','12',u),(390,'2026-12-08','00012',u),(400,'2026-12-08','12',u)]
+        for values in (rows,list(reversed(rows))):
+            out,diagnostics=self.project(values)
+            self.assertEqual(out,{})
+            self.assertEqual(diagnostics['conflictingCodes'],1)
+
+    def test_new_publication_resolves_previous_conflict(self):
+        u='https://example.invalid/a'
+        out,diagnostics=self.project([(390,'2026-12-07','12',u),(400,'2026-12-07','12',u),(600,'2026-12-08','12',u)])
+        self.assertEqual(out[self.store][self.product]['agorot'],600)
+        self.assertEqual(diagnostics['conflictingCodes'],0)
+
+    def test_separate_verified_codes_follow_existing_live_rule_and_ties_are_stable(self):
+        u='https://example.invalid/a'
+        rows=[(400,'2026-12-08','12',u),(390,'2026-12-08','12',u),(290,'2026-12-07','13',u),(750,'2026-12-08','13',u),(650,'2026-12-08','14','https://example.invalid/z'),(650,'2026-12-08','14',u)]
+        for values in (rows,list(reversed(rows))):
+            out,diagnostics=self.project(values)
+            self.assertEqual(out[self.store][self.product],{'agorot':650,'date':'2026-12-08','sourceUrl':u,'code':'14'})
+            self.assertEqual(diagnostics['conflictingCodes'],1)
+
+    def test_invalid_amount_date_and_ambiguous_chain_alias_are_not_published(self):
+        u='https://example.invalid/a'
+        rows=[(True,'2026-12-08','12',u),(2.5,'2026-12-08','13',u),(500,'2026-12-09','14',u),(500,'2026-12-08','14',u)]
+        aliases={**self.aliases,'produce:orange-net':{'a':{'14'}}}
+        out,diagnostics=self.project(rows,aliases)
+        self.assertEqual(out,{})
+        self.assertEqual(diagnostics['ambiguousAliases'],1)
+
+class WeeklyOutcomeReportTest(unittest.TestCase):
+    def test_missing_and_unknown_are_never_counted_as_inactive(self):
+        from weekly_replay_partitions import weekly_outcomes, summarize_captured_chains
+        counts={"identities":3,"available":1,"notAvailable":2}
+        states={"available":1,"unverified":1,"inactive":1}
+        d={"weeklyRows":4,"physical":{"byView":{"weekly":counts},"byViewStatus":{"weekly":states}}}
+        self.assertEqual(weekly_outcomes(d),(counts,states))
+        row={"chain":"a","capture":"captured","replay":"completed","weeklyRows":4,
+             "weeklyIdentities":counts,"weeklyResolvedStatuses":states}
+        result=summarize_captured_chains([row,{**row,"chain":"b"},{"chain":"c","capture":"missing-full-files","replay":"skipped"}])
+        self.assertEqual(result["chainsCompleted"],2)
+        self.assertEqual(result["weeklyIdentities"],{"identities":6,"available":2,"notAvailable":4})
+        self.assertEqual(result["weeklyResolvedStatuses"],{"available":2,"unverified":2,"inactive":2})
+        with self.assertRaises(ValueError):
+            summarize_captured_chains([row,row])
+
+    def test_inconsistent_or_unrecognized_status_counts_are_rejected(self):
+        from weekly_replay_partitions import weekly_outcomes
+        counts={"identities":2,"available":0,"notAvailable":2}
+        for states in ({"unverified":1},{"unverified":-1,"inactive":3},{"inactive":True,"unverified":1},
+                       {"available":2},{"unknown-label":2}):
+            with self.subTest(states=states), self.assertRaises(ValueError):
+                weekly_outcomes({"weeklyRows":2,"physical":{"byView":{"weekly":counts},"byViewStatus":{"weekly":states}}})
+        self.assertEqual(weekly_outcomes({"weeklyRows":0,"physical":{"byView":{},"byViewStatus":{}}}),
+                         ({"identities":0,"available":0,"notAvailable":0},{}))
