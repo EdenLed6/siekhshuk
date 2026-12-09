@@ -288,3 +288,53 @@ class WeeklyEvidenceTest(unittest.TestCase):
             self.assertFalse(limited["complete"])
             self.assertFalse(any((root/"limited"/("one-"+t+".csv.gz")).exists() for t in TABLES))
 
+class ProduceExactCodeTest(unittest.TestCase):
+    def setUp(self):
+        from unittest.mock import patch
+        import refresh_produce as produce
+        self.module=produce
+        self.day=dt.date(2026,12,8)
+        self.patches=[patch.object(produce,'RUN_DATE',self.day),patch.object(produce,'FIRST_DATE',self.day-dt.timedelta(days=29))]
+        for p in self.patches:
+            p.start()
+            self.addCleanup(p.stop)
+        self.store='a|1|2'
+        self.product='produce:orange'
+        self.aliases={self.product:{'a':{'12','13','14'}}}
+
+    def project(self,rows,aliases=None):
+        observations={}
+        for amount,day,code,url in rows:
+            self.module.note(observations,self.store,self.product,amount,day,url,code)
+        return self.module.project_observations(observations,self.aliases if aliases is None else aliases)
+
+    def test_conflicting_exact_code_is_excluded_not_replaced_by_older_price(self):
+        u='https://example.invalid/a'
+        rows=[(500,'2026-12-07','12',u),(390,'2026-12-08','00012',u),(400,'2026-12-08','12',u)]
+        for values in (rows,list(reversed(rows))):
+            out,diagnostics=self.project(values)
+            self.assertEqual(out,{})
+            self.assertEqual(diagnostics['conflictingCodes'],1)
+
+    def test_new_publication_resolves_previous_conflict(self):
+        u='https://example.invalid/a'
+        out,diagnostics=self.project([(390,'2026-12-07','12',u),(400,'2026-12-07','12',u),(600,'2026-12-08','12',u)])
+        self.assertEqual(out[self.store][self.product]['agorot'],600)
+        self.assertEqual(diagnostics['conflictingCodes'],0)
+
+    def test_separate_verified_codes_follow_existing_live_rule_and_ties_are_stable(self):
+        u='https://example.invalid/a'
+        rows=[(400,'2026-12-08','12',u),(390,'2026-12-08','12',u),(290,'2026-12-07','13',u),(750,'2026-12-08','13',u),(650,'2026-12-08','14','https://example.invalid/z'),(650,'2026-12-08','14',u)]
+        for values in (rows,list(reversed(rows))):
+            out,diagnostics=self.project(values)
+            self.assertEqual(out[self.store][self.product],{'agorot':650,'date':'2026-12-08','sourceUrl':u,'code':'14'})
+            self.assertEqual(diagnostics['conflictingCodes'],1)
+
+    def test_invalid_amount_date_and_ambiguous_chain_alias_are_not_published(self):
+        u='https://example.invalid/a'
+        rows=[(True,'2026-12-08','12',u),(2.5,'2026-12-08','13',u),(500,'2026-12-09','14',u),(500,'2026-12-08','14',u)]
+        aliases={**self.aliases,'produce:orange-net':{'a':{'14'}}}
+        out,diagnostics=self.project(rows,aliases)
+        self.assertEqual(out,{})
+        self.assertEqual(diagnostics['ambiguousAliases'],1)
+
