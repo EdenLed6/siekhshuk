@@ -39,3 +39,14 @@ test('checked-in observations retain eligible coverage and reproduce every produ
  assert.equal(shadow.current.length,shadow.history.length);
  for(const q of shadow.current.filter(q=>q.status==='available'))assert.ok(q.evidence.length);
 });
+
+test('weekly diagnostic counts distinguish unverified prices from explicit inactivity',()=>{
+ const branch='a|1|1',asOf='2026-12-09';
+ const data={regional:{stores:[]},national:{stores:{}},retailer:{stores:{}},produce:{stores:{}},directory:{stores:[{id:branch,status:'physical'}]},aliases:{}};
+ const base={branch,channel:'physical',unit:'package',currency:'ILS',date:asOf,agorot:500,evidence:{family:'over',view:'weekly',url:'https://example.invalid/source'}};
+ const events=[{...base,code:'7290000066318',status:'unverified'},{...base,code:'7290000060880',status:'inactive'}];
+ const result=buildCanonicalShadow(data,{asOf,extraEvents:events});
+ assert.deepEqual(result.summary.byView.weekly,{identities:2,available:0,notAvailable:2});
+ assert.deepEqual(result.summary.byViewStatus.weekly,{unverified:1,inactive:1});
+ assert.deepEqual(deriveViews(result).ranges,{});
+});

@@ -63,6 +63,7 @@ def main():
                 else:
                     partitions=partition_weekly(raw,Path(d)/"partitions")
                     totals={"identities":0,"available":0,"notAvailable":0}
+                    states={}
                     details=[]
                     for path,count in partitions:
                         data=replay_file(path)
@@ -70,12 +71,16 @@ def main():
                             raise ValueError("Canonical replay row count mismatch")
                         weekly=data["physical"]["byView"].get("weekly",{})
                         for key in totals:totals[key]+=weekly.get(key,0)
+                        breakdown=data["physical"]["byViewStatus"].get("weekly",{})
+                        if sum(breakdown.values())!=weekly.get("identities",0) or breakdown.get("available",0)!=weekly.get("available",0):
+                            raise ValueError("Weekly status breakdown mismatch")
+                        for status,count in breakdown.items():states[status]=states.get(status,0)+count
                         details.append({"partition":path.stem,"weeklyRows":count,"weekly":weekly,
                             "physical":data["physical"],"rangeCount":data["rangeCount"]})
                     if totals["available"]+totals["notAvailable"]!=totals["identities"]:
                         raise ValueError("Canonical weekly outcome count mismatch")
                     row.update(replay="completed",weeklyRows=sum(count for _,count in partitions),
-                        weeklyIdentities=totals,partitions=details,
+                        weeklyIdentities=totals,weeklyResolvedStatuses=states,partitions=details,
                         note="Branch-disjoint weekly identities only; repeated physical baselines and range counts are not additive.")
         except (ValueError,KeyError,OSError,subprocess.SubprocessError) as e:
             row.update(replay="failed",reason=type(e).__name__)

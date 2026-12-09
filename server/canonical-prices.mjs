@@ -83,7 +83,7 @@ export function buildCanonicalShadow(data,{asOf,maxAgeDays=30,extraEvents=[]}){
   if(event.unit==='kg'&&!event.logical)throw Error('Unverified extra produce mapping');
   add(event,event.evidence.view,event.logical);
  }
- const current=[], outcomes={}, byView={}, history=[];
+ const current=[], outcomes={}, byView={}, byViewStatus={}, history=[];
  let overlappingIdentities=0, equivalentReports=0, dateReconciliations=0, priceChanges=0;
  for(const [key,events] of [...groups].sort(([a],[b])=>a.localeCompare(b))){
   const [branch,channel,code,unit,currency]=JSON.parse(key);
@@ -102,9 +102,12 @@ export function buildCanonicalShadow(data,{asOf,maxAgeDays=30,extraEvents=[]}){
   for(const v of new Set(events.map(e=>e.evidence.view))){
    const counts=byView[v]??={identities:0,available:0,notAvailable:0};
    counts.identities++;counts[result.status==='available'?'available':'notAvailable']++;
+   // notAvailable is the legacy complement of accepted prices, not proof of inactivity.
+   const states=byViewStatus[v]??={};
+   states[result.status]=(states[result.status]??0)+1;
   }
  }
- return {asOf,maxAgeDays,current,history,summary:{inputCounts,excluded,invalid:invalid.length,invalidExamples:invalid.slice(0,20),identities:groups.size,outcomes,overlappingIdentities,equivalentReports,dateReconciliations,priceChanges,byView}};
+ return {asOf,maxAgeDays,current,history,summary:{inputCounts,excluded,invalid:invalid.length,invalidExamples:invalid.slice(0,20),identities:groups.size,outcomes,overlappingIdentities,equivalentReports,dateReconciliations,priceChanges,byView,byViewStatus}};
 }
 
 export function deriveViews(shadow){
