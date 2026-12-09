@@ -16,3 +16,8 @@ test('identical reports keep the original file evidence',()=>{
  const out=choosePhysicalFallback(branch,code,{...r,date:n.date,amount:n.amount},n,asOf);
  assert.equal(out.filename,'source.gz');assert.equal(out.amount,600);
 });
+
+test('normalized GTIN-8 with a leading zero and malformed codes are handled safely',()=>{
+ assert.equal(choosePhysicalFallback(branch,'1234565',r,null,asOf).amount,500);
+ assert.equal(choosePhysicalFallback(branch,'1234566',r,null,asOf),null);
+});
