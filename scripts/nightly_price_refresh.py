@@ -196,7 +196,7 @@ def restore_files(files):
         atomic_bytes(path, content)
 
 
-def refresh(source, today, full=False):
+def refresh(source, today, full=False, weekly_evidence_dir=None):
     name, script, rel, kind, timeout = source
     path = ROOT / rel
     files = {p: p.read_bytes() for p in [path, *(ROOT / rel for rel in RELATED.get(name, ()))]}
@@ -210,6 +210,8 @@ def refresh(source, today, full=False):
     try:
         with tempfile.TemporaryDirectory() as cache:
             extra = ["--cache", cache] if name in {"api-produce", "catalog-price-ranges"} else []
+            if name == "catalog-price-ranges" and weekly_evidence_dir is not None:
+                extra += ["--shadow-evidence-dir", str(weekly_evidence_dir)]
             subprocess.run([sys.executable, str(ROOT / "scripts" / script), *extra],
                            cwd=ROOT, check=True, timeout=timeout)
         candidate = json.loads(path.read_bytes())
@@ -251,6 +253,36 @@ def refresh(source, today, full=False):
     except BaseException:
         restore_files(files)
         raise
+
+def sync_produce_ranges(today):
+    """Recompute the cheap derived rows after accepted or retained sources.
+    
+    An unsafe derived index aborts the refresh before any data can be committed.
+    The weekly package collection and its coverage checks remain unchanged.
+    """
+    from produce_range_index import rebuild_produce_ranges
+    path = ROOT / "dist/data/price-ranges.json"
+    prior = json.loads(path.read_bytes())
+    produce = json.loads((ROOT / "server/produce-observations.json").read_bytes())
+    directory = json.loads((ROOT / "dist/data/branches.json").read_bytes())
+    observations(produce, "produce", today)
+    old = observations(prior, "ranges", today)
+    candidate = rebuild_produce_ranges(prior, produce, directory, today)
+    new = observations(candidate, "ranges", today)
+    validate(old, new, "ranges")
+    if candidate["coverage"]["observations"] * 5 < prior["coverage"]["observations"] * 4:
+        raise ValueError("Underlying range observation coverage regressed")
+    # Preserve both the previous and accepted derived facts before publication.
+    archive_snapshot(prior, "ranges", today)
+    history = archive_snapshot(candidate, "ranges", today)
+    changed = sum(old.get(key) != value for key, value in new.items())
+    removed = len(old.keys() - new.keys())
+    if candidate != prior:
+        atomic_bytes(path, (json.dumps(candidate, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
+    return {"source": "produce-price-ranges", "status": "updated" if changed or removed else "unchanged",
+            "cadence": "daily-derived", "history": history, "metadataChanged": candidate != prior,
+            "changedPriceFacts": changed, "removedPriceFacts": removed, **summary(new, "ranges")}
+
 
 def refresh_metadata(source, full):
     name, script, paths, timeout = source
@@ -323,6 +355,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--full", action="store_true", help="Include weekly directory, assortment, delivery and range rebuild")
+    parser.add_argument("--weekly-evidence-dir", type=Path, help="Optional bounded source evidence from the same weekly collection")
     parser.add_argument("--recovery", action="store_true", help="Skip redundant nightly collection when a successful report already exists")
     args = parser.parse_args()
     now = dt.datetime.now(dt.timezone.utc)
@@ -335,7 +368,9 @@ def main():
     full = full_collection_due(previous, today, args.full)
     # Weekly metadata precedes price refreshes, which depend on the branch and product indexes.
     results = [refresh_metadata(source, full) for source in METADATA]
-    results.extend(refresh(source, today, full) for source in SOURCES)
+    results.extend(refresh(source, today, full, args.weekly_evidence_dir) for source in SOURCES)
+    # Always synchronize weighed ranges, even when the weekly package index is not due or retained.
+    results.append(sync_produce_ranges(today))
     results.extend({"source": name, "status": "permission-review", "reason": "Direct storefront collection paused pending permission review"} for name in PAUSED_SOURCES)
     report = {"runId": args.run_id, "attemptedAt": now.isoformat(), "localDate": today.isoformat(),
               "fullRefresh": full, "sources": results,
