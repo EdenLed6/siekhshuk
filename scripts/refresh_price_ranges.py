@@ -55,18 +55,25 @@ def download(chain,table,cache,sample_limit=0):
                 while check.read(1024*1024):pass
             tmp.replace(file);return file
         except (OSError,EOFError,ValueError) as err:
-            if attempt==1:raise
+            if getattr(err,'code',None)==429 or attempt==1:raise
             time.sleep(2)
     raise RuntimeError('download failed')
 
 def download_all(chains,cache,sample_limit):
-    work=[(c,t) for c in chains for t in ('כיסוי יומי','מוצרים','מחירים')]
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-        futures={pool.submit(download,c,t,cache,sample_limit):(c,t) for c,t in work}
-        for f in concurrent.futures.as_completed(futures):
-            c,t=futures[f]
-            try:file=f.result();print('Ready',c['chain'],t,file.stat().st_size,flush=True)
-            except Exception as err:print('Unavailable',c['chain'],t,str(err),flush=True)
+    # Sequential bounded requests. A 429 ends this collection pass; never
+    # retry the rate-limited provider or continue through queued chains.
+    for c in chains:
+        for t in ('כיסוי יומי','מוצרים','מחירים'):
+            try:
+                file=download(c,t,cache,sample_limit)
+                print('Ready',c['chain'],t,file.stat().st_size,flush=True)
+            except Exception as err:
+                print('Unavailable',c['chain'],t,str(err),flush=True)
+                if getattr(err,'code',None)==429:
+                    print('Weekly export collection stopped after HTTP 429; cached files only',flush=True)
+                    return
+            time.sleep(2.1)
+
 
 def parse_cents(value):
     s=str(value or '')

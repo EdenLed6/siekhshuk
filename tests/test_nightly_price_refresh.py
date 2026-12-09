@@ -338,3 +338,24 @@ class ProduceExactCodeTest(unittest.TestCase):
         self.assertEqual(out,{})
         self.assertEqual(diagnostics['ambiguousAliases'],1)
 
+class WeeklyCollectionRateLimitTest(unittest.TestCase):
+    def test_429_stops_all_subsequent_weekly_downloads(self):
+        from unittest.mock import patch
+        from urllib.error import HTTPError
+        import refresh_price_ranges as ranges
+        chains=[{'chain':'a','dataset_id':'one'},{'chain':'b','dataset_id':'two'}]
+        with patch.object(ranges,'download',side_effect=HTTPError('https://example.invalid',429,'Too Many Requests',{},None)) as call,patch.object(ranges.time,'sleep') as sleep:
+            ranges.download_all(chains,Path('/unused'),0)
+            call.assert_called_once_with(chains[0],'כיסוי יומי',Path('/unused'),0)
+            sleep.assert_not_called()
+
+    def test_download_never_retries_429(self):
+        import tempfile
+        from unittest.mock import patch
+        from urllib.error import HTTPError
+        import refresh_price_ranges as ranges
+        with tempfile.TemporaryDirectory() as d,patch.object(ranges.urllib.request,'urlopen',side_effect=HTTPError('https://example.invalid',429,'Too Many Requests',{},None)) as call,patch.object(ranges.time,'sleep') as sleep:
+            with self.assertRaises(HTTPError):
+                ranges.download({'dataset_id':'test'},'מחירים',Path(d))
+            call.assert_called_once();sleep.assert_not_called()
+

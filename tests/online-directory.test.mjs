@@ -31,3 +31,15 @@ test('reviewed general tariff remains separate from checkout-confirmed costs',as
   assert.deepEqual(publishedDeliveryTerms({orderUrl:'https://example.test/'}),{});
   assert.equal(onlineCosts({store:{...publishedDeliveryTerms({chainId:'cerberus:keshet'}),deliveryFeeAgorot:null,minimumAgorot:null},totalAgorot:40000,complete:true}).deliveredTotal,null);
 });
+
+
+test('Hyper Mor is discoverable as an unpriced online grocer, not a verified pricebook',async()=>{
+ const rows=onlineDirectory();const entry=rows.find(s=>s.id==='hypermor.shopo.co.il');
+ assert.ok(entry);assert.ok(entry.cities.includes('פתח תקווה'));
+ assert.equal(entry.pricebookCount,0);assert.deepEqual(entry.pricebookCities,[]);
+ assert.equal(entry.publishedMinimumAgorot,40000);assert.equal(entry.publishedDeliveryFeeAgorot,null);
+ const {deliveryOptionsFor}=await import('../server/online-local.mjs');
+ const option=deliveryOptionsFor('פתח תקווה').find(s=>s.id==='hyper-mor-petah-tikva');
+ assert.ok(option);assert.equal(option.pricebookScope,'unpriced');assert.equal(option.addressConfirmationRequired,true);
+ assert.equal(option.deliveryFeeAgorot,null);assert.match(option.coverageNote,/32.*34/);
+});
