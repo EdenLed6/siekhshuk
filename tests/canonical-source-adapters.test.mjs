@@ -1,0 +1,31 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {identity,resolvePrice} from '../server/canonical-prices.mjs';
+import {liveEvents,onlineSnapshotEvents,resolveOnline,weeklyEvents} from '../server/canonical-source-adapters.mjs';
+function checks(assert){
+ const code='7290000066318',branch='a|1|2',asOf='2026-12-08',opts={asOf,maxAgeDays:30};
+ const row={chain:'a',sub_chain_id:'1',store_id:'2',item_code_bare:code,item_price:'5.00',is_weighted:'0',item_status:'1',is_current:true,as_of:asOf};
+ const page=(rows,has_more=false)=>({rows,has_more}),args={branches:[branch],codes:[code]};
+ const live=liveEvents([page([row])],args).events[0];
+ assert(live.agorot===500&&live.channel==='physical','exact live price');
+ assert(liveEvents([page([{...row,item_price:'5.001'}])],args).events[0].status==='unverified','fractional cents blocked');
+ assert(liveEvents([page([{...row,item_status:'0'}])],args).events[0].status==='inactive','inactive retained');
+ assert(liveEvents([page([{...row,is_current:false}])],args).events[0].status==='unverified','noncurrent not accepted');
+ assert(liveEvents([page([{...row,store_id:'99'}])],args).skipped===1,'out of scope ignored');
+ let threw=false;try{liveEvents([page([row],true)],args)}catch{threw=true}assert(threw,'truncated pagination rejected');
+ const weighted={...row,item_code_bare:'123',is_weighted:'1'};
+ assert(liveEvents([page([weighted])],{...args,codes:['123']}).events[0].status==='unverified','weighed without kg mapping blocked');
+ assert(liveEvents([page([weighted])],{...args,codes:['123'],aliases:{a:{123:'produce:orange'}}}).events[0].logical==='produce:orange','verified kg mapping retained');
+ const book={chainId:'a',subChainId:'1',storeId:'2',pricebookScope:'delivery',asOf,cities:['Tel Aviv'],prices:{[code]:500},priceSourceUrl:'https://example.invalid/price'};
+ const config={stores:[book,{...book,storeId:'3',pricebookScope:'reference'},{...book,storeId:'4',pricebookScope:'checkout-snapshot'},{...book,storeId:'5',cities:[]}]};
+ const snapshot=onlineSnapshotEvents(config,opts);
+ assert(snapshot.events.length===1&&snapshot.excluded.reference===1&&snapshot.excluded['permission-review']===1&&snapshot.excluded['coverage-unverified']===1,'online exclusions');
+ const online=liveEvents([page([{...row,item_price:'6'}])],{...args,channel:'online'}).events[0];
+ assert(resolveOnline(snapshot,[online],opts)[0].status==='conflict','online conflict uses canonical resolver');
+ assert(identity(live)!==identity(online),'same branch different channel');
+ const header={type:'header',version:1,chain:'a',asOf,completeness:'cached-full-files'},event={type:'event',...live,evidence:{...live.evidence,view:'weekly'}};
+ assert(weeklyEvents([header,event,{type:'end',count:1}],{chain:'a',asOf}).length===1,'complete weekly stream');
+ threw=false;try{weeklyEvents([header,event],{chain:'a',asOf})}catch{threw=true}assert(threw,'truncated weekly rejected');
+ assert(resolvePrice([live,{...event,date:'2026-12-07',agorot:100}],opts).agorot===500,'weekly and live same resolver');
+}
+test('source adapters preserve exact identities, provenance, permissions and failure semantics',()=>checks((ok,name)=>assert.ok(ok,name)));

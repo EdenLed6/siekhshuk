@@ -41,7 +41,7 @@ export function resolvePrice(events,{asOf,maxAgeDays}){
  return {status:'available',date:latest,agorot:[...amounts][0],evidence};
 }
 
-export function buildCanonicalShadow(data,{asOf,maxAgeDays=30}){
+export function buildCanonicalShadow(data,{asOf,maxAgeDays=30,extraEvents=[]}){
  const {regional,national,retailer,produce,directory,aliases}=data;
  if(!validDate(asOf)||!Number.isInteger(maxAgeDays)||maxAgeDays<1)throw Error('Invalid shadow options');
  const stores=new Map();
@@ -77,6 +77,11 @@ export function buildCanonicalShadow(data,{asOf,maxAgeDays=30}){
  }
  for(const [branch,items] of Object.entries(produce.stores))for(const [logical,o] of Object.entries(items)){
   add({...common,unit:'kg',branch,code:o.code,agorot:o.agorot,date:o.date,evidence:{family:o.sourceUrl?.startsWith('https://www.over.org.il/')?'over':'retailer-direct',view:'produce',url:o.sourceUrl}},'produce',logical);
+ }
+ for(const event of extraEvents){
+  if(event.channel!=='physical'||!['live','weekly'].includes(event.evidence?.view))throw Error('Invalid extra physical source');
+  if(event.unit==='kg'&&!event.logical)throw Error('Unverified extra produce mapping');
+  add(event,event.evidence.view,event.logical);
  }
  const current=[], outcomes={}, byView={}, history=[];
  let overlappingIdentities=0, equivalentReports=0, dateReconciliations=0, priceChanges=0;
