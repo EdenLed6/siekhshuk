@@ -1,0 +1,218 @@
+{
+  "asOf": "2026-12-09",
+  "run": 48357662065,
+  "sourceArtifact": 16314213020,
+  "snapshotArtifact": 16314313014,
+  "approved": false,
+  "method": "Full streamed CSV audit, manifest SHA256 verified; exact physical branch, GTIN, source date and amount; same-provider comparison, not independent verification.",
+  "chains": [
+    {
+      "chain": "cerberus:ramilevi",
+      "branches": 97,
+      "maxBranchRows": 14173,
+      "matchedDistinct": 2290,
+      "statuses": {
+        "blank": {
+          "rows": 946097,
+          "overlapRows": 2290,
+          "samePrice": 2290
+        }
+      }
+    },
+    {
+      "chain": "laib:victory",
+      "branches": 68,
+      "maxBranchRows": 9192,
+      "matchedDistinct": 1803,
+      "statuses": {
+        "blank": {
+          "rows": 503242,
+          "overlapRows": 1803,
+          "samePrice": 1803
+        }
+      }
+    },
+    {
+      "chain": "laib:hcohen",
+      "branches": 4,
+      "maxBranchRows": 7461,
+      "matchedDistinct": 105,
+      "statuses": {
+        "blank": {
+          "rows": 26308,
+          "overlapRows": 105,
+          "samePrice": 105
+        }
+      }
+    },
+    {
+      "chain": "hazihinam:hazihinam",
+      "branches": 12,
+      "maxBranchRows": 10560,
+      "matchedDistinct": 205,
+      "statuses": {
+        "1": {
+          "rows": 81385,
+          "overlapRows": 205,
+          "samePrice": 205
+        }
+      }
+    },
+    {
+      "chain": "bina:superbareket",
+      "branches": 14,
+      "maxBranchRows": 6208,
+      "matchedDistinct": 0,
+      "statuses": {
+        "0": {
+          "rows": 65617
+        }
+      }
+    },
+    {
+      "chain": "cerberus:yuda_ho",
+      "branches": 26,
+      "maxBranchRows": 6218,
+      "matchedDistinct": 618,
+      "statuses": {
+        "blank": {
+          "rows": 122022,
+          "overlapRows": 618,
+          "samePrice": 618
+        }
+      }
+    },
+    {
+      "chain": "cerberus:stop_market",
+      "branches": 11,
+      "maxBranchRows": 10928,
+      "matchedDistinct": 279,
+      "statuses": {
+        "blank": {
+          "rows": 105608,
+          "overlapRows": 279,
+          "samePrice": 279
+        }
+      }
+    },
+    {
+      "chain": "citymarket:citymarket",
+      "branches": 18,
+      "maxBranchRows": 10469,
+      "matchedDistinct": 447,
+      "statuses": {
+        "1": {
+          "rows": 152557,
+          "overlapRows": 447,
+          "samePrice": 447,
+          "invalidAmount": 125
+        }
+      }
+    },
+    {
+      "chain": "bina:citymarketkiryatgat",
+      "branches": 27,
+      "maxBranchRows": 3818,
+      "matchedDistinct": 0,
+      "statuses": {
+        "0": {
+          "rows": 74341
+        }
+      }
+    },
+    {
+      "chain": "cerberus:politzer",
+      "branches": 8,
+      "maxBranchRows": 10333,
+      "matchedDistinct": 204,
+      "statuses": {
+        "blank": {
+          "rows": 75256,
+          "overlapRows": 204,
+          "samePrice": 204
+        }
+      }
+    },
+    {
+      "chain": "cerberus:paz_bo",
+      "branches": 239,
+      "maxBranchRows": 2762,
+      "matchedDistinct": 3434,
+      "statuses": {
+        "blank": {
+          "rows": 286344,
+          "overlapRows": 3434,
+          "samePrice": 3434
+        }
+      }
+    },
+    {
+      "chain": "cerberus:freshmarket",
+      "branches": 47,
+      "maxBranchRows": 54,
+      "matchedDistinct": 0,
+      "statuses": {
+        "blank": {
+          "rows": 1130
+        }
+      }
+    },
+    {
+      "chain": "bina:ktshivuk",
+      "branches": 4,
+      "maxBranchRows": 3919,
+      "matchedDistinct": 0,
+      "statuses": {
+        "0": {
+          "rows": 12478
+        }
+      }
+    },
+    {
+      "chain": "cerberus:keshet",
+      "branches": 24,
+      "maxBranchRows": 8921,
+      "matchedDistinct": 517,
+      "statuses": {
+        "blank": {
+          "rows": 158761,
+          "overlapRows": 517,
+          "samePrice": 517
+        }
+      }
+    },
+    {
+      "chain": "bina:supersapir",
+      "branches": 93,
+      "maxBranchRows": 6260,
+      "matchedDistinct": 0,
+      "statuses": {
+        "0": {
+          "rows": 268386
+        }
+      }
+    },
+    {
+      "chain": "bina:shuk-hayir",
+      "branches": 18,
+      "maxBranchRows": 4778,
+      "matchedDistinct": 0,
+      "statuses": {
+        "0": {
+          "rows": 64059
+        }
+      }
+    },
+    {
+      "chain": "bina:shefabirkathashem",
+      "branches": 22,
+      "maxBranchRows": 4026,
+      "matchedDistinct": 0,
+      "statuses": {
+        "0": {
+          "rows": 43127
+        }
+      }
+    }
+  ]
+}
