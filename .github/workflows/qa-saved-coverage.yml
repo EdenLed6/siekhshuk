@@ -1,4 +1,4 @@
-name: Audit saved branch mappings and BOOOM
+name: Inspect BOOOM text match in saved audit
 on:
   pull_request:
     types: [synchronize]
@@ -27,29 +27,15 @@ jobs:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
-          name: archived-produce-branch-evidence-48547701315
-          run-id: 48547701315
+          name: physical-alias-and-booom-48549034565
+          run-id: 48549034565
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/mapping
-      - uses: actions/download-artifact@v4
-        with:
-          name: validated-price-candidate-48357662065-1
-          run-id: 48357662065
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/candidate
-      - uses: actions/download-artifact@v4
-        with:
-          name: weekly-price-evidence-once-48357662065-1
-          run-id: 48357662065
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/weekly
-      - name: Check saved names, addresses, crosswalks and chain lists
+          path: ${{ runner.temp }}/prior
+      - name: Identify the exact saved BOOOM text match
         run: |
-          mkdir -p "$RUNNER_TEMP/result"
-          python scripts/qa-physical-alias-evidence.py pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/weekly" "$RUNNER_TEMP/mapping/report.json" "$RUNNER_TEMP/result/report.json"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: physical-alias-and-booom-${{ github.run_id }}
-          path: ${{ runner.temp }}/result/report.json
-          if-no-files-found: error
-          retention-days: 14
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          report=json.loads((Path(os.environ['RUNNER_TEMP'])/'prior/report.json').read_text())
+          print('BOOOM_TEXT',json.dumps(report['booomText'],ensure_ascii=False))
+          PY
