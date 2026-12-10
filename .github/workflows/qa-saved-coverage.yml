@@ -1,4 +1,4 @@
-name: Inspect tracked source archives for the 12 missing feeds
+name: Measure saved physical prices for 12 missing feeds
 on:
   pull_request:
     types: [synchronize]
@@ -7,10 +7,10 @@ permissions:
   contents: read
   actions: read
 jobs:
-  inventory:
+  audit:
     if: github.head_ref == 'qa/pr29-saved-coverage-20261210' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,26 +18,34 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 0e3f28c23bb37424f2602d4406edc48d3af1ab52
+          ref: 6bd43309197fa699bacbf854545fcc687ad9012a
           path: pr29
-          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - uses: actions/download-artifact@v4
         with:
           name: missing-source-artifacts-48545203684
           run-id: 48545203684
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/prior
-      - name: Inspect source export filenames and tracked archive members
+          path: ${{ runner.temp }}/inventory
+      - uses: actions/download-artifact@v4
+        with:
+          name: validated-price-candidate-48357662065-1
+          run-id: 48357662065
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/candidate
+      - name: Resolve saved physical prices and verify archived facts
         run: |
-          mkdir -p "$RUNNER_TEMP/inspection"
-          python scripts/qa-tracked-source-archives.py pr29 "$RUNNER_TEMP/prior/report.json" "$RUNNER_TEMP/inspection/report.json"
+          mkdir -p "$RUNNER_TEMP/result"
+          python scripts/qa-saved-physical-coverage.py "$RUNNER_TEMP/inventory/report.json" pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/result/report.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: tracked-source-archives-${{ github.run_id }}
-          path: ${{ runner.temp }}/inspection/report.json
+          name: saved-physical-coverage-${{ github.run_id }}
+          path: ${{ runner.temp }}/result/report.json
           if-no-files-found: error
           retention-days: 14
