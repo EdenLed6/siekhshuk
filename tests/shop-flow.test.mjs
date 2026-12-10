@@ -452,3 +452,49 @@ test('precise location is used in this visit but not persisted without opt-in',a
   assert.equal(JSON.parse(saved.get(savedKey)).position,undefined);
   assert.deepEqual(JSON.parse(saved.get('sal-katan:basket:v1')),{[code]:2});
 });
+
+test('full-address search requires a selection and editing can explicitly restore the verified address',async()=>{
+  for(const [pageUrl,fullAddress,unknownAddress,expected] of [
+    ['https://qa.example/','מרמורק 10, תל אביב','מרמורק 98864, תל אביב',/מרמורק 10/],
+    ['https://qa.example/en/','10 Marmorek, Tel Aviv','98864 Marmorek, Tel Aviv',/Marmorek 10/]
+  ]){
+    const {get,doc,saved,calls}=await mount(null,false,{pageUrl});
+    get('#place-type').value='address';
+    await get('#place-type').emit('change');
+    get('input[name="shop-mode"]:checked').value='physical';
+    get('#full-address').value=fullAddress;
+    await get('#full-address').emit('input');
+    await get('#city-form').emit('submit');
+    assert.match(get('#place-results').innerHTML,/data-action="pick-place"/);
+    assert.equal(get('#chosen-address-card').hidden,true);
+    assert.equal(saved.has(savedKey),false);
+    await clickAction(doc,'pick-place',{index:'0'});
+    assert.equal(get('#location-editor').hidden,true);
+    assert.equal(get('#chosen-address-card').hidden,false);
+    assert.match(get('#chosen-address-label').textContent,expected);
+
+    await clickAction(doc,'edit-address');
+    assert.equal(get('#location-editor').hidden,false);
+    assert.equal(get('#cancel-address-edit').hidden,false);
+    get('#full-address').value=unknownAddress;
+    await get('#full-address').emit('input');
+    await get('#city-form').emit('submit');
+    assert.equal(get('#place-results').innerHTML,'');
+    assert.equal(get('#chosen-address-card').hidden,true);
+    assert.equal(saved.has(savedKey),false);
+    assert.equal(calls.some(url=>url.pathname==='/api/geocode'),false);
+
+    await clickAction(doc,'cancel-address-edit');
+    assert.equal(get('#location-editor').hidden,true);
+    assert.match(get('#chosen-address-label').textContent,expected);
+    await get('#city-form').emit('submit');
+    assert.equal(get('#dialog').open,false);
+    assert.equal(JSON.parse(saved.get(savedKey)).position,undefined);
+    assert.equal(JSON.parse(saved.get(savedKey)).houseNumber,undefined);
+    await get('#nav-compare').emit('click');
+    const request=calls.find(url=>url.pathname==='/api/basket'&&url.searchParams.has('posted'));
+    const nearby=JSON.parse(request.searchParams.get('posted'));
+    assert.ok(nearby.lat>32&&nearby.lat<33);
+    assert.ok(nearby.lon>34&&nearby.lon<35);
+  }
+});

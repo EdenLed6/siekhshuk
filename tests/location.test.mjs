@@ -68,3 +68,17 @@ test('מיקום מרחוב, מספר בית ושכונה קשור ליישוב;
     assert.deepEqual(await searchPlaces({kind:'neighborhood',city:'יישוב שלא קיים',query:'פלורנטין'}),[]);
   } finally {globalThis.fetch=orig;}
 });
+
+test('full address parser accepts Hebrew and English orders and rejects ambiguity',async()=>{
+ const {parseFullAddress}=await import('../dist/location.mjs');
+ const cities=['תל אביב-יפו','פתח תקווה','רמת גן'];
+ for(const value of ['מרמורק 10, תל אביב','תל אביב, מרמורק 10','מרמורק 10 תל אביב']){
+  const p=parseFullAddress(value,cities);assert.ok(p,value);assert.equal(p.street,'מרמורק');assert.equal(p.number,'10');
+ }
+ const english=parseFullAddress('10 Marmorek, Tel Aviv',cities);assert.ok(english);assert.equal(english.street,'Marmorek');assert.equal(english.number,'10');
+ assert.equal(parseFullAddress('מרמורק, תל אביב',cities),null);
+ assert.equal(parseFullAddress('מרמורק 10',cities),null);
+ assert.equal(parseFullAddress('מרמורק 10, עיר לא מוכרת',cities),null);
+ assert.equal(parseFullAddress('תל אביב 10 רמת גן',cities),null);
+ const suffix=parseFullAddress('דרך מנחם בגין 21א, פתח תקווה',cities);assert.equal(suffix?.number,'21א');
+});
