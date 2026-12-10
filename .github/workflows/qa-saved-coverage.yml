@@ -1,4 +1,4 @@
-name: Replay saved produce ranges
+name: Audit missing export endpoint references
 on:
   pull_request:
     types: [synchronize]
@@ -25,10 +25,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TEMP/result"
-          python scripts/qa-produce-ranges.py "$RUNNER_TEMP/result/report.json"
+          python scripts/qa-missing-export-priority.py "$RUNNER_TEMP/result/report.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: produce-ranges-${{ github.run_id }}
+          name: missing-export-priority-${{ github.run_id }}
           path: ${{ runner.temp }}/result/report.json
           if-no-files-found: error
           retention-days: 14
