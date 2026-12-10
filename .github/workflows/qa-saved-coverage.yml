@@ -1,4 +1,4 @@
-name: Measure saved physical prices for 12 missing feeds
+name: Verify archived physical branch scope
 on:
   pull_request:
     types: [synchronize]
@@ -24,28 +24,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
       - uses: actions/download-artifact@v4
         with:
-          name: missing-source-artifacts-48545203684
-          run-id: 48545203684
+          name: saved-physical-coverage-48546767269
+          run-id: 48546767269
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/inventory
-      - uses: actions/download-artifact@v4
-        with:
-          name: validated-price-candidate-48357662065-1
-          run-id: 48357662065
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/candidate
-      - name: Resolve saved physical prices and verify archived facts
+          path: ${{ runner.temp }}/prior
+      - name: Classify archived facts by known physical branch and date window
         run: |
           mkdir -p "$RUNNER_TEMP/result"
-          python scripts/qa-saved-physical-coverage.py "$RUNNER_TEMP/inventory/report.json" pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/result/report.json"
+          python scripts/qa-archive-physical-scope.py "$RUNNER_TEMP/prior/report.json" "$RUNNER_TEMP/result/report.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: saved-physical-coverage-${{ github.run_id }}
+          name: archive-physical-scope-${{ github.run_id }}
           path: ${{ runner.temp }}/result/report.json
           if-no-files-found: error
           retention-days: 14
