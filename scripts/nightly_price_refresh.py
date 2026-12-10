@@ -185,6 +185,38 @@ def archival_source_data(data, kind):
     return {"stores": [{k: s[k] for k in keys if k in s}
                        for s in data["stores"] if s.get("pricebookScope") != "checkout-snapshot"]}
 
+def history_fingerprint(rows):
+    facts = [[sid, code, *values] for (sid, code), values in sorted(rows.items())]
+    return hashlib.sha256(json.dumps(facts, default=str, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+
+
+def audit_history(root, today):
+    """Read-only audit of stored price facts, without contacting any source."""
+    root = Path(root)
+    if not root.is_dir() or root.is_symlink():
+        raise ValueError("Missing or unsafe history root")
+    counts = {}
+    for kind, scope in HISTORY_SCOPE.items():
+        folder = root / scope
+        if not folder.is_dir() or folder.is_symlink():
+            raise ValueError("Missing or unsafe history scope: " + scope)
+        files = sorted(folder.glob("*.json.gz"))
+        if not files:
+            raise ValueError("Empty history scope: " + scope)
+        for path in files:
+            if path.is_symlink() or not path.is_file():
+                raise ValueError("Unsafe history object")
+            with gzip.open(path, "rt", encoding="utf-8") as stream:
+                payload = json.load(stream)
+            if payload.get("formatVersion") != 1 or payload.get("scope") != scope or payload.get("kind") != kind:
+                raise ValueError("Invalid history envelope: " + path.name)
+            rows = observations(payload["sourceData"], kind, today)
+            if path.name != history_fingerprint(rows) + ".json.gz":
+                raise ValueError("History fingerprint mismatch: " + path.name)
+        counts[scope] = len(files)
+    return counts
+
+
 def archive_snapshot(data, kind, today, *, root=None):
     """Immutable, content-addressed snapshots. Source dates are never replaced by capture dates."""
     root = HISTORY_ROOT if root is None else root
@@ -192,8 +224,7 @@ def archive_snapshot(data, kind, today, *, root=None):
     rows = observations(data, kind, today)
     scope = HISTORY_SCOPE[kind]
     # Ignore collection timestamps: identical reported price facts do not make new history.
-    facts = [[sid, code, *values] for (sid, code), values in sorted(rows.items())]
-    fingerprint = hashlib.sha256(json.dumps(facts, default=str, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+    fingerprint = history_fingerprint(rows)
     path = root / scope / (fingerprint + ".json.gz")
     if path.exists() or path.is_symlink():
         # Never silently accept a corrupt or substituted history object.

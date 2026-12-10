@@ -654,3 +654,22 @@ class HistoryIntegrityTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Unsafe history object"):
                 archive_snapshot(row(), "catalog", TODAY, root=root)
             self.assertEqual(target.read_bytes(), before)
+
+
+class SavedHistoryAuditTest(unittest.TestCase):
+    def test_repository_history_is_readable_and_matches_fingerprints(self):
+        from nightly_price_refresh import audit_history, HISTORY_ROOT, HISTORY_SCOPE
+        from zoneinfo import ZoneInfo
+        today = dt.datetime.now(ZoneInfo("Asia/Jerusalem")).date()
+        counts = audit_history(HISTORY_ROOT, today)
+        self.assertEqual(set(counts), set(HISTORY_SCOPE.values()))
+        self.assertTrue(all(n > 0 for n in counts.values()))
+
+    def test_audit_rejects_missing_scope_without_creating_files(self):
+        import tempfile
+        from nightly_price_refresh import audit_history
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with self.assertRaisesRegex(ValueError, "Missing or unsafe history scope"):
+                audit_history(root, TODAY)
+            self.assertEqual(list(root.iterdir()), [])
