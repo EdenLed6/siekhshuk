@@ -1,4 +1,4 @@
-name: Trace legacy prices absent from saved exports
+name: Trace seven inactive physical price records
 on:
   pull_request:
     types: [synchronize]
@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 09a884929eb1609c9a8571f536eaab3557f5f263
+          ref: fb90dd4bdc7bad81fd2af08287cda34a68782874
           path: pr29
           fetch-depth: 0
           persist-credentials: false
@@ -43,10 +43,10 @@ jobs:
       - name: Scan saved snapshots, price history and tracked revisions
         run: |
           mkdir -p "$RUNNER_TEMP/result"
-          python scripts/qa-absent-price-provenance.py "$RUNNER_TEMP/trace/report.json" pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/result/report.json"
+          python scripts/qa-inactive-price-evidence.py "$RUNNER_TEMP/trace/report.json" pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/result/report.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: absent-price-provenance-${{ github.run_id }}
+          name: inactive-price-evidence-${{ github.run_id }}
           path: ${{ runner.temp }}/result/report.json
           if-no-files-found: error
           retention-days: 14
