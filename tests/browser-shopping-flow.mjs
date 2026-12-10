@@ -65,6 +65,11 @@ try {
       await checkView('comparison');
       await page.locator('#physical-results .result').first().waitFor();
       await page.locator('#online-results .result').first().waitFor();
+      assert.match(await page.locator('.comparison-summary').innerText(),lang==='he'?/מוצר אחד/:/1 item/);
+      assert.equal(await page.locator('#physical-results').getAttribute('aria-labelledby'),'physical-heading');
+      assert.equal(await page.locator('#online-results').getAttribute('aria-labelledby'),'online-heading');
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),lang+' comparison has no horizontal overflow');
+      assert.equal(await page.locator('.channel-nav').isVisible(),mobile);
       const result=await page.locator('#comparison').innerText();
       assert.match(result,/Yellow/);
       assert.doesNotMatch(result,/הסלסילה שלי|מרלוג אינטרנט|פז קמעונאות/);
@@ -72,6 +77,10 @@ try {
       await page.locator('#physical-results .result summary').first().click();
       await page.locator('#physical-results .item-prices tbody tr').first().waitFor();
       assert.equal(await page.locator('#catalog #search-form').count(),1);
+      assert.equal(await page.locator('#comparison-map-details').evaluate(el=>el.open),false);
+      assert.equal(await page.locator('#stores-map-canvas').isVisible(),false);
+      assert.equal(await page.locator('script[src="/assets/map/leaflet.js"]').count(),0);
+      await page.locator('#comparison-map-details > summary').click();
       await page.locator('#stores-map-canvas').waitFor({state:'visible',timeout:30000});
       await page.locator('.map-list-details > summary').click();
       await page.locator('#stores-map-list a[href*="hypermor.shopo.co.il"]').first().waitFor({timeout:30000});

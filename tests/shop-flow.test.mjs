@@ -119,7 +119,7 @@ test('כשל אונליין במצב משולב אינו מוחק את מחיר�
   assert.doesNotMatch(get('#online-results').innerHTML,/סניף ידוע/);
 });
 
-test('סניפים חלקיים אינם מוצגים כברירת מחדל, ורק פתיחת אפשרות הפיצול מגלה תכנית מלאה אמיתית',async()=>{
+test('סלים חלקיים מוסתרים בשני הערוצים, ופתיחת אפשרות הפיצול מגלה תכנית מלאה',async()=>{
   const other='7290000066134', basket={[code]:2,[other]:1};
   const std={chain:'רשת בדיקה',city,address:'רחוב א',asOf:'2026-11-24'};
   const a={...std,id:'A',name:'חנות אלון',prices:{[code]:198}};
@@ -127,10 +127,14 @@ test('סניפים חלקיים אינם מוצגים כברירת מחדל, ו�
   const {get}=await mount('both',false,{basket,physicalResults:[a,b],onlineResults:[{...a,channel:'online',name:'ספק חלקי נסתר'}]});
   await get('#nav-compare').emit('click');
   const physicalMarkup=get('#physical-results').innerHTML;
-  assert.match(physicalMarkup,/<details class="partial-offers"><summary>/);
+  assert.match(physicalMarkup,/<details class="comparison-secondary partial-offers"><summary>/);
   assert.doesNotMatch(physicalMarkup,/id="ranked-physical"/);
   assert.match(physicalMarkup,/חנות אלון/);
-  assert.doesNotMatch(get('#online-results').innerHTML,/ספק חלקי נסתר/);
+  const onlineMarkup=get('#online-results').innerHTML;
+  assert.match(onlineMarkup,/<details class="comparison-secondary partial-offers"><summary>/);
+  assert.match(onlineMarkup,/data-result-group="online-partial"/);
+  assert.match(onlineMarkup,/ספק חלקי נסתר/);
+  assert.doesNotMatch(onlineMarkup,/data-result-group="online-full"/);
   const unopened=get('#split-choice').innerHTML;
   assert.match(unopened,/data-split/);
   assert.doesNotMatch(unopened,/חנות אלון|חנות רימון/);
@@ -434,7 +438,7 @@ test('comparison separates grocery offers from unrelated specialties and duplica
   assert.doesNotMatch(online,/הסלסילה שלי|מרלוג אינטרנט|מחסן פנימי|137/);
   assert.equal((online.match(/<strong>סופר נוסף<\/strong>/g)||[]).length,1);
   assert.equal((online.match(/data-action="order-prompt"/g)||[]).length,2);
-  assert.equal((online.match(/class="online-reference"/g)||[]).length,1);
+  assert.equal((online.match(/class="comparison-secondary online-reference"/g)||[]).length,1);
 });
 
 
