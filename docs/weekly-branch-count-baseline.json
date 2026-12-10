@@ -1,0 +1,131 @@
+{
+  "runId": "48357662065-1",
+  "asOf": "2026-12-09",
+  "method": "current physical CSV rows against latest declared price_items; before catalog filtering; count equality alone does not prove completeness",
+  "branches": 732,
+  "equal": 707,
+  "short": 24,
+  "excess": 1,
+  "chains": [
+    {
+      "chain": "cerberus:ramilevi",
+      "branches": 97,
+      "equal": 97,
+      "short": 0,
+      "excess": 0
+    },
+    {
+      "chain": "laib:victory",
+      "branches": 68,
+      "equal": 64,
+      "short": 4,
+      "excess": 0
+    },
+    {
+      "chain": "laib:hcohen",
+      "branches": 4,
+      "equal": 1,
+      "short": 3,
+      "excess": 0
+    },
+    {
+      "chain": "hazihinam:hazihinam",
+      "branches": 12,
+      "equal": 11,
+      "short": 1,
+      "excess": 0
+    },
+    {
+      "chain": "bina:superbareket",
+      "branches": 14,
+      "equal": 14,
+      "short": 0,
+      "excess": 0
+    },
+    {
+      "chain": "cerberus:yuda_ho",
+      "branches": 26,
+      "equal": 26,
+      "short": 0,
+      "excess": 0
+    },
+    {
+      "chain": "cerberus:stop_market",
+      "branches": 11,
+      "equal": 11,
+      "short": 0,
+      "excess": 0
+    },
+    {
+      "chain": "citymarket:citymarket",
+      "branches": 18,
+      "equal": 5,
+      "short": 13,
+      "excess": 0
+    },
+    {
+      "chain": "bina:citymarketkiryatgat",
+      "branches": 27,
+      "equal": 27,
+      "short": 0,
+      "excess": 0
+    },
+    {
+      "chain": "cerberus:politzer",
+      "branches": 8,
+      "equal": 7,
+      "short": 1,
+      "excess": 0
+    },
+    {
+      "chain": "cerberus:paz_bo",
+      "branches": 239,
+      "equal": 238,
+      "short": 0,
+      "excess": 1
+    },
+    {
+      "chain": "cerberus:freshmarket",
+      "branches": 47,
+      "equal": 45,
+      "short": 2,
+      "excess": 0
+    },
+    {
+      "chain": "bina:ktshivuk",
+      "branches": 4,
+      "equal": 4,
+      "short": 0,
+      "excess": 0
+    },
+    {
+      "chain": "cerberus:keshet",
+      "branches": 24,
+      "equal": 24,
+      "short": 0,
+      "excess": 0
+    },
+    {
+      "chain": "bina:supersapir",
+      "branches": 93,
+      "equal": 93,
+      "short": 0,
+      "excess": 0
+    },
+    {
+      "chain": "bina:shuk-hayir",
+      "branches": 18,
+      "equal": 18,
+      "short": 0,
+      "excess": 0
+    },
+    {
+      "chain": "bina:shefabirkathashem",
+      "branches": 22,
+      "equal": 22,
+      "short": 0,
+      "excess": 0
+    }
+  ],
+  "approval": false
+}

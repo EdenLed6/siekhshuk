@@ -431,3 +431,26 @@ class RetailerFullFileTest(unittest.TestCase):
         self.assertEqual(len(report['missingIdentities']),1000)
         self.assertTrue(report['missingIdentitiesTruncated'])
 
+class WeeklyBranchCompletenessTest(unittest.TestCase):
+    def test_counts_include_rows_outside_catalog_and_never_infer_omission_from_short_export(self):
+        from refresh_price_ranges import branch_archive_coverage,merge_archive_with_national
+        a,b,c,d,e=('1','1'),('1','2'),('1','3'),('1','4'),('1','5')
+        expected={a:100,b:100,c:100,d:100}
+        actual={a:100,b:99,c:101,d:100}
+        coverage=branch_archive_coverage(expected,actual,[a,b,c,d,e],duplicates=[d])
+        self.assertEqual([coverage[x]['status'] for x in (a,b,c,d,e)],
+                         ['count-consistent','short','excess','duplicate-identity','missing-count'])
+        n={'a':(500,'2026-12-07')}
+        for pair in (b,c,d,e):
+            self.assertEqual(merge_archive_with_national(n,('2026-12-08',{}),coverage[pair]['status']!='count-consistent'),n)
+        self.assertEqual(merge_archive_with_national(n,('2026-12-08',{}),False),{})
+        # An explicit inactive observation is not a mere omission.
+        self.assertEqual(merge_archive_with_national(n,('2026-12-08',{'a':None}),True),{'a':(None,'2026-12-08')})
+
+    def test_sample_and_malformed_rows_do_not_prove_completeness(self):
+        from refresh_price_ranges import branch_archive_coverage
+        a=('1','1')
+        for options,status in [({'sampled':True},'sampled'),({'malformed':True},'malformed-source')]:
+            self.assertEqual(branch_archive_coverage({a:1},{a:1},[a],**options)[a]['status'],status)
+        self.assertEqual(branch_archive_coverage({a:0},{a:0},[a])[a]['status'],'missing-count')
+

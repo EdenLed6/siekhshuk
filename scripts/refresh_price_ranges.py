@@ -114,6 +114,24 @@ def sampled_rows(file,limit):
     yield from itertools.islice(csv.DictReader(io.StringIO(text)),limit)
 
 
+def branch_archive_coverage(expected, actual, physical, *, sampled=False, malformed=False, duplicates=()):
+    """Count-consistency is necessary, not sufficient, for inferring omissions."""
+    duplicates=set(duplicates)
+    result={}
+    for pair in physical:
+        count=expected.get(pair)
+        seen=actual.get(pair,0)
+        if sampled: status='sampled'
+        elif malformed: status='malformed-source'
+        elif count is None or type(count) is not int or count<=0: status='missing-count'
+        elif seen<count: status='short'
+        elif seen>count: status='excess'
+        elif pair in duplicates: status='duplicate-identity'
+        else: status='count-consistent'
+        result[pair]={'status':status,'expected':count,'observed':seen}
+    return result
+
+
 def archived_chain(chain,cache,allowed,stores,sample_limit=0):
     names=['מוצרים','כיסוי יומי','מחירים']
     files=[cache/(chain['dataset_id']+'-'+name+'.csv.gz') for name in names]
@@ -128,29 +146,50 @@ def archived_chain(chain,cache,allowed,stores,sample_limit=0):
         if r.get('item_type')=='1' and r.get('is_weighted')=='0':products.add(code)
         else:invalid.add(code)
     products.difference_update(invalid)
-    dates={}
+    publications={};ambiguous=set()
     for r in rows(files[1]):
         pair=r['sub_chain_id'],r['store_id']
-        date=valid_date(r.get('price_file_time')) or valid_date(r.get('snapshot_date'))
-        if r.get('price_file') and date and date>dates.get(pair,''):dates[pair]=date
-    branch_prices={}
+        if pair not in stores or not r.get('price_file'):continue
+        stamp=r.get('price_file_time') or ''
+        date=valid_date(stamp)
+        if not date:continue
+        # Collection/snapshot dates are not price publication dates.
+        raw_count=r.get('price_items') or ''
+        expected=int(raw_count) if raw_count.isascii() and raw_count.isdigit() and len(raw_count)<=9 else None
+        value=(stamp,r['price_file'],expected)
+        prior=publications.get(pair)
+        if prior is None or stamp>prior[0]:
+            publications[pair]=value;ambiguous.discard(pair)
+        elif stamp==prior[0] and value!=prior:
+            ambiguous.add(pair)
+    dates={pair:valid_date(v[0]) for pair,v in publications.items() if pair not in ambiguous}
+    expected={pair:v[2] for pair,v in publications.items() if pair in dates}
+    branch_prices={};actual=collections.Counter();duplicates=set();malformed=False
     foundRows=0
     observed=0
     for r in (sampled_rows(files[2],sample_limit) if partial else rows(files[2])):
         observed+=1
-        if None in r or any(val is None for val in r.values()):continue
-        code=r['item_code'].lstrip('0')
-        if code not in products or r.get('last_seen_date'):continue
+        if None in r or any(val is None for val in r.values()):
+            malformed=True;continue
         pair=r['sub_chain_id'],r['store_id']
-        if pair not in dates or pair not in stores:continue
+        if pair not in stores or r.get('last_seen_date'):continue
+        # Count all current rows, not just catalog-eligible barcodes.
+        actual[pair]+=1
+        code=r['item_code'].lstrip('0')
+        if code not in products or pair not in dates:continue
         foundRows+=1
         per=branch_prices.setdefault(pair,{})
         price=parse_cents(r['item_price']) if str(r['item_status']).strip()!='0' else None
-        if code in per and per[code]!=price:price=None
+        if code in per:
+            duplicates.add(pair)
+            if per[code]!=price:price=None
         per[code]=price
     if not foundRows and products and stores:print('No qualifying shelf rows',chain['chain'],flush=True)
     if not observed:return None
-    return ({stores[p]:(dates[p],branch_prices.get(p,{})) for p in dates if p in stores},partial,observed)
+    coverage=branch_archive_coverage(expected,actual,stores,sampled=partial,malformed=malformed,duplicates=duplicates)
+    for pair in ambiguous:coverage[pair]['status']='ambiguous-publication'
+    return ({stores[p]:(dates[p],branch_prices.get(p,{})) for p in dates},partial,observed,
+            {stores[p]:value for p,value in coverage.items()})
 
 
 ONLINE_SOURCE='https://prices.shufersal.co.il/FileObject/UpdateCategory?catID=2&storeId=413'
@@ -224,13 +263,16 @@ def aggregate(chains,cache,sample_limit,offline):
         if amount<entry[0] or (amount==entry[0] and store<entry[6]):entry[0],entry[6],entry[8]=amount,store,source_code
         if amount>entry[1] or (amount==entry[1] and store<entry[7]):entry[1],entry[7],entry[9]=amount,store,source_code
         entry[2]+=1;entry[3]=min(entry[3],when);entry[4]=max(entry[4],when);entry[5]|=chain_bit
-    done=[];sampled={};store_count=set()
+    done=[];sampled={};store_count=set();archive_checks={}
     for i,chain in enumerate(chains):
         branches={tuple(s.split('|')[1:]):s for s in store_ids if s.split('|')[0]==chain['chain']}
         result=archived_chain(chain,cache,allowed,branches,sample_limit)
-        source,partial,observed=result or (None,False,0)
+        source,partial,observed,coverage=result or (None,False,0,{})
         if partial:sampled[chain['chain']]=observed
         elif source is not None:done.append(chain['chain'])
+        counts=collections.Counter(v['status'] for v in coverage.values())
+        if source is None:counts['no-archive']=len(branches)
+        archive_checks[chain['chain']]=dict(sorted(counts.items()))
         for sid in branches.values():
             national={}
             a=core['stores'].get(sid,[])
@@ -238,7 +280,8 @@ def aggregate(chains,cache,sample_limit,offline):
                 code=core['codes'][a[j]].lstrip('0')
                 if code in allowed:
                     national[code]=(a[j+1],core['dates'][a[j+2]])
-            observations=merge_archive_with_national(national,source.get(sid) if source is not None else None,partial)
+            count_consistent=coverage.get(sid,{}).get('status')=='count-consistent'
+            observations=merge_archive_with_national(national,source.get(sid) if source is not None else None,not count_consistent)
             book=books['stores'].get(sid)
             if book:
                 items=book['prices']
@@ -266,7 +309,7 @@ def aggregate(chains,cache,sample_limit,offline):
         data[code]=row if row[8] else row[:8]
     summary={'catalogPackages':len(allowed),'pricedPackages':sum(not k.startswith('produce:') for k in data),'pricedProduce':sum(k.startswith('produce:') for k in data),
              'branches':len(store_count),'observations':sum(r[2] for r in data.values()),'fullChainArchives':done,
-             'sampledRowsByChain':sampled,'freshnessDays':30,'firstEligibleDate':EARLIEST,'physicalFeeds':len(chains),'physicalPackageRanges':physical_count,'onlineOnlyPrices':len(quotes),'generatedOn':str(TODAY)}
+             'sampledRowsByChain':sampled,'archiveBranchCompleteness':archive_checks,'freshnessDays':30,'firstEligibleDate':EARLIEST,'physicalFeeds':len(chains),'physicalPackageRanges':physical_count,'onlineOnlyPrices':len(quotes),'generatedOn':str(TODAY)}
     dump_json(DATA/'price-ranges.json',{'onlineStoreId':ONLINE_ID,'onlineSourceUrl':ONLINE_SOURCE,'dates':dates,'stores':store_ids,'rows':data,'coverage':summary})
     print('Index',summary,flush=True)
 
