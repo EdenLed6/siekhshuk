@@ -1,6 +1,6 @@
 import {BodyTooLarge, readBoundedJSON} from './request-json.mjs';
 import {basketConfig, basketOwner, completeBasketLogin, expireBasketSession, startBasketLogin} from './basket-auth.mjs';
-import {validBasketItem} from './api.mjs';
+import {validBasketItem} from './basket-items.mjs';
 
 const root = '/api/saved-baskets';
 const savedId = /^\/([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/;
@@ -22,11 +22,15 @@ function nameFrom(body) {
   return namePattern.test(name) ? name : null;
 }
 
-function jsonBody(request) {
+async function jsonBody(request) {
   if (request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
     throw new SyntaxError('Expected JSON');
   }
-  return readBoundedJSON(request,8192);
+  try {return await readBoundedJSON(request,8192);}
+  catch (error) {
+    if (error instanceof BodyTooLarge) throw error;
+    throw new SyntaxError('Invalid JSON');
+  }
 }
 
 export async function savedBasketsAPI(request, env = {}, fetcher = fetch, now = Math.floor(Date.now()/1000)) {
@@ -91,7 +95,7 @@ export async function savedBasketsAPI(request, env = {}, fetcher = fetch, now = 
     return owned ? json({error:'conflict'},409) : json({error:'not_found'},404);
   } catch (error) {
     if (error instanceof BodyTooLarge) return json({error:'body_too_large'},413);
-    if (error instanceof SyntaxError || error instanceof TypeError && error.message.includes('encoded data')) return json({error:'invalid_json'},400);
+    if (error instanceof SyntaxError) return json({error:'invalid_json'},400);
     return json({error:'unavailable'},503);
   }
 }

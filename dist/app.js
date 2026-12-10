@@ -355,7 +355,7 @@ function basketContent(){
     const p=cachedProduct(id);
     return '<div class="basket-line"><div><strong>'+escapeHtml(displayName(p.name))+'</strong><span class="unit">'+escapeHtml(detailsLine(p)||id)+'</span></div>'+stepper(id,qty,p.name)+'</div>';
   }).join('')+'</div>' : '<div class="empty-basket"><div class="basket-art">'+icon('basket')+'</div><h3>'+ui('הסל עדיין ריק','Your basket is empty')+'</h3><p>'+ui('לחיצה על הפלוס ליד מוצר תוסיף אותו לסל שלך.','Use the plus button next to a product to add it to your basket.')+'</p></div>';
-  return body+estimateBasket(items)+'<div class="basket-bottom"><button type="button" class="secondary wide" data-action="catalog-nav">'+ui('המשך קנייה','Continue shopping')+'</button><button class="primary wide basket-action" data-action="compare" '+(!items.length?'disabled':'')+'>'+icon('scale')+ui(' השוואת מחירי הסל',' Compare basket prices')+'</button><button type="button" class="secondary wide" data-action="saved-baskets">'+ui('סלים שמורים','Saved baskets')+'</button><button class="location-link" data-action="area">'+icon('map-pin')+escapeHtml(areaName())+'</button></div>';
+  return body+estimateBasket(items)+'<div class="basket-bottom"><button type="button" class="secondary wide" data-action="catalog-nav">'+ui('המשך קנייה','Continue shopping')+'</button><button class="primary wide basket-action" data-action="compare" '+(!items.length?'disabled':'')+'>'+icon('scale')+ui(' השוואת מחירי הסל',' Compare basket prices')+'</button>'+(!isolatedDemo?'<button type="button" class="secondary wide" data-action="saved-baskets">'+ui('סלים שמורים','Saved baskets')+'</button>':'')+'<button class="location-link" data-action="area">'+icon('map-pin')+escapeHtml(areaName())+'</button></div>';
 }
 function renderBasket(){
   const qty=quantities();
@@ -1336,7 +1336,7 @@ document.addEventListener('click',event=>{
     }
     case 'catalog-nav':catalogNav();break;
     case 'basket-nav':basketNav();break;
-    case 'saved-baskets':showSavedBaskets();break;
+    case 'saved-baskets':if(!isolatedDemo)showSavedBaskets();break;
     case 'compare':startComparison();break;
     case 'more-results':expandGroup(btn);break;
     case 'clear-search':clearSearch();break;
@@ -1407,7 +1407,7 @@ async function initialize(){
   if(initialView==='comparison'&&validItems(basket).length){void startComparison(false);}else showView(initialView==='comparison'?'basket':initialView,{historyMode:'none',focus:false});
   const returnUrl = new URL(location.href);
   const basketLogin = returnUrl.searchParams.get('saved-baskets');
-  if((basketLogin==='1'||basketLogin==='error')&&!firstSetup){
+  if((basketLogin==='1'||basketLogin==='error')&&!firstSetup&&!isolatedDemo){
     returnUrl.searchParams.delete('saved-baskets');
     globalThis.history?.replaceState(null,'',returnUrl.pathname+returnUrl.search+returnUrl.hash);
     showSavedBaskets(basketLogin==='error');

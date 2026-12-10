@@ -1,3 +1,4 @@
+import {barcode,validBasketItem} from './basket-items.mjs';
 import {BodyTooLarge,readBoundedJSON} from './request-json.mjs';
 import {recentEstimateDate} from '../dist/price-ranges.mjs';
 import {productRangeAPI} from './product-range.mjs';
@@ -41,17 +42,6 @@ function json(data, status = 200) {
 
 function bare(code) {
   return String(code).replace(/^0+(?=\d)/,'');
-}
-
-function barcode(code) {
-  if (!/^\d{8}$|^\d{12,14}$/.test(code)) return false;
-  let sum = 0;
-  for (let i = code.length - 2, factor = 3; i >= 0; i--, factor = 4 - factor) sum += Number(code[i]) * factor;
-  return (10 - sum % 10) % 10 === Number(code.at(-1));
-}
-
-export function validBasketItem(id,n) {
-  return (barcode(id) || isProduce(id)) && Number.isSafeInteger(n) && n >= 1 && n <= 999;
 }
 
 function physicalDirectory(entry, city, cityCode) {
