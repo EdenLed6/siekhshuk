@@ -18,3 +18,22 @@ test('bounded branch replay reports conflicting exact prices',()=>{
  const report=resolveWeeklyBranch(branch,[base,{...base,agorot:600}],new Map(),options);
  assert.equal(report.outcomes.conflict,1);
 });
+
+test('blank corroboration is diagnostic only and preserves an already verified exact quote',()=>{
+ const prior={...base,evidence:{family:'over',view:'national',url:'https://example.invalid/n'}};
+ const blank={...base,status:'unverified',rawStatus:'',evidence:{...base.evidence,file:'PriceFull.xml.gz'}};
+ const map=new Map([[identity(prior),[prior]]]);
+ const r=resolveWeeklyBranch(branch,[blank,blank],map,options);
+ assert.equal(r.weeklyOnly.unverified,1);assert.equal(r.outcomes.unverified,1);
+ assert.equal(r.corroborated.preservedExisting,1);assert.equal(r.corroborated.redundantRows,2);
+ assert.equal(r.corroborated.outcomes.available,1);
+ assert.equal(resolveWeeklyBranch(branch,[blank],new Map(),options).corroborated.outcomes.unverified,1);
+});
+test('corroboration never conceals contradictions, later unknowns or missing provenance',()=>{
+ const prior={...base,date:'2026-12-08',evidence:{family:'over',view:'national',url:'https://example.invalid/n'}};
+ const blank={...base,date:prior.date,status:'unverified',rawStatus:'',evidence:{...base.evidence,file:'PriceFull.xml.gz'}};
+ const map=new Map([[identity(prior),[prior]]]);
+ for(const rows of [[{...blank,agorot:600}],[{...blank,date:base.date}],[blank,{...blank,status:'inactive',rawStatus:'0'}],[blank,{...blank,agorot:600}],[blank,{...blank,rawStatus:'3'}],[{...blank,evidence:{...base.evidence}}]]){
+  const r=resolveWeeklyBranch(branch,rows,map,options);assert.equal(r.corroborated.preservedExisting,0);assert.equal(r.corroborated.outcomes.unverified,1);
+ }
+});

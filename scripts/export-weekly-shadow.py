@@ -94,7 +94,7 @@ def replay(chain, cache, allowed, stores, as_of):
         cents = amount(r["item_price"])
         status = "inactive" if r["item_status"].strip() == "0" else "available" if r["item_status"].strip() in {"1","2"} and cents else "unverified"
         yield {"type":"event","branch":stores[pair],"channel":"physical","unit":"package",
-               "currency":"ILS","code":raw,"date":stamp,"agorot":cents,"status":status,
+               "currency":"ILS","code":raw,"date":stamp,"agorot":cents,"status":status,"rawStatus":r["item_status"].strip(),
                "evidence":{"family":"over","view":"weekly","url":source,"file":filename}}
         count += 1
     yield {"type":"end","count":count}
