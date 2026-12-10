@@ -11,6 +11,10 @@
   <link rel="stylesheet" href="/assets/map/leaflet.css">
   <link rel="stylesheet" href="/location.css">
   <link rel="stylesheet" href="/search.css">
+  <link rel="manifest" href="/manifest-en.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/pwa/180-any.png">
+  <link rel="stylesheet" href="/pwa.css">
+  <script src="/pwa.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#catalog">Skip to products</a>
@@ -28,6 +32,7 @@
         <button class="bag-button" id="nav-basket" aria-label="Open basket"><i data-icon="bag"></i><span id="nav-count">0</span></button>
       </div>
     </div>
+    <p id="pwa-offline-notice" class="pwa-offline-notice" role="status" hidden>You’re offline. Prices on this page may be out of date.</p>
   </header>
   <main class="wrap" id="top">
     <section class="hero" aria-labelledby="main-title">
@@ -70,10 +75,15 @@
       </aside>
     </div>
     <section id="comparison" class="comparison" hidden tabindex="-1"></section>
-    <footer><a class="logo footer-logo" href="#top"><img alt="" src="/assets/brand.svg" width="28" height="28">ChicShuk<span class="brand-dot">.</span></a><div class="footer-links"><button data-action="about">Data sources</button><button data-action="online-directory">Online grocery sites</button><a href="/en/privacy/">Privacy and storage</a><button data-action="privacy-info">Privacy settings</button><a href="/en/photo-credits/">Product photos</a><a href="/en/project/">Project updates</a></div></footer>
+    <footer><a class="logo footer-logo" href="#top"><img alt="" src="/assets/brand.svg" width="28" height="28">ChicShuk<span class="brand-dot">.</span></a><div class="footer-links"><button data-action="about">Data sources</button><button data-action="online-directory">Online grocery sites</button><a href="/en/privacy/">Privacy and storage</a><button id="pwa-install" type="button" hidden>Install ChicShuk</button><button data-action="privacy-info">Privacy settings</button><a href="/en/photo-credits/">Product photos</a><a href="/en/project/">Project updates</a></div></footer>
   </main>
   <button id="mobile-basket" class="mobile-basket" hidden><i data-icon="basket"></i><span id="mobile-count"></span><i data-icon="arrow-left"></i></button>
   <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
+  <dialog id="pwa-help" aria-labelledby="pwa-help-title">
+    <h2 id="pwa-help-title">Install ChicShuk</h2>
+    <p id="pwa-help-copy"></p>
+    <form method="dialog"><button class="secondary" autofocus>Close</button></form>
+  </dialog>
   <div id="notice" class="notice" role="status" hidden></div>
   <div aria-live="polite" class="sr-only" id="announcer"></div>
   <script src="/app.js" type="module"></script>

@@ -32,6 +32,8 @@ jobs:
           npx --no-install playwright install --with-deps chromium
       - name: Test real browser navigation and comparison
         run: node tests/browser-shopping-flow.mjs
+      - name: Test install metadata and offline storefront in Chromium
+        run: node tests/browser-pwa.mjs
       - run: npm run build
       - name: Verify Cloudflare Worker bundle
         run: node scripts/deploy-cloudflare.mjs --dry-run

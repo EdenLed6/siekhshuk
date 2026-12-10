@@ -11,6 +11,10 @@
   <link rel="stylesheet" href="./assets/map/leaflet.css">
   <link rel="stylesheet" href="./location.css">
   <link rel="stylesheet" href="./search.css">
+  <link rel="manifest" href="/manifest-he.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/pwa/180-any.png">
+  <link rel="stylesheet" href="/pwa.css">
+  <script src="/pwa.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#catalog">דילוג לקטלוג</a>
@@ -28,6 +32,7 @@
         <button class="bag-button" id="nav-basket" aria-label="פתיחת סל הקניות"><i data-icon="bag"></i><span id="nav-count">0</span></button>
       </div>
     </div>
+    <p id="pwa-offline-notice" class="pwa-offline-notice" role="status" hidden>אין חיבור לאינטרנט. ייתכן שהמחירים בעמוד הזה כבר אינם עדכניים.</p>
   </header>
   <main class="wrap" id="top">
     <section class="hero" aria-labelledby="main-title">
@@ -70,10 +75,15 @@
       </aside>
     </div>
     <section id="comparison" class="comparison" hidden tabindex="-1"></section>
-    <footer><a class="logo footer-logo" href="#top"><img alt="" src="./assets/brand.svg" width="28" height="28">שיקשוק<span class="brand-dot">.</span></a><div class="footer-links"><button data-action="about">מקורות הנתונים</button><button data-action="online-directory">אתרי סופר באונליין</button><a href="/privacy/">פרטיות ואחסון</a><button data-action="privacy-info">הגדרות פרטיות</button><a href="/photo-credits">צילומי מוצרים</a><a href="/project">עדכוני הפרויקט</a></div></footer>
+    <footer><a class="logo footer-logo" href="#top"><img alt="" src="./assets/brand.svg" width="28" height="28">שיקשוק<span class="brand-dot">.</span></a><div class="footer-links"><button data-action="about">מקורות הנתונים</button><button data-action="online-directory">אתרי סופר באונליין</button><a href="/privacy/">פרטיות ואחסון</a><button id="pwa-install" type="button" hidden>התקנת שיקשוק</button><button data-action="privacy-info">הגדרות פרטיות</button><a href="/photo-credits">צילומי מוצרים</a><a href="/project">עדכוני הפרויקט</a></div></footer>
   </main>
   <button id="mobile-basket" class="mobile-basket" hidden><i data-icon="basket"></i><span id="mobile-count"></span><i data-icon="arrow-left"></i></button>
   <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
+  <dialog id="pwa-help" aria-labelledby="pwa-help-title">
+    <h2 id="pwa-help-title">התקנת שיקשוק</h2>
+    <p id="pwa-help-copy"></p>
+    <form method="dialog"><button class="secondary" autofocus>סגירה</button></form>
+  </dialog>
   <div id="notice" class="notice" role="status" hidden></div>
   <div aria-live="polite" class="sr-only" id="announcer"></div>
   <script src="./app.js" type="module"></script>

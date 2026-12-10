@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "ChicShuk",
+  "short_name": "ChicShuk",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/en/?lang=en",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#194d39",
+  "background_color": "#faf9f5",
+  "icons": [
+    {
+      "src": "/assets/pwa/192-any.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/pwa/512-any.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/pwa/512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
