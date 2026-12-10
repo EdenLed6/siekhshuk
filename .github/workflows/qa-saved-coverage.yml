@@ -1,4 +1,4 @@
-name: Verify archived physical branch scope
+name: Verify archived produce branch identities
 on:
   pull_request:
     types: [synchronize]
@@ -10,7 +10,7 @@ jobs:
   audit:
     if: github.head_ref == 'qa/pr29-saved-coverage-20261210' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,25 +18,26 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 6bd43309197fa699bacbf854545fcc687ad9012a
+          ref: 26edfc4ff4e6411a4b655cad57dfedda521dc33b
           path: pr29
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
-          name: saved-physical-coverage-48546767269
-          run-id: 48546767269
+          name: validated-price-candidate-48357662065-1
+          run-id: 48357662065
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/prior
-      - name: Classify archived facts by known physical branch and date window
+          path: ${{ runner.temp }}/candidate
+      - name: Compare archived source identity with exact saved branch directories
         run: |
           mkdir -p "$RUNNER_TEMP/result"
-          python scripts/qa-archive-physical-scope.py "$RUNNER_TEMP/prior/report.json" "$RUNNER_TEMP/result/report.json"
+          python scripts/qa-archived-produce-branches.py pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/result/report.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: archive-physical-scope-${{ github.run_id }}
+          name: archived-produce-branch-evidence-${{ github.run_id }}
           path: ${{ runner.temp }}/result/report.json
           if-no-files-found: error
           retention-days: 14
