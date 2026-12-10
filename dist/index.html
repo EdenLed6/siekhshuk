@@ -29,9 +29,13 @@
       <div class="header-actions">
         <a id="language-switch" class="language-switch" href="/en/?lang=en" hreflang="en" lang="en">English</a>
         <button class="area-button" data-action="area" aria-label="בחירת מיקום ואופן הקנייה"><i data-icon="map-pin"></i><span id="area-label">בחירת אזור</span><i data-icon="chevron-down"></i></button>
-        <button class="bag-button" id="nav-basket" aria-label="פתיחת סל הקניות"><i data-icon="bag"></i><span id="nav-count">0</span></button>
       </div>
     </div>
+    <nav class="wrap shopping-nav" aria-label="ניווט קניות">
+      <button class="bag-button" id="nav-basket" type="button" aria-label="פתיחת סל הקניות"><i data-icon="bag"></i><span>הסל שלי</span><span id="nav-count">0</span></button>
+      <button type="button" data-action="saved-baskets"><i data-icon="basket"></i><span>סלים שמורים</span></button>
+      <button type="button" data-action="nearby-map"><i data-icon="map-pin"></i><span>חנויות קרובות</span></button>
+    </nav>
     <p id="pwa-offline-notice" class="pwa-offline-notice" role="status" hidden>אין חיבור לאינטרנט. ייתכן שהמחירים בעמוד הזה כבר אינם עדכניים.</p>
   </header>
   <main class="wrap" id="top">

@@ -40,6 +40,7 @@ try {
         else if(path==='/api/area-services')payload={city:'פתח תקווה',stores:[],kiosks:[],deliveryOptions:[]};
         else if(path==='/api/product-range')payload={range:null};
         else if(path==='/api/products')payload={products:[],nextCursor:null};
+        else if(path==='/api/saved-baskets')payload={enabled:false};
         else return route.fulfill({status:404,body:''});
         await route.fulfill({json:payload});
       });
@@ -56,6 +57,10 @@ try {
           assert.equal(await page.locator('#'+id).isVisible(),id===view,lang+': '+id+' visibility');
         }
       };
+      await checkView('catalog');
+      await page.locator('.shopping-nav [data-action="saved-baskets"]').click({timeout:4000});
+      await page.locator('#saved-baskets-panel').getByText(lang==='he'?'שמירת סלים בחשבון עדיין לא זמינה':'Account saves are unavailable',{exact:false}).waitFor({timeout:4000});
+      await page.locator('#dialog [data-action="close"]').click();
       await checkView('catalog');
       await page.locator('#nav-basket').click();
       await checkView('basket');
@@ -104,6 +109,12 @@ try {
       assert.ok(await page.locator('#basket [data-action="compare"]').isDisabled());
       assert.ok(await page.locator('#basket [data-action="catalog-nav"]').evaluate(el=>document.activeElement===el),lang+': focus after removing last item');
       await page.keyboard.press('Enter');
+      await checkView('catalog');
+      await page.locator('.shopping-nav [data-action="nearby-map"]').click({timeout:4000});
+      await page.locator('#nearby-map-canvas').waitFor({state:'visible',timeout:10000});
+      await page.locator('#nearby-map-list a[href*="hypermor.shopo.co.il"]').first().waitFor({timeout:10000});
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),lang+' shopping header has no horizontal overflow');
+      await page.locator('#dialog [data-action="close"]').click();
       await checkView('catalog');
       await page.locator('.area-button').click();
       await page.locator('#place-type').selectOption('address');

@@ -29,9 +29,13 @@
       <div class="header-actions">
         <a id="language-switch" class="language-switch" href="/?lang=he" hreflang="he" lang="he">עברית</a>
         <button class="area-button" data-action="area" aria-label="Select location and shopping method"><i data-icon="map-pin"></i><span id="area-label">Choose area</span><i data-icon="chevron-down"></i></button>
-        <button class="bag-button" id="nav-basket" aria-label="Open basket"><i data-icon="bag"></i><span id="nav-count">0</span></button>
       </div>
     </div>
+    <nav class="wrap shopping-nav" aria-label="Shopping navigation">
+      <button class="bag-button" id="nav-basket" type="button" aria-label="Open basket"><i data-icon="bag"></i><span>My basket</span><span id="nav-count">0</span></button>
+      <button type="button" data-action="saved-baskets"><i data-icon="basket"></i><span>Saved baskets</span></button>
+      <button type="button" data-action="nearby-map"><i data-icon="map-pin"></i><span>Nearby stores</span></button>
+    </nav>
     <p id="pwa-offline-notice" class="pwa-offline-notice" role="status" hidden>You’re offline. Prices on this page may be out of date.</p>
   </header>
   <main class="wrap" id="top">

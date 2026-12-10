@@ -1,7 +1,7 @@
 const endpoint = '/api/saved-baskets';
 
 export async function savedBasketRequest(path = '', method = 'GET', body) {
-  const options = {method,credentials:'same-origin',cache:'no-store',redirect:'error'};
+  const options = {method,credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(8000)};
   if (body !== undefined) {
     options.headers = {'Content-Type':'application/json'};
     options.body = JSON.stringify(body);

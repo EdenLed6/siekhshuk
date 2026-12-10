@@ -163,3 +163,18 @@ html[data-shop-view="basket"] .shopping-intro,html[data-shop-view="comparison"] 
   .comparison-both{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
   #comparison .channel-nav{display:none}
 }
+
+.shopping-nav{display:flex;gap:8px;align-items:center;padding-block:0 10px}
+.shopping-nav button{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:7px 12px;font-size:14px;font-weight:600;white-space:nowrap}
+.shopping-nav button:not(.bag-button){color:var(--green-dark);background:var(--white)}
+.shopping-nav button:hover:not(.bag-button){background:var(--pale)}
+.shopping-nav .icon{width:16px;height:16px;flex:none}
+#nav-count{min-width:1.1em;text-align:center}
+#dialog:has(#nearby-store-map){max-width:680px}
+#nearby-map-canvas{height:clamp(220px,38dvh,360px);border:1px solid var(--line);border-radius:12px;margin-block:10px;background:#e9eee5;direction:ltr}
+#nearby-map-status{font-size:13px;color:var(--muted)}
+@media(max-width:680px){
+  .shopping-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .shopping-nav button{padding:6px 3px;font-size:clamp(11px,3.4vw,14px);gap:3px}
+  .shopping-nav .icon{width:13px;height:13px}
+}
