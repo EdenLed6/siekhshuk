@@ -11,7 +11,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 from nightly_price_refresh import observations, history_fingerprint
-from refresh_price_ranges import ONLINE_ID, online_quotes
+from refresh_price_ranges import ONLINE_ID, online_quotes, parse_cents
 
 base, candidate, evidence, output = map(Path, sys.argv[1:])
 load = lambda path: json.loads(path.read_text())
@@ -94,11 +94,43 @@ if online["status"]=="captured":
         root=ElementTree.parse(f).getroot()
     statuses=Counter((x.findtext("ItemStatus") or "").strip() for x in root.iter("Item")
                      if (x.findtext("ItemCode") or "").lstrip("0") in matching)
-    statutory.update({"file":path.name,"sha256":entry["sha256"],"published":published,
+    missing = set(targets)-set(prices)
+    changed = set(prices)-set(matching)
+    focus = missing | changed
+    raw = {code:[] for code in focus}
+    for item in root.iter("Item"):
+        code = (item.findtext("ItemCode") or "").lstrip("0")
+        if code in raw:
+            raw[code].append({"type":item.findtext("ItemType"),"weighted":item.findtext("bIsWeighted"),
+                              "status":item.findtext("ItemStatus"),"rawPrice":item.findtext("ItemPrice")})
+    reasons = Counter()
+    exceptions = {}
+    for code in sorted(focus):
+        data = raw[code]
+        if code in changed:
+            label = "changed-amount"
+        elif not data:
+            label = "no-source-item"
+        else:
+            amounts = {parse_cents(r["rawPrice"]) if r["weighted"] == "0" and r["type"] == "1" and r["status"] != "0" else None for r in data}
+            if len(amounts) > 1:
+                label = "conflicting-rows"
+            elif all(r["status"] == "0" for r in data):
+                label = "inactive"
+            elif all(r["weighted"] != "0" or r["type"] != "1" for r in data):
+                label = "not-eligible-package"
+            else:
+                label = "other-parser-exclusion"
+        reasons[label]+=1
+        exceptions[code]={"reason":label,"legacyAgorot":targets[code][0],"savedAgorot":prices.get(code),"rows":data}
+        if label!="no-source-item":
+            print("ONLINE_EXCEPTION",code,json.dumps(exceptions[code]))
+    print("ONLINE_REASONS",json.dumps(reasons))
+    statutory.update({"exceptions":exceptions,"file":path.name,"sha256":entry["sha256"],"published":published,
                       "withinFreshnessWindow":0<=(as_of-dt.date.fromisoformat(published)).days<30,
                       "qualifiedLegacyParser":len(prices),"matchingLegacyAmount":len(matching),
                       "matchingLegacyAmountAndDate":date_match,"matchingRowsByRawStatus":dict(statuses),
                       "prices":prices,"missing":sorted(set(targets)-set(prices))})
-print("STATUTORY",json.dumps({k:v for k,v in statutory.items() if k not in ("prices","missing")}))
+print("STATUTORY",json.dumps({k:v for k,v in statutory.items() if k not in ("prices","missing","exceptions")}))
 output.write_text(json.dumps({"targetCount":len(targets),"asOf":as_of.isoformat(),"snapshotEvidence":snapshots,
                               "statutoryEvidence":statutory},indent=2)+"\n")
