@@ -1,4 +1,5 @@
 """Inspect saved GitHub evidence for the eight rejected physical PriceFull files."""
+from io import BytesIO
 import json
 import os
 from pathlib import Path
@@ -64,7 +65,18 @@ with tempfile.TemporaryDirectory() as tmp:
                 result["inventory"] = [n for n in names if not n.endswith(".csv.gz")]
 git_paths = set(subprocess.check_output(
     ["git", "log", "--format=", "--name-only", "--all", "--"], text=True).splitlines()) - {""}
-summary = {"artifacts": len(reports), "expired": sum(r["expired"] for r in reports),
+git_zips = []
+for line in subprocess.check_output(["git", "rev-list", "--objects", "--all"], text=True).splitlines():
+    oid, _, name = line.partition(" ")
+    if not name.lower().endswith(".zip"):
+        continue
+    with ZipFile(BytesIO(subprocess.check_output(["git", "cat-file", "blob", oid]))) as archive:
+        names = archive.namelist()
+        git_zips.append({"path": name, "members": len(names),
+                         "priceFull": [n for n in names if target.search(n)],
+                         "nested": [n for n in names if n.lower().endswith(archive_suffixes)],
+                         "possibleReports": [n for n in names if re.search(r"diagnostic|rejection|pricefull|missing.identit", n, re.I)]})
+summary = {"gitZipInventory": git_zips, "artifacts": len(reports), "expired": sum(r["expired"] for r in reports),
            "original": [r for r in reports if r["id"] in original],
            "gitPaths": len(git_paths), "gitPriceFull": sorted(n for n in git_paths if target.search(n)),
            "gitArchives": sorted(n for n in git_paths if n.lower().endswith(archive_suffixes)),
