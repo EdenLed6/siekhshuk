@@ -1,4 +1,4 @@
-name: Test saved OVER current-row sensitivity
+name: Trace saved physical coverage gaps
 on:
   pull_request:
     types: [synchronize]
@@ -7,14 +7,19 @@ permissions:
   contents: read
   actions: read
 jobs:
-  scenario:
+  trace:
     if: github.head_ref == 'qa/pr29-saved-coverage-20261210' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: bcf473e5d9e287bf5a5d504e6a757de05fcacf9c
+          path: pr29
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -30,17 +35,23 @@ jobs:
           path: ${{ runner.temp }}/evidence
       - uses: actions/download-artifact@v4
         with:
-          name: pr29-offline-coverage-48520098653
-          run-id: 48520098653
+          name: validated-price-candidate-48357662065-1
+          run-id: 48357662065
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/strict
-      - name: Simulate current blank-status OVER rows on saved data
+          path: ${{ runner.temp }}/candidate
+      - uses: actions/download-artifact@v4
+        with:
+          name: over-current-row-sensitivity-48526943130
+          run-id: 48526943130
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/prior
+      - name: Trace missing barcode evidence without contacting price sources
         run: |
-          mkdir -p "$RUNNER_TEMP/scenario"
-          python scripts/qa-current-row.py "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/scenario" "$RUNNER_TEMP/strict"
+          mkdir -p "$RUNNER_TEMP/trace"
+          python scripts/qa-missing-physical.py "$RUNNER_TEMP/prior/sensitivity.json" "$RUNNER_TEMP/evidence" pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/trace"
       - uses: actions/upload-artifact@v4
         with:
-          name: over-current-row-sensitivity-${{ github.run_id }}
-          path: ${{ runner.temp }}/scenario/
+          name: remaining-physical-gaps-${{ github.run_id }}
+          path: ${{ runner.temp }}/trace/report.json
           if-no-files-found: error
           retention-days: 14
