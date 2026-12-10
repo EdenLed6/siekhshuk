@@ -1,17 +1,17 @@
 """Persist selected regional physical branches' retailer-published full shelf price files."""
-from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
-from decimal import Decimal, InvalidOperation
 import gzip
+import argparse
+import hashlib
 from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
 import tempfile
-from urllib.parse import urlsplit
 from urllib.request import urlopen
 from xml.etree import ElementTree as ET
+from retailer_fullfile import latest_file, parse_full_prices
 
 ROOT=Path(__file__).resolve().parents[1]
 DIRECTORY='https://prices.shufersal.co.il/FileObject/UpdateCategory?catID=2&storeId='
@@ -30,74 +30,42 @@ class FullFileLinks(HTMLParser):
         if tag=='a' and '/pricefull/' in href.lower(): self.candidates.append(href)
 
 
-def canonical(code):
-    if not re.fullmatch(r'\d{7,8}|\d{11,14}',code or ''):return None
-    if len(code) in (7,11):code='0'+code
-    if (not code.strip('0') or (len(code)>=12 and 20<=int(code.zfill(14)[1:3])<=29) or
-        sum(int(c)*(3 if i%2 else 1) for i,c in enumerate(reversed(code)))%10): return None
-    return code.lstrip('0')
-
-
 def one(number):
     url=DIRECTORY+number;links=FullFileLinks();links.feed(urlopen(url,timeout=22).read().decode('utf8'))
-    for link in links.candidates:
-        file=urlsplit(link).path.split('/')[-1]
-        m=re.fullmatch(r'PriceFull7290027600007-(\d+)-(\d+)-(\d{8})-?\d{4,6}\.gz',file,re.I)
-        if m and str(int(m[2]))==number:break
-    else:raise ValueError('Missing physical branch file '+number)
+    identity,stamp,file,link=latest_file(links.candidates,number,url,VALID_BRANCHES)
     dest=CACHE/file
     if not dest.is_file():
-        content=urlopen(link,timeout=28).read(); gzip.decompress(content);dest.write_bytes(content)
-    root=ET.fromstring(gzip.decompress(dest.read_bytes()))
-    if root.findtext('ChainID')!='7290027600007' or str(int(root.findtext('StoreID')))!=number or int(root.findtext('SubChainID'))!=int(m[1]):
+        content=urlopen(link,timeout=28).read();gzip.decompress(content);dest.write_bytes(content)
+    content=dest.read_bytes()
+    root=ET.fromstring(gzip.decompress(content))
+    if root.findtext('ChainID')!='7290027600007' or str(int(root.findtext('StoreID')))!=number or str(int(root.findtext('SubChainID')))!=identity.split('|')[1]:
         raise ValueError('Source branch mismatch')
-    identity='shufersal:shufersal|'+str(int(m[1]))+'|'+number
-    if identity not in VALID_BRANCHES:raise ValueError('Retailer ID does not match the current independent branch directory')
-    prices={}; rejected=set()
-    previous=saved['stores'].get(identity, {})
-    previous_codes={saved['codes'][previous['prices'][i]] for i in range(0,len(previous.get('prices', [])),2)}
-    prior_rejections={}
-    def note_rejection(code, reason):
-        if code in previous_codes:
-            prior_rejections.setdefault(code,set()).add(reason)
-    raw_rows=0
-    for item in root.iter('Item'):
-        raw_rows+=1
-        code=canonical(item.findtext('ItemCode'))
-        if not code:continue
-        if item.findtext('bIsWeighted')!='0':
-            note_rejection(code,'weighted_or_unknown_unit');continue
-        if item.findtext('ItemStatus')=='0':
-            note_rejection(code,'explicitly_inactive');continue
-        try:price=Decimal(item.findtext('ItemPrice'))*100
-        except (InvalidOperation,TypeError):
-            note_rejection(code,'invalid_price');continue
-        if not price.is_finite() or price!=int(price) or price<=0:
-            note_rejection(code,'invalid_price');continue
-        if code in prices and prices[code]!=int(price):rejected.add(code)
-        prices[code]=int(price)
-    for c in rejected:
-        prices.pop(c,None)
-        note_rejection(c,'conflicting_prices')
-    # A missing canonical GTIN may be absent from the publication or no longer
-    # parseable as the same GTIN. Do not infer stock status from absence alone.
-    missing=previous_codes-prices.keys()
-    reasons=Counter()
-    for code in missing:
-        flags=prior_rejections.get(code,set())
-        reasons[next(iter(flags)) if len(flags)==1 else ('multiple_reasons' if flags else 'absent_or_unparseable')]+=1
-    print('Retailer full-file diagnostics',json.dumps({'branch':identity,'file':file,'rawRows':raw_rows,
-        'previous':len(previous_codes),'candidate':len(prices),'missing':len(missing),
-        'added':len(prices.keys()-previous_codes),'missingReasons':dict(reasons)},sort_keys=True),flush=True)
+    previous=saved['stores'].get(identity,{})
+    previous_codes={saved['codes'][previous['prices'][i]] for i in range(0,len(previous.get('prices',[])),2)}
+    prices,report=parse_full_prices(root,previous_codes)
+    report.update(branch=identity,file=file,asOf=stamp.date().isoformat(),sha256=hashlib.sha256(content).hexdigest())
+    if evidence_dir is not None:
+        # Exact missing identifiers and provenance only; no rejected price amounts.
+        path=evidence_dir/(number+'.json')
+        path.write_text(json.dumps(report,sort_keys=True,ensure_ascii=False)+'\n',encoding='utf-8')
+    print('Retailer full-file diagnostics',json.dumps({k:v for k,v in report.items() if k!='missingIdentities'},sort_keys=True),flush=True)
     if not prices:raise ValueError('Empty retailer price publication')
-    return identity,{'asOf':datetime.strptime(m[3],'%Y%m%d').date().isoformat(),'sourceUrl':url,'file':file,'prices':prices}
+    return identity,{'asOf':stamp.date().isoformat(),'sourceUrl':url,'file':file,'prices':prices}
 
+
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--diagnostic-dir',type=Path)
+args=parser.parse_args()
+evidence_dir=args.diagnostic_dir.resolve() if args.diagnostic_dir else None
+if evidence_dir is not None:
+    if evidence_dir==ROOT or ROOT in evidence_dir.parents:raise ValueError('Diagnostics must remain outside repository')
+    evidence_dir.mkdir(parents=True,exist_ok=False)
 
 output=ROOT/'server/retailer-pricebooks.json'
 saved=json.loads(output.read_text()) if output.is_file() else {'codes':[],'stores':{}}
 def safe(n):
     try:return one(n)
-    except (OSError,ValueError) as error:
+    except (OSError,ValueError,ET.ParseError,EOFError) as error:
         print(n,error,flush=True)
         for sid,rec in saved['stores'].items():
             if sid.rsplit('|',1)[-1]==n:

@@ -391,3 +391,43 @@ class ArchivePublicationOrderTest(unittest.TestCase):
         self.assertEqual(report['missingCompleteChains'],['b'])
         self.assertNotIn('price',report['regressedPublicationExamples'][0])
         with self.assertRaises(ValueError): validate(old,new,'ranges')
+
+class RetailerFullFileTest(unittest.TestCase):
+    def test_selects_newest_known_exact_branch_not_first_link(self):
+        from retailer_fullfile import latest_file
+        old='https://example.invalid/PriceFull/PriceFull7290027600007-002-229-20261208-030000.gz'
+        new=old.replace('20261208','20261209')
+        wrong=new.replace('-002-','-007-')
+        invalid=new.replace('20261209','20261309')
+        sid,stamp,file,url=latest_file([old,wrong,invalid,new],'229','https://example.invalid/list',{'shufersal:shufersal|2|229'})
+        self.assertEqual(sid,'shufersal:shufersal|2|229')
+        self.assertEqual(stamp.date(),dt.date(2026,12,9))
+        self.assertEqual(url,new)
+        with self.assertRaises(ValueError):
+            latest_file([new,wrong],'229','https://example.invalid/list',{'shufersal:shufersal|2|229','shufersal:shufersal|7|229'})
+
+    def test_conflicting_or_inactive_exact_code_is_not_accepted(self):
+        from retailer_fullfile import parse_full_prices
+        from xml.etree import ElementTree as ET
+        a,b,c='7290000066318','7290000060880','4006381333931'
+        def item(code,price,status='1',weighted='0'):
+            return f'<Item><ItemCode>{code}</ItemCode><ItemPrice>{price}</ItemPrice><ItemStatus>{status}</ItemStatus><bIsWeighted>{weighted}</bIsWeighted></Item>'
+        raw=[item(a,'5'),item(a,'5','0'),item(b,'6'),item(b,'7'),item(c,'8'),item(c,'8')]
+        for data in (raw,list(reversed(raw))):
+            prices,report=parse_full_prices(ET.fromstring('<root>'+''.join(data)+'</root>'),{a,b,c})
+            self.assertEqual(prices,{c:800})
+            self.assertEqual(report['missing'],2)
+            self.assertEqual(report['missingReasons'],{'explicitly_inactive':1,'conflicting_prices':1})
+            self.assertEqual({x['code'] for x in report['missingIdentities']},{a,b})
+            self.assertTrue(all('price' not in x for x in report['missingIdentities']))
+
+    def test_missing_report_is_bounded_without_inventing_stock_status(self):
+        from retailer_fullfile import parse_full_prices
+        from xml.etree import ElementTree as ET
+        previous={str(i) for i in range(1201)}
+        prices,report=parse_full_prices(ET.fromstring('<root/>'),previous)
+        self.assertEqual(prices,{})
+        self.assertEqual(report['missingReasons'],{'absent_or_unparseable':1201})
+        self.assertEqual(len(report['missingIdentities']),1000)
+        self.assertTrue(report['missingIdentitiesTruncated'])
+

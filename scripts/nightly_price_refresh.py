@@ -215,7 +215,7 @@ def restore_files(files):
         atomic_bytes(path, content)
 
 
-def refresh(source, today, full=False, weekly_evidence_dir=None):
+def refresh(source, today, full=False, weekly_evidence_dir=None, retailer_diagnostic_dir=None):
     name, script, rel, kind, timeout = source
     path = ROOT / rel
     files = {p: p.read_bytes() for p in [path, *(ROOT / rel for rel in RELATED.get(name, ()))]}
@@ -230,6 +230,8 @@ def refresh(source, today, full=False, weekly_evidence_dir=None):
     try:
         with tempfile.TemporaryDirectory() as cache:
             extra = ["--cache", cache] if name in {"api-produce", "catalog-price-ranges"} else []
+            if name == "retailer-shufersal" and retailer_diagnostic_dir is not None:
+                extra += ["--diagnostic-dir", str(retailer_diagnostic_dir)]
             if name == "catalog-price-ranges" and weekly_evidence_dir is not None:
                 extra += ["--shadow-evidence-dir", str(weekly_evidence_dir)]
             subprocess.run([sys.executable, str(ROOT / "scripts" / script), *extra],
@@ -381,6 +383,7 @@ def main():
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--full", action="store_true", help="Include weekly directory, assortment, delivery and range rebuild")
     parser.add_argument("--weekly-evidence-dir", type=Path, help="Optional bounded source evidence from the same weekly collection")
+    parser.add_argument("--retailer-diagnostic-dir", type=Path, help="Optional bounded missing-identity diagnostics")
     parser.add_argument("--recovery", action="store_true", help="Skip redundant nightly collection when a successful report already exists")
     args = parser.parse_args()
     now = dt.datetime.now(dt.timezone.utc)
@@ -393,7 +396,7 @@ def main():
     full = full_collection_due(previous, today, args.full)
     # Weekly metadata precedes price refreshes, which depend on the branch and product indexes.
     results = [refresh_metadata(source, full) for source in METADATA]
-    results.extend(refresh(source, today, full, args.weekly_evidence_dir) for source in SOURCES)
+    results.extend(refresh(source, today, full, args.weekly_evidence_dir, args.retailer_diagnostic_dir) for source in SOURCES)
     # Always synchronize weighed ranges, even when the weekly package index is not due or retained.
     results.append(sync_produce_ranges(today))
     results.extend({"source": name, "status": "permission-review", "reason": "Direct storefront collection paused pending permission review"} for name in PAUSED_SOURCES)

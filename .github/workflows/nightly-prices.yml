@@ -67,7 +67,15 @@ jobs:
         run: |
           args=()
           if [ "$FULL" = "true" ]; then args+=(--full); fi
-          python scripts/nightly_price_refresh.py --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --weekly-evidence-dir "$RUNNER_TEMP/weekly-price-evidence" "${args[@]}"
+          python scripts/nightly_price_refresh.py --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --weekly-evidence-dir "$RUNNER_TEMP/weekly-price-evidence" --retailer-diagnostic-dir "$RUNNER_TEMP/retailer-price-diagnostics" "${args[@]}"
+      - name: Retain missing retailer identity diagnostics
+        if: always() && steps.due.outputs.collect == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: retailer-price-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/retailer-price-diagnostics/
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Retain bounded weekly source evidence for migration review
         if: always() && steps.due.outputs.collect == 'true'
         uses: actions/upload-artifact@v4
