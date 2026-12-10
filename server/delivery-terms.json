@@ -65,7 +65,11 @@
       "deliveryTermsUrl": "https://hypermor.shopo.co.il/web-pages/255?catalogProduct=2835632",
       "minimumTermsUrl": "https://hypermor.shopo.co.il/web-pages/255?catalogProduct=2835632",
       "reviewType": "manual-public-policy",
-      "conditions": "neighborhood-dependent-fee; address confirmation required"
+      "conditions": "neighborhood-dependent-fee; address confirmation required",
+      "publishedDeliveryFeeRangeAgorot": {
+        "min": 3200,
+        "max": 3400
+      }
     }
   ]
 }

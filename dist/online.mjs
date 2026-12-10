@@ -9,6 +9,13 @@ export function onlineCosts(row) {
   return {minimum,fee,belowMinimum,deliveredTotal};
 }
 
+// Published ranges are indicative only, never inputs to onlineCosts.
+export function publishedFeeRange(store) {
+  const range=store?.publishedDeliveryFeeRangeAgorot;
+  if(!range||!Number.isSafeInteger(range.min)||!Number.isSafeInteger(range.max)||range.min<0||range.max<range.min)return null;
+  return {min:range.min,max:range.max};
+}
+
 /** The grocery catalog does not contain prepared gift/fruit platters. */
 export function isGroceryDeliveryProvider(provider){
   return provider?.id!=='salsela'&&!/מגשי\s*פירות|סלסלות\s*פירות|מארזי\s*פירות|fruit\s+platters?|fruit\s+gift\s+baskets?/i.test(provider?.category||'');

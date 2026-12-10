@@ -6,7 +6,7 @@ import {mappedBranches,nearestCount,radii} from './physical-scope.mjs';
 import {compareBasket,selectStores,validItems,distanceKm,cityKey} from './compare.mjs';
 import {icon} from './icons.mjs';
 import {facetCounts,indexItem,isIngredientSearch,productFacet,searchIndexed,skuIdentity} from './catalog-search.mjs';
-import {onlineCosts,additionalDeliveryOptions} from './online.mjs';
+import {publishedFeeRange,onlineCosts,additionalDeliveryOptions} from './online.mjs';
 import {orderLink,orderPrompt} from './order-prompt.mjs';
 import {canonicalCity,canonicalStreet,cityNames,geoFailureMessage,locateDevice,localityAnchor,localityCenter,parseFullAddress,searchPlaces,suggestLocality,validGeoPoint} from './location.mjs';
 import {bestTwoStoresAsync} from './split.mjs';
@@ -828,11 +828,12 @@ async function showOnlineDirectory(){
       const matches=hasCity(s.cities), priced=hasCity(s.pricebookCities);
       const localFee=Object.entries(s.cityFees||{}).find(([city])=>cityKey(city)===selected)?.[1];
       const fee=Number.isSafeInteger(localFee)?localFee:s.publishedDeliveryFeeAgorot;
+      const range=publishedFeeRange(s);
       const label=Number.isSafeInteger(localFee)?ui('משלוח שפורסם ליישוב: ','Published town delivery fee: '):ui('תעריף משלוח כללי שפורסם: ','Published general delivery fee: ');
       const coverage=matches?ui('כיסוי יישוב שתועד בעבר','Previously recorded town coverage'):ui('כיסוי באזור לא אומת','Coverage in your area not verified');
       const book=priced?ui('מחירון משויך ליישוב ברשומות שלנו; נבדק מחדש בעת השוואה','A pricebook is linked to your town in our records; checked again during comparison'):s.pricebookCount?ui('מחירונים קיימים באזורים אחרים; לא אומתו ליישוב זה','Pricebooks exist for other areas; not verified for this town'):ui('אין מחירון מאומת ליישוב','No verified pricebook for this town');
       return '<li class="directory-entry"><h3>'+escapeHtml(displayName(s.name))+'</h3><p>'+escapeHtml(selected?coverage:ui('יש לבדוק כתובת באתר החנות','Check your address at the retailer'))+' · '+escapeHtml(book)+'</p>'+
-        '<p class="hint">'+(Number.isSafeInteger(fee)?label+money(fee):ui('דמי משלוח: לא ידועים','Delivery fee: unknown'))+' · '+(Number.isSafeInteger(s.publishedMinimumAgorot)?ui('מינימום שפורסם: ','Published minimum: ')+money(s.publishedMinimumAgorot):ui('מינימום הזמנה: לא ידוע','Order minimum: unknown'))+'</p>'+
+        '<p class="hint">'+(Number.isSafeInteger(fee)?label+money(fee):range?ui('טווח משלוח שפורסם (לפי כתובת): ','Published delivery range (address-dependent): ')+money(range.min)+'–'+money(range.max):ui('דמי משלוח: לא ידועים','Delivery fee: unknown'))+' · '+(Number.isSafeInteger(s.publishedMinimumAgorot)?ui('מינימום שפורסם: ','Published minimum: ')+money(s.publishedMinimumAgorot):ui('מינימום הזמנה: לא ידוע','Order minimum: unknown'))+'</p>'+
         '<p class="hint">'+(s.coverageCheckedAt?ui('בדיקת כיסוי קודמת: ','Previous coverage review: ')+escapeHtml(s.coverageCheckedAt):'')+(s.deliveryTermsCheckedAt?' · '+ui('תנאים נבדקו: ','Terms reviewed: ')+escapeHtml(s.deliveryTermsCheckedAt):'')+'</p>'+
         '<div>'+sourceLink(s.orderUrl,ui('לאתר ההזמנות','Shop online'))+(s.coverageUrl!==s.orderUrl?' · '+sourceLink(s.coverageUrl,ui('אזורי משלוח','Delivery areas')):'')+(s.deliveryTermsUrl&&s.deliveryTermsUrl!==s.coverageUrl?' · '+sourceLink(s.deliveryTermsUrl,ui('מקור התנאים','Terms source')):'')+'</div></li>';
     };
@@ -1100,6 +1101,8 @@ function renderComparison(rows,scope,{mode,totalStores,truncated,asOf,sourceUrl,
 function publishedTermsMarkup(store){
   const fee=store.publishedDeliveryFeeAgorot,minimum=store.publishedMinimumAgorot;
   const parts=[];
+  const range=publishedFeeRange(store);
+  if(range&&!Number.isSafeInteger(fee)&&!Number.isSafeInteger(store.deliveryFeeAgorot))parts.push(ui('טווח משלוח שפורסם (לפי כתובת): ','Published delivery range (address-dependent): ')+money(range.min)+'–'+money(range.max));
   if(Number.isSafeInteger(fee)&&!Number.isSafeInteger(store.deliveryFeeAgorot))parts.push(ui('תעריף משלוח כללי שפורסם: ','Published general delivery fee: ')+money(fee));
   if(Number.isSafeInteger(minimum)&&!Number.isSafeInteger(store.minimumAgorot))parts.push(minimum===0?ui('ללא מינימום לפי מקור הרשת','No minimum according to the retailer'):ui('מינימום שפורסם: ','Published minimum: ')+money(minimum));
   if(!parts.length)return '';

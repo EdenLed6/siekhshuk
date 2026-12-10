@@ -1,7 +1,7 @@
 import providers from '../dist/data/online-local.json' with {type:'json'};
 import reviewedTerms from './delivery-terms.json' with {type:'json'};
 import {cityKey} from '../dist/compare.mjs';
-import {isGroceryDeliveryProvider} from '../dist/online.mjs';
+import {isGroceryDeliveryProvider,publishedFeeRange} from '../dist/online.mjs';
 import {inDeliveryArea} from './delivery.mjs';
 
 export function checkoutPriceIsCurrent(book, now=Date.now()) {
@@ -21,7 +21,8 @@ export function publishedDeliveryTerms(store) {
   const entry=reviewedTerms.entries.find(t=>t.hosts.includes(host)||t.identities.includes(store.chainId)||t.identities.includes(store.id));
   if(!entry)return {};
   const {publishedDeliveryFeeAgorot,publishedMinimumAgorot,deliveryTermsCheckedAt,deliveryTermsUrl,minimumTermsUrl}=entry;
-  return {publishedDeliveryFeeAgorot,publishedMinimumAgorot,deliveryTermsCheckedAt,deliveryTermsUrl,minimumTermsUrl};
+  const range=publishedFeeRange(entry);
+  return {publishedDeliveryFeeAgorot,publishedMinimumAgorot,deliveryTermsCheckedAt,deliveryTermsUrl,minimumTermsUrl,...(range?{publishedDeliveryFeeRangeAgorot:range}:{})};
 }
 
 export function deliveryOptionsFor(city, point=null, config=providers) {
