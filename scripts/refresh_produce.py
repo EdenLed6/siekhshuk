@@ -116,12 +116,51 @@ def verify_records(search,cache,allow_network=True):
             out.append((key,row['chain'],code))
     return out
 def note(observations,store,key,amount,date,url,code):
-    if not amount or not isinstance(date,str) or not FIRST_DATE.isoformat()<=date<=RUN_DATE.isoformat():return
-    try: datetime.strptime(date,'%Y-%m-%d')
+    # Retain all distinct valid prices for the latest publication of each exact
+    # chain-local code. A second conflicting report is not a cheaper offer.
+    if type(amount) is not int or amount<=0 or not isinstance(date,str) or not FIRST_DATE.isoformat()<=date<=RUN_DATE.isoformat():return
+    try:
+        if datetime.strptime(date,'%Y-%m-%d').date().isoformat()!=date:return
     except ValueError:return
-    new={'agorot':amount,'date':date,'sourceUrl':url,'code':str(code)}
-    values=observations.setdefault(store,{});old=values.get(key)
-    if old is None or date>old['date'] or (date==old['date'] and amount<old['agorot']): values[key]=new
+    code=str(code).lstrip('0') or '0'
+    if not code.isascii() or not code.isdigit() or not isinstance(url,str) or not url.startswith('https://'):return
+    codes=observations.setdefault(store,{}).setdefault(key,{})
+    old=codes.get(code)
+    if old is None or date>old['date']:
+        codes[code]={'date':date,'amounts':{amount:{url}}}
+    elif date==old['date']:
+        old['amounts'].setdefault(amount,set()).add(url)
+
+def project_observations(candidates,aliases):
+    """Match the live selector: exclude conflicting exact codes; then select
+    a separately verified code in the existing newest/cheapest order.
+    """
+    claims=defaultdict(set)
+    for key,chains in aliases.items():
+        for chain,codes in chains.items():
+            for raw in codes:
+                code=str(raw).lstrip('0') or '0'
+                claims[(chain,code)].add(key)
+    observations={}
+    diagnostics={'conflictingCodes':0,'ambiguousAliases':0}
+    for store,items in candidates.items():
+        chain=store.split('|')[0]
+        for key,codes in items.items():
+            eligible=[]
+            for code,record in codes.items():
+                if claims.get((chain,code))!={key}:
+                    diagnostics['ambiguousAliases']+=1
+                    continue
+                if len(record['amounts'])!=1:
+                    diagnostics['conflictingCodes']+=1
+                    continue
+                amount,urls=next(iter(record['amounts'].items()))
+                eligible.append({'agorot':amount,'date':record['date'],'sourceUrl':min(urls),'code':code})
+            if eligible:
+                eligible.sort(key=lambda q:(-datetime.strptime(q['date'],'%Y-%m-%d').toordinal(),q['agorot'],q['code']))
+                observations.setdefault(store,{})[key]=eligible[0]
+    return observations,diagnostics
+
 def primary(path,aliases,obs):
     with gzip.open(path) as f:root=ElementTree.parse(f).getroot()
     chain='shufersal:shufersal'
@@ -161,7 +200,9 @@ def produce_photo_fields(product_id, photos):
         raise ValueError('Incomplete produce photo provenance: '+product_id)
     return {'image':record['localPath'],'imageCaption':record['caption']}
 
-def save(aliases,obs):
+def save(aliases,candidates):
+    obs,diagnostics=project_observations(candidates,aliases)
+    print('Produce exact-code validation',json.dumps(diagnostics,sort_keys=True),flush=True)
     date=RUN_DATE.isoformat()
     mapping={k:{chain:sorted(codes) for chain,codes in v.items()} for k,v in aliases.items()}
     products=[]

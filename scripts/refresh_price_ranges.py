@@ -55,18 +55,26 @@ def download(chain,table,cache,sample_limit=0):
                 while check.read(1024*1024):pass
             tmp.replace(file);return file
         except (OSError,EOFError,ValueError) as err:
-            if attempt==1:raise
+            if getattr(err,'code',None)==429 or attempt==1:raise
             time.sleep(2)
     raise RuntimeError('download failed')
 
 def download_all(chains,cache,sample_limit):
-    work=[(c,t) for c in chains for t in ('כיסוי יומי','מוצרים','מחירים')]
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-        futures={pool.submit(download,c,t,cache,sample_limit):(c,t) for c,t in work}
-        for f in concurrent.futures.as_completed(futures):
-            c,t=futures[f]
-            try:file=f.result();print('Ready',c['chain'],t,file.stat().st_size,flush=True)
-            except Exception as err:print('Unavailable',c['chain'],t,str(err),flush=True)
+    # Sequential bounded requests. A 429 ends this collection pass; never
+    # retry the rate-limited provider or continue through queued chains.
+    for c in chains:
+        for t in ('כיסוי יומי','מוצרים','מחירים'):
+            try:
+                file=download(c,t,cache,sample_limit)
+                print('Ready',c['chain'],t,file.stat().st_size,flush=True)
+            except Exception as err:
+                print('Unavailable',c['chain'],t,str(err),flush=True)
+                if getattr(err,'code',None)==429:
+                    print('Weekly export collection stopped after HTTP 429; cached files only',flush=True)
+                    return False
+            time.sleep(2.1)
+    return True
+
 
 def parse_cents(value):
     s=str(value or '')
@@ -107,6 +115,24 @@ def sampled_rows(file,limit):
     yield from itertools.islice(csv.DictReader(io.StringIO(text)),limit)
 
 
+def branch_archive_coverage(expected, actual, physical, *, sampled=False, malformed=False, duplicates=()):
+    """Count-consistency is necessary, not sufficient, for inferring omissions."""
+    duplicates=set(duplicates)
+    result={}
+    for pair in physical:
+        count=expected.get(pair)
+        seen=actual.get(pair,0)
+        if sampled: status='sampled'
+        elif malformed: status='malformed-source'
+        elif count is None or type(count) is not int or count<=0: status='missing-count'
+        elif seen<count: status='short'
+        elif seen>count: status='excess'
+        elif pair in duplicates: status='duplicate-identity'
+        else: status='count-consistent'
+        result[pair]={'status':status,'expected':count,'observed':seen}
+    return result
+
+
 def archived_chain(chain,cache,allowed,stores,sample_limit=0):
     names=['מוצרים','כיסוי יומי','מחירים']
     files=[cache/(chain['dataset_id']+'-'+name+'.csv.gz') for name in names]
@@ -121,29 +147,50 @@ def archived_chain(chain,cache,allowed,stores,sample_limit=0):
         if r.get('item_type')=='1' and r.get('is_weighted')=='0':products.add(code)
         else:invalid.add(code)
     products.difference_update(invalid)
-    dates={}
+    publications={};ambiguous=set()
     for r in rows(files[1]):
         pair=r['sub_chain_id'],r['store_id']
-        date=valid_date(r.get('price_file_time')) or valid_date(r.get('snapshot_date'))
-        if r.get('price_file') and date and date>dates.get(pair,''):dates[pair]=date
-    branch_prices={}
+        if pair not in stores or not r.get('price_file'):continue
+        stamp=r.get('price_file_time') or ''
+        date=valid_date(stamp)
+        if not date:continue
+        # Collection/snapshot dates are not price publication dates.
+        raw_count=r.get('price_items') or ''
+        expected=int(raw_count) if raw_count.isascii() and raw_count.isdigit() and len(raw_count)<=9 else None
+        value=(stamp,r['price_file'],expected)
+        prior=publications.get(pair)
+        if prior is None or stamp>prior[0]:
+            publications[pair]=value;ambiguous.discard(pair)
+        elif stamp==prior[0] and value!=prior:
+            ambiguous.add(pair)
+    dates={pair:valid_date(v[0]) for pair,v in publications.items() if pair not in ambiguous}
+    expected={pair:v[2] for pair,v in publications.items() if pair in dates}
+    branch_prices={};actual=collections.Counter();duplicates=set();malformed=False
     foundRows=0
     observed=0
     for r in (sampled_rows(files[2],sample_limit) if partial else rows(files[2])):
         observed+=1
-        if None in r or any(val is None for val in r.values()):continue
-        code=r['item_code'].lstrip('0')
-        if code not in products or r.get('last_seen_date'):continue
+        if None in r or any(val is None for val in r.values()):
+            malformed=True;continue
         pair=r['sub_chain_id'],r['store_id']
-        if pair not in dates or pair not in stores:continue
+        if pair not in stores or r.get('last_seen_date'):continue
+        # Count all current rows, not just catalog-eligible barcodes.
+        actual[pair]+=1
+        code=r['item_code'].lstrip('0')
+        if code not in products or pair not in dates:continue
         foundRows+=1
         per=branch_prices.setdefault(pair,{})
         price=parse_cents(r['item_price']) if str(r['item_status']).strip()!='0' else None
-        if code in per and per[code]!=price:price=None
+        if code in per:
+            duplicates.add(pair)
+            if per[code]!=price:price=None
         per[code]=price
     if not foundRows and products and stores:print('No qualifying shelf rows',chain['chain'],flush=True)
     if not observed:return None
-    return ({stores[p]:(dates[p],v) for p,v in branch_prices.items()},partial,observed)
+    coverage=branch_archive_coverage(expected,actual,stores,sampled=partial,malformed=malformed,duplicates=duplicates)
+    for pair in ambiguous:coverage[pair]['status']='ambiguous-publication'
+    return ({stores[p]:(dates[p],branch_prices.get(p,{})) for p in dates},partial,observed,
+            {stores[p]:value for p,value in coverage.items()})
 
 
 ONLINE_SOURCE='https://prices.shufersal.co.il/FileObject/UpdateCategory?catID=2&storeId=413'
@@ -180,6 +227,25 @@ def online_quotes(cache,wanted,offline):
         values[code]=amount
     return {k:v for k,v in values.items() if v},date
 
+def merge_archive_with_national(national, archive, partial=False):
+    """Compare exact branch/code observations, without backdating newer facts."""
+    if archive is None:
+        return dict(national)
+    stamp, prices = archive
+    result = {code:(amount,stamp) for code,amount in prices.items()}
+    for code,(amount,date) in national.items():
+        if code not in result:
+            if partial or date>stamp:
+                result[code]=(amount,date)
+            continue
+        old_amount,old_date=result[code]
+        if date>old_date:
+            result[code]=(amount,date)
+        elif date==old_date and amount!=old_amount:
+            result[code]=(None,date)
+    return result
+
+
 def aggregate(chains,cache,sample_limit,offline):
     directory=read_json(DATA/'branches.json')
     store_ids=[s['id'] for s in directory['stores'] if s['status']=='physical']
@@ -198,27 +264,25 @@ def aggregate(chains,cache,sample_limit,offline):
         if amount<entry[0] or (amount==entry[0] and store<entry[6]):entry[0],entry[6],entry[8]=amount,store,source_code
         if amount>entry[1] or (amount==entry[1] and store<entry[7]):entry[1],entry[7],entry[9]=amount,store,source_code
         entry[2]+=1;entry[3]=min(entry[3],when);entry[4]=max(entry[4],when);entry[5]|=chain_bit
-    done=[];sampled={};store_count=set()
+    done=[];sampled={};store_count=set();archive_checks={}
     for i,chain in enumerate(chains):
         branches={tuple(s.split('|')[1:]):s for s in store_ids if s.split('|')[0]==chain['chain']}
         result=archived_chain(chain,cache,allowed,branches,sample_limit)
-        source,partial,observed=result or (None,False,0)
+        source,partial,observed,coverage=result or (None,False,0,{})
         if partial:sampled[chain['chain']]=observed
         elif source is not None:done.append(chain['chain'])
+        counts=collections.Counter(v['status'] for v in coverage.values())
+        if source is None:counts['no-archive']=len(branches)
+        archive_checks[chain['chain']]=dict(sorted(counts.items()))
         for sid in branches.values():
-            observations={}
-            # Dated product fallback for branches without a complete available chain archive.
-            # A complete archive, when available, supersedes older national observations.
-            if source is None or partial:
-                a=core['stores'].get(sid,[])
-                for j in range(0,len(a),3):
-                    observations[core['codes'][a[j]].lstrip('0')]=(a[j+1],core['dates'][a[j+2]])
-            if source is not None and sid in source:
-                date,prices=source[sid]
-                for code,amount in prices.items():
-                    prev=observations.get(code)
-                    if amount is None or not prev or date>prev[1]:observations[code]=(amount,date)
-                    elif date==prev[1] and amount!=prev[0]:observations[code]=(None,date)
+            national={}
+            a=core['stores'].get(sid,[])
+            for j in range(0,len(a),3):
+                code=core['codes'][a[j]].lstrip('0')
+                if code in allowed:
+                    national[code]=(a[j+1],core['dates'][a[j+2]])
+            count_consistent=coverage.get(sid,{}).get('status')=='count-consistent'
+            observations=merge_archive_with_national(national,source.get(sid) if source is not None else None,not count_consistent)
             book=books['stores'].get(sid)
             if book:
                 items=book['prices']
@@ -246,7 +310,7 @@ def aggregate(chains,cache,sample_limit,offline):
         data[code]=row if row[8] else row[:8]
     summary={'catalogPackages':len(allowed),'pricedPackages':sum(not k.startswith('produce:') for k in data),'pricedProduce':sum(k.startswith('produce:') for k in data),
              'branches':len(store_count),'observations':sum(r[2] for r in data.values()),'fullChainArchives':done,
-             'sampledRowsByChain':sampled,'freshnessDays':30,'firstEligibleDate':EARLIEST,'physicalFeeds':len(chains),'physicalPackageRanges':physical_count,'onlineOnlyPrices':len(quotes),'generatedOn':str(TODAY)}
+             'sampledRowsByChain':sampled,'archiveBranchCompleteness':archive_checks,'freshnessDays':30,'firstEligibleDate':EARLIEST,'physicalFeeds':len(chains),'physicalPackageRanges':physical_count,'onlineOnlyPrices':len(quotes),'generatedOn':str(TODAY)}
     dump_json(DATA/'price-ranges.json',{'onlineStoreId':ONLINE_ID,'onlineSourceUrl':ONLINE_SOURCE,'dates':dates,'stores':store_ids,'rows':data,'coverage':summary})
     print('Index',summary,flush=True)
 
@@ -256,8 +320,11 @@ def main():
     parser.add_argument('--cache',type=Path,default=Path(tempfile.gettempdir())/('sal-range-'+str(TODAY)))
     parser.add_argument('--chains-json',type=Path)
     parser.add_argument('--offline',action='store_true')
+    parser.add_argument('--shadow-evidence-dir',type=Path,help='Retain bounded diagnostic source files outside the repository')
     parser.add_argument('--sample-rows',type=int,default=0,help='Bound the number of complete price records downloaded for each uncached chain. Sourced sample sizes are recorded.')
     args=parser.parse_args();args.cache.mkdir(parents=True,exist_ok=True)
+    if args.offline and not args.chains_json:
+        parser.error('--offline requires --chains-json; no network lookup is permitted')
     source=read_json(args.chains_json) if args.chains_json else json.load(urllib.request.urlopen(AGG+'chains',timeout=20))
     physical=read_json(DATA/'branches.json')['coverage']['byChain']
     chains=[c for c in source['chains'] if physical.get(c['chain'],{}).get('physical')]
@@ -265,7 +332,15 @@ def main():
     priorities={'cerberus:ramilevi':0,'laib:victory':1,'shufersal:shufersal':2,'carrefour:carrefour':3,'cerberus:tivtaam':4}
     chains.sort(key=lambda c:priorities.get(c['chain'],5))
     if args.sample_rows<0:parser.error('--sample-rows must be nonnegative')
-    if not args.offline:download_all(chains,args.cache,args.sample_rows)
-    aggregate(chains,args.cache,args.sample_rows,args.offline)
+    collection_finished = args.offline or download_all(chains,args.cache,args.sample_rows)
+    # After upstream throttling, finish diagnostics using cached evidence only.
+    aggregate(chains,args.cache,args.sample_rows,args.offline or not collection_finished)
+    if args.shadow_evidence_dir is not None:
+        from weekly_evidence import capture_weekly
+        output=args.shadow_evidence_dir.resolve()
+        if output==ROOT or ROOT in output.parents:
+            raise ValueError('Evidence must be outside the repository')
+        manifest=capture_weekly(args.cache,output,chains,str(TODAY))
+        print('Weekly shadow evidence',json.dumps({'complete':manifest['complete'],'copiedBytes':manifest['copiedBytes'],'chains':[{k:c[k] for k in ('chain','status')} for c in manifest['chains']],'online':manifest['online']['status']},ensure_ascii=False),flush=True)
 
 if __name__=='__main__':main()

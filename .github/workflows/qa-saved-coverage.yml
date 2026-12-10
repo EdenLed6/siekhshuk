@@ -1,0 +1,34 @@
+name: Check qualifying prices in saved candidate
+on:
+  pull_request:
+    types: [synchronize]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: github.head_ref == 'qa/pr29-saved-coverage-20261210' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Inspect saved GitHub evidence only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/result"
+          python scripts/qa-candidate-gap.py "$RUNNER_TEMP/result/report.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-gap-${{ github.run_id }}
+          path: ${{ runner.temp }}/result/report.json
+          if-no-files-found: error
+          retention-days: 14

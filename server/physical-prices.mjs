@@ -1,6 +1,7 @@
 import retailerBooks from './retailer-pricebooks.json' with {type:'json'};
 import observations from '../dist/data/branch-prices.json' with {type:'json'};
 import {priceQueries} from './nearby.mjs';
+import {choosePhysicalFallback} from './canonical-fallback.mjs';
 
 const codeIndex = new Map(observations.codes.map((id,index)=>[id.replace(/^0+(?=\d)/,''),index]));
 
@@ -30,7 +31,7 @@ function retailerPrice(store,code) {
 function savedPrice(store,code) {
   const offset=codeIndex.get(code), data=observations.stores[store.id];
   if (offset===undefined || !data) return null;
-  for (let i=0;i<data.length;i+=3) if (data[i]===offset) return {amount:data[i+1],date:observations.dates[data[i+2]]};
+  for (let i=0;i<data.length;i+=3) if (data[i]===offset) return {amount:data[i+1],date:observations.dates[data[i+2]],sourceUrl:observations.sourceUrl+'?'+new URLSearchParams({chain:store.chainId??store.id.split('|')[0],sub_chain_id:store.subChainId??store.id.split('|')[1],store_id:store.storeId??store.id.split('|')[2],item_code:code,date:observations.dates[data[i+2]]})};
   return null;
 }
 
@@ -90,13 +91,14 @@ export async function collectPhysical(stores,batches,lookup,market,accept,fetche
     await waves(retries.slice(0,9),true);
   }
   const unavailable=new Set();
+  const asOf=new Date().toISOString().slice(0,10);
   for (const s of stores.values()) {
     const pending=missing.get(s.id);
     // Original branch-specific retailer files also cover products absent from the aggregate.
     // A rejected observation is never replaced with another price for that item.
     for (const [code,product] of lookup) {
       if (s.prices[product] || observed.has(s.id+':'+code) || rejected.has(s.id+':'+product)) continue;
-      const saved=retailerPrice(s,code) || (pending?.has(code) ? savedPrice(s,code) : null);
+      const saved=choosePhysicalFallback(s.id,code,retailerPrice(s,code),pending?.has(code) ? savedPrice(s,code) : null,asOf);
       if (!saved) {
         if (pending?.has(code)) unavailable.add(s.id);
         continue;

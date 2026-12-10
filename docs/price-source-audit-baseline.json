@@ -1,0 +1,108 @@
+{
+  "baseCommit": "174969eef577a068d3f9150bfe716b5b60ee3983",
+  "names": [
+    "regional",
+    "national",
+    "retailer"
+  ],
+  "counts": [
+    5472,
+    26649,
+    52260
+  ],
+  "uniqueIdentities": 78731,
+  "duplicated": 5535,
+  "triple": 115,
+  "latestConflicts": 0,
+  "duplicateWithin": [
+    0,
+    0,
+    0
+  ],
+  "outsidePhysical": [
+    {
+      "pharmacy": 3
+    },
+    {},
+    {}
+  ],
+  "invalid": [
+    0,
+    0,
+    0
+  ],
+  "pairs": [
+    {
+      "first": "regional",
+      "second": "national",
+      "overlap": 5469,
+      "sameDateSamePrice": 5469,
+      "sameDateDifferentPrice": 0,
+      "differentDateSamePrice": 0,
+      "differentDateDifferentPrice": 0,
+      "firstNewer": 0,
+      "secondNewer": 0,
+      "ambiguousWithinSource": 0
+    },
+    {
+      "first": "regional",
+      "second": "retailer",
+      "overlap": 115,
+      "sameDateSamePrice": 0,
+      "sameDateDifferentPrice": 0,
+      "differentDateSamePrice": 115,
+      "differentDateDifferentPrice": 0,
+      "firstNewer": 115,
+      "secondNewer": 0,
+      "ambiguousWithinSource": 0
+    },
+    {
+      "first": "national",
+      "second": "retailer",
+      "overlap": 181,
+      "sameDateSamePrice": 0,
+      "sameDateDifferentPrice": 0,
+      "differentDateSamePrice": 181,
+      "differentDateDifferentPrice": 0,
+      "firstNewer": 181,
+      "secondNewer": 0,
+      "ambiguousWithinSource": 0
+    }
+  ],
+  "produce": {
+    "total": 9488,
+    "eligible": 7646,
+    "byStatus": {
+      "not-in-directory": {
+        "branches": 168,
+        "quotes": 1660
+      },
+      "physical": {
+        "branches": 840,
+        "quotes": 7646
+      },
+      "delivery": {
+        "branches": 15,
+        "quotes": 136
+      },
+      "conflictingLocality": {
+        "branches": 3,
+        "quotes": 28
+      },
+      "nonRetail": {
+        "branches": 2,
+        "quotes": 18
+      }
+    },
+    "byHost": {
+      "www.over.org.il": 9488
+    },
+    "aliasMismatch": 0,
+    "invalidProduce": 0,
+    "multipleAliasGroups": 63,
+    "rangeDate": "2026-12-07",
+    "cutoff": "2026-11-08",
+    "orangeBranches": 737,
+    "mismatches": []
+  }
+}

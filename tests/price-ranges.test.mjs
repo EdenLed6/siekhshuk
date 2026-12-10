@@ -35,7 +35,7 @@ test('מחיר תפוזים חושב לפי קילוגרם ובדיוק לפי �
   const load=async path=>JSON.parse(await readFile(new URL(path,import.meta.url),'utf8'));
   const [index,produce]=await Promise.all([load('../dist/data/price-ranges.json'),load('../server/produce-observations.json')]);
   const id='produce:orange';
-  const snapshotDate=new Date(index.coverage.generatedOn+'T12:00:00Z');
+  const snapshotDate=new Date((index.coverage.produceGeneratedOn??index.coverage.generatedOn)+'T12:00:00Z');
   const expected=Object.entries(produce.stores).filter(([sid])=>branchById.get(sid)?.status==='physical').map(([,items])=>items[id]).filter(x=>x && recentEstimateDate(x.date,snapshotDate));
   const r=decodePriceRange(index,id,snapshotDate);
   assert.ok(expected.length>1);
@@ -43,6 +43,11 @@ test('מחיר תפוזים חושב לפי קילוגרם ובדיוק לפי �
   assert.equal(r.minAgorot,Math.min(...expected.map(x=>x.agorot)));
   assert.equal(r.maxAgorot,Math.max(...expected.map(x=>x.agorot)));
   assert.equal(new URL(r.sourceUrl).searchParams.get('item_code'),produce.stores[r.minStoreId][id].code);
+  assert.equal(new URL(r.maxSourceUrl).searchParams.get('item_code'),produce.stores[r.maxStoreId][id].code);
+  assert.equal(produce.stores[r.minStoreId][id].agorot,r.minAgorot);
+  assert.equal(produce.stores[r.maxStoreId][id].agorot,r.maxAgorot);
+  assert.equal(r.asOf,expected.map(x=>x.date).sort()[0]);
+  assert.equal(r.latestAsOf,expected.map(x=>x.date).sort().at(-1));
 });
 test('חיפוש ברקוד לא ידוע מבחין בין היעדר מחיר לתקלה ומאמת כל עמוד תשובה',async()=>{
   const request=id=>new Request('https://example.org/api/product-range?id='+id);

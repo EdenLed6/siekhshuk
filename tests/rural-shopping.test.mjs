@@ -71,3 +71,12 @@ test('different verified produce codes can compete at the same branch while conf
   assert.equal(store.priceSourceCodes[id],three);
   assert.equal(store.priceDates[id],'2026-11-24');
 });
+
+
+test('Hyper Mor appears in the local physical and online guide without invented prices',()=>{
+ const guide=areaGuide('פתח תקווה');
+ const shop=guide.kiosks.find(s=>s.id==='hyper-mor-petah-tikva');
+ assert.ok(shop);assert.equal(shop.status,'catalog-unmatched');assert.deepEqual(shop.items,[]);
+ assert.ok(guide.deliveryOptions.some(s=>s.id==='hyper-mor-petah-tikva'&&s.pricebookScope==='unpriced'));
+ assert.ok(!guide.stores.some(s=>s.id==='hyper-mor-petah-tikva'));
+});

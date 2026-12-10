@@ -6,9 +6,9 @@ import {mappedBranches,nearestCount,radii} from './physical-scope.mjs';
 import {compareBasket,selectStores,validItems,distanceKm,cityKey} from './compare.mjs';
 import {icon} from './icons.mjs';
 import {facetCounts,indexItem,isIngredientSearch,productFacet,searchIndexed,skuIdentity} from './catalog-search.mjs';
-import {onlineCosts,additionalDeliveryOptions} from './online.mjs';
+import {publishedFeeRange,onlineCosts,additionalDeliveryOptions} from './online.mjs';
 import {orderLink,orderPrompt} from './order-prompt.mjs';
-import {canonicalCity,canonicalStreet,cityNames,geoFailureMessage,locateDevice,localityAnchor,localityCenter,searchPlaces,suggestLocality,validGeoPoint} from './location.mjs';
+import {canonicalCity,canonicalStreet,cityNames,geoFailureMessage,locateDevice,localityAnchor,localityCenter,parseFullAddress,searchPlaces,suggestLocality,validGeoPoint} from './location.mjs';
 import {bestTwoStoresAsync} from './split.mjs';
 import {nearbyStoreMap,mapCoverage,storeMapId} from './store-map.mjs';
 import {rankCompleteBaskets} from './comparison-ranking.mjs';
@@ -442,6 +442,7 @@ function updatePlaceInputs(){
   $('#city-label').textContent=cityOptional?ui('עיר או יישוב (רשות)','City or town (optional)'):ui('עיר או יישוב','City or town');
   $('#detail-fields').hidden=!textual;
   $('#house-field').hidden=kind!=='address';
+  $('#full-address-field').hidden=kind!=='address';
   $('#place-query-label').textContent=kind==='neighborhood'?ui('שם השכונה או האזור','Neighborhood or area name'):ui('שם הרחוב','Street name');
   $('#place-query').placeholder=kind==='neighborhood'?ui('למשל, פלורנטין','e.g. Florentin'):ui('למשל, החשמונאים','e.g. HaHashmonaim');
   $('#pin-fields').hidden=kind!=='pin';
@@ -628,6 +629,27 @@ function chooseMatch(index){
   $('#place-results').innerHTML='';$('#official-search').hidden=true;
   showLocationNote(ui('נבחרה נקודה מתוך ','Selected a point from ')+(match.source==='מרשם הכתובות · גרסאות לעם'?ui(match.source,'Address registry · Girsot La’am'):displayName(match.source))+'.');updatePlaceInputs();
 }
+async function lookupFullAddress(){
+  if(selectedPlaceType()!=='address')return;
+  const input=$('#full-address'),typed=input.value.trim();
+  clearPlace();draftSettlement=null;updatePlaceInputs();
+  const status=$('#area-error'),rev=placeRevision;
+  showLocationNote(ui('מפרקים את הכתובת…','Reading the address…'));
+  const names=await cityNames();
+  if(!liveLocationForm(status,rev)||input.value.trim()!==typed||selectedPlaceType()!=='address')return;
+  if(!names.length){
+    showLocationNote(ui('אינדקס היישובים אינו זמין. אפשר להזין עיר, רחוב ומספר בית בנפרד.','The town index is unavailable. Enter the town, street and house number separately.'));return;
+  }
+  const parsed=parseFullAddress(typed,names);
+  if(!parsed){
+    showLocationNote(ui('לא זוהתה כתובת מלאה חד-משמעית. הזינו רחוב, מספר בית ועיר, או השתמשו בשדות הנפרדים.','No unambiguous full address was found. Enter street, house number and town, or use the separate fields.'));return;
+  }
+  $('#city').value=displayCity(parsed.city);
+  $('#place-query').value=parsed.street;
+  $('#house-number').value=parsed.number;
+  input.value='';
+  await lookupPlace();
+}
 async function lookupPlace(useRegister=false){
   const kind=selectedPlaceType(),typedCity=$('#city').value.trim(),query=$('#place-query').value.trim(),number=$('#house-number').value.trim();
   if(!typedCity||!query||(kind==='address'&&!number)){showLocationNote(ui('יש להזין יישוב, ','Enter a town and ')+(kind==='neighborhood'?ui('שם שכונה או אזור.','the neighborhood or area name.'):kind==='address'?ui('רחוב ומספר בית.','the street and house number.'):ui('ושם רחוב.','the street name.')));return;}
@@ -675,7 +697,7 @@ function showArea(){
     '<div class="location-section"><label class="field-title" for="place-type">'+ui('איפה להשוות?','Where should we compare prices?')+'</label><div class="loc-method"><select id="place-type" aria-label="'+ui('דרך בחירת האזור','Location selection method')+'">'+options+'</select><button type="button" class="gps-choice" data-action="gps">'+icon('locate')+ui(' שימוש במיקום הנוכחי',' Use current location')+'</button></div>'+
     '<p class="hint">'+ui('מסירת מיקום מדויק היא בחירה. המיקום והסל נשלחים לשירות ההשוואה שלנו (Cloudflare); ספקי מחיר מקבלים מזהי מוצרים וסניפים או יישוב, ולא את נקודת ה-GPS. אפשר לבחור יישוב בלבד.','Precise location is optional. Your location and basket are sent to our comparison service (Cloudflare); price sources receive product and branch identifiers or a town, not your GPS point. You can choose a town only.')+' <a href="'+ui('/privacy/','/en/privacy/')+'" target="_blank" rel="noopener noreferrer">'+ui('פרטיות ואחסון','Privacy and storage')+'</a></p>'+
     '<div class="dialog-field"><label id="city-label" for="city">'+ui('עיר או יישוב','City or town')+'</label><input id="city" required list="cities" autocomplete="off" maxlength="80" value="'+escapeHtml(displayCity(area.city))+'" placeholder="'+ui('למשל, רמת גן','e.g. Ramat Gan')+'"><datalist id="cities">'+cityOptions(cities)+'</datalist></div>'+
-    '<div id="detail-fields" hidden><div class="place-search-fields"><div class="dialog-field"><label id="place-query-label" for="place-query">'+ui('שם הרחוב','Street name')+'</label><input id="place-query" maxlength="100" autocomplete="off" value="'+escapeHtml(displayName(draftPlace?.query))+'"></div>'+
+    '<div id="detail-fields" hidden><div id="full-address-field" class="dialog-field" hidden><label for="full-address">'+ui('הדבקת כתובת מלאה','Paste full address')+'</label><input id="full-address" maxlength="180" autocomplete="off" placeholder="'+ui('למשל, מרמורק 10, תל אביב','e.g. 10 Marmorek, Tel Aviv')+'"><button class="secondary wide" type="button" data-action="search-full-address">'+ui('איתור כתובת מלאה','Find full address')+'</button><p class="hint">'+ui('או הזינו את פרטי הכתובת בשדות הבאים.','Or enter the address in the separate fields below.')+'</p></div><div class="place-search-fields"><div class="dialog-field"><label id="place-query-label" for="place-query">'+ui('שם הרחוב','Street name')+'</label><input id="place-query" maxlength="100" autocomplete="off" value="'+escapeHtml(displayName(draftPlace?.query))+'"></div>'+
     '<div class="dialog-field" id="house-field"><label for="house-number">'+ui('מספר בית','House number')+'</label><input id="house-number" maxlength="10" autocomplete="off" value="'+escapeHtml(draftPlace?.number)+'" placeholder="'+ui('למשל 12א','e.g. 12')+'"></div></div>'+
     '<button class="secondary wide" type="button" data-action="search-place">'+icon('search')+ui(' איתור במפה',' Find on map')+'</button><div id="place-results"></div><div id="official-search" hidden><p class="hint">'+ui('לחיצה תשלח את היישוב, הרחוב ומספר הבית למרשם הכתובות דרך גרסאות לעם.','This sends the town, street and house number to the address registry through Girsot La’am.')+'</p><button type="button" class="secondary wide" data-action="search-register">'+ui('חיפוש נוסף במרשם הכתובות','Search the address registry')+'</button></div>'+
     '<p class="hint" id="street-accuracy" hidden>'+ui('הרדיוס נמדד מנקודת ייחוס ברחוב או בשכונה שבחרתם.','The radius is measured from a reference point on the selected street or in the neighborhood.')+'</p><p class="hint place-credit">'+ui('נתוני ','Map data ')+'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · <a href="/data/places/NOTICE.txt" target="_blank" rel="noopener noreferrer">'+ui('מקורות ורישיון','Sources and license')+'</a></p></div>'+
@@ -702,6 +724,8 @@ function showArea(){
   };
   $('#place-type').addEventListener('change',()=>{setPlaceType(selectedPlaceType());if(selectedPlaceType()==='gps')requestPosition();});
   $('#place-query').addEventListener('input',edit);$('#house-number').addEventListener('input',edit);
+  $('#full-address').addEventListener('input',edit);
+  $('#full-address').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();void lookupFullAddress();}});
   $('#city').addEventListener('input',()=>{
     if(draftPlace&&['gps','pin'].includes(selectedPlaceType())){++placeRevision;showLocationNote('');updatePlaceInputs();return;}
     draftSettlement=null;edit();
@@ -804,11 +828,12 @@ async function showOnlineDirectory(){
       const matches=hasCity(s.cities), priced=hasCity(s.pricebookCities);
       const localFee=Object.entries(s.cityFees||{}).find(([city])=>cityKey(city)===selected)?.[1];
       const fee=Number.isSafeInteger(localFee)?localFee:s.publishedDeliveryFeeAgorot;
+      const range=publishedFeeRange(s);
       const label=Number.isSafeInteger(localFee)?ui('משלוח שפורסם ליישוב: ','Published town delivery fee: '):ui('תעריף משלוח כללי שפורסם: ','Published general delivery fee: ');
       const coverage=matches?ui('כיסוי יישוב שתועד בעבר','Previously recorded town coverage'):ui('כיסוי באזור לא אומת','Coverage in your area not verified');
       const book=priced?ui('מחירון משויך ליישוב ברשומות שלנו; נבדק מחדש בעת השוואה','A pricebook is linked to your town in our records; checked again during comparison'):s.pricebookCount?ui('מחירונים קיימים באזורים אחרים; לא אומתו ליישוב זה','Pricebooks exist for other areas; not verified for this town'):ui('אין מחירון מאומת ליישוב','No verified pricebook for this town');
       return '<li class="directory-entry"><h3>'+escapeHtml(displayName(s.name))+'</h3><p>'+escapeHtml(selected?coverage:ui('יש לבדוק כתובת באתר החנות','Check your address at the retailer'))+' · '+escapeHtml(book)+'</p>'+
-        '<p class="hint">'+(Number.isSafeInteger(fee)?label+money(fee):ui('דמי משלוח: לא ידועים','Delivery fee: unknown'))+' · '+(Number.isSafeInteger(s.publishedMinimumAgorot)?ui('מינימום שפורסם: ','Published minimum: ')+money(s.publishedMinimumAgorot):ui('מינימום הזמנה: לא ידוע','Order minimum: unknown'))+'</p>'+
+        '<p class="hint">'+(Number.isSafeInteger(fee)?label+money(fee):range?ui('טווח משלוח שפורסם (לפי כתובת): ','Published delivery range (address-dependent): ')+money(range.min)+'–'+money(range.max):ui('דמי משלוח: לא ידועים','Delivery fee: unknown'))+' · '+(Number.isSafeInteger(s.publishedMinimumAgorot)?ui('מינימום שפורסם: ','Published minimum: ')+money(s.publishedMinimumAgorot):ui('מינימום הזמנה: לא ידוע','Order minimum: unknown'))+'</p>'+
         '<p class="hint">'+(s.coverageCheckedAt?ui('בדיקת כיסוי קודמת: ','Previous coverage review: ')+escapeHtml(s.coverageCheckedAt):'')+(s.deliveryTermsCheckedAt?' · '+ui('תנאים נבדקו: ','Terms reviewed: ')+escapeHtml(s.deliveryTermsCheckedAt):'')+'</p>'+
         '<div>'+sourceLink(s.orderUrl,ui('לאתר ההזמנות','Shop online'))+(s.coverageUrl!==s.orderUrl?' · '+sourceLink(s.coverageUrl,ui('אזורי משלוח','Delivery areas')):'')+(s.deliveryTermsUrl&&s.deliveryTermsUrl!==s.coverageUrl?' · '+sourceLink(s.deliveryTermsUrl,ui('מקור התנאים','Terms source')):'')+'</div></li>';
     };
@@ -1076,6 +1101,8 @@ function renderComparison(rows,scope,{mode,totalStores,truncated,asOf,sourceUrl,
 function publishedTermsMarkup(store){
   const fee=store.publishedDeliveryFeeAgorot,minimum=store.publishedMinimumAgorot;
   const parts=[];
+  const range=publishedFeeRange(store);
+  if(range&&!Number.isSafeInteger(fee)&&!Number.isSafeInteger(store.deliveryFeeAgorot))parts.push(ui('טווח משלוח שפורסם (לפי כתובת): ','Published delivery range (address-dependent): ')+money(range.min)+'–'+money(range.max));
   if(Number.isSafeInteger(fee)&&!Number.isSafeInteger(store.deliveryFeeAgorot))parts.push(ui('תעריף משלוח כללי שפורסם: ','Published general delivery fee: ')+money(fee));
   if(Number.isSafeInteger(minimum)&&!Number.isSafeInteger(store.minimumAgorot))parts.push(minimum===0?ui('ללא מינימום לפי מקור הרשת','No minimum according to the retailer'):ui('מינימום שפורסם: ','Published minimum: ')+money(minimum));
   if(!parts.length)return '';
@@ -1308,6 +1335,7 @@ document.addEventListener('click',event=>{
     case 'area':showArea();break;
     case 'close':$('#dialog').close();break;
     case 'gps':requestPosition();break;
+    case 'search-full-address':lookupFullAddress();break;
     case 'search-place':lookupPlace();break;
     case 'search-register':lookupPlace(true);break;
     case 'pick-place':chooseMatch(Number(btn.dataset.index));break;
