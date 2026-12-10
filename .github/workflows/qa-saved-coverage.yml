@@ -1,4 +1,4 @@
-name: Verify checked-in saved weekly status audit
+name: Inventory saved source exports for the 12 missing feeds
 on:
   pull_request:
     types: [synchronize]
@@ -7,10 +7,10 @@ permissions:
   contents: read
   actions: read
 jobs:
-  audit:
+  inventory:
     if: github.head_ref == 'qa/pr29-saved-coverage-20261210' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,35 +18,22 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 1110e8b3c61aaba03b62c91885e2d2b11a80eada
+          ref: 0e3f28c23bb37424f2602d4406edc48d3af1ab52
           path: pr29
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - uses: actions/download-artifact@v4
-        with:
-          name: weekly-price-evidence-once-48357662065-1
-          run-id: 48357662065
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/weekly
-      - uses: actions/download-artifact@v4
-        with:
-          name: validated-price-candidate-48357662065-1
-          run-id: 48357662065
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/candidate
-      - name: Run checked-in exact source status audit
+      - name: Inventory retained GitHub artifacts and raw files in tracked history
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p "$RUNNER_TEMP/result"
-          python scripts/qa-weekly-status-audit.py "$RUNNER_TEMP/weekly" "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/result"
+          mkdir -p "$RUNNER_TEMP/inventory"
+          python scripts/qa-missing-source-artifacts.py pr29 "$RUNNER_TEMP/inventory/report.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: saved-status-audit-${{ github.run_id }}
-          path: ${{ runner.temp }}/result/
+          name: missing-source-artifacts-${{ github.run_id }}
+          path: ${{ runner.temp }}/inventory/report.json
           if-no-files-found: error
           retention-days: 14
