@@ -1,6 +1,7 @@
 import {ui,isEnglish,displayName,displayCity,storeHeading} from './locale.mjs';
 
 const deliveryNotes=new Map([
+  ["פורסם שירות בחלק משכונות פתח תקווה. מינימום הזמנה למשלוח 400 ₪; דמי משלוח 32 ₪ בהדר גנים, עמישב, בלינסון וכפר סירקין, ו-34 ₪ בשאר אזורי השירות. יש לאשר כתובת ומחיר בקופה.", 'Published service covers some Petah Tikva neighborhoods. Minimum delivery order ₪400; delivery ₪32 in Hadar Ganim, Amishav, Beilinson and Kfar Sirkin, and ₪34 in other serviced areas. Confirm your address and price at checkout.'],
   ['בחירת אזור המשלוח באתר הרשת כוללת את היישוב. זמינות לכתובת ודמי משלוח נקבעים בקופה.', 'The retailer lists this town. Confirm your address and delivery fee at checkout.'],
   ['בחירת היישוב בטופס המשלוחים של שופרסל החזירה אישור הגעה. את הכתובת, הזמינות והמחיר מאשרים בקופה.', 'Shufersal confirmed delivery to this town. Check your address, availability and price at checkout.'],
   ['החנות מציעה מגשי פירות. האספקה כפופה לאישור כתובת אצל החנות.', 'This store sells fruit platters. Contact the store to confirm delivery to your address.'],

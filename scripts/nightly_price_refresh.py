@@ -132,6 +132,25 @@ def retailer_coverage_change(old, new):
             "branches": [{"id": sid, **changes(old_stores.get(sid, set()), new_stores.get(sid, set()))}
                          for sid in sorted(old_stores.keys() | new_stores.keys())]}
 
+def range_candidate_diagnostics(old, new, prior_coverage, candidate_coverage):
+    """Count rejected aggregate differences without exposing rejected prices."""
+    common=old.keys() & new.keys()
+    regressed=sorted(k for k in common if new[k][1]<old[k][1])
+    shrink=sorted(k for k in common if new[k][6]<old[k][6])
+    removed=sorted(old.keys()-new.keys())
+    changed_scope=({c for _,c in old}&{c for _,c in new})-{c for _,c in common}
+    return {"previousRows":len(old),"candidateRows":len(new),
+            "regressedPublicationCount":len(regressed),
+            "regressedPublicationExamples":[{"scope":k[0],"code":k[1],"previousLatest":old[k][1].isoformat(),
+                "candidateLatest":new[k][1].isoformat(),"previousBranches":old[k][6],"candidateBranches":new[k][6]} for k in regressed[:25]],
+            "smallerBranchCoverageCount":len(shrink),"removedRangeCount":len(removed),
+            "removedRangeExamples":[{"scope":k[0],"code":k[1]} for k in removed[:25]],
+            "scopeChangedCount":len(changed_scope),
+            "previousObservations":prior_coverage.get("observations"),
+            "candidateObservations":candidate_coverage.get("observations"),
+            "missingCompleteChains":sorted(set(prior_coverage.get("fullChainArchives",[]))-set(candidate_coverage.get("fullChainArchives",[])))}
+
+
 def validate(old, new, kind=None):
     if len(new) * 5 < len(old) * 4:
         raise ValueError("Price observation coverage fell by more than 20%")
@@ -166,6 +185,96 @@ def archival_source_data(data, kind):
     return {"stores": [{k: s[k] for k in keys if k in s}
                        for s in data["stores"] if s.get("pricebookScope") != "checkout-snapshot"]}
 
+def report_summary(data, rows, kind, today):
+    result = summary(rows, kind)
+    if kind == "online":
+        archived = observations(archival_source_data(data, kind), kind, today)
+        result["archivedPriceFacts"] = summary(archived, kind)
+        result["excludedCheckoutObservations"] = len(rows) - len(archived)
+    return result
+
+
+def history_fingerprint(rows):
+    facts = [[sid, code, *values] for (sid, code), values in sorted(rows.items())]
+    return hashlib.sha256(json.dumps(facts, default=str, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+
+
+def audit_history(root, today):
+    """Read-only audit of stored price facts, without contacting any source."""
+    root = Path(root)
+    if not root.is_dir() or root.is_symlink():
+        raise ValueError("Missing or unsafe history root")
+    counts = {}
+    for kind, scope in HISTORY_SCOPE.items():
+        folder = root / scope
+        if not folder.is_dir() or folder.is_symlink():
+            raise ValueError("Missing or unsafe history scope: " + scope)
+        files = sorted(folder.glob("*.json.gz"))
+        if not files:
+            raise ValueError("Empty history scope: " + scope)
+        for path in files:
+            if path.is_symlink() or not path.is_file():
+                raise ValueError("Unsafe history object")
+            with gzip.open(path, "rt", encoding="utf-8") as stream:
+                payload = json.load(stream)
+            if payload.get("formatVersion") != 1 or payload.get("scope") != scope or payload.get("kind") != kind:
+                raise ValueError("Invalid history envelope: " + path.name)
+            rows = observations(payload["sourceData"], kind, today)
+            if path.name != history_fingerprint(rows) + ".json.gz":
+                raise ValueError("History fingerprint mismatch: " + path.name)
+        counts[scope] = len(files)
+    return counts
+
+
+def audit_refresh_report(report, root, today):
+    """Verify report references and their archived publication summaries, not live freshness."""
+    root = Path(root)
+    kinds = {source[0]: source[3] for source in SOURCES}
+    kinds["produce-price-ranges"] = "ranges"
+    seen = set()
+    for entry in report["sources"]:
+        name = entry["source"]
+        if name in seen:
+            raise ValueError("Duplicate refresh source: " + name)
+        seen.add(name)
+        if name not in kinds:
+            if "history" in entry:
+                raise ValueError("Unexpected history reference")
+            continue
+        kind = kinds[name]
+        scope = HISTORY_SCOPE[kind]
+        relative = entry.get("history")
+        if not isinstance(relative, str):
+            raise ValueError("Missing history reference: " + name)
+        parts = relative.split("/")
+        if len(parts) != 2 or parts[0] != scope or len(parts[1]) != 72 or not parts[1].endswith(".json.gz") or any(c not in "0123456789abcdef" for c in parts[1][:-8]):
+            raise ValueError("Invalid history reference: " + name)
+        path = root / relative
+        if root.is_symlink() or path.parent.is_symlink() or path.is_symlink() or not path.is_file():
+            raise ValueError("Missing or unsafe history reference: " + name)
+        with gzip.open(path, "rt", encoding="utf-8") as stream:
+            payload = json.load(stream)
+        if payload.get("formatVersion") != 1 or payload.get("scope") != scope or payload.get("kind") != kind:
+            raise ValueError("Invalid history envelope: " + name)
+        rows = observations(payload["sourceData"], kind, today)
+        if path.name != history_fingerprint(rows) + ".json.gz":
+            raise ValueError("History fingerprint mismatch: " + name)
+        # Online report totals historically include checkout observations that
+        # are deliberately excluded from statutory history. Do not equate them.
+        if kind != "online" or "archivedPriceFacts" in entry:
+            reported = entry if kind != "online" else entry["archivedPriceFacts"]
+            for key, value in summary(rows, kind).items():
+                if reported.get(key) != value:
+                    raise ValueError("History summary mismatch: " + name + " / " + key)
+            if kind == "online":
+                excluded = entry.get("excludedCheckoutObservations")
+                if type(excluded) is not int or excluded < 0 or entry.get("observations") != len(rows) + excluded:
+                    raise ValueError("Online observation partition mismatch")
+    if not set(source[0] for source in SOURCES).issubset(seen):
+        raise ValueError("Missing required refresh sources")
+    return len(seen)
+
+
 def archive_snapshot(data, kind, today, *, root=None):
     """Immutable, content-addressed snapshots. Source dates are never replaced by capture dates."""
     root = HISTORY_ROOT if root is None else root
@@ -173,10 +282,18 @@ def archive_snapshot(data, kind, today, *, root=None):
     rows = observations(data, kind, today)
     scope = HISTORY_SCOPE[kind]
     # Ignore collection timestamps: identical reported price facts do not make new history.
-    facts = [[sid, code, *values] for (sid, code), values in sorted(rows.items())]
-    fingerprint = hashlib.sha256(json.dumps(facts, default=str, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+    fingerprint = history_fingerprint(rows)
     path = root / scope / (fingerprint + ".json.gz")
-    if path.exists():
+    if path.exists() or path.is_symlink():
+        # Never silently accept a corrupt or substituted history object.
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("Unsafe history object")
+        with gzip.open(path, "rt", encoding="utf-8") as archived:
+            existing = json.load(archived)
+        if (existing.get("formatVersion") != 1 or existing.get("scope") != scope
+                or existing.get("kind") != kind
+                or observations(existing["sourceData"], kind, today) != rows):
+            raise ValueError("History object does not match its price identity")
         return str(path.relative_to(root))
     payload = {"formatVersion": 1, "scope": scope, "kind": kind,
                "archivedAt": dt.datetime.now(dt.timezone.utc).isoformat(),
@@ -196,7 +313,7 @@ def restore_files(files):
         atomic_bytes(path, content)
 
 
-def refresh(source, today, full=False):
+def refresh(source, today, full=False, weekly_evidence_dir=None, retailer_diagnostic_dir=None):
     name, script, rel, kind, timeout = source
     path = ROOT / rel
     files = {p: p.read_bytes() for p in [path, *(ROOT / rel for rel in RELATED.get(name, ()))]}
@@ -205,17 +322,24 @@ def refresh(source, today, full=False):
     # Always seed existing verified data before replacing it, including sources not due today.
     baseline = archive_snapshot(prior, kind, today)
     if name in WEEKLY and not full:
-        return {"source": name, "status": "not-due", "cadence": "weekly", "history": baseline, **summary(old, kind)}
+        return {"source": name, "status": "not-due", "cadence": "weekly", "history": baseline, **report_summary(prior, old, kind, today)}
     candidate_coverage = None
+    range_diagnostics = None
     try:
         with tempfile.TemporaryDirectory() as cache:
             extra = ["--cache", cache] if name in {"api-produce", "catalog-price-ranges"} else []
+            if name == "retailer-shufersal" and retailer_diagnostic_dir is not None:
+                extra += ["--diagnostic-dir", str(retailer_diagnostic_dir)]
+            if name == "catalog-price-ranges" and weekly_evidence_dir is not None:
+                extra += ["--shadow-evidence-dir", str(weekly_evidence_dir)]
             subprocess.run([sys.executable, str(ROOT / "scripts" / script), *extra],
                            cwd=ROOT, check=True, timeout=timeout)
         candidate = json.loads(path.read_bytes())
         new = observations(candidate, kind, today)
         if kind == "retailer":
             candidate_coverage = retailer_coverage_change(old, new)
+        if kind == "ranges":
+            range_diagnostics = range_candidate_diagnostics(old, new, prior.get("coverage", {}), candidate.get("coverage", {}))
         validate(old, new, kind)
         for related in files:
             if related != path:
@@ -236,7 +360,7 @@ def refresh(source, today, full=False):
         metadata_changed = any(p.read_bytes() != old_bytes for p, old_bytes in files.items())
         status = "updated" if changed or removed else "unchanged"
         return {"source": name, "status": status, "history": history, "metadataChanged": metadata_changed,
-                "changedPriceFacts": changed, "removedPriceFacts": removed, **summary(new, kind)}
+                "changedPriceFacts": changed, "removedPriceFacts": removed, **report_summary(candidate, new, kind, today)}
     except (subprocess.SubprocessError, OSError, ValueError, TypeError, KeyError, IndexError) as error:
         restore_files(files)
         print(f"::warning::{name} refresh rejected; previous data retained ({type(error).__name__}: {error})", flush=True)
@@ -247,10 +371,43 @@ def refresh(source, today, full=False):
             # the date/coverage of the last verified data.
             result["candidateCoverage"] = candidate_coverage
             print("Rejected retailer candidate coverage: " + json.dumps(candidate_coverage, sort_keys=True), flush=True)
+        if range_diagnostics is not None:
+            result["candidateRangeDiagnostics"] = range_diagnostics
+            print("Rejected range candidate diagnostics: " + json.dumps(range_diagnostics, sort_keys=True), flush=True)
         return result
     except BaseException:
         restore_files(files)
         raise
+
+def sync_produce_ranges(today):
+    """Recompute the cheap derived rows after accepted or retained sources.
+    
+    An unsafe derived index aborts the refresh before any data can be committed.
+    The weekly package collection and its coverage checks remain unchanged.
+    """
+    from produce_range_index import rebuild_produce_ranges
+    path = ROOT / "dist/data/price-ranges.json"
+    prior = json.loads(path.read_bytes())
+    produce = json.loads((ROOT / "server/produce-observations.json").read_bytes())
+    directory = json.loads((ROOT / "dist/data/branches.json").read_bytes())
+    observations(produce, "produce", today)
+    old = observations(prior, "ranges", today)
+    candidate = rebuild_produce_ranges(prior, produce, directory, today)
+    new = observations(candidate, "ranges", today)
+    validate(old, new, "ranges")
+    if candidate["coverage"]["observations"] * 5 < prior["coverage"]["observations"] * 4:
+        raise ValueError("Underlying range observation coverage regressed")
+    # Preserve both the previous and accepted derived facts before publication.
+    archive_snapshot(prior, "ranges", today)
+    history = archive_snapshot(candidate, "ranges", today)
+    changed = sum(old.get(key) != value for key, value in new.items())
+    removed = len(old.keys() - new.keys())
+    if candidate != prior:
+        atomic_bytes(path, (json.dumps(candidate, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
+    return {"source": "produce-price-ranges", "status": "updated" if changed or removed else "unchanged",
+            "cadence": "daily-derived", "history": history, "metadataChanged": candidate != prior,
+            "changedPriceFacts": changed, "removedPriceFacts": removed, **summary(new, "ranges")}
+
 
 def refresh_metadata(source, full):
     name, script, paths, timeout = source
@@ -312,6 +469,21 @@ def collection_due(previous, event, local_date):
     return (previous.get("localDate") != local_date or not sources
             or any(source.get("status") == "retained" for source in sources))
 
+def recovery_result(previous, name, today, full, weekly=False):
+    """Reuse only successful reports for the same local day and cadence."""
+    if previous.get("localDate") != today.isoformat():
+        return None
+    matches = [row for row in previous.get("sources", []) if row.get("source") == name]
+    if len(matches) != 1:
+        return None
+    row = matches[0]
+    if row.get("status") not in {"updated", "unchanged", "not-due"}:
+        return None
+    if row["status"] == "not-due" and (not weekly or full):
+        return None
+    return {**row, "reusedFromRun": row.get("reusedFromRun") or previous.get("runId")}
+
+
 def full_collection_due(previous, today, force=False):
     # Retry a failed weekly/initial full collection on the same local day.
     return (force or today.weekday() == 6 or not previous
@@ -323,6 +495,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--full", action="store_true", help="Include weekly directory, assortment, delivery and range rebuild")
+    parser.add_argument("--weekly-evidence-dir", type=Path, help="Optional bounded source evidence from the same weekly collection")
+    parser.add_argument("--retailer-diagnostic-dir", type=Path, help="Optional bounded missing-identity diagnostics")
     parser.add_argument("--recovery", action="store_true", help="Skip redundant nightly collection when a successful report already exists")
     args = parser.parse_args()
     now = dt.datetime.now(dt.timezone.utc)
@@ -334,8 +508,15 @@ def main():
         return
     full = full_collection_due(previous, today, args.full)
     # Weekly metadata precedes price refreshes, which depend on the branch and product indexes.
-    results = [refresh_metadata(source, full) for source in METADATA]
-    results.extend(refresh(source, today, full) for source in SOURCES)
+    results = []
+    for source in METADATA:
+        reused = recovery_result(previous, source[0], today, full, weekly=True) if args.recovery else None
+        results.append(reused if reused is not None else refresh_metadata(source, full))
+    for source in SOURCES:
+        reused = recovery_result(previous, source[0], today, full, weekly=source[0] in WEEKLY) if args.recovery else None
+        results.append(reused if reused is not None else refresh(source, today, full, args.weekly_evidence_dir, args.retailer_diagnostic_dir))
+    # Always synchronize weighed ranges, even when the weekly package index is not due or retained.
+    results.append(sync_produce_ranges(today))
     results.extend({"source": name, "status": "permission-review", "reason": "Direct storefront collection paused pending permission review"} for name in PAUSED_SOURCES)
     report = {"runId": args.run_id, "attemptedAt": now.isoformat(), "localDate": today.isoformat(),
               "fullRefresh": full, "sources": results,

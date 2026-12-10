@@ -32,7 +32,7 @@ export function onlineDirectory(config=online,providers=local.providers,now=Date
       group.pricebookCities.push(...(source.cities||[]));
     }
     const terms=publishedDeliveryTerms(source);
-    if(Number.isSafeInteger(terms.publishedDeliveryFeeAgorot)||Number.isSafeInteger(terms.publishedMinimumAgorot))Object.assign(group,terms);
+    if(Number.isSafeInteger(terms.publishedDeliveryFeeAgorot)||Number.isSafeInteger(terms.publishedMinimumAgorot)||terms.publishedDeliveryFeeRangeAgorot)Object.assign(group,terms);
     else if(!checkout&&source.pricebookScope!=='reference'){
       if(Number.isSafeInteger(source.standardFeeAgorot))group.publishedDeliveryFeeAgorot=source.standardFeeAgorot;
       if(Number.isSafeInteger(source.minimumAgorot))group.publishedMinimumAgorot=source.minimumAgorot;

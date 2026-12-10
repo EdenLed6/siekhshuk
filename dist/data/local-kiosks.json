@@ -481,15 +481,18 @@
       "sourceName": "איזי",
       "status": "catalog-unmatched",
       "channel": "physical",
-      "note": "נמצא אתר הזמנות ציבורי עם מחירים, אך טרם אומתו ברקודים ומחירים בני השוואה או התאמה למחירי הסניף הפיזי.",
+      "note": "החנות הפיזית ואתר ההזמנות אומתו. תנאי החנות מציינים שמחירי האתר והמדף אינם בהכרח זהים; לא נמצא מקור מחירי מדף מזוהה או הרשאת איסוף קטלוג. אין עדיין מחירים בני השוואה.",
       "items": [],
-      "checkedAt": "2026-12-06",
+      "checkedAt": "2026-12-10",
       "phone": "03-9089070",
       "lat": 32.07793,
       "lon": 34.90639,
       "coordinateSourceUrl": "https://www.openstreetmap.org/",
       "orderUrl": "https://hypermor.shopo.co.il/",
-      "addressSourceUrl": "https://mpt.org.il/directory-kashrut/listing/%D7%94%D7%99%D7%A4%D7%A8-%D7%9E%D7%95%D7%A8/"
+      "addressSourceUrl": "https://mpt.org.il/directory-kashrut/listing/%D7%94%D7%99%D7%A4%D7%A8-%D7%9E%D7%95%D7%A8/",
+      "orderPolicyUrl": "https://hypermor.shopo.co.il/web-pages/255?catalogProduct=2835632",
+      "priceSourceStatus": "permission-review",
+      "physicalPriceStatus": "unverified"
     }
   ]
 }
