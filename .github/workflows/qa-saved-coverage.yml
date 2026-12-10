@@ -1,4 +1,4 @@
-name: List archived produce branch mapping gaps
+name: Audit saved branch mappings and BOOOM
 on:
   pull_request:
     types: [synchronize]
@@ -10,7 +10,7 @@ jobs:
   audit:
     if: github.head_ref == 'qa/pr29-saved-coverage-20261210' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 26edfc4ff4e6411a4b655cad57dfedda521dc33b
+          ref: c343a096215cb829c9d19a2b3fd698146b644c85
           path: pr29
           fetch-depth: 0
           persist-credentials: false
@@ -30,13 +30,26 @@ jobs:
           name: archived-produce-branch-evidence-48547701315
           run-id: 48547701315
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/prior
-      - name: List subchain mismatches and branches without a physical counterpart
+          path: ${{ runner.temp }}/mapping
+      - uses: actions/download-artifact@v4
+        with:
+          name: validated-price-candidate-48357662065-1
+          run-id: 48357662065
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/candidate
+      - uses: actions/download-artifact@v4
+        with:
+          name: weekly-price-evidence-once-48357662065-1
+          run-id: 48357662065
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/weekly
+      - name: Check saved names, addresses, crosswalks and chain lists
         run: |
           mkdir -p "$RUNNER_TEMP/result"
-          python scripts/qa-produce-mapping-gaps.py "$RUNNER_TEMP/prior/report.json" "$RUNNER_TEMP/result/mapping-gaps.json"
+          python scripts/qa-physical-alias-evidence.py pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/weekly" "$RUNNER_TEMP/mapping/report.json" "$RUNNER_TEMP/result/report.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: produce-mapping-gaps-${{ github.run_id }}
-          path: ${{ runner.temp }}/result/mapping-gaps.json
+          name: physical-alias-and-booom-${{ github.run_id }}
+          path: ${{ runner.temp }}/result/report.json
           if-no-files-found: error
+          retention-days: 14
