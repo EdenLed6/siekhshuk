@@ -1,4 +1,4 @@
-name: Audit saved prices at original endpoints
+name: Test saved OVER current-row sensitivity
 on:
   pull_request:
     types: [synchronize]
@@ -7,42 +7,40 @@ permissions:
   contents: read
   actions: read
 jobs:
-  audit:
+  scenario:
     if: github.head_ref == 'qa/pr29-saved-coverage-20261210' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          ref: 2a7b44b2e1f411cfbcae149617f91ee22d09c973
-          path: pr29
-          persist-credentials: false
+          node-version: '22'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
+          name: weekly-price-evidence-once-48357662065-1
+          run-id: 48357662065
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/evidence
+      - uses: actions/download-artifact@v4
+        with:
           name: pr29-offline-coverage-48520098653
           run-id: 48520098653
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/prior
-      - uses: actions/download-artifact@v4
-        with:
-          name: validated-price-candidate-48357662065-1
-          run-id: 48357662065
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/candidate
-      - name: Check exact endpoint prices across saved snapshots and history
+          path: ${{ runner.temp }}/strict
+      - name: Simulate current blank-status OVER rows on saved data
         run: |
-          mkdir -p "$RUNNER_TEMP/endpoint-audit"
-          python scripts/qa-original-endpoint-evidence.py "$RUNNER_TEMP/prior/cohort-drilldown.json" pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/endpoint-audit/report.json"
+          mkdir -p "$RUNNER_TEMP/scenario"
+          python scripts/qa-current-row.py "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/scenario" "$RUNNER_TEMP/strict"
       - uses: actions/upload-artifact@v4
         with:
-          name: original-endpoint-evidence-${{ github.run_id }}
-          path: ${{ runner.temp }}/endpoint-audit/report.json
+          name: over-current-row-sensitivity-${{ github.run_id }}
+          path: ${{ runner.temp }}/scenario/
           if-no-files-found: error
           retention-days: 14
