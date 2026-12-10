@@ -703,3 +703,29 @@ class RefreshReportHistoryAuditTest(unittest.TestCase):
                         audit_refresh_report({"sources": [bad]}, root, TODAY)
                 with self.assertRaisesRegex(ValueError, "Duplicate"):
                     audit_refresh_report({"sources": [entry, entry]}, root, TODAY)
+
+
+class OnlineHistoryPartitionTest(unittest.TestCase):
+    def test_checkout_is_counted_separately_from_archived_facts(self):
+        import tempfile
+        from unittest.mock import patch
+        import nightly_price_refresh as nightly
+        data = row()
+        data["stores"].append({"id": "checkout|1|2", "asOf": "2026-12-06",
+                               "pricebookScope": "checkout-snapshot",
+                               "prices": {"7290000066318": 600}})
+        rows = observations(data, "online", TODAY)
+        report = nightly.report_summary(data, rows, "online", TODAY)
+        self.assertEqual(report["observations"], 2)
+        self.assertEqual(report["excludedCheckoutObservations"], 1)
+        self.assertEqual(report["archivedPriceFacts"]["observations"], 1)
+        self.assertEqual(report["archivedPriceFacts"]["latestPublication"], "2026-12-05")
+        with tempfile.TemporaryDirectory() as d, patch.object(nightly, "SOURCES", (("api-online", "unused", "unused", "online", 1),)):
+            root = Path(d)
+            relative = nightly.archive_snapshot(data, "online", TODAY, root=root)
+            entry = {"source": "api-online", "history": relative, **report}
+            self.assertEqual(nightly.audit_refresh_report({"sources": [entry]}, root, TODAY), 1)
+            for bad in ({**entry, "excludedCheckoutObservations": 0},
+                        {**entry, "archivedPriceFacts": {**report["archivedPriceFacts"], "observations": 2}}):
+                with self.assertRaises(ValueError):
+                    nightly.audit_refresh_report({"sources": [bad]}, root, TODAY)

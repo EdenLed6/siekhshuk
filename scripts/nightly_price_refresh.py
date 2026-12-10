@@ -185,6 +185,15 @@ def archival_source_data(data, kind):
     return {"stores": [{k: s[k] for k in keys if k in s}
                        for s in data["stores"] if s.get("pricebookScope") != "checkout-snapshot"]}
 
+def report_summary(data, rows, kind, today):
+    result = summary(rows, kind)
+    if kind == "online":
+        archived = observations(archival_source_data(data, kind), kind, today)
+        result["archivedPriceFacts"] = summary(archived, kind)
+        result["excludedCheckoutObservations"] = len(rows) - len(archived)
+    return result
+
+
 def history_fingerprint(rows):
     facts = [[sid, code, *values] for (sid, code), values in sorted(rows.items())]
     return hashlib.sha256(json.dumps(facts, default=str, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
@@ -252,10 +261,15 @@ def audit_refresh_report(report, root, today):
             raise ValueError("History fingerprint mismatch: " + name)
         # Online report totals historically include checkout observations that
         # are deliberately excluded from statutory history. Do not equate them.
-        if kind != "online":
+        if kind != "online" or "archivedPriceFacts" in entry:
+            reported = entry if kind != "online" else entry["archivedPriceFacts"]
             for key, value in summary(rows, kind).items():
-                if entry.get(key) != value:
+                if reported.get(key) != value:
                     raise ValueError("History summary mismatch: " + name + " / " + key)
+            if kind == "online":
+                excluded = entry.get("excludedCheckoutObservations")
+                if type(excluded) is not int or excluded < 0 or entry.get("observations") != len(rows) + excluded:
+                    raise ValueError("Online observation partition mismatch")
     if not set(source[0] for source in SOURCES).issubset(seen):
         raise ValueError("Missing required refresh sources")
     return len(seen)
@@ -308,7 +322,7 @@ def refresh(source, today, full=False, weekly_evidence_dir=None, retailer_diagno
     # Always seed existing verified data before replacing it, including sources not due today.
     baseline = archive_snapshot(prior, kind, today)
     if name in WEEKLY and not full:
-        return {"source": name, "status": "not-due", "cadence": "weekly", "history": baseline, **summary(old, kind)}
+        return {"source": name, "status": "not-due", "cadence": "weekly", "history": baseline, **report_summary(prior, old, kind, today)}
     candidate_coverage = None
     range_diagnostics = None
     try:
@@ -346,7 +360,7 @@ def refresh(source, today, full=False, weekly_evidence_dir=None, retailer_diagno
         metadata_changed = any(p.read_bytes() != old_bytes for p, old_bytes in files.items())
         status = "updated" if changed or removed else "unchanged"
         return {"source": name, "status": status, "history": history, "metadataChanged": metadata_changed,
-                "changedPriceFacts": changed, "removedPriceFacts": removed, **summary(new, kind)}
+                "changedPriceFacts": changed, "removedPriceFacts": removed, **report_summary(candidate, new, kind, today)}
     except (subprocess.SubprocessError, OSError, ValueError, TypeError, KeyError, IndexError) as error:
         restore_files(files)
         print(f"::warning::{name} refresh rejected; previous data retained ({type(error).__name__}: {error})", flush=True)
