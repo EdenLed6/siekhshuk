@@ -216,12 +216,16 @@ test('בהשוואת אונליין בנקודה, מחיר זול מספק שע�
   await get('#nav-compare').emit('click');
   const contents=get('#online-results').innerHTML;
   assert.match(contents,/סלים שמחכים לאימות הכתובת/);
-  assert.match(contents,/class="verdict"[^]*?<\/div>/);
-  const verdict=contents.match(/class="verdict"[^]*?<\/div>/)[0];
-  assert.match(verdict,/12\.00/);
-  assert.doesNotMatch(verdict,/(^|[^1-9])2\.00/);
-  assert.ok(contents.indexOf('מכוסה בנקודה')<contents.indexOf('סלים שמחכים לאימות הכתובת'));
-  assert.ok(contents.indexOf('עיר בלבד')>contents.indexOf('סלים שמחכים לאימות הכתובת'));
+  const fullStart=contents.indexOf('data-result-group="online-full"');
+  const pendingStart=contents.indexOf('data-result-group="online-address"');
+  assert.ok(fullStart>=0&&pendingStart>fullStart);
+  const full=contents.slice(fullStart,pendingStart),pending=contents.slice(pendingStart);
+  assert.match(full,/מכוסה בנקודה/);
+  assert.match(full,/12\.00/);
+  assert.doesNotMatch(full,/עיר בלבד|(^|[^1-9])2\.00/);
+  assert.match(pending,/עיר בלבד/);
+  assert.match(pending,/(^|[^0-9])2\.00/);
+  assert.doesNotMatch(pending,/מכוסה בנקודה/);
 });
 
 test('קישור ליד מחיר היחידה כולל את הברקוד, תת-הרשת, הסניף ותאריך רשומת המחיר המדויקת',async()=>{
