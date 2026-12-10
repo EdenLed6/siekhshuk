@@ -58,6 +58,10 @@ for chain in manifest["chains"]:
                         "--cache", str(evidence), "--chains-json", str(evidence / "chains.json"),
                         "--chain", key, "--as-of", as_of, "--output", str(raw)],
                        check=True, timeout=240)
+        with raw.open("rb") as stream:
+            header = json.loads(stream.readline())
+        if header.get("sha256") != verified_files[key]:
+            raise ValueError(f"Export header differs from verified manifest for {key}")
         inputs = (partition_weekly(raw, Path(directory) / "parts", parts=16,
                                    max_bytes=128*1024*1024)
                   if raw.stat().st_size > 128*1024*1024 else [(raw, None)])
@@ -74,7 +78,8 @@ for chain in manifest["chains"]:
                 quotes = quotes_by_code.setdefault(code, {})
                 if branch in quotes:
                     raise ValueError(f"Recovered branch repeated: {branch}/{code}")
-                quotes[branch] = (amount, date, {name: verified_files[key][name] for name in sorted(set(files) & verified_files[key].keys())})
+                quotes[branch] = (amount, date, {"upstreamFiles": sorted({name for name in files if name}),
+                                          "verifiedExports": verified_files[key]} if any(files) else {})
             chain_delta.update(result["delta"])
     counts.update(chain_delta)
     row.update(rows=input_rows, weekly=dict(weekly),
