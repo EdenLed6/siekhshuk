@@ -22,7 +22,7 @@ if marker["runId"] != "48357662065-1" or marker["status"] != "candidate-only":
 as_of = dt.date(2026, 12, 9)
 paths = {"catalog": "dist/data/catalog.json", "national": "dist/data/branch-prices.json",
          "retailer": "server/retailer-pricebooks.json", "online": "dist/data/online-stores.json"}
-details = {code: {"legacy": case["legacy"], "endpointCapture": case["endpointCapture"], "aggregates": [],
+details = {code: {"legacy": case["legacy"], "aggregates": [],
                   "baselinePhysical": {mode:[q for q in offers if q["selected"]] for mode,offers in case["baseByMode"].items()},
                   "candidatePhysical": {mode:[q for q in offers if q["selected"]] for mode,offers in case["candidateOutcomes"].items()},
                   "strictSavedCandidate": [q for q in case["candidateOutcomes"]["strict"] if q["selected"]],
@@ -135,9 +135,6 @@ totals = {
     "physicalSensitivityCandidate": sum(bool(r["candidatePhysical"]["simulated"]) for r in details.values()),
     "hasSavedOnlineAt413": sum(any(q["kind"] == "online" and q["branch"] == "shufersal:shufersal|2|413" for q in r["records"]) for r in details.values()),
     "hasSavedSameAmountPhysicalStrict": sum(any(q["agorot"] == r["legacy"]["min"][1] for q in r["baselinePhysical"]["strict"]) for r in details.values()),
-    "bothLegacyEndpointsInUncapturedFeeds": sum(all(x != "captured" for x in r["endpointCapture"]) for r in details.values()),
-    "oneLegacyEndpointInUncapturedFeeds": sum(sum(x != "captured" for x in r["endpointCapture"]) == 1 for r in details.values()),
-    "bothLegacyEndpointsInCapturedFeeds": sum(all(x == "captured" for x in r["endpointCapture"]) for r in details.values()),
     "anyAggregatePriceRecord": sum(bool(r["aggregates"]) for r in details.values()),
     "barcodes": len(cohort),
     "currentPhysicalInSavedCandidate": sum(bool(case["strictSavedCandidate"]) for case in details.values()),
@@ -152,7 +149,7 @@ print("MISSING413_SUMMARY", json.dumps(totals))
 for code, case in details.items():
     if not (case["records"] or case["baselinePhysical"]["simulated"] or case["candidatePhysical"]["simulated"]):
         continue
-    print("MISSING413_CASE", code, json.dumps({"legacy": case["legacy"], "endpointCapture": case["endpointCapture"],
+    print("MISSING413_CASE", code, json.dumps({"legacy": case["legacy"],
                                         "directory": case["legacyEndpointDirectory"],
                                         "aggregateDates": sorted({a["generatedOn"] for a in case["aggregates"] if a["generatedOn"]}),
                                         "records": case["records"], "strictPhysical": case["baselinePhysical"]["strict"], "scenarioPhysical": case["baselinePhysical"]["simulated"], "eligibleOnline": case.get("eligibleOnline", [])}, ensure_ascii=False))
