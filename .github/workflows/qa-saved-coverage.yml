@@ -1,4 +1,4 @@
-name: Verify saved delivery evidence for Shufersal 413
+name: Compare physical overlap with legacy online prices
 on:
   pull_request:
     types: [synchronize]
@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 3f90942b635c519741f575484bdcd70908913a39
+          ref: 1110e8b3c61aaba03b62c91885e2d2b11a80eada
           path: pr29
           fetch-depth: 0
           persist-credentials: false
@@ -36,23 +36,23 @@ jobs:
           path: ${{ runner.temp }}/weekly
       - uses: actions/download-artifact@v4
         with:
-          name: validated-price-candidate-48357662065-1
-          run-id: 48357662065
+          name: pr29-offline-coverage-48520098653
+          run-id: 48520098653
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/candidate
+          path: ${{ runner.temp }}/strict
       - uses: actions/download-artifact@v4
         with:
-          name: saved-online-coverage-48537190480
-          run-id: 48537190480
+          name: over-current-row-sensitivity-48526943130
+          run-id: 48526943130
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/prior
-      - name: Verify saved delivery and item evidence
+          path: ${{ runner.temp }}/sensitivity
+      - name: Compare legacy online prices against both saved physical replays
         run: |
           mkdir -p "$RUNNER_TEMP/result"
-          python scripts/qa-413-delivery-evidence.py pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/weekly" "$RUNNER_TEMP/prior/report.json" "$RUNNER_TEMP/result/report.json"
+          python scripts/qa-legacy-online-physical.py "$RUNNER_TEMP/strict/saved-coverage.json" "$RUNNER_TEMP/sensitivity/sensitivity.json" "$RUNNER_TEMP/weekly" pr29 "$RUNNER_TEMP/result"
       - uses: actions/upload-artifact@v4
         with:
-          name: shufersal-413-delivery-evidence-${{ github.run_id }}
-          path: ${{ runner.temp }}/result/
+          name: online-physical-price-overlap-${{ github.run_id }}
+          path: ${{ runner.temp }}/result/report.json
           if-no-files-found: error
           retention-days: 14
