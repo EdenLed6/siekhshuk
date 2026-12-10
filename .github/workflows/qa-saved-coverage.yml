@@ -1,4 +1,4 @@
-name: Replay exact weekly corroboration on all saved feeds
+name: Verify checked-in saved weekly status audit
 on:
   pull_request:
     types: [synchronize]
@@ -40,13 +40,13 @@ jobs:
           run-id: 48357662065
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/candidate
-      - name: Run the checked-in bounded corroboration CLI with verified source files
+      - name: Run checked-in exact source status audit
         run: |
           mkdir -p "$RUNNER_TEMP/result"
-          python scripts/qa-corroborated-feeds.py "$RUNNER_TEMP/weekly" "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/result"
+          python scripts/qa-weekly-status-audit.py "$RUNNER_TEMP/weekly" "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/result"
       - uses: actions/upload-artifact@v4
         with:
-          name: saved-feed-corroboration-${{ github.run_id }}
+          name: saved-status-audit-${{ github.run_id }}
           path: ${{ runner.temp }}/result/
           if-no-files-found: error
           retention-days: 14
