@@ -93,6 +93,7 @@ if recovered != expected_recovered or set(quotes_by_code) != set(recovered):
     raise ValueError("Recovered barcode set changed across replay")
 parity_counts = Counter()
 parity_rows = {}
+drill_quotes = {}
 for code in recovered:
     lo, hi, branches, first, last, chains_count, min_branch, max_branch = baseline["legacy"][code]
     quotes = quotes_by_code[code]
@@ -117,6 +118,8 @@ for code in recovered:
     checks["allRequested"] = checks["priceAndBranchCount"] and checks["bothSources"]
     checks["allStoredFields"] = checks["allRequested"] and checks["chainCount"] and checks["dateSpan"]
     parity_counts.update({name: int(match) for name, match in checks.items()})
+    if checks["priceAndBranchCount"]:
+        drill_quotes[code] = quotes
     parity_rows[code] = {
         "matches": checks,
         "legacyEndpointEvidence": {"min": quotes.get(min_branch), "max": quotes.get(max_branch)},
@@ -127,6 +130,7 @@ for code in recovered:
 (output / "recovered-range-parity.json").write_text(json.dumps({
     "asOf": as_of, "barcodes": len(recovered), "counts": parity_counts, "rows": parity_rows,
 }, indent=2) + "\n")
+(output.parent / "drill-quotes.json").write_text(json.dumps(drill_quotes))
 print("PARITY", json.dumps(dict(parity_counts)), flush=True)
 lost = sorted(code for code in baseline["counts"] if counts[code] == 0)
 online_with_physical = sorted(code for code in online if counts[code] > 0)

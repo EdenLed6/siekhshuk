@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 4
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -38,8 +38,8 @@ jobs:
       - name: Retrieve prior recovery set
         uses: actions/download-artifact@v4
         with:
-          name: pr29-offline-coverage-48514788415
-          run-id: 48514788415
+          name: pr29-offline-coverage-48518309763
+          run-id: 48518309763
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/prior
       - name: Run pinned PR 29 comparison and full captured-feed replay
@@ -48,6 +48,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/review"
           node scripts/canonical-dual-run.mjs --include-codes > "$RUNNER_TEMP/review/pr29-dual-run.json"
           python scripts/qa-saved-coverage.py "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/review" "$RUNNER_TEMP/prior/saved-coverage.json"
+          python scripts/qa-endpoint-drilldown.py "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/review" "$RUNNER_TEMP/prior/recovered-range-parity.json"
       - name: Verify and compare the saved refresh candidate
         run: |
           python - <<'PY'
