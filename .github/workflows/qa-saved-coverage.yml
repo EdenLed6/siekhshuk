@@ -1,4 +1,4 @@
-name: Compare physical overlap with legacy online prices
+name: Replay exact weekly corroboration on all saved feeds
 on:
   pull_request:
     types: [synchronize]
@@ -36,23 +36,17 @@ jobs:
           path: ${{ runner.temp }}/weekly
       - uses: actions/download-artifact@v4
         with:
-          name: pr29-offline-coverage-48520098653
-          run-id: 48520098653
+          name: validated-price-candidate-48357662065-1
+          run-id: 48357662065
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/strict
-      - uses: actions/download-artifact@v4
-        with:
-          name: over-current-row-sensitivity-48526943130
-          run-id: 48526943130
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/sensitivity
-      - name: Compare legacy online prices against both saved physical replays
+          path: ${{ runner.temp }}/candidate
+      - name: Run the checked-in bounded corroboration CLI with verified source files
         run: |
           mkdir -p "$RUNNER_TEMP/result"
-          python scripts/qa-legacy-online-physical.py "$RUNNER_TEMP/strict/saved-coverage.json" "$RUNNER_TEMP/sensitivity/sensitivity.json" "$RUNNER_TEMP/weekly" pr29 "$RUNNER_TEMP/result"
+          python scripts/qa-corroborated-feeds.py "$RUNNER_TEMP/weekly" "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/result"
       - uses: actions/upload-artifact@v4
         with:
-          name: online-physical-price-overlap-${{ github.run_id }}
-          path: ${{ runner.temp }}/result/report.json
+          name: saved-feed-corroboration-${{ github.run_id }}
+          path: ${{ runner.temp }}/result/
           if-no-files-found: error
           retention-days: 14
