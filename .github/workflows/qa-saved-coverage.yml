@@ -1,4 +1,4 @@
-name: Audit saved Shufersal rejection files
+name: Audit saved weekly range rejection
 on:
   pull_request:
     types: [synchronize]
@@ -20,15 +20,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Inspect saved GitHub artifacts and Git history
+      - name: Inspect saved GitHub evidence only
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TEMP/result"
-          python scripts/qa-shufersal-archive.py "$RUNNER_TEMP/result/report.json"
+          python scripts/qa-range-archive.py "$RUNNER_TEMP/result/report.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: shufersal-archive-${{ github.run_id }}
+          name: range-archive-${{ github.run_id }}
           path: ${{ runner.temp }}/result/report.json
           if-no-files-found: error
           retention-days: 14
