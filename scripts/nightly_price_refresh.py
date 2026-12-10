@@ -217,6 +217,50 @@ def audit_history(root, today):
     return counts
 
 
+def audit_refresh_report(report, root, today):
+    """Verify report references and their archived publication summaries, not live freshness."""
+    root = Path(root)
+    kinds = {source[0]: source[3] for source in SOURCES}
+    kinds["produce-price-ranges"] = "ranges"
+    seen = set()
+    for entry in report["sources"]:
+        name = entry["source"]
+        if name in seen:
+            raise ValueError("Duplicate refresh source: " + name)
+        seen.add(name)
+        if name not in kinds:
+            if "history" in entry:
+                raise ValueError("Unexpected history reference")
+            continue
+        kind = kinds[name]
+        scope = HISTORY_SCOPE[kind]
+        relative = entry.get("history")
+        if not isinstance(relative, str):
+            raise ValueError("Missing history reference: " + name)
+        parts = relative.split("/")
+        if len(parts) != 2 or parts[0] != scope or len(parts[1]) != 72 or not parts[1].endswith(".json.gz") or any(c not in "0123456789abcdef" for c in parts[1][:-8]):
+            raise ValueError("Invalid history reference: " + name)
+        path = root / relative
+        if root.is_symlink() or path.parent.is_symlink() or path.is_symlink() or not path.is_file():
+            raise ValueError("Missing or unsafe history reference: " + name)
+        with gzip.open(path, "rt", encoding="utf-8") as stream:
+            payload = json.load(stream)
+        if payload.get("formatVersion") != 1 or payload.get("scope") != scope or payload.get("kind") != kind:
+            raise ValueError("Invalid history envelope: " + name)
+        rows = observations(payload["sourceData"], kind, today)
+        if path.name != history_fingerprint(rows) + ".json.gz":
+            raise ValueError("History fingerprint mismatch: " + name)
+        # Online report totals historically include checkout observations that
+        # are deliberately excluded from statutory history. Do not equate them.
+        if kind != "online":
+            for key, value in summary(rows, kind).items():
+                if entry.get(key) != value:
+                    raise ValueError("History summary mismatch: " + name + " / " + key)
+    if not set(source[0] for source in SOURCES).issubset(seen):
+        raise ValueError("Missing required refresh sources")
+    return len(seen)
+
+
 def archive_snapshot(data, kind, today, *, root=None):
     """Immutable, content-addressed snapshots. Source dates are never replaced by capture dates."""
     root = HISTORY_ROOT if root is None else root

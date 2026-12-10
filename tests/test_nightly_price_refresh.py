@@ -673,3 +673,33 @@ class SavedHistoryAuditTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Missing or unsafe history scope"):
                 audit_history(root, TODAY)
             self.assertEqual(list(root.iterdir()), [])
+
+
+class RefreshReportHistoryAuditTest(unittest.TestCase):
+    def test_repository_report_references_valid_archives(self):
+        import json
+        from nightly_price_refresh import audit_refresh_report, HISTORY_ROOT, ROOT
+        from zoneinfo import ZoneInfo
+        today = dt.datetime.now(ZoneInfo("Asia/Jerusalem")).date()
+        report = json.loads((ROOT / "dist/data/price-refresh-status.json").read_text())
+        self.assertEqual(audit_refresh_report(report, HISTORY_ROOT, today), len(report["sources"]))
+
+    def test_report_rejects_bad_scope_summary_and_duplicate_source(self):
+        import tempfile
+        from nightly_price_refresh import archive_snapshot, audit_refresh_report, summary
+        from unittest.mock import patch
+        import nightly_price_refresh as nightly
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            relative = archive_snapshot(row(), "catalog", TODAY, root=root)
+            entry = {"source": "api-regional", "history": relative,
+                     **summary(observations(row(), "catalog", TODAY), "catalog")}
+            with patch.object(nightly, "SOURCES", (("api-regional", "unused", "unused", "catalog", 1),)):
+                self.assertEqual(audit_refresh_report({"sources": [entry]}, root, TODAY), 1)
+                for bad in ({**entry, "history": "../" + relative},
+                            {**entry, "observations": 99},
+                            {**entry, "latestPublication": "2026-12-06"}):
+                    with self.assertRaises(ValueError):
+                        audit_refresh_report({"sources": [bad]}, root, TODAY)
+                with self.assertRaisesRegex(ValueError, "Duplicate"):
+                    audit_refresh_report({"sources": [entry, entry]}, root, TODAY)
