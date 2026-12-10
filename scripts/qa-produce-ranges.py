@@ -103,6 +103,11 @@ for key in sorted(scope):
     dates = [item["date"] for _, item in observations]
     low, high = min(amounts), max(amounts)
     min_branch, max_branch = index["stores"][row[6]], index["stores"][row[7]]
+    endpoints = {"min": (key, min_branch) in raw_matches,
+                 "max": (key, max_branch) in raw_matches}
+    summary["rawEndpoints"] += sum(endpoints.values())
+    summary["bothRawEndpoints"] += all(endpoints.values())
+    summary["oneRawEndpoint"] += sum(endpoints.values()) == 1
     flags = {
         "prices": row[:2] == [low, high],
         "branches": row[2] == len({branch for branch, _ in observations}),
@@ -113,7 +118,7 @@ for key in sorted(scope):
         "replay": row == replayed["rows"][key],
     }
     summary["fullyMatched"] += all(flags.values())
-    report[key] = {"weeklyRawMatches": sum((key, b) in raw_matches for b, _ in observations),
+    report[key] = {"rawEndpoints": endpoints,"weeklyRawMatches": sum((key, b) in raw_matches for b, _ in observations),
                    "agorot": [low, high], "dates": [min(dates), max(dates)],
                    "branches": row[2], "chains": row[5], "flags": flags,
                    "extrema": [{**i, "branch": b} for b, i in observations
@@ -122,4 +127,4 @@ summary = {**summary, "ranges": len(scope), "rawTypes": raw_types, "otherSourceF
            "csvFiles": len(csv_names), "distinctPhysicalBranches": len(physical.intersection(produce["stores"]))}
 Path(sys.argv[1]).write_text(json.dumps({"summary": summary, "ranges": report}, ensure_ascii=False, indent=2))
 print("PRODUCE_RANGES", json.dumps({"summary": summary, "ranges": [
-    [key, r["agorot"], r["branches"], r["dates"], r["weeklyRawMatches"], all(r["flags"].values())] for key, r in report.items()]}))
+    [key, r["agorot"], r["branches"], r["dates"], r["rawEndpoints"], all(r["flags"].values())] for key, r in report.items()]}))
