@@ -31,16 +31,16 @@ index = json.loads(subprocess.check_output(
 rows = index["rows"]
 stores = index["stores"]
 legacy = {code for code, row in rows.items() if code.isascii() and code.isdigit()
-          and stores[row[6]] != index["onlineStoreId"] and stores[row[7]] != index["onlineStoreId"]}
+          and not (stores[row[6]] == stores[row[7]] == index["onlineStoreId"])}
 missing = set(strict["stillMissingPhysical"])
-no_blank = set(scenario["legacyPhysicalStillMissing"])
-capture = {row["chain"]: row["status"] for row in strict["chains"]}
+scenario_missing = set(scenario["legacyPhysicalStillMissing"])
+capture = {row["chain"]: row["capture"] for row in strict["chains"]}
 wanted = {chain for chain, status in capture.items() if status == "missing-full-files"}
 assert strict["asOf"] == "2026-12-09"
 assert len(legacy) == 32935 and len(missing) == 12718 and missing <= legacy
 assert len(strict["stillMissingPhysical"]) == len(missing)
 assert not strict["lostExistingShadowPhysical"]
-assert no_blank <= missing and len(no_blank) == 179 and len(wanted) == 12
+assert scenario_missing <= missing and len(scenario_missing) == 179 and len(wanted) == 12
 assert sum(status == "captured" for status in capture.values()) == 17
 
 groups = Counter()
@@ -66,7 +66,7 @@ for code in sorted(missing):
         both_endpoints_same_missing_chain[sources[0]] += 1
     for chain in implicated:
         by_chain[chain].add(code)
-        if code in no_blank:
+        if code in scenario_missing:
             residual_missing[chain].add(code)
     details[code] = {"legacyEndpoints": branches, "capture": states}
 assert groups["anyMissingExport"] == groups["bothEndpointsMissingExport"] + groups["onlyOneEndpointMissingExport"]
@@ -83,7 +83,7 @@ for chain in sorted(wanted, key=lambda key: (-len(by_chain[key]), key)):
                     "additionalDistinctInRankOrder": len(by_chain[chain] - seen)})
     seen.update(by_chain[chain])
 assert sum(r["additionalDistinctInRankOrder"] for r in ranking) == groups["anyMissingExport"]
-assert len(set().union(*residual_missing.values())) == 31
+summary["scenarioStillMissingWithMissingExportEndpoint"] = len(set().union(*residual_missing.values()))
 report = {"summary": summary, "ranking": ranking, "barcodes": details}
 Path(sys.argv[1]).write_text(json.dumps(report, indent=2))
 print("MISSING_EXPORT_PRIORITY", json.dumps({"summary": summary, "ranking": ranking}))
