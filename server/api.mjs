@@ -50,6 +50,10 @@ function barcode(code) {
   return (10 - sum % 10) % 10 === Number(code.at(-1));
 }
 
+export function validBasketItem(id,n) {
+  return (barcode(id) || isProduce(id)) && Number.isSafeInteger(n) && n >= 1 && n <= 999;
+}
+
 function physicalDirectory(entry, city, cityCode) {
   const place = String(entry.city_name || '').trim();
   const address = String(entry.address || '').trim();
@@ -308,7 +312,7 @@ export async function api(request,fetcher = fetch) {
       try {items = JSON.parse(url.searchParams.get('items'));} catch {return json({error:'items'},400);}
       if ((!city && !(url.searchParams.has('lat') && url.searchParams.has('lon'))) || city.length > 80 || !items || typeof items !== 'object' || Array.isArray(items)) return json({error:'basket'},400);
       const entries = Object.entries(items);
-      if (!entries.length || entries.length > 80 || entries.some(([id,n]) => (!barcode(id) && !isProduce(id)) || !Number.isSafeInteger(n) || n<1 || n>999)) return json({error:'items'},400);
+      if (!entries.length || entries.length > 80 || entries.some(([id,n]) => !validBasketItem(id,n))) return json({error:'items'},400);
       // Leave time for the dated fallback to reach the browser when a price feed stalls.
       const deadline = Date.now() + Math.min(170000,23500 + 1800*entries.length);
       const priceFetch = (input,options) => {
