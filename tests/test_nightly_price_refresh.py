@@ -454,3 +454,78 @@ class WeeklyBranchCompletenessTest(unittest.TestCase):
             self.assertEqual(branch_archive_coverage({a:1},{a:1},[a],**options)[a]['status'],status)
         self.assertEqual(branch_archive_coverage({a:0},{a:0},[a])[a]['status'],'missing-count')
 
+class RequiredRetailerBranchesTest(unittest.TestCase):
+    def test_partial_failure_does_not_publish_or_continue_after_429(self):
+        import json, tempfile
+        from urllib.error import HTTPError
+        from unittest.mock import Mock
+        from refresh_retailer_pricebooks import refresh
+        a,b,c=('shufersal:shufersal|2|'+n for n in ('1','2','3'))
+        valid={a,b,c}
+        old={'codes':['7290000066318'],'stores':{sid:{'asOf':'2026-12-05','prices':[0,500]} for sid in valid}}
+        candidate={'asOf':'2026-12-06','file':'test.gz','prices':{'7290000066318':600}}
+        collector=Mock(side_effect=[(a,candidate),HTTPError('https://example.invalid/',429,'Too Many Requests',{},None)])
+        with tempfile.TemporaryDirectory() as directory:
+            output=Path(directory)/'prices.json'
+            evidence=Path(directory)/'evidence'
+            evidence.mkdir()
+            before=json.dumps(old).encode()
+            output.write_bytes(before)
+            with self.assertRaisesRegex(ValueError,'branch 2 unavailable: HTTPError 429'):
+                refresh(output,valid,evidence,numbers=('1','2','3'),fetch_one=collector)
+            self.assertEqual(output.read_bytes(),before)
+            self.assertEqual([c.args[0] for c in collector.call_args_list],['1','2'])
+            self.assertEqual(json.loads((evidence/'2.failure.json').read_text()),{'branchNumber':'2','error':'HTTPError 429'})
+
+    def test_wrong_branch_and_removed_prior_branch_fail_closed(self):
+        import json, tempfile
+        from unittest.mock import Mock
+        from refresh_retailer_pricebooks import refresh
+        a,b='shufersal:shufersal|2|1','shufersal:shufersal|2|2'
+        record={'asOf':'2026-12-06','file':'test.gz','prices':{'7290000066318':600}}
+        with tempfile.TemporaryDirectory() as directory:
+            output=Path(directory)/'prices.json'
+            before=json.dumps({'codes':['7290000066318'],'stores':{a:{'prices':[0,500]},b:{'prices':[0,500]}}}).encode()
+            output.write_bytes(before)
+            for returned in (a,b):
+                with self.assertRaises(ValueError):
+                    refresh(output,{a,b},numbers=('1',),fetch_one=Mock(return_value=(returned,record)))
+                self.assertEqual(output.read_bytes(),before)
+            self.assertFalse(list(Path(directory).glob('*.failure.json')))
+
+    def test_complete_collection_packs_only_new_source_and_is_readable(self):
+        import json, tempfile
+        from unittest.mock import Mock
+        from refresh_retailer_pricebooks import refresh
+        a,b='shufersal:shufersal|2|1','shufersal:shufersal|2|2'
+        code='7290000066318'
+        def record(p):
+            return {'asOf':'2026-12-06','file':'test.gz','prices':{code:p}}
+        with tempfile.TemporaryDirectory() as directory:
+            output=Path(directory)/'prices.json'
+            fetch=Mock(side_effect=[(a,record(600)),(b,record(700))])
+            refresh(output,{a,b},numbers=('1','2'),fetch_one=fetch)
+            self.assertEqual(observations(json.loads(output.read_bytes()),'retailer',TODAY),
+                             {(a,code):(600,TODAY),(b,code):(700,TODAY)})
+            self.assertEqual(list(Path(directory).iterdir()),[output])
+
+    def test_nightly_wrapper_marks_failed_collector_retained(self):
+        import json, tempfile, subprocess
+        from unittest.mock import patch
+        import nightly_price_refresh as nightly
+        sid='shufersal:shufersal|2|1'
+        data={'codes':['7290000066318'],'stores':{sid:{'asOf':'2026-12-05','prices':[0,500]}}}
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            path=root/'prices.json'
+            before=json.dumps(data).encode()
+            path.write_bytes(before)
+            with patch.object(nightly,'ROOT',root),patch.object(nightly,'HISTORY_ROOT',root/'history'),patch.object(nightly.subprocess,'run',side_effect=subprocess.CalledProcessError(1,['collector'])) as run:
+                report=nightly.refresh(('retailer-shufersal','collector.py','prices.json','retailer',360),TODAY)
+            run.assert_called_once()
+            self.assertEqual(path.read_bytes(),before)
+            self.assertEqual(report['status'],'retained')
+            self.assertEqual(report['latestPublication'],'2026-12-05')
+            self.assertEqual(report['observations'],1)
+            self.assertTrue((root/'history'/report['history']).is_file())
+
