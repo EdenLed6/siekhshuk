@@ -179,6 +179,41 @@ export function matchPlaces(index,{kind,city,query,number=''}) {
   return candidates.sort((a,b)=>b.rank-a.rank || a.label.localeCompare(b.label,'he')).slice(0,12);
 }
 
+// Parse only a complete, unambiguous address using the existing locality index.
+// No network geocoder, inferred house number or fallback to a city center.
+export function parseFullAddress(value,names){
+  const raw=String(value??'').normalize('NFKC').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu,'').trim();
+  if(!raw||raw.length>180||!Array.isArray(names))return null;
+  const tokens=raw.split(/[\s,]+/u).filter(Boolean);
+  if(tokens.length<3)return null;
+  const cities=new Map();
+  for(const name of names){
+    if(typeof name!=='string'||!name.trim())continue;
+    const key=localityKey(name);
+    if(key&&!cities.has(key))cities.set(key,canonicalCity(name));
+  }
+  const candidates=new Map();
+  const house=/^\d{1,5}(?:[א-תa-zA-Z]|[/-]\d{1,3})?$/u;
+  function add(city,parts){
+    if(parts.length<2)return;
+    const variants=[];
+    if(house.test(parts.at(-1)))variants.push([parts.slice(0,-1).join(' '),parts.at(-1)]);
+    if(house.test(parts[0]))variants.push([parts.slice(1).join(' '),parts[0]]);
+    for(const [street,number] of variants){
+      if(street.length>100||!/[א-תa-z]/iu.test(street))continue;
+      const key=JSON.stringify([localityKey(city),placeKey(street),houseKey(number)]);
+      candidates.set(key,{city,street,number});
+    }
+  }
+  for(let i=1;i<tokens.length-1;i++){
+    const prefix=cities.get(localityKey(tokens.slice(0,i).join(' ')));
+    if(prefix)add(prefix,tokens.slice(i));
+    const suffix=cities.get(localityKey(tokens.slice(i).join(' ')));
+    if(suffix)add(suffix,tokens.slice(0,i));
+  }
+  return candidates.size===1?[...candidates.values()][0]:null;
+}
+
 export async function searchPlaces({kind,city,query,number=''}) {
   const manifest=await placeManifest();
   const key=localityKey(city);

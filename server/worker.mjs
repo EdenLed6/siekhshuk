@@ -1,4 +1,5 @@
 import {api} from './api.mjs';
+import {savedBasketsAPI} from './saved-baskets.mjs';
 import assets from 'siekhshuk:assets';
 import ranges from '../dist/data/price-ranges.json' with {type:'json'};
 import branches from '../dist/data/branches.json' with {type:'json'};
@@ -8,9 +9,9 @@ import {publicOnlineData} from './public-online-data.mjs';
 const directories = new Map([['/data/price-ranges.json',ranges],['/data/branches.json',branches],['/data/branch-prices.json',branchPrices]]);
 
 export default {
-  async fetch(request) {
+  async fetch(request,env) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith('/api/')) return api(request);
+    if (url.pathname.startsWith('/api/')) return (await savedBasketsAPI(request,env)) ?? api(request);
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response(null, {status:405,headers:{Allow:'GET, HEAD'}});
     }

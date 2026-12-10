@@ -1,3 +1,4 @@
+import {barcode,validBasketItem} from './basket-items.mjs';
 import {BodyTooLarge,readBoundedJSON} from './request-json.mjs';
 import {recentEstimateDate} from '../dist/price-ranges.mjs';
 import {productRangeAPI} from './product-range.mjs';
@@ -41,13 +42,6 @@ function json(data, status = 200) {
 
 function bare(code) {
   return String(code).replace(/^0+(?=\d)/,'');
-}
-
-function barcode(code) {
-  if (!/^\d{8}$|^\d{12,14}$/.test(code)) return false;
-  let sum = 0;
-  for (let i = code.length - 2, factor = 3; i >= 0; i--, factor = 4 - factor) sum += Number(code[i]) * factor;
-  return (10 - sum % 10) % 10 === Number(code.at(-1));
 }
 
 function physicalDirectory(entry, city, cityCode) {
@@ -308,7 +302,7 @@ export async function api(request,fetcher = fetch) {
       try {items = JSON.parse(url.searchParams.get('items'));} catch {return json({error:'items'},400);}
       if ((!city && !(url.searchParams.has('lat') && url.searchParams.has('lon'))) || city.length > 80 || !items || typeof items !== 'object' || Array.isArray(items)) return json({error:'basket'},400);
       const entries = Object.entries(items);
-      if (!entries.length || entries.length > 80 || entries.some(([id,n]) => (!barcode(id) && !isProduce(id)) || !Number.isSafeInteger(n) || n<1 || n>999)) return json({error:'items'},400);
+      if (!entries.length || entries.length > 80 || entries.some(([id,n]) => !validBasketItem(id,n))) return json({error:'items'},400);
       // Leave time for the dated fallback to reach the browser when a price feed stalls.
       const deadline = Date.now() + Math.min(170000,23500 + 1800*entries.length);
       const priceFetch = (input,options) => {
