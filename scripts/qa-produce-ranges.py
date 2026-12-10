@@ -56,8 +56,8 @@ with tempfile.TemporaryDirectory() as tmp:
                 data = archive.read(member)
                 assert hashlib.sha256(data).hexdigest() == record["sha256"]
                 found[Path(member).name.split("-")[-1].removesuffix(".csv.gz")] = member
-            coverage = next(n for n in found.values() if "daily" in n or "coverage" in n)
-            prices = next(n for n in found.values() if "prices" in n)
+            coverage = found["כיסוי יומי"]
+            prices = found["מחירים"]
             days = {}
             with archive.open(coverage) as src, gzip.GzipFile(fileobj=src) as unzip, TextIOWrapper(unzip, encoding="utf-8-sig") as stream:
                 for row in csv.DictReader(stream):
