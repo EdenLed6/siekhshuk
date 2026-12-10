@@ -1,4 +1,4 @@
-name: Verify archived produce branch identities
+name: List archived produce branch mapping gaps
 on:
   pull_request:
     types: [synchronize]
@@ -27,17 +27,16 @@ jobs:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
-          name: validated-price-candidate-48357662065-1
-          run-id: 48357662065
+          name: archived-produce-branch-evidence-48547701315
+          run-id: 48547701315
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/candidate
-      - name: Compare archived source identity with exact saved branch directories
+          path: ${{ runner.temp }}/prior
+      - name: List subchain mismatches and branches without a physical counterpart
         run: |
           mkdir -p "$RUNNER_TEMP/result"
-          python scripts/qa-archived-produce-branches.py pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/result/report.json"
+          python scripts/qa-produce-mapping-gaps.py "$RUNNER_TEMP/prior/report.json" "$RUNNER_TEMP/result/mapping-gaps.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: archived-produce-branch-evidence-${{ github.run_id }}
-          path: ${{ runner.temp }}/result/report.json
+          name: produce-mapping-gaps-${{ github.run_id }}
+          path: ${{ runner.temp }}/result/mapping-gaps.json
           if-no-files-found: error
-          retention-days: 14
