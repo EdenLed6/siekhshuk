@@ -1,4 +1,4 @@
-name: Trace seven inactive physical price records
+name: Audit saved online-only price coverage
 on:
   pull_request:
     types: [synchronize]
@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: fb90dd4bdc7bad81fd2af08287cda34a68782874
+          ref: 1c8e0be4b5904d5fc5d51e580eb96109dfc788e0
           path: pr29
           fetch-depth: 0
           persist-credentials: false
@@ -30,23 +30,23 @@ jobs:
           node-version: '22'
       - uses: actions/download-artifact@v4
         with:
-          name: remaining-physical-gaps-48529527688
-          run-id: 48529527688
+          name: weekly-price-evidence-once-48357662065-1
+          run-id: 48357662065
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/trace
+          path: ${{ runner.temp }}/weekly
       - uses: actions/download-artifact@v4
         with:
           name: validated-price-candidate-48357662065-1
           run-id: 48357662065
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/candidate
-      - name: Scan saved snapshots, price history and tracked revisions
+      - name: Audit statutory pricebook and saved online snapshots
         run: |
           mkdir -p "$RUNNER_TEMP/result"
-          python scripts/qa-inactive-price-evidence.py "$RUNNER_TEMP/trace/report.json" pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/result/report.json"
+          python scripts/qa-saved-online.py pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/weekly" "$RUNNER_TEMP/result/report.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: inactive-price-evidence-${{ github.run_id }}
+          name: saved-online-coverage-${{ github.run_id }}
           path: ${{ runner.temp }}/result/report.json
           if-no-files-found: error
           retention-days: 14
