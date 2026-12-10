@@ -529,3 +529,29 @@ class RequiredRetailerBranchesTest(unittest.TestCase):
             self.assertEqual(report['observations'],1)
             self.assertTrue((root/'history'/report['history']).is_file())
 
+
+
+class RecoveryReuseTest(unittest.TestCase):
+    def test_reuse_only_successful_unique_same_day_sources(self):
+        from nightly_price_refresh import recovery_result
+        prior = {"localDate": TODAY.isoformat(), "runId": "123", "sources": [
+            {"source": "ok", "status": "updated", "history": "old.json.gz"},
+            {"source": "failed", "status": "retained"},
+            {"source": "weekly", "status": "not-due"},
+            {"source": "duplicate", "status": "updated"},
+            {"source": "duplicate", "status": "unchanged"}]}
+        reused = recovery_result(prior, "ok", TODAY, False)
+        self.assertEqual(reused["reusedFromRun"], "123")
+        self.assertEqual(reused["history"], "old.json.gz")
+        self.assertNotIn("reusedFromRun", prior["sources"][0])
+        for name in ("failed", "duplicate", "missing"):
+            self.assertIsNone(recovery_result(prior, name, TODAY, False))
+        self.assertIsNone(recovery_result(prior, "weekly", TODAY, True, weekly=True))
+        self.assertIsNotNone(recovery_result(prior, "weekly", TODAY, False, weekly=True))
+        self.assertIsNone(recovery_result({**prior, "localDate": "2000-01-01"}, "ok", TODAY, False))
+
+    def test_repeated_recovery_preserves_original_run(self):
+        from nightly_price_refresh import recovery_result
+        prior = {"localDate": TODAY.isoformat(), "runId": "456", "sources": [
+            {"source": "ok", "status": "unchanged", "reusedFromRun": "123"}]}
+        self.assertEqual(recovery_result(prior, "ok", TODAY, False)["reusedFromRun"], "123")

@@ -371,6 +371,21 @@ def collection_due(previous, event, local_date):
     return (previous.get("localDate") != local_date or not sources
             or any(source.get("status") == "retained" for source in sources))
 
+def recovery_result(previous, name, today, full, weekly=False):
+    """Reuse only successful reports for the same local day and cadence."""
+    if previous.get("localDate") != today.isoformat():
+        return None
+    matches = [row for row in previous.get("sources", []) if row.get("source") == name]
+    if len(matches) != 1:
+        return None
+    row = matches[0]
+    if row.get("status") not in {"updated", "unchanged", "not-due"}:
+        return None
+    if row["status"] == "not-due" and (not weekly or full):
+        return None
+    return {**row, "reusedFromRun": row.get("reusedFromRun") or previous.get("runId")}
+
+
 def full_collection_due(previous, today, force=False):
     # Retry a failed weekly/initial full collection on the same local day.
     return (force or today.weekday() == 6 or not previous
@@ -395,8 +410,13 @@ def main():
         return
     full = full_collection_due(previous, today, args.full)
     # Weekly metadata precedes price refreshes, which depend on the branch and product indexes.
-    results = [refresh_metadata(source, full) for source in METADATA]
-    results.extend(refresh(source, today, full, args.weekly_evidence_dir, args.retailer_diagnostic_dir) for source in SOURCES)
+    results = []
+    for source in METADATA:
+        reused = recovery_result(previous, source[0], today, full, weekly=True) if args.recovery else None
+        results.append(reused if reused is not None else refresh_metadata(source, full))
+    for source in SOURCES:
+        reused = recovery_result(previous, source[0], today, full, weekly=source[0] in WEEKLY) if args.recovery else None
+        results.append(reused if reused is not None else refresh(source, today, full, args.weekly_evidence_dir, args.retailer_diagnostic_dir))
     # Always synchronize weighed ranges, even when the weekly package index is not due or retained.
     results.append(sync_produce_ranges(today))
     results.extend({"source": name, "status": "permission-review", "reason": "Direct storefront collection paused pending permission review"} for name in PAUSED_SOURCES)
