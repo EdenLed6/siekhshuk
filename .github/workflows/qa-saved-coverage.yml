@@ -1,4 +1,4 @@
-name: Inspect BOOOM text match in saved audit
+name: Verify BOOOM retailer metadata
 on:
   pull_request:
     types: [synchronize]
@@ -10,7 +10,7 @@ jobs:
   audit:
     if: github.head_ref == 'qa/pr29-saved-coverage-20261210' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,24 +18,25 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: c343a096215cb829c9d19a2b3fd698146b644c85
+          ref: 6697c9ee8c4789f4033374b127f6918c8f5e1cb8
           path: pr29
-          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
-          name: physical-alias-and-booom-48549034565
-          run-id: 48549034565
+          name: weekly-price-evidence-once-48357662065-1
+          run-id: 48357662065
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/prior
-      - name: Identify the exact saved BOOOM text match
+          path: ${{ runner.temp }}/weekly
+      - name: Check public chain metadata and saved chain identities
         run: |
-          python - <<'PY'
-          import json, os
-          from pathlib import Path
-          report=json.loads((Path(os.environ['RUNNER_TEMP'])/'prior/report.json').read_text())
-          print('BOOOM_TEXT',json.dumps(report['booomText'],ensure_ascii=False))
-          PY
+          mkdir -p "$RUNNER_TEMP/result"
+          python scripts/qa-booom-identity.py pr29 "$RUNNER_TEMP/weekly" "$RUNNER_TEMP/result/report.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: booom-identity-${{ github.run_id }}
+          path: ${{ runner.temp }}/result/report.json
+          if-no-files-found: error
+          retention-days: 14
