@@ -1,4 +1,4 @@
-name: Verify saved branch and package evidence
+name: Find saved alternatives for ended price rows
 on:
   pull_request:
     types: [synchronize]
@@ -10,7 +10,7 @@ jobs:
   audit:
     if: github.head_ref == 'qa/pr29-saved-coverage-20261210' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,13 +18,16 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 4c3606de0eb096aa8f11ded04e14f4ffd4c6ca96
+          ref: 9f08a621ee3a414e3f62cd6fa09559725091f450
           path: pr29
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - uses: actions/download-artifact@v4
         with:
           name: remaining-physical-gaps-48529527688
@@ -33,23 +36,17 @@ jobs:
           path: ${{ runner.temp }}/trace
       - uses: actions/download-artifact@v4
         with:
-          name: remaining-physical-gap-reasons-48530058449
-          run-id: 48530058449
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/reasons
-      - uses: actions/download-artifact@v4
-        with:
           name: validated-price-candidate-48357662065-1
           run-id: 48357662065
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/candidate
-      - name: Audit the fourteen exact branch and package identities
+      - name: Scan saved snapshots, price history and tracked revisions
         run: |
           mkdir -p "$RUNNER_TEMP/result"
-          python scripts/qa-branch-package-evidence.py "$RUNNER_TEMP/trace/report.json" "$RUNNER_TEMP/reasons/reasons.json" pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/result/audit.json"
+          python scripts/qa-ended-price-alternatives.py "$RUNNER_TEMP/trace/report.json" pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/result/report.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: branch-package-evidence-${{ github.run_id }}
-          path: ${{ runner.temp }}/result/audit.json
+          name: ended-price-alternatives-${{ github.run_id }}
+          path: ${{ runner.temp }}/result/report.json
           if-no-files-found: error
           retention-days: 14
