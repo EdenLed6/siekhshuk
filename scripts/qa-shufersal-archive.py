@@ -63,8 +63,7 @@ with tempfile.TemporaryDirectory() as tmp:
             if ident in original:
                 result["inventory"] = [n for n in names if not n.endswith(".csv.gz")]
 git_paths = set(subprocess.check_output(
-    ["git", "log", "--format=", "--name-only", "HEAD",
-     "275ee68c0f6140c0f272520b2577a29b073fa792", "--"], text=True).splitlines()) - {""}
+    ["git", "log", "--format=", "--name-only", "--all", "--"], text=True).splitlines()) - {""}
 summary = {"artifacts": len(reports), "expired": sum(r["expired"] for r in reports),
            "original": [r for r in reports if r["id"] in original],
            "gitPaths": len(git_paths), "gitPriceFull": sorted(n for n in git_paths if target.search(n)),
