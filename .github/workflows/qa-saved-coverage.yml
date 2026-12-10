@@ -1,4 +1,4 @@
-name: Trace 79 missing Shufersal online prices
+name: Verify saved delivery evidence for Shufersal 413
 on:
   pull_request:
     types: [synchronize]
@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: e1131c2bd05eda0d5064c5026752ef03f8e60cc7
+          ref: 3f90942b635c519741f575484bdcd70908913a39
           path: pr29
           fetch-depth: 0
           persist-credentials: false
@@ -46,14 +46,13 @@ jobs:
           run-id: 48537190480
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/prior
-      - name: Trace saved prices and legacy provenance
+      - name: Verify saved delivery and item evidence
         run: |
           mkdir -p "$RUNNER_TEMP/result"
-          python scripts/qa-79-physical.py "$RUNNER_TEMP/prior/report.json" "$RUNNER_TEMP/weekly" pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/result"
-          python scripts/qa-79-provenance.py "$RUNNER_TEMP/result/report.json" pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/result/provenance.json"
+          python scripts/qa-413-delivery-evidence.py pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/weekly" "$RUNNER_TEMP/prior/report.json" "$RUNNER_TEMP/result/report.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: saved-online-coverage-${{ github.run_id }}
+          name: shufersal-413-delivery-evidence-${{ github.run_id }}
           path: ${{ runner.temp }}/result/
           if-no-files-found: error
           retention-days: 14
