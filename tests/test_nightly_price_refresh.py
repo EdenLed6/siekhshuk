@@ -555,3 +555,29 @@ class RecoveryReuseTest(unittest.TestCase):
         prior = {"localDate": TODAY.isoformat(), "runId": "456", "sources": [
             {"source": "ok", "status": "unchanged", "reusedFromRun": "123"}]}
         self.assertEqual(recovery_result(prior, "ok", TODAY, False)["reusedFromRun"], "123")
+
+
+class WeeklyOfflineSafetyTest(unittest.TestCase):
+    def test_offline_requires_saved_chain_registry_without_network(self):
+        import sys
+        import tempfile
+        from unittest.mock import patch
+        import refresh_price_ranges as ranges
+        with tempfile.TemporaryDirectory() as d, patch.object(sys, 'argv', ['refresh_price_ranges.py', '--offline', '--cache', d]), patch.object(ranges.urllib.request, 'urlopen') as request:
+            with self.assertRaises(SystemExit):
+                ranges.main()
+            request.assert_not_called()
+
+    def test_throttled_weekly_collection_uses_only_cached_online_evidence(self):
+        import sys
+        import tempfile
+        from unittest.mock import patch
+        import refresh_price_ranges as ranges
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            registry = Path(d) / 'chains.json'
+            registry.write_text('{"chains":[]}')
+            with patch.object(sys, 'argv', ['refresh_price_ranges.py', '--cache', d, '--chains-json', str(registry)]), patch.object(ranges, 'read_json', side_effect=[{'chains':[]}, {'coverage':{'byChain':{}}}]), patch.object(ranges, 'download_all', return_value=False), patch.object(ranges, 'aggregate') as aggregate, patch.object(ranges.urllib.request, 'urlopen') as request:
+                ranges.main()
+                aggregate.assert_called_once_with([], Path(d), 0, True)
+                request.assert_not_called()

@@ -71,8 +71,9 @@ def download_all(chains,cache,sample_limit):
                 print('Unavailable',c['chain'],t,str(err),flush=True)
                 if getattr(err,'code',None)==429:
                     print('Weekly export collection stopped after HTTP 429; cached files only',flush=True)
-                    return
+                    return False
             time.sleep(2.1)
+    return True
 
 
 def parse_cents(value):
@@ -322,6 +323,8 @@ def main():
     parser.add_argument('--shadow-evidence-dir',type=Path,help='Retain bounded diagnostic source files outside the repository')
     parser.add_argument('--sample-rows',type=int,default=0,help='Bound the number of complete price records downloaded for each uncached chain. Sourced sample sizes are recorded.')
     args=parser.parse_args();args.cache.mkdir(parents=True,exist_ok=True)
+    if args.offline and not args.chains_json:
+        parser.error('--offline requires --chains-json; no network lookup is permitted')
     source=read_json(args.chains_json) if args.chains_json else json.load(urllib.request.urlopen(AGG+'chains',timeout=20))
     physical=read_json(DATA/'branches.json')['coverage']['byChain']
     chains=[c for c in source['chains'] if physical.get(c['chain'],{}).get('physical')]
@@ -329,8 +332,9 @@ def main():
     priorities={'cerberus:ramilevi':0,'laib:victory':1,'shufersal:shufersal':2,'carrefour:carrefour':3,'cerberus:tivtaam':4}
     chains.sort(key=lambda c:priorities.get(c['chain'],5))
     if args.sample_rows<0:parser.error('--sample-rows must be nonnegative')
-    if not args.offline:download_all(chains,args.cache,args.sample_rows)
-    aggregate(chains,args.cache,args.sample_rows,args.offline)
+    collection_finished = args.offline or download_all(chains,args.cache,args.sample_rows)
+    # After upstream throttling, finish diagnostics using cached evidence only.
+    aggregate(chains,args.cache,args.sample_rows,args.offline or not collection_finished)
     if args.shadow_evidence_dir is not None:
         from weekly_evidence import capture_weekly
         output=args.shadow_evidence_dir.resolve()
