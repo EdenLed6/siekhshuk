@@ -616,3 +616,41 @@ class WeeklyEvidenceGapTest(unittest.TestCase):
                 [{"chain": "a", "dataset_id": "one"}], "2026-12-09")
             self.assertEqual(result["chains"][0]["tables"][2]["status"], "partial-file-present")
             self.assertEqual(result["copiedBytes"], 0)
+
+
+class HistoryIntegrityTest(unittest.TestCase):
+    def test_corrupt_or_substituted_archive_is_not_accepted_or_overwritten(self):
+        import gzip
+        import json
+        import tempfile
+        from nightly_price_refresh import archive_snapshot
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            relative = archive_snapshot(row(), "catalog", TODAY, root=root)
+            path = root / relative
+            original = path.read_bytes()
+            payload = json.loads(gzip.decompress(original))
+            payload["sourceData"] = row(cost=999)
+            changed = gzip.compress(json.dumps(payload).encode())
+            for invalid in (changed, b"not gzip"):
+                path.write_bytes(invalid)
+                with self.assertRaises((ValueError, OSError)):
+                    archive_snapshot(row(), "catalog", TODAY, root=root)
+                self.assertEqual(path.read_bytes(), invalid)
+            path.write_bytes(original)
+            self.assertEqual(archive_snapshot(row(), "catalog", TODAY, root=root), relative)
+
+    def test_history_symlink_is_rejected_without_touching_target(self):
+        import tempfile
+        from nightly_price_refresh import archive_snapshot
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            relative = archive_snapshot(row(), "catalog", TODAY, root=root)
+            path = root / relative
+            target = root / "other"
+            path.rename(target)
+            before = target.read_bytes()
+            path.symlink_to(target)
+            with self.assertRaisesRegex(ValueError, "Unsafe history object"):
+                archive_snapshot(row(), "catalog", TODAY, root=root)
+            self.assertEqual(target.read_bytes(), before)

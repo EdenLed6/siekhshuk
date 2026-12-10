@@ -195,7 +195,16 @@ def archive_snapshot(data, kind, today, *, root=None):
     facts = [[sid, code, *values] for (sid, code), values in sorted(rows.items())]
     fingerprint = hashlib.sha256(json.dumps(facts, default=str, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
     path = root / scope / (fingerprint + ".json.gz")
-    if path.exists():
+    if path.exists() or path.is_symlink():
+        # Never silently accept a corrupt or substituted history object.
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("Unsafe history object")
+        with gzip.open(path, "rt", encoding="utf-8") as archived:
+            existing = json.load(archived)
+        if (existing.get("formatVersion") != 1 or existing.get("scope") != scope
+                or existing.get("kind") != kind
+                or observations(existing["sourceData"], kind, today) != rows):
+            raise ValueError("History object does not match its price identity")
         return str(path.relative_to(root))
     payload = {"formatVersion": 1, "scope": scope, "kind": kind,
                "archivedAt": dt.datetime.now(dt.timezone.utc).isoformat(),
