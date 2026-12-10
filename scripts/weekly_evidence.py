@@ -53,7 +53,16 @@ def capture_weekly(cache, output, chains, generated_on, limit=LIMIT):
         trio = [cache/(dataset+"-"+t+".csv.gz") for t in TABLES]
         record = {"chain":chain["chain"]}
         if not all(p.is_file() and not p.is_symlink() for p in trio):
-            record.update(status="missing-full-files")
+            record.update(status="missing-full-files", tables=[
+                {"table": table, "status": (
+                    "unsafe" if path.is_symlink() else
+                    "complete-file-present" if path.is_file() else
+                    "partial-file-present" if path.with_suffix(".part").is_file() and not path.with_suffix(".part").is_symlink() else
+                    "sample-file-present" if any(p.is_file() and not p.is_symlink()
+                        for p in cache.glob(dataset+"-"+table+".*.sample.csv.gz")) else
+                    "missing")}
+                for table, path in zip(TABLES, trio)
+            ])
         else:
             record.update(retain(trio))
         manifest["chains"].append(record)

@@ -278,6 +278,8 @@ class WeeklyEvidenceTest(unittest.TestCase):
             self.assertEqual(result["copiedBytes"],12)
             self.assertEqual([x["status"] for x in result["chains"]],["captured","missing-full-files"])
             self.assertFalse(result["complete"])
+            self.assertEqual([x["status"] for x in result["chains"][1]["tables"]],
+                             ["complete-file-present", "complete-file-present", "partial-file-present"])
             self.assertEqual(result["online"]["status"],"captured")
             self.assertEqual(result["chains"][0]["files"][0]["sha256"],hashlib.sha256(b"abc").hexdigest())
             self.assertFalse((root/"out"/"checkout.json").exists())
@@ -581,3 +583,21 @@ class WeeklyOfflineSafetyTest(unittest.TestCase):
                 ranges.main()
                 aggregate.assert_called_once_with([], Path(d), 0, True)
                 request.assert_not_called()
+
+
+class WeeklyEvidenceGapTest(unittest.TestCase):
+    def test_missing_sample_and_unsafe_files_are_distinct(self):
+        import tempfile
+        from weekly_evidence import capture_weekly, TABLES
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            cache = root / "cache"
+            cache.mkdir()
+            (cache / ("one-" + TABLES[0] + ".csv.gz")).symlink_to(root / "absent")
+            (cache / ("one-" + TABLES[2] + ".100.sample.csv.gz")).write_bytes(b"sample")
+            report = capture_weekly(cache, root / "out",
+                [{"chain": "a", "dataset_id": "one"}], "2026-12-09")
+            self.assertEqual([x["status"] for x in report["chains"][0]["tables"]],
+                             ["unsafe", "missing", "sample-file-present"])
+            self.assertEqual(report["copiedBytes"], 0)
+            self.assertFalse(report["complete"])
