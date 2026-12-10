@@ -8,7 +8,7 @@ from pathlib import Path
 
 from weekly_replay_partitions import partition_weekly, MAX_INPUT_BYTES
 
-evidence, output = map(Path, sys.argv[1:])
+evidence, output, prior_file = map(Path, sys.argv[1:])
 output.mkdir(parents=True, exist_ok=True)
 manifest = json.loads((evidence / "manifest.json").read_text())
 as_of = manifest["generatedOn"]
@@ -21,7 +21,14 @@ def replay(*inputs):
                             text=True, timeout=240)
     return json.loads(result.stdout)
 
-baseline = replay()
+prior = json.loads(prior_file.read_text())
+expected_recovered = prior["recoveredPhysical"]
+target_path = output.parent / "recovered-targets.json"
+target_path.write_text(json.dumps(expected_recovered))
+# Node uses an empty input argument for the baseline.
+baseline = replay("", target_path)
+quotes_by_code = {}
+verified_files = {}
 targets = set(baseline["coverage"]["uncoveredCodes"]["missingPhysical"])
 online = set(baseline["coverage"]["uncoveredCodes"]["legacyOnlineOnly"])
 counts = Counter(baseline["counts"])
@@ -43,6 +50,7 @@ for chain in manifest["chains"]:
         with (evidence / name).open("rb") as source:
             if hashlib.file_digest(source, "sha256").hexdigest() != item["sha256"]:
                 raise ValueError(f"Evidence hash mismatch for {key}: {name}")
+    verified_files[key] = {item["name"]: item["sha256"] for item in chain["files"]}
     chain_delta, weekly = Counter(), Counter()
     with tempfile.TemporaryDirectory() as directory:
         raw = Path(directory) / "events.ndjson"
@@ -55,11 +63,18 @@ for chain in manifest["chains"]:
                   if raw.stat().st_size > 128*1024*1024 else [(raw, None)])
         input_rows = 0
         for source, expected in inputs:
-            result = replay(source)
+            result = replay(source, target_path)
             if expected is not None and result["rows"] != expected:
                 raise ValueError(f"Row count mismatch for {key}")
             input_rows += result["rows"]
             weekly.update(result["weekly"])
+            for code, branch, amount, date, files in result["quotes"]:
+                if branch.split("|")[0] != key:
+                    raise ValueError(f"Recovered target leaked across chains: {branch}")
+                quotes = quotes_by_code.setdefault(code, {})
+                if branch in quotes:
+                    raise ValueError(f"Recovered branch repeated: {branch}/{code}")
+                quotes[branch] = (amount, date, {name: verified_files[key][name] for name in sorted(set(files) & verified_files[key].keys())})
             chain_delta.update(result["delta"])
     counts.update(chain_delta)
     row.update(rows=input_rows, weekly=dict(weekly),
@@ -69,6 +84,45 @@ for chain in manifest["chains"]:
 if any(count < 0 for count in counts.values()):
     raise ValueError("Negative global branch count")
 recovered = sorted(code for code in targets if counts[code] > 0)
+if recovered != expected_recovered or set(quotes_by_code) != set(recovered):
+    raise ValueError("Recovered barcode set changed across replay")
+parity_counts = Counter()
+parity_rows = {}
+for code in recovered:
+    lo, hi, branches, first, last, chains_count, min_branch, max_branch = baseline["legacy"][code]
+    quotes = quotes_by_code[code]
+    if len(quotes) != counts[code]:
+        raise ValueError(f"Recovered quote count mismatch: {code}")
+    actual_lo = min(q[0] for q in quotes.values())
+    actual_hi = max(q[0] for q in quotes.values())
+    dates = [q[1] for q in quotes.values()]
+    min_source = min_branch in quotes and quotes[min_branch][0] == lo and bool(quotes[min_branch][2])
+    max_source = max_branch in quotes and quotes[max_branch][0] == hi and bool(quotes[max_branch][2])
+    checks = {
+        "branchCount": len(quotes) == branches,
+        "minPrice": actual_lo == lo,
+        "maxPrice": actual_hi == hi,
+        "minSource": min_source,
+        "maxSource": max_source,
+        "bothSources": min_source and max_source,
+        "chainCount": len({b.split("|")[0] for b in quotes}) == chains_count,
+        "dateSpan": [min(dates), max(dates)] == [first, last],
+    }
+    checks["priceAndBranchCount"] = checks["branchCount"] and checks["minPrice"] and checks["maxPrice"]
+    checks["allRequested"] = checks["priceAndBranchCount"] and checks["bothSources"]
+    checks["allStoredFields"] = checks["allRequested"] and checks["chainCount"] and checks["dateSpan"]
+    parity_counts.update({name: int(match) for name, match in checks.items()})
+    parity_rows[code] = {
+        "matches": checks,
+        "legacyEndpointEvidence": {"min": quotes.get(min_branch), "max": quotes.get(max_branch)},
+        "legacy": baseline["legacy"][code],
+        "replay": [actual_lo, actual_hi, len(quotes), min(dates), max(dates),
+                   len({b.split("|")[0] for b in quotes})],
+    }
+(output / "recovered-range-parity.json").write_text(json.dumps({
+    "asOf": as_of, "barcodes": len(recovered), "counts": parity_counts, "rows": parity_rows,
+}, indent=2) + "\n")
+print("PARITY", json.dumps(dict(parity_counts)), flush=True)
 lost = sorted(code for code in baseline["counts"] if counts[code] == 0)
 online_with_physical = sorted(code for code in online if counts[code] > 0)
 result = dict(asOf=as_of, manifestComplete=manifest["complete"], chains=chains,
