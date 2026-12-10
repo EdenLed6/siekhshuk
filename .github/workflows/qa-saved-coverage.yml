@@ -1,4 +1,4 @@
-name: Trace saved physical coverage gaps
+name: Verify saved branch and package evidence
 on:
   pull_request:
     types: [synchronize]
@@ -7,10 +7,10 @@ permissions:
   contents: read
   actions: read
 jobs:
-  trace:
+  audit:
     if: github.head_ref == 'qa/pr29-saved-coverage-20261210' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,12 +18,10 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: bcf473e5d9e287bf5a5d504e6a757de05fcacf9c
+          ref: 4c3606de0eb096aa8f11ded04e14f4ffd4c6ca96
           path: pr29
+          fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -33,12 +31,25 @@ jobs:
           run-id: 48529527688
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/trace
-      - name: Explain current rows without a canonical identity
+      - uses: actions/download-artifact@v4
+        with:
+          name: remaining-physical-gap-reasons-48530058449
+          run-id: 48530058449
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/reasons
+      - uses: actions/download-artifact@v4
+        with:
+          name: validated-price-candidate-48357662065-1
+          run-id: 48357662065
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/candidate
+      - name: Audit the fourteen exact branch and package identities
         run: |
-          python scripts/qa-missing-physical-reasons.py pr29 "$RUNNER_TEMP/trace/report.json" "$RUNNER_TEMP/trace/reasons.json"
+          mkdir -p "$RUNNER_TEMP/result"
+          python scripts/qa-branch-package-evidence.py "$RUNNER_TEMP/trace/report.json" "$RUNNER_TEMP/reasons/reasons.json" pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/result/audit.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: remaining-physical-gap-reasons-${{ github.run_id }}
-          path: ${{ runner.temp }}/trace/reasons.json
+          name: branch-package-evidence-${{ github.run_id }}
+          path: ${{ runner.temp }}/result/audit.json
           if-no-files-found: error
           retention-days: 14
