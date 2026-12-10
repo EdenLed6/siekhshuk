@@ -1,4 +1,4 @@
-name: Audit saved online-only price coverage
+name: Trace 79 missing Shufersal online prices
 on:
   pull_request:
     types: [synchronize]
@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 1c8e0be4b5904d5fc5d51e580eb96109dfc788e0
+          ref: e1131c2bd05eda0d5064c5026752ef03f8e60cc7
           path: pr29
           fetch-depth: 0
           persist-credentials: false
@@ -40,13 +40,20 @@ jobs:
           run-id: 48357662065
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/candidate
-      - name: Audit statutory pricebook and saved online snapshots
+      - uses: actions/download-artifact@v4
+        with:
+          name: missing-413-provenance-48537190480
+          run-id: 48537190480
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/prior
+      - name: Trace saved prices and legacy provenance
         run: |
           mkdir -p "$RUNNER_TEMP/result"
-          python scripts/qa-saved-online.py pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/weekly" "$RUNNER_TEMP/result/report.json"
+          python scripts/qa-79-physical.py "$RUNNER_TEMP/prior/report.json" "$RUNNER_TEMP/weekly" pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/result"
+          python scripts/qa-79-provenance.py "$RUNNER_TEMP/result/report.json" pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/result/provenance.json"
       - uses: actions/upload-artifact@v4
         with:
           name: saved-online-coverage-${{ github.run_id }}
-          path: ${{ runner.temp }}/result/report.json
+          path: ${{ runner.temp }}/result/
           if-no-files-found: error
           retention-days: 14
