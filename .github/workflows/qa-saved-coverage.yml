@@ -1,79 +1,48 @@
-name: Replay saved PR 29 price evidence
+name: Audit saved prices at original endpoints
 on:
   pull_request:
-    types: [opened, synchronize]
+    types: [synchronize]
     branches: [main]
 permissions:
   contents: read
   actions: read
 jobs:
-  replay:
+  audit:
     if: github.head_ref == 'qa/pr29-saved-coverage-20261210' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
         with:
-          node-version: '22'
+          ref: 2a7b44b2e1f411cfbcae149617f91ee22d09c973
+          path: pr29
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
-          name: weekly-price-evidence-once-48357662065-1
-          run-id: 48357662065
+          name: pr29-offline-coverage-48520098653
+          run-id: 48520098653
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/evidence
+          path: ${{ runner.temp }}/prior
       - uses: actions/download-artifact@v4
         with:
           name: validated-price-candidate-48357662065-1
           run-id: 48357662065
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/candidate
-      - name: Retrieve prior recovery set
-        uses: actions/download-artifact@v4
-        with:
-          name: pr29-offline-coverage-48518309763
-          run-id: 48518309763
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/prior
-      - name: Run pinned PR 29 comparison and full captured-feed replay
+      - name: Check exact endpoint prices across saved snapshots and history
         run: |
-          git merge-base --is-ancestor 'dfa314dd2343f729e6a824277ebb94a160185fef' HEAD
-          mkdir -p "$RUNNER_TEMP/review"
-          node scripts/canonical-dual-run.mjs --include-codes > "$RUNNER_TEMP/review/pr29-dual-run.json"
-          python scripts/qa-saved-coverage.py "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/review" "$RUNNER_TEMP/prior/saved-coverage.json"
-          python scripts/qa-endpoint-drilldown.py "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/review" "$RUNNER_TEMP/prior/recovered-range-parity.json"
-      - name: Verify and compare the saved refresh candidate
-        run: |
-          python - <<'PY'
-          import json, os, shutil
-          from pathlib import Path
-          base = Path(os.environ['RUNNER_TEMP'])
-          candidate = base / 'candidate'
-          manifest = json.loads((base / 'evidence/manifest.json').read_text())
-          report = json.loads((candidate / 'dist/data/price-refresh-status.json').read_text())
-          marker = json.loads((candidate / 'REVIEW-NOT-PUBLISHED.json').read_text())
-          assert report['runId'] == marker['runId'] == '48357662065-1'
-          assert report['fullRefresh'] is True and marker['status'] == 'candidate-only'
-          assert manifest['generatedOn'] == report['localDate'] == '2026-12-09'
-          for path in ('dist/data/catalog.json', 'dist/data/branch-prices.json',
-                       'server/retailer-pricebooks.json', 'server/produce-observations.json',
-                       'server/produce-aliases.json', 'dist/data/branches.json',
-                       'dist/data/assortment.json', 'dist/data/price-ranges.json'):
-              shutil.copyfile(candidate / path, path)
-          PY
-          node scripts/canonical-dual-run.mjs --include-codes > "$RUNNER_TEMP/review/captured-candidate-dual-run.json"
-          node --input-type=module -e 'import {readFileSync} from "node:fs"; for (const path of process.argv.slice(1)) { const {asOf,ranges} = JSON.parse(readFileSync(path)); delete ranges.uncoveredCodes; console.log(JSON.stringify({path,asOf,...ranges})); }' "$RUNNER_TEMP/review/pr29-dual-run.json" "$RUNNER_TEMP/review/captured-candidate-dual-run.json"
+          mkdir -p "$RUNNER_TEMP/endpoint-audit"
+          python scripts/qa-original-endpoint-evidence.py "$RUNNER_TEMP/prior/cohort-drilldown.json" pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/endpoint-audit/report.json"
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: pr29-offline-coverage-${{ github.run_id }}
-          path: ${{ runner.temp }}/review
-          retention-days: 14
+          name: original-endpoint-evidence-${{ github.run_id }}
+          path: ${{ runner.temp }}/endpoint-audit/report.json
           if-no-files-found: error
+          retention-days: 14
