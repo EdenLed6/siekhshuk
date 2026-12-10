@@ -57,7 +57,7 @@ def capture_weekly(cache, output, chains, generated_on, limit=LIMIT):
                 {"table": table, "status": (
                     "unsafe" if path.is_symlink() else
                     "complete-file-present" if path.is_file() else
-                    "partial-file-present" if path.with_suffix(".part").is_file() and not path.with_suffix(".part").is_symlink() else
+                    "partial-file-present" if any(p.is_file() and not p.is_symlink() for p in (path.with_suffix(".part"), Path(str(path)+".part"))) else
                     "sample-file-present" if any(p.is_file() and not p.is_symlink()
                         for p in cache.glob(dataset+"-"+table+".*.sample.csv.gz")) else
                     "missing")}

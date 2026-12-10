@@ -601,3 +601,18 @@ class WeeklyEvidenceGapTest(unittest.TestCase):
                              ["unsafe", "missing", "sample-file-present"])
             self.assertEqual(report["copiedBytes"], 0)
             self.assertFalse(report["complete"])
+
+
+    def test_actual_downloader_partial_suffix_is_recognized(self):
+        import tempfile
+        from weekly_evidence import capture_weekly, TABLES
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            cache = root / "cache"
+            cache.mkdir()
+            path = cache / ("one-" + TABLES[2] + ".csv.gz")
+            path.with_suffix(".part").write_bytes(b"unfinished")
+            result = capture_weekly(cache, root / "out",
+                [{"chain": "a", "dataset_id": "one"}], "2026-12-09")
+            self.assertEqual(result["chains"][0]["tables"][2]["status"], "partial-file-present")
+            self.assertEqual(result["copiedBytes"], 0)
