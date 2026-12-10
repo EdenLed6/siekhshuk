@@ -13,5 +13,6 @@ const paths={
 };
 const data=Object.fromEntries(await Promise.all(Object.entries(paths).map(async ([k,p])=>[k,JSON.parse(await readFile(new URL('../'+p,import.meta.url),'utf8'))])));
 const asOf=data.ranges.coverage.produceGeneratedOn??data.ranges.coverage.generatedOn;
-const r=runComparison(data,deriveViews(buildCanonicalShadow(data,{asOf})),compareBasket,shadowBasket);
+const includeCodes=process.argv.includes('--include-codes');
+const r=runComparison(data,deriveViews(buildCanonicalShadow(data,{asOf})),compareBasket,shadowBasket,{includeCodes});
 console.log(JSON.stringify({asOf,...r},null,2));

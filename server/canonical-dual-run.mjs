@@ -45,7 +45,7 @@ export function compareFallback(data,views){
  return {counts,deltas};
 }
 
-export function compareRangeCoverage(index,views){
+export function compareRangeCoverage(index,views,{includeCodes=false}={}){
  const oldPhysical=new Set(),oldOnline=new Set(),next=new Set(Object.keys(views.ranges).filter(k=>!k.startsWith('produce:')));
  for(const [code,row] of Object.entries(index.rows)){
   if(code.startsWith('produce:'))continue;
@@ -55,7 +55,14 @@ export function compareRangeCoverage(index,views){
  const intersection=[...next].filter(x=>oldPhysical.has(x)),newPhysical=[...next].filter(x=>!oldPhysical.has(x));
  const ranges={same:0,different:0,smallerCoverage:0,largerCoverage:0};
  for(const code of intersection){const o=index.rows[code],q=views.ranges[code];ranges[o[0]===q.minAgorot&&o[1]===q.maxAgorot&&o[2]===q.branchCount?'same':'different']++;if(q.branchCount<o[2])ranges.smallerCoverage++;if(q.branchCount>o[2])ranges.largerCoverage++;}
- return {oldPhysical:oldPhysical.size,oldOnlineOnly:oldOnline.size,newPhysical:next.size,commonPhysical:intersection.length,missingOldPhysical:oldPhysical.size-intersection.length,newPhysicalNotInOld:newPhysical.length,ranges,gate:oldPhysical.size===intersection.length&&oldOnline.size===0&&ranges.different===0?'requires-further-validation':'blocked'};
+ const result={oldPhysical:oldPhysical.size,oldOnlineOnly:oldOnline.size,newPhysical:next.size,commonPhysical:intersection.length,missingOldPhysical:oldPhysical.size-intersection.length,newPhysicalNotInOld:newPhysical.length,ranges,gate:oldPhysical.size===intersection.length&&oldOnline.size===0&&ranges.different===0?'requires-further-validation':'blocked'};
+ if(includeCodes){
+  result.uncoveredCodes={
+   missingPhysical:[...oldPhysical].filter(code=>!next.has(code)).sort(),
+   legacyOnlineOnly:[...oldOnline].sort()
+  };
+ }
+ return result;
 }
 
-export function runComparison(data,views,legacyCompare,canonicalBasket){return {regional:compareRegional(data,views,legacyCompare,canonicalBasket),fallback:compareFallback(data,views),ranges:compareRangeCoverage(data.ranges,views)}}
+export function runComparison(data,views,legacyCompare,canonicalBasket,rangeOptions){return {regional:compareRegional(data,views,legacyCompare,canonicalBasket),fallback:compareFallback(data,views),ranges:compareRangeCoverage(data.ranges,views,rangeOptions)}}
