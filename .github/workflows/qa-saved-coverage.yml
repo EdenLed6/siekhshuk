@@ -29,29 +29,16 @@ jobs:
           python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
-          name: weekly-price-evidence-once-48357662065-1
-          run-id: 48357662065
+          name: remaining-physical-gaps-48529527688
+          run-id: 48529527688
           github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/evidence
-      - uses: actions/download-artifact@v4
-        with:
-          name: validated-price-candidate-48357662065-1
-          run-id: 48357662065
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/candidate
-      - uses: actions/download-artifact@v4
-        with:
-          name: over-current-row-sensitivity-48526943130
-          run-id: 48526943130
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/prior
-      - name: Trace missing barcode evidence without contacting price sources
+          path: ${{ runner.temp }}/trace
+      - name: Explain current rows without a canonical identity
         run: |
-          mkdir -p "$RUNNER_TEMP/trace"
-          python scripts/qa-missing-physical.py "$RUNNER_TEMP/prior/sensitivity.json" "$RUNNER_TEMP/evidence" pr29 "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/trace"
+          python scripts/qa-missing-physical-reasons.py pr29 "$RUNNER_TEMP/trace/report.json" "$RUNNER_TEMP/trace/reasons.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: remaining-physical-gaps-${{ github.run_id }}
-          path: ${{ runner.temp }}/trace/report.json
+          name: remaining-physical-gap-reasons-${{ github.run_id }}
+          path: ${{ runner.temp }}/trace/reasons.json
           if-no-files-found: error
           retention-days: 14
