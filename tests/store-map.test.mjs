@@ -118,6 +118,35 @@ test('an updated name or address suppresses a stale point on the same branch ID'
   }
 });
 
+test('a reviewed city correction is scoped to its confirmed branch and source city',()=>{
+  const id='carrefour:carrefour|1|698';
+  const branch=branches.stores.find(store=>store.id===id);
+  assert.ok(branch);
+  assert.equal(cityKey(branch.city),cityKey('תל אביב'));
+  const origin={lat:32.05182,lon:34.83669};
+  const options={origin,city:'רמת גן',radiusKm:1};
+  const locate=(row,settings)=>nearbyStoreMap([row],[],settings).mapped.find(store=>store.id===id);
+  const reviewed={...options,reviewedLocations:true};
+
+  assert.equal(locate(branch,options),undefined);
+  const corrected=locate({...branch,city:'תל אביב'},reviewed);
+  assert.ok(corrected,'the reviewed branch should appear near שדרות הארזים 2');
+  assert.equal(cityKey(corrected.city),cityKey('רמת גן'));
+  assert.equal(corrected.address,'שדרות הארזים 2');
+  assert.ok(corrected.distanceKm<0.15);
+
+  for(const changed of [{name:'סניף אחר'},{address:'שדרות הארזים 4'},{city:'גבעתיים'},{status:'delivery'}]){
+    assert.equal(locate({...branch,...changed},reviewed),undefined,JSON.stringify(changed));
+  }
+
+  const coordinateSource='https://example.test/existing-coordinate';
+  const alreadyMapped=locate({...branch,...origin,coordinateSource},reviewed);
+  assert.equal(alreadyMapped?.coordinateSource,coordinateSource);
+  assert.equal(alreadyMapped.city,branch.city);
+  assert.equal(alreadyMapped.address,branch.address);
+  assert.equal(alreadyMapped.distanceKm,0);
+});
+
 test('reviewed branch points are unique, sourced and belong to unmapped physical branches',()=>{
   assert.ok(additionalReviewedBranches.length>0);
   const catalog=new Map(branches.stores.map(branch=>[branch.id,branch]));
@@ -130,7 +159,16 @@ test('reviewed branch points are unique, sourced and belong to unmapped physical
     assert.equal(branch?.status,'physical',id);
     assert.ok(!(branch.coordinateSource&&validGeoPoint(branch.lat,branch.lon)),id+' is already mapped');
     assert.ok(cityKey(location.city),id+' has no city');
-    if(cityKey(branch.city))assert.equal(cityKey(location.city),cityKey(branch.city),id);
+    const catalogCity=cityKey(branch.city);
+    const targetCity=cityKey(location.city);
+    if(Object.hasOwn(location,'sourceCity')){
+      const sourceCity=cityKey(location.sourceCity);
+      assert.ok(sourceCity,id+' has no source city');
+      assert.equal(sourceCity,catalogCity,id);
+      assert.notEqual(targetCity,catalogCity,id+' does not need a city correction');
+    }else if(catalogCity){
+      assert.equal(targetCity,catalogCity,id);
+    }
     assert.ok(location.address.trim(),id+' has no address');
     assert.equal(location.address,location.address.trim(),id);
     assert.ok(location.sourceName?.trim(),id+' has no source name');
