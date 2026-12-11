@@ -27,9 +27,10 @@ export function nearbyStoreMap(branches,localStores,{origin,city='',radiusKm=5,c
     const branchCity=cityKey(s.city);
     const correctedCity=reviewedBranch?.sourceName&&reviewedBranch.sourceCity&&
       branchCity===cityKey(reviewedBranch.sourceCity);
-    const matchesCity=evidence&&(branchCity===cityKey(evidence.city)||(!branchCity&&reviewedBranch)||correctedCity);
+    const missingCity=!branchCity&&reviewedBranch&&!reviewedBranch.sourceCity;
+    const matchesCity=evidence&&(branchCity===cityKey(evidence.city)||missingCity||correctedCity);
     const addLocation=matchesCity&&(!s.coordinateSource||!validGeoPoint(s.lat,s.lon));
-    const row=addLocation?{...s,city:evidence.city,address:evidence.address,lat:evidence.lat,lon:evidence.lon,
+    const row=addLocation?{...s,city:evidence.city,cityCode:correctedCity?null:s.cityCode,address:evidence.address,lat:evidence.lat,lon:evidence.lon,
       coordinateSource:evidence.coordinateSource||evidence.coordinateSourceUrl,locationSourceUrl:evidence.locationSourceUrl}:s;
     return {...row,verified:!!row.coordinateSource};
   });

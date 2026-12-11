@@ -132,10 +132,11 @@ test('a reviewed city correction is scoped to its confirmed branch and source ci
   const corrected=locate({...branch,city:'תל אביב'},reviewed);
   assert.ok(corrected,'the reviewed branch should appear near שדרות הארזים 2');
   assert.equal(cityKey(corrected.city),cityKey('רמת גן'));
+  assert.equal(corrected.cityCode,null);
   assert.equal(corrected.address,'שדרות הארזים 2');
   assert.ok(corrected.distanceKm<0.15);
 
-  for(const changed of [{name:'סניף אחר'},{address:'שדרות הארזים 4'},{city:'גבעתיים'},{status:'delivery'}]){
+  for(const changed of [{name:'סניף אחר'},{address:'שדרות הארזים 4'},{city:'גבעתיים'},{city:''},{status:'delivery'}]){
     assert.equal(locate({...branch,...changed},reviewed),undefined,JSON.stringify(changed));
   }
 
