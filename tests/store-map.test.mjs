@@ -256,3 +256,41 @@ test('reviewed corrections replace only the known wrong coordinate for that bran
     }
   }
 });
+
+test('nearby map labels the reviewed Al-Rashid street midpoint as approximate',()=>{
+  const ids=['bina:kingstore|0|336','bina:kingstore|0|5'];
+  const kalanswa=branches.stores.filter(row=>ids.includes(row.id));
+  const branch=kalanswa.find(row=>row.id===ids[0]);
+  const origin={lat:32.2817098,lon:34.9834599};
+  const options={origin,city:'קלנסווה',radiusKm:3};
+  const plain=nearbyStoreMap(kalanswa,[],options);
+  assert.ok(plain.unmapped.some(row=>row.id===ids[0]));
+  const reviewed=nearbyStoreMap(kalanswa,[],{...options,reviewedLocations:true});
+  const mini=reviewed.mapped.find(row=>row.id===ids[0]);
+  const main=reviewed.mapped.find(row=>row.id===ids[1]);
+  assert.equal(mini?.locationPrecision,'approximate');
+  assert.equal(mini.verified,false);
+  assert.equal(mini.address,'אל-רשיד');
+  assert.equal(mini.distanceKm,0);
+  assert.ok(main?.verified&&main.distanceKm>1);
+  const moved=nearbyStoreMap([{...branch,address:'רחוב אחר'}],[],{...options,reviewedLocations:true});
+  assert.equal(moved.mapped.length,0);
+  assert.equal(moved.unmapped[0]?.id,ids[0]);
+});
+
+
+test('reviewed aliases resolve to the mapped City Market branch only while their source details match',()=>{
+  const canonicalId='bina:citymarketkiryatgat|0|33';
+  const aliasId='citymarket:citymarket|1|22';
+  const pair=branches.stores.filter(row=>[canonicalId,aliasId].includes(row.id));
+  const origin={lat:31.80002,lon:34.78925};
+  const options={origin,city:'גדרה',radiusKm:1,reviewedLocations:true};
+  const reviewed=nearbyStoreMap(pair,[],options);
+  assert.deepEqual(reviewed.mapped.map(row=>row.id),[canonicalId]);
+  assert.ok(reviewed.unmapped.every(row=>row.id!==aliasId));
+  const alias=pair.find(row=>row.id===aliasId);
+  assert.equal(nearbyStoreMap([alias],[],options).unmapped[0]?.id,aliasId);
+  const moved=pair.map(row=>row.id===aliasId?{...row,address:'כתובת אחרת'}:row);
+  assert.equal(nearbyStoreMap(moved,[],options).unmapped[0]?.id,aliasId);
+});
+

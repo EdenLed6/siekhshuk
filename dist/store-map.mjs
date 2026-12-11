@@ -1,6 +1,7 @@
 import {cityKey,distanceKm} from './compare.mjs';
 import {validGeoPoint} from './location.mjs';
 import {reviewedBranches,reviewedBusinesses} from './reviewed-store-locations.mjs';
+import {reviewedDuplicateBranches} from './reviewed-branch-location-data.mjs';
 export const storeMapId=id=>String(id??'').replaceAll('/','|');
 export function mapCoverage(rows=[],locations=[]){
   const status=new Map(locations.map(s=>[storeMapId(s.id),'none']));
@@ -10,7 +11,9 @@ export function mapCoverage(rows=[],locations=[]){
   }
   return status;
 }
-// Directory membership is independent of price availability. Never infer coordinates.
+const hasStorePoint=store=>(store.verified||store.locationPrecision==='approximate'&&store.coordinateSource)&&validGeoPoint(store.lat,store.lon);
+
+// Directory membership is independent of price availability. Locations require reviewed evidence.
 export function nearbyStoreMap(branches,localStores,{origin,city='',radiusKm=5,coverage=new Map(),reviewedLocations=false}={}){
   const radius=Number(radiusKm);
   if(!validGeoPoint(origin?.lat,origin?.lon)||!Number.isFinite(radius)||radius<1||radius>50)return {mapped:[],unmapped:[]};
@@ -33,9 +36,11 @@ export function nearbyStoreMap(branches,localStores,{origin,city='',radiusKm=5,c
     const matchesOldPoint=previous&&s.lat===previous.lat&&s.lon===previous.lon&&s.coordinateSource===previous.source;
     const addLocation=matchesCity&&(matchesOldPoint||!s.coordinateSource||!validGeoPoint(s.lat,s.lon));
     const row=addLocation?{...s,city:evidence.city,cityCode:correctedCity?null:s.cityCode,address:evidence.address,lat:evidence.lat,lon:evidence.lon,
-      coordinateSource:evidence.coordinateSource||evidence.coordinateSourceUrl,locationSourceUrl:evidence.locationSourceUrl}:s;
-    return {...row,verified:!!row.coordinateSource};
+      coordinateSource:evidence.coordinateSource||evidence.coordinateSourceUrl,locationSourceUrl:evidence.locationSourceUrl,
+      locationPrecision:evidence.locationPrecision}:s;
+    return {...row,verified:!!row.coordinateSource&&row.locationPrecision!=='approximate'};
   });
+  const locatedBranches=reviewedLocations?new Set(branchLocations.filter(hasStorePoint).map(s=>storeMapId(s.id))):null;
   const existing=reviewedLocations?new Set([...branchLocations,...localStores].map(keyFor)):null;
   const supplemental=reviewedLocations?reviewedBusinesses.filter(s=>!existing.has(keyFor(s))):[];
   const candidates=[...branchLocations,
@@ -43,10 +48,13 @@ export function nearbyStoreMap(branches,localStores,{origin,city='',radiusKm=5,c
   for(const s of candidates){
     const id=storeMapId(s.id);
     if(!id||seen.has(id))continue;
+    const duplicate=reviewedLocations&&reviewedDuplicateBranches.get(id);
+    if(duplicate&&locatedBranches.has(duplicate.canonicalId)&&s.name===duplicate.sourceName&&
+      s.address===duplicate.sourceAddress&&cityKey(s.city)===cityKey(duplicate.sourceCity))continue;
     seen.add(id);
     const status=coverage.get(id)||(s.independent?'none':'unchecked');
     const record={...s,id,priceStatus:status};
-    if(s.verified&&validGeoPoint(s.lat,s.lon)){
+    if(hasStorePoint(s)){
       const km=distanceKm(origin,s);
       if(km<=radius)mapped.push({...record,distanceKm:km});
     }else if(key&&cityKey(s.city)===key)unmapped.push(record);

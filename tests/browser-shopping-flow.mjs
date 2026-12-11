@@ -234,6 +234,20 @@ try {
       await page.locator('#nearby-map-list > ul > li').filter({
         hasText:lang==='en'?englishName(benZviAddress):benZviAddress
       }).waitFor();
+      await page.evaluate(()=>{
+        localStorage.setItem('sal-katan:area:v1',JSON.stringify({
+          city:'קלנסווה',mode:'both',physicalScope:'radius',radiusKm:3,locationType:'pin',rememberPrecise:true,
+          position:{lat:32.2817098,lon:34.9834599}
+        }));
+      });
+      await page.reload();
+      const approximate=lang==='he'?'מיקום משוער':'Approximate location';
+      const street=lang==='he'?'אל-רשיד':englishName('אל-רשיד');
+      await page.locator('#nearby-map-list > ul > li').filter({hasText:street}).getByText(approximate).waitFor();
+      await page.locator('#nearby-map-list > ul a[href="https://wolt.com/he/isr/hasharon/venue/king-store-qalansawe"]').waitFor();
+      const approximateMarker=page.locator('#nearby-map-canvas [title$="'+approximate+'"]');
+      await approximateMarker.click();
+      await page.locator('#nearby-map-canvas .leaflet-popup').getByText(approximate).waitFor();
       assert.deepEqual(errors,[],lang+' page errors');
       console.log('Browser scenario passed:',lang,viewport.width+'x'+viewport.height);
     }finally{await context.close();}

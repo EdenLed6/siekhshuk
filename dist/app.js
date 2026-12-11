@@ -563,12 +563,15 @@ const storeMapStates={
   unchecked:['#64748b',()=>ui('טרם נבדק עבור הסל','Not checked for this basket')]
 };
 function storeMapName(s){return storeHeading(s);}
+function approximateStoreLabel(){return ui('מיקום משוער','Approximate location');}
 function storeMapDescription(s,withPrices=true){
   const [color,label]=storeMapStates[s.priceStatus];
-  const distance=Number.isFinite(s.distanceKm)?s.distanceKm.toFixed(1)+ui(' ק״מ',' km'):'';
+  const approximate=s.locationPrecision==='approximate';
+  const distance=Number.isFinite(s.distanceKm)?(approximate?ui('כ־','About '):'')+s.distanceKm.toFixed(1)+ui(' ק״מ',' km'):'';
   return '<strong>'+escapeHtml(storeMapName(s))+'</strong><br>'+escapeHtml([displayName(s.address),displayCity(s.city),distance].filter(Boolean).join(' · '))+
+    (approximate?'<br><small class="hint">'+escapeHtml(approximateStoreLabel())+'</small>':'')+
     (withPrices?'<br><span style="color:'+color+'">'+escapeHtml(label())+'</span>':'')+
-    (s.locationSourceUrl?'<br>'+sourceLink(s.locationSourceUrl,ui('פרטי החנות','Store details')):'')+
+    (s.locationSourceUrl?'<br>'+sourceLink(s.locationSourceUrl,approximate?ui('מקור המיקום','Location source'):ui('פרטי החנות','Store details')):'')+
     (s.orderUrl?'<br>'+sourceLink(s.orderUrl,ui('לאתר ההזמנות','Shop online')):'');
 }
 function comparisonMapMarkup(){
@@ -647,9 +650,12 @@ async function showStoresMap(){
       if(mapTilesAllowed)L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19}).addTo(storeMap);
       L.circleMarker([origin.lat,origin.lon],{radius:7,color:'#2563eb',fillOpacity:1}).bindPopup(ui('נקודת החיפוש','Search location')).addTo(storeMap);
       for(const s of data.mapped){
-        const color=nearby?'#194d39':storeMapStates[s.priceStatus][0],label=nearby?'':mapPriceLabel(s);
+        const approximate=s.locationPrecision==='approximate';
+        const color=approximate?'#805617':nearby?'#194d39':storeMapStates[s.priceStatus][0];
+        const label=nearby?'':mapPriceLabel(s);
         const priced=!nearby&&(s.priceStatus==='full'||s.priceStatus==='partial');
-        const marker=L.marker([s.lat,s.lon],{icon:L.divIcon({className:'store-price-marker',html:'<span style="background:'+color+'">'+escapeHtml(priced?label:'•')+'</span>',iconSize:[priced?100:24,26],iconAnchor:[priced?50:12,13]}),title:label?storeMapName(s)+' · '+label:storeMapName(s)});
+        const title=[storeMapName(s),approximate?approximateStoreLabel():label].filter(Boolean).join(' · ');
+        const marker=L.marker([s.lat,s.lon],{icon:L.divIcon({className:'store-price-marker',html:'<span style="background:'+color+'">'+escapeHtml(priced?label:approximate?'≈':'•')+'</span>',iconSize:[priced?100:24,26],iconAnchor:[priced?50:12,13]}),title});
         marker.bindPopup(storeMapDescription(s,!nearby)+(label?'<br><strong>'+escapeHtml(label)+'</strong>':'')).addTo(storeMap);
       }
       storeMap.fitBounds(L.latLngBounds([[origin.lat,origin.lon],...data.mapped.map(s=>[s.lat,s.lon])]),{padding:[24,24],maxZoom:16,animate:false});
