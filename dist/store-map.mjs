@@ -34,7 +34,7 @@ export function nearbyStoreMap(branches,localStores,{origin,city='',radiusKm=5,c
       coordinateSource:evidence.coordinateSource||evidence.coordinateSourceUrl,locationSourceUrl:evidence.locationSourceUrl}:s;
     return {...row,verified:!!row.coordinateSource};
   });
-  const existing=reviewedLocations?new Set([...physical,...localStores].map(keyFor)):null;
+  const existing=reviewedLocations?new Set([...branchLocations,...localStores].map(keyFor)):null;
   const supplemental=reviewedLocations?reviewedBusinesses.filter(s=>!existing.has(keyFor(s))):[];
   const candidates=[...branchLocations,
     ...[...localStores,...supplemental].map(s=>({...s,verified:!!s.coordinateSourceUrl,independent:true}))];

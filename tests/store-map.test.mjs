@@ -29,7 +29,7 @@ test('the standalone map locates verified Sarona shops without extending price c
   const origin={lat:32.0709,lon:34.7865},city='תל אביב';
   const options={origin,city,radiusKm:1};
   const existing=['carrefour:carrefour|1|89','cerberus:ramilevi|1|735','cerberus:tivtaam|1|61'];
-  const additional=['victory-haarbaa-6','blue-market-haarbaa-10','super-sarona-kalman-magen-3'];
+  const additional=['blue-market-haarbaa-10','super-sarona-kalman-magen-3'];
   const regular=nearbyStoreMap(branches.stores,shops.stores,options);
   const discovery=nearbyStoreMap(branches.stores,shops.stores,{...options,reviewedLocations:true});
   for(const id of existing){
@@ -43,6 +43,18 @@ test('the standalone map locates verified Sarona shops without extending price c
     assert.equal(match.priceStatus,'none',id);
     assert.ok(!regular.mapped.some(s=>s.id===id),id);
   }
+});
+
+test('a corrected branch replaces its independent shop marker by venue',()=>{
+  const id='laib:victory|1|9';
+  const independentId='victory-haarbaa-6';
+  const branch=branches.stores.find(store=>store.id===id);
+  const origin={lat:32.07033,lon:34.78335};
+  const options={origin,city:'תל אביב',radiusKm:1,reviewedLocations:true};
+  const mapped=nearbyStoreMap([branch],[],options).mapped;
+  assert.equal(mapped.filter(store=>store.id===id).length,1);
+  assert.equal(mapped.filter(store=>store.id===independentId).length,0);
+  assert.ok(nearbyStoreMap([],[],options).mapped.some(store=>store.id===independentId));
 });
 
 test('a verified branch ID fills a missing city and address on the standalone map',()=>{
