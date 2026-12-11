@@ -7,6 +7,7 @@ const sessionCookie = '__Host-siekhshuk-session';
 const stateLifetime = 600;
 const sessionLifetime = 7 * 86400;
 const randomPattern = /^[A-Za-z0-9_-]{43}$/;
+const loginPages = new Set(['saved-baskets','account']);
 const encoder = new TextEncoder();
 
 function encode(bytes) {
@@ -73,7 +74,7 @@ export async function verifyGoogleToken(token, {clientId, nonce, now, fetcher = 
   }
 }
 
-export async function startBasketLogin(config, english, now) {
+export async function startBasketLogin(config, english, now, returnTo) {
   const state = random(), nonce = random(), verifier = random();
   const {db, clientId, origin} = config;
   await db.batch([
@@ -87,7 +88,8 @@ export async function startBasketLogin(config, english, now) {
     client_id:clientId, redirect_uri:origin + callbackPath, response_type:'code', scope:'openid',
     state, nonce, code_challenge:await digest(verifier), code_challenge_method:'S256'
   });
-  return {url:url.href, cookie:setCookie(stateCookie,state,stateLifetime)};
+  const browserState = loginPages.has(returnTo) ? state + '.' + returnTo : state;
+  return {url:url.href, cookie:setCookie(stateCookie,browserState,stateLifetime)};
 }
 
 export async function basketOwner(request, {db}, now) {
@@ -106,21 +108,24 @@ export async function completeBasketLogin(request, config, now, fetcher = fetch)
   const url = new URL(request.url);
   const states = url.searchParams.getAll('state'), codes = url.searchParams.getAll('code');
   const cookies = [setCookie(stateCookie,'',0)];
-  let language = 'he', signedIn = false;
+  const [browserState, requestedPage] = cookie(request,stateCookie).split('.');
+  let language = 'he', returnPage = '', signedIn = false;
   const {db, clientId, secret, origin} = config;
   const finish = () => {
     const headers = new Headers({
-      'Location': (language === 'en' ? '/en/' : '/') + '?saved-baskets=' + (signedIn ? '1' : 'error') + '#basket',
+      'Location': (language === 'en' ? '/en/' : '/') + (returnPage ? returnPage + '/' : '') +
+        '?saved-baskets=' + (signedIn ? '1' : 'error') + (returnPage ? '' : '#basket'),
       'Cache-Control':'no-store', 'Referrer-Policy':'no-referrer'
     });
     for (const value of cookies) headers.append('Set-Cookie',value);
     return new Response(null,{status:303,headers});
   };
-  if (states.length !== 1 || !randomPattern.test(states[0]) || states[0] !== cookie(request,stateCookie)) return finish();
+  if (states.length !== 1 || !randomPattern.test(states[0]) || states[0] !== browserState) return finish();
   const flow = await db.prepare('DELETE FROM basket_login_flows WHERE key = ? AND expires_at > ? RETURNING nonce, verifier, language')
     .bind(await digest(states[0]),now).first();
   if (!flow) return finish();
   language = flow.language;
+  if (loginPages.has(requestedPage)) returnPage = requestedPage;
   if (codes.length !== 1 || !/^[\x21-\x7e]{1,2048}$/.test(codes[0]) || url.searchParams.has('error')) return finish();
   try {
     const exchange = await fetcher(googleToken, {

@@ -52,7 +52,9 @@ function apiFor(db) {
 }
 
 async function login(api, sub, options = {}) {
-  const start = await api('/auth/start',{method:'POST',body:{english:true}});
+  const body = {english:options.english ?? true};
+  if (options.returnTo !== undefined) body.returnTo = options.returnTo;
+  const start = await api('/auth/start',{method:'POST',body});
   assert.equal(start.status,200);
   const flowCookie = start.headers.getSetCookie()[0].split(';')[0];
   const redirect = new URL((await start.json()).url);
@@ -101,6 +103,25 @@ test('Google authorization codes issue a short-lived opaque browser session once
   assert.equal((await expired.json()).signedIn,false);
 });
 
+test('Google login returns to the selected account or saved-basket page in either language',async t => {
+  const api=apiFor(makeDb(t));
+  for (const english of [false,true]) {
+    for (const returnTo of ['account','saved-baskets']) {
+      const {session,callback}=await login(api,'person',{english,returnTo});
+      const expected=(english?'/en':'')+'/'+returnTo+'/?saved-baskets=1';
+      assert.ok(session);
+      assert.equal(callback.headers.get('location'),expected);
+    }
+  }
+  const external=await login(api,'person',{returnTo:'https://unrelated.example/redirect'});
+  assert.ok(external.session);
+  assert.equal(external.callback.headers.get('location'),'/en/?saved-baskets=1#basket');
+
+  const denied=await login(api,'person',{english:false,returnTo:'account',claims:{aud:'incorrect.apps.googleusercontent.com'}});
+  assert.equal(denied.session,undefined);
+  assert.equal(denied.callback.headers.get('location'),'/account/?saved-baskets=error');
+});
+
 test('exact quantities and identifiers survive another session, with account isolation and version checks',async t => {
   const db=makeDb(t),api=apiFor(db);
   const alice=(await login(api,'alice')).session;
@@ -121,6 +142,61 @@ test('exact quantities and identifiers survive another session, with account iso
   assert.equal((await api('/'+record.id,{method:'DELETE',body:{version:2},cookie:alice})).status,200);
   const wrongQuantity=await api('',{method:'POST',body:{name:'Invalid',items:{'7290000066318':0}},cookie:alice});
   assert.equal(wrongQuantity.status,400);
+});
+
+test('creating an empty basket and modifying its items preserves optimistic concurrency',async t => {
+  const api=apiFor(makeDb(t));
+  const alice=(await login(api,'alice')).session;
+  const bob=(await login(api,'bob')).session;
+  const create=items=>api('',{method:'POST',body:{name:'Groceries',items},cookie:alice});
+  const created=await create({});
+  assert.equal(created.status,201);
+  const {basket:initial}=await created.json();
+  assert.deepEqual(initial.items,{});
+  assert.equal(initial.version,1);
+  const update=(body,cookie=alice)=>api('/'+initial.id,{method:'PATCH',body,cookie});
+  const items={'7290000066318':3,'produce:banana':2};
+  assert.equal((await update({items,version:1},bob)).status,404);
+  const added=await update({items,version:1});
+  assert.equal(added.status,200);
+  assert.deepEqual((await added.json()).basket,{...initial,items,version:2});
+
+  const reduced={'7290000066318':1};
+  const [accepted,stale]=await Promise.all([
+    update({name:'Refill',items:reduced,version:2}),
+    update({items:{'produce:banana':3},version:1})
+  ]);
+  assert.equal(accepted.status,200);
+  assert.equal(stale.status,409);
+  assert.deepEqual((await accepted.json()).basket,{...initial,name:'Refill',items:reduced,version:3});
+
+  const cleared=await update({items:{},version:3});
+  assert.equal(cleared.status,200);
+  assert.deepEqual((await cleared.json()).basket,{...initial,name:'Refill',items:{},version:4});
+  const anotherSession=(await login(api,'alice')).session;
+  const listing=await (await api('',{cookie:anotherSession})).json();
+  assert.deepEqual(listing.baskets,[{...initial,name:'Refill',items:{},version:4}]);
+});
+
+test('item edits validate payloads without discarding the saved contents',async t => {
+  const api=apiFor(makeDb(t)), cookie=(await login(api,'alice')).session;
+  const items={'7290000066318':2};
+  const create=items=>api('',{method:'POST',body:{name:'Original',items},cookie});
+  const created=await create(items);
+  assert.equal(created.status,201);
+  const {basket:record}=await created.json();
+  const patch=body=>api('/'+record.id,{method:'PATCH',body,cookie});
+
+  for (const malformed of [null,[],3,'',{'7290000066318':0},{'7290000066318':1000},{'7290000066318':'2'},{'not-an-item':2}]) {
+    assert.equal((await create(malformed)).status,400);
+    assert.equal((await patch({name:'Invalid edit',items:malformed,version:1})).status,400);
+  }
+  assert.equal((await create(undefined)).status,400);
+  assert.equal((await patch({version:1})).status,400);
+  assert.equal((await patch({name:'   ',items:{},version:1})).status,400);
+  const renamed=await patch({name:'Renamed',version:1});
+  assert.equal(renamed.status,200);
+  assert.deepEqual((await renamed.json()).basket,{...record,name:'Renamed',version:2});
 });
 
 test('sign-out revokes one session and account deletion revokes all account data',async t => {

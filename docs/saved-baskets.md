@@ -1,6 +1,6 @@
 # Named saved baskets
 
-The guest basket remains in local browser storage. Opening Saved baskets loads the account panel. Signing in returns to that panel and keeps the active basket. Press Save active basket to store it by name. Opening a different saved basket asks before replacing the one in progress. A saved basket contains exact identifiers and quantities. Compare prices again after loading.
+The guest basket stays in local browser storage. Open Manage baskets to create an empty basket or save a named copy of the active basket. Edit a saved basket to rename it, add products, change quantities, or remove lines. Compare again uses the saved quantities and leaves the active basket intact. Open basket asks before replacing a different active basket. My account handles signing in, signing out, and account deletion. Google sign-in returns to the page where it started.
 
 ## Account setup
 
@@ -16,7 +16,7 @@ The Worker account endpoint is disabled until all settings are present for the e
 
 Only a digest of the Google subject identifies the account. No name, email address, address, comparison results, prices, Google credential or Google token is saved. Session tokens are opaque in Secure HttpOnly cookies. The database keeps session digests and absolute seven-day expiries. Pending OAuth flows hold state digests, nonces and PKCE verifiers for up to ten minutes. Expired entries are removed during the next sign-in start. Deleting the ChicShuk account deletes its saved baskets and revokes its sessions.
 
-The account API sends no-store responses. The active guest basket stays local after sign-out or account deletion. A saved basket is owned by one account, and renaming or deleting requires the current version to avoid discarding another device's edit.
+The account API sends no-store responses. The active guest basket stays local after sign-out or account deletion. A saved basket is owned by one account. Editing or deleting requires the current version to avoid discarding another device's edit.
 
 Local test command: `node --test tests/saved-baskets.test.mjs` on Node 22.13 or newer.
 

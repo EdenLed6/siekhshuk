@@ -5,6 +5,7 @@ import ranges from '../dist/data/price-ranges.json' with {type:'json'};
 import branches from '../dist/data/branches.json' with {type:'json'};
 import branchPrices from '../dist/data/branch-prices.json' with {type:'json'};
 import {publicOnlineData} from './public-online-data.mjs';
+import {shopShell} from '../dist/shop-routes.mjs';
 
 const directories = new Map([['/data/price-ranges.json',ranges],['/data/branches.json',branches],['/data/branch-prices.json',branchPrices]]);
 
@@ -22,7 +23,7 @@ export default {
       const headers={'Content-Type':'application/json','Cache-Control':'private, no-cache','X-Content-Type-Options':'nosniff'};
       return new Response(request.method==='HEAD' ? null : JSON.stringify(directories.get(path)),{headers});
     }
-    const asset = assets[path] || assets[path + '/index.html'];
+    const asset = assets[shopShell(url.pathname)] || assets[path] || assets[path + '/index.html'];
     if (!asset) return new Response(path === '/en' || path.startsWith('/en/') ? 'Page not found' : 'העמוד לא נמצא',{status:404});
     const [type,data,zipped] = asset;
     const headers = {

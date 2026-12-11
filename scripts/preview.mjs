@@ -4,6 +4,7 @@ import {readFile, stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {api} from '../server/api.mjs';
 import {publicOnlineData} from '../server/public-online-data.mjs';
+import {shopShell} from '../dist/shop-routes.mjs';
 
 const root = resolve('dist');
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.mjs':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2'};
@@ -24,7 +25,7 @@ http.createServer(async (req,res) => {
       else res.end();
       return;
     }
-    let path = resolve(root,'.'+decodeURIComponent(url.pathname));
+    let path = resolve(root,'.'+decodeURIComponent(shopShell(url.pathname)));
     if (path !== root && !path.startsWith(root+sep)) {res.writeHead(404).end();return;}
     const publicData=publicOnlineData('/'+path.slice(root.length+1).split(sep).join('/'),req.method);
     if(publicData){

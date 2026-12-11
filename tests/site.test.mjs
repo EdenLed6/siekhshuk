@@ -1,13 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
+import {shopShell} from '../dist/shop-routes.mjs';
 
 const root = new URL('../dist/', import.meta.url);
 const index = new URL('index.html', root);
 
 async function assertLocalFile(importer, path) {
   if (/^(?:[a-z]+:|\/\/|#)/i.test(path)) return;
-  const target = path.startsWith('/') ? new URL(path.slice(1), root) : new URL(path, importer);
+  const pathname=new URL(path,'https://example.test/').pathname;
+  const shell=path.startsWith('/')?shopShell(pathname):pathname;
+  const target = path.startsWith('/') ? new URL(shell.slice(1), root) : new URL(path, importer);
   target.search = '';
   target.hash = '';
   const info = await stat(target);

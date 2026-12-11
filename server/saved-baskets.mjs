@@ -22,6 +22,12 @@ function nameFrom(body) {
   return namePattern.test(name) ? name : null;
 }
 
+function validBasketItems(items) {
+  if (!items || typeof items !== 'object' || Array.isArray(items)) return false;
+  const entries = Object.entries(items);
+  return entries.length <= 80 && entries.every(([id, quantity]) => validBasketItem(id,quantity));
+}
+
 async function jsonBody(request) {
   if (request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
     throw new SyntaxError('Expected JSON');
@@ -46,7 +52,7 @@ export async function savedBasketsAPI(request, env = {}, fetcher = fetch, now = 
   try {
     if (path === '/auth/start' && method === 'POST') {
       const body = await jsonBody(request);
-      const choice = await startBasketLogin(config,body?.english === true,now);
+      const choice = await startBasketLogin(config,body?.english === true,now,body?.returnTo);
       return json({url:choice.url},200,{'Set-Cookie':choice.cookie});
     }
     if (path === '/auth/callback' && isRead) return await completeBasketLogin(request,config,now,fetcher);
@@ -70,9 +76,7 @@ export async function savedBasketsAPI(request, env = {}, fetcher = fetch, now = 
       const body = await jsonBody(request);
       const name = nameFrom(body);
       const items = body?.items;
-      const validShape = items && typeof items === 'object' && !Array.isArray(items);
-      const entries = validShape ? Object.entries(items) : [];
-      if (!name || !entries.length || entries.length > 80 || entries.some(([id,n]) => !validBasketItem(id,n))) return json({error:'basket'},400);
+      if (!name || !validBasketItems(items)) return json({error:'basket'},400);
       const row = await db.prepare('INSERT INTO saved_baskets (id, owner_id, name, items_json, created_at, updated_at) ' +
         'SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT count(*) FROM saved_baskets WHERE owner_id = ?) < 100 RETURNING ' + fields)
         .bind(crypto.randomUUID(),owner.id,name,JSON.stringify(items),now,now,owner.id).first();
@@ -83,11 +87,24 @@ export async function savedBasketsAPI(request, env = {}, fetcher = fetch, now = 
     const [,id] = match;
     const body = await jsonBody(request);
     if (!Number.isSafeInteger(body?.version) || body.version < 1) return json({error:'version'},400);
-    const name = method === 'PATCH' ? nameFrom(body) : null;
-    if (method === 'PATCH' && !name) return json({error:'name'},400);
+    let name = null, itemsJson = null;
+    if (method === 'PATCH') {
+      const hasName = Object.hasOwn(body,'name');
+      const hasItems = Object.hasOwn(body,'items');
+      if (!hasName && !hasItems) return json({error:'name'},400);
+      if (hasName) {
+        name = nameFrom(body);
+        if (!name) return json({error:'name'},400);
+      }
+      if (hasItems) {
+        if (!validBasketItems(body.items)) return json({error:'basket'},400);
+        itemsJson = JSON.stringify(body.items);
+      }
+    }
     const row = method === 'PATCH'
-      ? await db.prepare('UPDATE saved_baskets SET name = ?, updated_at = ?, version = version + 1 WHERE id = ? AND owner_id = ? AND version = ? RETURNING ' + fields)
-        .bind(name,now,id,owner.id,body.version).first()
+      ? await db.prepare('UPDATE saved_baskets SET name = COALESCE(?, name), items_json = COALESCE(?, items_json), ' +
+        'updated_at = ?, version = version + 1 WHERE id = ? AND owner_id = ? AND version = ? RETURNING ' + fields)
+        .bind(name,itemsJson,now,id,owner.id,body.version).first()
       : await db.prepare('DELETE FROM saved_baskets WHERE id = ? AND owner_id = ? AND version = ? RETURNING id')
         .bind(id,owner.id,body.version).first();
     if (row) return method === 'PATCH' ? json({basket:basket(row)}) : json({deleted:true});

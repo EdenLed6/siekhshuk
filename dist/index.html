@@ -5,12 +5,12 @@
   <meta name="theme-color" content="#faf9f4">
   <meta name="description" content="בונים סל מהמוצרים המדויקים שאוהבים ומשווים מחירים בסניפי הסופר באזור.">
   <title>שיקשוק | השוואת מחירי הסל</title>
-  <link rel="icon" href="./assets/brand.svg" type="image/svg+xml">
-  <link rel="preload" href="./assets/fonts/rubik-he.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./assets/map/leaflet.css">
-  <link rel="stylesheet" href="./location.css">
-  <link rel="stylesheet" href="./search.css">
+  <link rel="icon" href="/assets/brand.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/rubik-he.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/assets/map/leaflet.css">
+  <link rel="stylesheet" href="/location.css">
+  <link rel="stylesheet" href="/search.css">
   <link rel="manifest" href="/manifest-he.webmanifest">
   <link rel="apple-touch-icon" href="/assets/pwa/180-any.png">
   <link rel="stylesheet" href="/pwa.css">
@@ -20,22 +20,27 @@
   <a class="skip" href="#catalog">דילוג לקטלוג</a>
   <header class="header">
     <div class="wrap header-row">
-      <a class="logo" href="#top" aria-label="שיקשוק, ראש העמוד"><img src="./assets/brand.svg" alt="" width="40" height="40">שיקשוק<span class="brand-dot">.</span></a>
-      <nav class="main-nav" aria-label="ניווט ראשי">
-        <button class="nav-item current" id="nav-catalog" type="button">קטלוג מוצרים</button>
-        <button class="nav-item" id="nav-compare" type="button">השוואת הסל</button>
-        <button class="nav-item" data-action="about" type="button">איך זה עובד?</button>
-      </nav>
+      <a class="logo" href="/" data-home aria-label="שיקשוק, ראש העמוד"><img src="/assets/brand.svg" alt="" width="40" height="40">שיקשוק<span class="brand-dot">.</span></a>
       <div class="header-actions">
-        <a id="language-switch" class="language-switch" href="/en/?lang=en" hreflang="en" lang="en">English</a>
         <button class="area-button" data-action="area" aria-label="בחירת מיקום ואופן הקנייה"><i data-icon="map-pin"></i><span id="area-label">בחירת אזור</span><i data-icon="chevron-down"></i></button>
+        <a class="bag-button" id="nav-basket" href="/basket/" data-shop-page="basket" aria-label="פתיחת סל הקניות"><i data-icon="bag"></i><span class="bag-label">הסל שלי</span><span id="nav-count">0</span></a>
+        <details class="shop-menu" id="shop-menu">
+          <summary aria-label="תפריט ניווט"><i data-icon="menu"></i><span>תפריט</span></summary>
+          <nav class="shop-menu-panel" aria-label="ניווט ראשי">
+          <a id="nav-catalog" href="/" data-shop-page="catalog"><i data-icon="grid"></i><span>קטלוג מוצרים</span></a>
+          <a id="nav-menu-basket" href="/basket/" data-shop-page="basket"><i data-icon="bag"></i><span>הסל שלי</span></a>
+          <a id="nav-saved-baskets" href="/saved-baskets/" data-shop-page="saved-baskets"><i data-icon="basket"></i><span>סלים שמורים</span></a>
+          <a id="nav-compare" href="/comparison/" data-shop-page="comparison"><i data-icon="scale"></i><span>השוואת מחירים</span></a>
+          <a id="nav-nearby" href="/nearby/" data-shop-page="nearby"><i data-icon="map-pin"></i><span>חנויות קרובות</span></a>
+          <a id="nav-account" href="/account/" data-shop-page="account"><i data-icon="account"></i><span>החשבון שלי</span></a>
+          <div class="shop-menu-footer">
+            <button type="button" data-action="about"><i data-icon="info"></i>איך זה עובד?</button>
+            <a id="language-switch" href="/en/?lang=en" hreflang="en" lang="en">English</a>
+          </div>
+          </nav>
+        </details>
       </div>
     </div>
-    <nav class="wrap shopping-nav" aria-label="ניווט קניות">
-      <button class="bag-button" id="nav-basket" type="button" aria-label="פתיחת סל הקניות"><i data-icon="bag"></i><span>הסל שלי</span><span id="nav-count">0</span></button>
-      <button type="button" data-action="saved-baskets"><i data-icon="basket"></i><span>סלים שמורים</span></button>
-      <button type="button" data-action="nearby-map"><i data-icon="map-pin"></i><span>חנויות קרובות</span></button>
-    </nav>
     <p id="pwa-offline-notice" class="pwa-offline-notice" role="status" hidden>אין חיבור לאינטרנט. ייתכן שהמחירים בעמוד הזה כבר אינם עדכניים.</p>
   </header>
   <main class="wrap" id="top">
@@ -46,7 +51,7 @@
         <p>השוו את מחירי אותו סל קניות בין סופרים באזור שלכם ובחנויות אונליין.</p>
 
       </div>
-      <div class="hero-visual" aria-hidden="true"><div class="hero-disc"></div><span class="hero-spark spark-one">✳</span><span class="hero-spark spark-two">✳</span><img src="./assets/design/grocery-hero.webp" alt="" fetchpriority="high" width="920" height="613"></div>
+      <div class="hero-visual" aria-hidden="true"><div class="hero-disc"></div><span class="hero-spark spark-one">✳</span><span class="hero-spark spark-two">✳</span><img src="/assets/design/grocery-hero.webp" alt="" fetchpriority="high" width="920" height="613"></div>
     </section>
     <section class="shopping-intro" aria-label="איך מתחילים"><ol class="shopping-steps"><li>בחרו אזור ואופן קנייה</li><li>הוסיפו את המוצרים המדויקים לסל</li><li>השוו את מחירי הסל הזמינים</li></ol><p class="coverage-disclaimer">המחירים מבוססים על מקורות מידע זמינים. לא כל החנויות והמוצרים מכוסים, והמחירים והזמינות עשויים להשתנות בקופה.</p></section>
     <section id="area-guide" class="area-guide" hidden aria-label="אפשרויות קנייה באזור"></section>
@@ -79,7 +84,19 @@
       </aside>
     </div>
     <section id="comparison" class="comparison" hidden tabindex="-1"></section>
-    <footer><a class="logo footer-logo" href="#top"><img alt="" src="./assets/brand.svg" width="28" height="28">שיקשוק<span class="brand-dot">.</span></a><div class="footer-links"><button data-action="about">מקורות הנתונים</button><button data-action="online-directory">אתרי סופר באונליין</button><a href="/privacy/">פרטיות ואחסון</a><button id="pwa-install" type="button" hidden>התקנת שיקשוק</button><button data-action="privacy-info">הגדרות פרטיות</button><a href="/photo-credits">צילומי מוצרים</a><a href="/project">עדכוני הפרויקט</a></div></footer>
+    <section id="saved-baskets" class="account-workspace" hidden tabindex="-1" aria-labelledby="saved-baskets-heading">
+      <header class="workspace-title"><i data-icon="basket"></i><h1 id="saved-baskets-heading">ניהול סלים</h1></header>
+      <div id="saved-baskets-panel"></div>
+    </section>
+    <section id="nearby" class="account-workspace nearby-workspace" hidden tabindex="-1" aria-labelledby="nearby-heading">
+      <header class="workspace-title"><i data-icon="map-pin"></i><h1 id="nearby-heading">חנויות קרובות</h1></header>
+      <div id="nearby-store-map"></div>
+    </section>
+    <section id="account" class="account-workspace" hidden tabindex="-1" aria-labelledby="account-heading">
+      <header class="workspace-title"><i data-icon="account"></i><h1 id="account-heading">החשבון שלי</h1></header>
+      <div id="account-panel"></div>
+    </section>
+    <footer><a class="logo footer-logo" href="#top"><img alt="" src="/assets/brand.svg" width="28" height="28">שיקשוק<span class="brand-dot">.</span></a><div class="footer-links"><button data-action="about">מקורות הנתונים</button><button data-action="online-directory">אתרי סופר באונליין</button><a href="/privacy/">פרטיות ואחסון</a><button id="pwa-install" type="button" hidden>התקנת שיקשוק</button><button data-action="privacy-info">הגדרות פרטיות</button><a href="/photo-credits">צילומי מוצרים</a><a href="/project">עדכוני הפרויקט</a></div></footer>
   </main>
   <button id="mobile-basket" class="mobile-basket" hidden><i data-icon="basket"></i><span id="mobile-count"></span><i data-icon="arrow-left"></i></button>
   <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
@@ -90,5 +107,5 @@
   </dialog>
   <div id="notice" class="notice" role="status" hidden></div>
   <div aria-live="polite" class="sr-only" id="announcer"></div>
-  <script src="./app.js" type="module"></script>
+  <script src="/app.js" type="module"></script>
 </body></html>

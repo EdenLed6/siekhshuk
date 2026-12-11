@@ -22,6 +22,8 @@ const paths = {
   household:'<path d="M9 4h6v4l3 3v9H6v-9l3-3Zm0 0V2h7M8 14h8"/>',
   locate:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
   list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  account:'<circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/>',
   scale:'<path d="M4 5h16M12 3v16m-5 2h10M6 5l-4 8h8L6 5Zm12 0-4 8h8l-4-8Z"/>'
 };
 export function icon(name) {

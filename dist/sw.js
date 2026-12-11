@@ -1,5 +1,5 @@
 // Storefront navigations use the network. Prices, APIs and personal state are never cached here.
-function offlineStorefront(language) {
+function offlineStorefront(language, pathname) {
   const english = language === 'en';
   const brand = english ? 'ChicShuk' : 'שיקשוק';
   const title = english ? 'You’re offline' : 'אין חיבור לאינטרנט';
@@ -7,7 +7,7 @@ function offlineStorefront(language) {
     ? 'Reconnect to view products and compare current prices.'
     : 'התחברו שוב כדי לראות מוצרים ולהשוות מחירים עדכניים.';
   const retry = english ? 'Try again' : 'ניסיון נוסף';
-  const target = english ? '/en/?lang=en' : '/?lang=he';
+  const target = pathname + '?lang=' + language;
   return new Response(`<!doctype html>
 <html lang="${language}" dir="${english ? 'ltr' : 'rtl'}">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -38,8 +38,8 @@ self.addEventListener('fetch', event => {
   const {request} = event;
   if (request.method !== 'GET' || request.mode !== 'navigate') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || !['/','/en','/en/'].includes(url.pathname)) return;
+  if (url.origin !== self.location.origin || !/^\/(?:en(?:\/|$))?(?:(?:basket|comparison|saved-baskets|nearby|account)\/?)?$/.test(url.pathname)) return;
   const explicit = url.searchParams.get('lang');
-  const language = explicit === 'he' || explicit === 'en' ? explicit : url.pathname === '/' ? 'he' : 'en';
-  event.respondWith(fetch(request, {cache:'no-store'}).catch(() => offlineStorefront(language)));
+  const language = explicit === 'he' || explicit === 'en' ? explicit : /^\/en(?:\/|$)/.test(url.pathname) ? 'en' : 'he';
+  event.respondWith(fetch(request, {cache:'no-store'}).catch(() => offlineStorefront(language,url.pathname)));
 });
