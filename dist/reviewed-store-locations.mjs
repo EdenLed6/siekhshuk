@@ -1,10 +1,14 @@
+import {additionalReviewedBranches} from './reviewed-branch-location-data.mjs';
+
 const city = 'תל אביב -יפו';
 const coordinateSource = 'https://www.openstreetmap.org/copyright';
 
 // Building address points from the saved Tel Aviv street index, 9031f13503.json.
 export const reviewedBranches = new Map([
+  ...additionalReviewedBranches,
   ['carrefour:carrefour|1|89', {
-    city, address:'קרליבך 4', lat:32.06821, lon:34.78338, coordinateSource,
+    city, address:'קרליבך 4', lat:32.06821, lon:34.78338,
+    coordinateSource:'https://www.openstreetmap.org/way/1295004426',
     locationSourceUrl:'https://www.tlvmall.com/stores/carrefour'
   }],
   ['cerberus:ramilevi|1|735', {

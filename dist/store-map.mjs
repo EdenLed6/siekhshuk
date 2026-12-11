@@ -20,9 +20,14 @@ export function nearbyStoreMap(branches,localStores,{origin,city='',radiusKm=5,c
   const keyFor=s=>[cityKey(s.city),cityKey(s.chain||s.name),cityKey(s.address)].join('|');
   const byAddress=reviewedLocations?new Map(reviewedBusinesses.map(s=>[keyFor(s),s])):null;
   const branchLocations=physical.map(s=>{
-    const evidence=reviewedLocations&&(reviewedBranches.get(storeMapId(s.id))||byAddress.get(keyFor(s)));
-    const addLocation=evidence&&cityKey(s.city)===cityKey(evidence.city)&&(!s.coordinateSource||!validGeoPoint(s.lat,s.lon));
-    const row=addLocation?{...s,address:evidence.address,lat:evidence.lat,lon:evidence.lon,
+    const byId=reviewedLocations&&reviewedBranches.get(storeMapId(s.id));
+    const matchesIdentity=byId&&(!byId.sourceName||(s.name===byId.sourceName&&s.address===byId.sourceAddress));
+    const reviewedBranch=matchesIdentity?byId:null;
+    const evidence=reviewedBranch||(byAddress&&byAddress.get(keyFor(s)));
+    const branchCity=cityKey(s.city);
+    const matchesCity=evidence&&(branchCity===cityKey(evidence.city)||(!branchCity&&reviewedBranch));
+    const addLocation=matchesCity&&(!s.coordinateSource||!validGeoPoint(s.lat,s.lon));
+    const row=addLocation?{...s,city:evidence.city,address:evidence.address,lat:evidence.lat,lon:evidence.lon,
       coordinateSource:evidence.coordinateSource||evidence.coordinateSourceUrl,locationSourceUrl:evidence.locationSourceUrl}:s;
     return {...row,verified:!!row.coordinateSource};
   });

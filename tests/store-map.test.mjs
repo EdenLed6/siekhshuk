@@ -1,6 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {nearbyStoreMap,mapCoverage} from '../dist/store-map.mjs';
+import {cityKey} from '../dist/compare.mjs';
+import {validGeoPoint} from '../dist/location.mjs';
+import {additionalReviewedBranches} from '../dist/reviewed-branch-location-data.mjs';
 import branches from '../dist/data/branches.json' with {type:'json'};
 import shops from '../dist/data/local-kiosks.json' with {type:'json'};
 test('map includes independent stores without matched prices, and respects verified points and radius',()=>{
@@ -39,5 +42,106 @@ test('the standalone map locates verified Sarona shops without extending price c
     assert.ok(match?.locationSourceUrl,id);
     assert.equal(match.priceStatus,'none',id);
     assert.ok(!regular.mapped.some(s=>s.id===id),id);
+  }
+});
+
+test('a verified branch ID fills a missing city and address on the standalone map',()=>{
+  const id='cerberus:yohananof|1|32';
+  const branch=branches.stores.find(store=>store.id===id);
+  assert.ok(branch);
+  assert.equal(branch.city,'');
+  assert.equal(branch.address,'');
+  const options={
+    origin:{lat:32.043,lon:34.781},city:'תל אביב',radiusKm:2,
+    coverage:new Map([[id,'partial']])
+  };
+  const regular=nearbyStoreMap([branch],[],options);
+  assert.ok(regular.mapped.every(store=>store.id!==id));
+
+  const discovery=nearbyStoreMap([branch],[],{...options,reviewedLocations:true});
+  const match=discovery.mapped.find(store=>store.id===id);
+  assert.ok(match,'בן צבי must appear near its verified point');
+  assert.match(match.city,/תל אביב/);
+  assert.equal(match.address,'דרך בן צבי 112');
+  assert.match(match.coordinateSource,/^https:\/\//);
+  assert.match(match.locationSourceUrl,/^https:\/\//);
+  assert.equal(match.priceStatus,'partial');
+  assert.equal(match.verified,true);
+  // The published ITM point for Ben Zvi 112 converts to this WGS84 neighborhood.
+  assert.ok(Math.abs(match.lat-32.03843)<0.003);
+  assert.ok(Math.abs(match.lon-34.77682)<0.003);
+  assert.ok(match.distanceKm<=options.radiusKm);
+  assert.equal(branch.city,'');
+  assert.equal(branch.address,'');
+  assert.ok(discovery.unmapped.every(store=>store.id!==id));
+
+  const distant=nearbyStoreMap([branch],[],{
+    ...options,origin:{lat:32.081,lon:34.778},radiusKm:1,reviewedLocations:true
+  });
+  assert.ok(distant.mapped.every(store=>store.id!==id));
+});
+
+test('reviewed locations preserve a conflicting city, an existing point and nonphysical status',()=>{
+  const id='carrefour:carrefour|1|89';
+  const branch=branches.stores.find(store=>store.id===id);
+  assert.ok(branch);
+  const origin={lat:32.0709,lon:34.7865};
+  const options={origin,city:'ראשון לציון',radiusKm:2,reviewedLocations:true};
+  const wrongCity={...branch,city:options.city};
+  const conflict=nearbyStoreMap([wrongCity],[],options);
+  assert.ok(conflict.mapped.every(store=>store.id!==id));
+  assert.equal(conflict.unmapped.find(store=>store.id===id)?.city,options.city);
+
+  const source='https://example.test/existing-location';
+  const located={...branch,address:'כתובת קיימת',...origin,coordinateSource:source};
+  const existing=nearbyStoreMap([located],[],options).mapped.find(store=>store.id===id);
+  assert.equal(existing?.coordinateSource,source);
+  assert.equal(existing.address,located.address);
+  assert.equal(existing.distanceKm,0);
+
+  const nonphysical=nearbyStoreMap([{...branch,status:'delivery'}],[],options);
+  assert.ok([...nonphysical.mapped,...nonphysical.unmapped].every(store=>store.id!==id));
+});
+
+test('an updated name or address suppresses a stale point on the same branch ID',()=>{
+  const id='cerberus:yohananof|1|32';
+  const city='תל אביב';
+  const branch={...branches.stores.find(store=>store.id===id),city};
+  const options={origin:{lat:32.03843,lon:34.77682},city,radiusKm:1,reviewedLocations:true};
+  assert.ok(nearbyStoreMap([branch],[],options).mapped.some(store=>store.id===id));
+  for(const change of [{name:'סניף אחר'},{address:'דרך בן צבי 114'}]){
+    const result=nearbyStoreMap([{...branch,...change}],[],options);
+    assert.ok(result.mapped.every(store=>store.id!==id));
+    const stillUnmapped=result.unmapped.find(store=>store.id===id);
+    assert.equal(stillUnmapped?.name,change.name??branch.name);
+    assert.equal(stillUnmapped?.address,change.address??branch.address);
+  }
+});
+
+test('reviewed branch points are unique, sourced and belong to unmapped physical branches',()=>{
+  assert.ok(additionalReviewedBranches.length>0);
+  const catalog=new Map(branches.stores.map(branch=>[branch.id,branch]));
+  const reviewedIds=new Set();
+  const chainPoints=new Map();
+  for(const [id,location] of additionalReviewedBranches){
+    assert.ok(!reviewedIds.has(id),id+' is repeated');
+    reviewedIds.add(id);
+    const branch=catalog.get(id);
+    assert.equal(branch?.status,'physical',id);
+    assert.ok(!(branch.coordinateSource&&validGeoPoint(branch.lat,branch.lon)),id+' is already mapped');
+    assert.ok(cityKey(location.city),id+' has no city');
+    if(cityKey(branch.city))assert.equal(cityKey(location.city),cityKey(branch.city),id);
+    assert.ok(location.address.trim(),id+' has no address');
+    assert.equal(location.address,location.address.trim(),id);
+    assert.ok(location.sourceName?.trim(),id+' has no source name');
+    assert.equal(location.sourceName,branch.name,id);
+    assert.equal(location.sourceAddress,branch.address,id);
+    assert.ok(validGeoPoint(location.lat,location.lon),id+' has an invalid point');
+    assert.equal(new URL(location.coordinateSource).protocol,'https:',id);
+    assert.equal(new URL(location.locationSourceUrl).protocol,'https:',id);
+
+    const point=JSON.stringify([branch.chainId,location.lat,location.lon]);
+    assert.ok(!chainPoints.has(point),id+' duplicates the coordinates of '+chainPoints.get(point));
+    chainPoints.set(point,id);
   }
 });
