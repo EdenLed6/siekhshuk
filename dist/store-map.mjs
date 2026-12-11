@@ -1,5 +1,6 @@
 import {cityKey,distanceKm} from './compare.mjs';
 import {validGeoPoint} from './location.mjs';
+import {reviewedBranches,reviewedBusinesses} from './reviewed-store-locations.mjs';
 export const storeMapId=id=>String(id??'').replaceAll('/','|');
 export function mapCoverage(rows=[],locations=[]){
   const status=new Map(locations.map(s=>[storeMapId(s.id),'none']));
@@ -10,13 +11,25 @@ export function mapCoverage(rows=[],locations=[]){
   return status;
 }
 // Directory membership is independent of price availability. Never infer coordinates.
-export function nearbyStoreMap(branches,localStores,{origin,city='',radiusKm=5,coverage=new Map()}={}){
+export function nearbyStoreMap(branches,localStores,{origin,city='',radiusKm=5,coverage=new Map(),reviewedLocations=false}={}){
   const radius=Number(radiusKm);
   if(!validGeoPoint(origin?.lat,origin?.lon)||!Number.isFinite(radius)||radius<1||radius>50)return {mapped:[],unmapped:[]};
   const mapped=[],unmapped=[],seen=new Set();
   const key=cityKey(city);
-  const candidates=[...branches.filter(s=>s.status==='physical').map(s=>({...s,verified:!!s.coordinateSource})),
-    ...localStores.map(s=>({...s,verified:!!s.coordinateSourceUrl,independent:true}))];
+  const physical=branches.filter(s=>s.status==='physical');
+  const keyFor=s=>[cityKey(s.city),cityKey(s.chain||s.name),cityKey(s.address)].join('|');
+  const byAddress=reviewedLocations?new Map(reviewedBusinesses.map(s=>[keyFor(s),s])):null;
+  const branchLocations=physical.map(s=>{
+    const evidence=reviewedLocations&&(reviewedBranches.get(storeMapId(s.id))||byAddress.get(keyFor(s)));
+    const addLocation=evidence&&cityKey(s.city)===cityKey(evidence.city)&&(!s.coordinateSource||!validGeoPoint(s.lat,s.lon));
+    const row=addLocation?{...s,address:evidence.address,lat:evidence.lat,lon:evidence.lon,
+      coordinateSource:evidence.coordinateSource||evidence.coordinateSourceUrl,locationSourceUrl:evidence.locationSourceUrl}:s;
+    return {...row,verified:!!row.coordinateSource};
+  });
+  const existing=reviewedLocations?new Set([...physical,...localStores].map(keyFor)):null;
+  const supplemental=reviewedLocations?reviewedBusinesses.filter(s=>!existing.has(keyFor(s))):[];
+  const candidates=[...branchLocations,
+    ...[...localStores,...supplemental].map(s=>({...s,verified:!!s.coordinateSourceUrl,independent:true}))];
   for(const s of candidates){
     const id=storeMapId(s.id);
     if(!id||seen.has(id))continue;

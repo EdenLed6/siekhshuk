@@ -21,3 +21,23 @@ test('price states distinguish complete, partial, unavailable and not checked',(
   assert.deepEqual(result.unmapped.map(s=>s.id),['e']);
   assert.equal(nearbyStoreMap(stores,[],{origin:{lat:Infinity,lon:34.8}}).mapped.length,0);
 });
+
+test('the standalone map locates verified Sarona shops without extending price coverage',()=>{
+  const origin={lat:32.0709,lon:34.7865},city='תל אביב';
+  const options={origin,city,radiusKm:1};
+  const existing=['carrefour:carrefour|1|89','cerberus:ramilevi|1|735','cerberus:tivtaam|1|61'];
+  const additional=['victory-haarbaa-6','blue-market-haarbaa-10','super-sarona-kalman-magen-3'];
+  const regular=nearbyStoreMap(branches.stores,shops.stores,options);
+  const discovery=nearbyStoreMap(branches.stores,shops.stores,{...options,reviewedLocations:true});
+  for(const id of existing){
+    assert.ok(regular.unmapped.some(s=>s.id===id),id);
+    assert.equal(discovery.mapped.filter(s=>s.id===id).length,1,id);
+    assert.ok(!discovery.unmapped.some(s=>s.id===id),id);
+  }
+  for(const id of additional){
+    const match=discovery.mapped.find(s=>s.id===id);
+    assert.ok(match?.locationSourceUrl,id);
+    assert.equal(match.priceStatus,'none',id);
+    assert.ok(!regular.mapped.some(s=>s.id===id),id);
+  }
+});

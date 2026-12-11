@@ -224,6 +224,10 @@ try {
       await page.locator('#account [data-saved-action="logout"]').waitFor();
       assert.equal(await page.locator('#account .saved-card').count(),0);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),lang+' account has no horizontal overflow');
+      await menu('nav-nearby');
+      await page.locator('#nearby-map-list > ul a[href="https://www.tlvmall.com/stores/carrefour"]').waitFor();
+      await page.locator('#nearby-map-list > ul a[href*="victory.co.il/branch/"]').waitFor();
+      await page.locator('#nearby-map-list > ul a[href*="saronamarket.co.il/"]').waitFor();
       assert.deepEqual(errors,[],lang+' page errors');
       console.log('Browser scenario passed:',lang,viewport.width+'x'+viewport.height);
     }finally{await context.close();}
