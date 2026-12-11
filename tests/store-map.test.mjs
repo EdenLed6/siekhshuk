@@ -170,7 +170,13 @@ test('reviewed branch points are unique, sourced and belong to unmapped physical
     reviewedIds.add(id);
     const branch=catalog.get(id);
     assert.equal(branch?.status,'physical',id);
-    assert.ok(!(branch.coordinateSource&&validGeoPoint(branch.lat,branch.lon)),id+' is already mapped');
+    if(location.replacesCoordinate){
+      assert.deepEqual(location.replacesCoordinate,{lat:branch.lat,lon:branch.lon,source:branch.coordinateSource},id);
+      assert.ok(branch.coordinateSource&&validGeoPoint(branch.lat,branch.lon),id+' has no point to replace');
+      assert.notDeepEqual([location.lat,location.lon],[branch.lat,branch.lon],id+' point is unchanged');
+    }else{
+      assert.ok(!(branch.coordinateSource&&validGeoPoint(branch.lat,branch.lon)),id+' is already mapped');
+    }
     assert.ok(cityKey(location.city),id+' has no city');
     const catalogCity=cityKey(branch.city);
     const targetCity=cityKey(location.city);
@@ -194,5 +200,59 @@ test('reviewed branch points are unique, sourced and belong to unmapped physical
     const point=JSON.stringify([branch.chainId,location.lat,location.lon]);
     assert.ok(!chainPoints.has(point),id+' duplicates the coordinates of '+chainPoints.get(point));
     chainPoints.set(point,id);
+  }
+});
+
+test('reviewed map points resolve corroborated physical branches',()=>{
+  const locations=[
+    ['cerberus:doralon|2|823','קריית אתא','דרך חיפה 52',32.806367,35.074341],
+    ['bina:kingstore|0|5','קלנסווה','כביש 5614',32.2924625,34.9837969],
+    ['bina:kingstore|0|338','נצרת','רחוב 7090',32.7148851,35.2947274],
+    ['cerberus:ramilevi|1|66','מגדל העמק','דרך העמק 1',32.6927024,35.2300632],
+    ['cerberus:ramilevi|1|27','באר שבע','מתחם מול 7, רחוב הע״ל',31.2329007,34.7971242],
+    ['netivhesed:netivhesed|2|36','מודיעין עילית','רבי שמעון בר יוחאי 35',31.9373895,35.0441895],
+  ];
+  for(const [id,city,address,lat,lon] of locations){
+    const origin={lat,lon};
+    const opts={origin,city,radiusKm:1,reviewedLocations:true};
+    const branch=branches.stores.find(row=>row.id===id);
+    assert.ok(branch,id);
+    const match=nearbyStoreMap(branches.stores,[],opts).mapped.find(row=>row.id===id);
+    assert.ok(match,id);
+    assert.equal(match.city,city);
+    assert.equal(match.address,address);
+    assert.equal(match.distanceKm,0);
+    assert.ok(!nearbyStoreMap([{...branch,address:'כתובת אחרת'}],[],opts).mapped.some(row=>row.id===id));
+  }
+  const nazareth={origin:{lat:32.7148851,lon:35.2947274},city:'נצרת',radiusKm:1,reviewedLocations:true};
+  assert.ok(!nearbyStoreMap(branches.stores,[],nazareth).mapped.some(row=>row.id==='bina:kingstore|0|12'));
+});
+
+test('reviewed corrections replace only the known wrong coordinate for that branch',()=>{
+  const emekId='laib:victory|1|84';
+  const batYamId='laib:victory|1|76';
+  const oferId='bina:kingstore|0|12';
+  const shops=branches.stores.filter(row=>[emekId,batYamId,oferId].includes(row.id));
+  const emek={origin:{lat:32.4004166,lon:34.9000776},radiusKm:1,reviewedLocations:true};
+  assert.deepEqual(nearbyStoreMap(shops,[],emek).mapped.map(row=>row.id),[emekId]);
+
+  for(const [id,city,address,lat,lon] of [
+    [batYamId,'בת ים','העמל 11',32.0070234,34.7448629],
+    [oferId,'נוף הגליל','דרך אריאל שרון 41',32.693727,35.303801],
+  ]){
+    const branch=shops.find(row=>row.id===id);
+    const options={origin:{lat,lon},city,radiusKm:1,reviewedLocations:true};
+    const corrected=nearbyStoreMap(shops,[],options).mapped.find(row=>row.id===id);
+    assert.ok(corrected,id);
+    assert.equal(corrected.address,address);
+    assert.equal(corrected.distanceKm,0);
+    for(const change of [{name:'סניף אחר'},{address:'כתובת אחרת'},{coordinateSource:'https://example.test/new'},{lat:branch.lat-0.0001},{city:'עיר אחרת'}]){
+      const changed={...branch,...change};
+      const original={...options,origin:{lat:changed.lat,lon:changed.lon}};
+      const result=nearbyStoreMap([changed],[],original).mapped.find(row=>row.id===id);
+      assert.equal(result?.coordinateSource,changed.coordinateSource);
+      assert.equal(result.address,changed.address);
+      assert.equal(result.distanceKm,0);
+    }
   }
 });
