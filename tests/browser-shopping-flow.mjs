@@ -5,6 +5,7 @@ import {spawn} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {chromium} from 'playwright';
+import {displayName as englishName} from '../dist/english-data.mjs';
 
 const origin='http://127.0.0.1:3417';
 const server=spawn(process.execPath,['scripts/preview.mjs','--port','3417'],{stdio:'inherit'});
@@ -226,8 +227,13 @@ try {
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),lang+' account has no horizontal overflow');
       await menu('nav-nearby');
       await page.locator('#nearby-map-list > ul a[href="https://www.tlvmall.com/stores/carrefour"]').waitFor();
-      await page.locator('#nearby-map-list > ul a[href*="victory.co.il/branch/"]').waitFor();
+      const victoryHaarbaaUrl=new URL('https://victory.co.il/branch/סניף-תל-אביב/').href;
+      await page.locator(`#nearby-map-list > ul a[href="${victoryHaarbaaUrl}"]`).waitFor();
       await page.locator('#nearby-map-list > ul a[href*="saronamarket.co.il/"]').waitFor();
+      const benZviAddress='דרך בן צבי 112';
+      await page.locator('#nearby-map-list > ul > li').filter({
+        hasText:lang==='en'?englishName(benZviAddress):benZviAddress
+      }).waitFor();
       assert.deepEqual(errors,[],lang+' page errors');
       console.log('Browser scenario passed:',lang,viewport.width+'x'+viewport.height);
     }finally{await context.close();}
