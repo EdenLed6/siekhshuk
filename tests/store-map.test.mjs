@@ -294,3 +294,20 @@ test('reviewed aliases resolve to the mapped City Market branch only while their
   assert.equal(nearbyStoreMap(moved,[],options).unmapped[0]?.id,aliasId);
 });
 
+test('urban branch addresses and approximate Yellow sites retain distinct precision',()=>{
+  for(const [id,lat,lon,city,approximate] of [
+    ['carrefour:carrefour|1|404',32.1862357,34.9044103,'כפר סבא',false],
+    ['cerberus:doralon|1|403',32.8232052,34.991732,'חיפה',false],
+    ['citymarket:citymarket|1|68',31.901437,34.9762212,'מודיעין-מכבים-רעות',false],
+    ['cerberus:paz_bo|1|166',31.6598074,34.6017303,'אשקלון',true],
+  ]){
+    const branch=branches.stores.find(s=>s.id===id);
+    const locate=row=>nearbyStoreMap([row],[],{origin:{lat,lon},city,radiusKm:1,reviewedLocations:true}).mapped.find(s=>s.id===id);
+    const pin=locate(branch);
+    assert.ok(pin,id);
+    assert.equal(pin.verified,!approximate,id);
+    assert.equal(pin.locationPrecision==='approximate',approximate,id);
+    assert.equal(locate({...branch,name:'סניף שהתחלף'}),undefined,id);
+  }
+});
+
