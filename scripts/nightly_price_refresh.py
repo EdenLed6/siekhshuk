@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
     ("api-regional", "refresh_snapshot.py", "dist/data/catalog.json", "catalog", 600),
-    ("api-national", "refresh_branch_prices.py", "dist/data/branch-prices.json", "national", 360),
+    ("api-national", "refresh_branch_prices.py", "dist/data/branch-prices.json", "national", 900),
     ("retailer-shufersal", "refresh_retailer_pricebooks.py", "server/retailer-pricebooks.json", "retailer", 360),
     ("api-online", "refresh_online_prices.py", "dist/data/online-stores.json", "online", 360),
     ("api-produce", "refresh_produce.py", "server/produce-observations.json", "produce", 900),

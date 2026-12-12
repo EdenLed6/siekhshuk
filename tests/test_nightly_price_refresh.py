@@ -10,6 +10,35 @@ def row(stamp="2026-12-05", cost=500):
     return {"stores": [{"id":"test|1|1","asOf":stamp,"prices":{"7290000066318":cost}}]}
 
 class TestNightlyPriceRefresh(unittest.TestCase):
+    def test_national_refresh_allows_slow_pages_and_restores_on_timeout(self):
+        import json, subprocess, tempfile
+        from unittest.mock import patch
+        import nightly_price_refresh as nightly
+        source = next(s for s in nightly.SOURCES if s[0] == "api-national")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / source[2]
+            path.parent.mkdir(parents=True)
+            original = {"codes":["7290000066318"], "dates":["2026-12-05"], "stores":{"test|1|1":[0,500,0]}}
+            path.write_text(json.dumps(original))
+            def collect(cmd, *, timeout, **kwargs):
+                path.write_text("partial")
+                if duration > timeout:
+                    raise subprocess.TimeoutExpired(cmd, timeout)
+                path.write_text(json.dumps({**original, "dates":["2026-12-06"]}))
+            with patch.object(nightly, "ROOT", root), patch.object(nightly, "HISTORY_ROOT", root/"history"), \
+                    patch.object(nightly.subprocess, "run", side_effect=collect):
+                # Four slow runs completed as few as 14 of 28 items in six minutes.
+                duration = 720
+                self.assertEqual(nightly.refresh(source, TODAY)["status"], "updated")
+                validated = path.read_bytes()
+                duration = 901
+                with patch("builtins.print") as warning:
+                    result = nightly.refresh(source, TODAY)
+                self.assertIn("previous data retained", warning.call_args.args[0])
+                self.assertEqual((result["status"], result["reason"]), ("retained", "TimeoutExpired"))
+                self.assertEqual(path.read_bytes(), validated)
+
     def test_weekly_ranges_keep_their_produce_evidence_across_daily_refreshes(self):
         from nightly_price_refresh import link_range_evidence
         def sources(status, history, produce):
