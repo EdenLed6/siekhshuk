@@ -10,6 +10,42 @@ def row(stamp="2026-12-05", cost=500):
     return {"stores": [{"id":"test|1|1","asOf":stamp,"prices":{"7290000066318":cost}}]}
 
 class TestNightlyPriceRefresh(unittest.TestCase):
+    def test_weekly_catalog_carries_missing_and_changed_products_without_repricing(self):
+        import json, tempfile
+        from unittest.mock import patch
+        import nightly_price_refresh as nightly
+        source = next(s for s in nightly.METADATA if s[0] == "assortment-catalog")
+        codes = ["036000291452", "7290000066318", "7290000093031", "054881006972", "073899015288", "055500012046"]
+        rows = [[code, "Original", "", "1 kg", "Food"] for code in codes]
+        candidate = [rows[1][:], *rows[2:]]
+        candidate[0][3] = "2 kg"
+        with tempfile.TemporaryDirectory() as folder, patch.object(nightly, "ROOT", Path(folder)):
+            catalog, labels = [Path(folder) / path for path in source[2]]
+            catalog.parent.mkdir(parents=True)
+            catalog.write_text(json.dumps({"updated":"2026-12-01", "rows":rows[:5]}))
+            labels.write_text('{"featured":{}}')
+            def refresh(items, stamp="2026-12-02", featured='{"featured":{}}'):
+                def publish(*args, **kwargs):
+                    catalog.write_text(json.dumps({"updated":stamp, "rows":items}))
+                    labels.write_text(featured)
+                with patch.object(nightly.subprocess, "run", publish):
+                    return nightly.refresh_metadata(source, True)
+            result = refresh(candidate)
+            self.assertEqual(result["status"], "updated")
+            data = json.loads(catalog.read_bytes())
+            self.assertEqual(data["rows"], candidate)
+            self.assertEqual(data["preserved"], [[rows[0],"2026-12-01","missing"], [rows[1],"2026-12-01","changed"]])
+            self.assertEqual(refresh(candidate)["status"], "unchanged")
+            saved = catalog.read_bytes()
+            for bad in [candidate[2:], candidate + [rows[2]], [*candidate, ["0036000291452","", "", "", ""]]]:
+                self.assertEqual(refresh(bad)["status"], "retained")
+                self.assertEqual(catalog.read_bytes(), saved)
+            self.assertEqual(refresh(candidate, "2026-11-30")["status"], "retained")
+            self.assertEqual(refresh(candidate, featured='{"other":{}}')["status"], "retained")
+            self.assertEqual(labels.read_text(), '{"featured":{}}')
+            self.assertEqual(refresh(rows, "2026-12-03")["status"], "updated")
+            self.assertFalse(json.loads(catalog.read_bytes()).get("preserved"))
+
     def test_national_refresh_allows_slow_pages_and_restores_on_timeout(self):
         import json, subprocess, tempfile
         from unittest.mock import patch

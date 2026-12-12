@@ -2,7 +2,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {catalogAPI,packagedGtin} from '../server/catalog.mjs';
-import {cleanBrand,indexItem,searchIndexed} from '../dist/catalog-search.mjs';
+import {browseProducts,cleanBrand,indexItem,searchIndexed} from '../dist/catalog-search.mjs';
+
+test('Historical listings keep exact basket keys, avoid duplicate aliases and never advertise the replacement pack',()=>{
+  const old=['036000291452','Apple','Fruit','1 kg','Food'];
+  const missing=['054881006972','Rice','','','Food'];
+  const rows=[['0036000291452','Orange','Fruit','2 kg','Food']];
+  const local=[...browseProducts({rows,preserved:[[old,'2026-12-01','changed'],[missing,'2026-12-01','missing']]})].map(indexItem);
+  assert.equal(local.length,2);
+  assert.equal(searchIndexed(local,[],'36000291452')[0].id,old[0]);
+  assert.equal(local[0].size,'1 kg');
+  assert.equal(local[0].review,'changed');
+  assert.equal(local[1].id,missing[0]);
+  assert.equal(local[1].previousDate,'2026-12-01');
+  assert.equal(searchIndexed(local,[],'Orange').length,0);
+  assert.equal([...browseProducts({rows})][0].name,'Orange');
+});
 
 const request=(path,params)=>new Request('https://example.test/api/'+path+'?'+new URLSearchParams(params));
 const missing=()=>new Response(null,{status:404});

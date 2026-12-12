@@ -10,6 +10,18 @@ export function catalogText(text) {
 export function skuIdentity(value) {
   return String(value ?? '').replace(/^0+(?=\d)/,'');
 }
+export function* browseProducts({rows,preserved=[]}) {
+  const previous=new Map(preserved.map(entry=>[skuIdentity(entry[0][0]),entry]));
+  function listing([id,name,brand,size,category],previousDate,review) {
+    return {id,name,brand,size,category,previousDate,review};
+  }
+  for(const row of rows){
+    const key=skuIdentity(row[0]);
+    yield previous.has(key)?listing(...previous.get(key)):listing(row);
+    previous.delete(key);
+  }
+  for(const entry of previous.values())yield listing(...entry);
+}
 export function cleanBrand(value) {
   const brand=String(value ?? '').replace(/\\(["'])/g,'$1').replace(/\s+/g,' ').trim();
   return /[\p{L}\p{N}]/u.test(brand) && !['0','לא ידוע','ללא','לא רלוונטי','ללא יצרן'].includes(brand) ? brand : '';

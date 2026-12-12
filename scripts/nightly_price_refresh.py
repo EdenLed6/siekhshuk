@@ -264,6 +264,7 @@ def refresh_metadata(source, full):
             subprocess.run([sys.executable, str(ROOT / "scripts" / script), *extra],
                            cwd=ROOT, check=True, timeout=timeout)
         new = json.loads((ROOT / paths[0]).read_bytes())
+        diagnostics = {}
         if name == "branch-directory":
             old_stores = {s["id"]: s for s in prior["stores"]}
             current = {s["id"]: s for s in new["stores"]}
@@ -286,15 +287,15 @@ def refresh_metadata(source, full):
             coverage["mappedFeeds"] = len({v["chainId"] for v in mapped})
             for chain, stats in coverage["byChain"].items():
                 stats["mapped"] = sum(v["chainId"] == chain for v in mapped)
-            atomic_bytes(ROOT / paths[0], (json.dumps(new, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
         else:
-            keys = {str(r[0]).lstrip("0") for r in new["rows"]}
-            prior_keys = {str(r[0]).lstrip("0") for r in prior["rows"]}
-            if len(keys) != len(new["rows"]) or len(keys & prior_keys) * 5 < len(prior_keys) * 4:
-                raise ValueError("Incomplete product catalog")
-            if not json.loads((ROOT / paths[1]).read_bytes()):
-                raise ValueError("Empty featured labels")
-        return {"source": name, "status": "updated" if any(p.read_bytes()!=b for p,b in files.items()) else "unchanged", "cadence": "weekly"}
+            from refresh_assortment import preserve_listings
+            labels = json.loads((ROOT / paths[1]).read_bytes())
+            previous_labels = json.loads(files[ROOT / paths[1]])
+            if not labels or not isinstance(labels, dict) or not previous_labels.items() <= labels.items():
+                raise ValueError("Missing or changed featured labels")
+            diagnostics["catalogReview"] = preserve_listings(prior, new)
+        atomic_bytes(ROOT / paths[0], (json.dumps(new, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
+        return {"source": name, "status": "updated" if any(p.read_bytes()!=b for p,b in files.items()) else "unchanged", "cadence": "weekly", **diagnostics}
     except (subprocess.SubprocessError, OSError, ValueError, TypeError, KeyError, IndexError) as error:
         restore_files(files)
         print(f"::warning::{name} retained ({type(error).__name__}: {error})", flush=True)

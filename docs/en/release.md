@@ -1,5 +1,11 @@
 # ChicShuk release notes
 
+## Retaining products across catalog updates
+
+- Search and baskets keep the original barcode and dated description when a weekly catalog omits or changes a listing.
+- A changed listing prompts shoppers to verify the pack in place of a price estimate. Basket comparisons still use barcodes and identify affected items.
+- A prior listing establishes neither current availability nor a new price. The refresh report counts added, missing and changed listings separately.
+
 ## Contact and branch address searches
 
 - Added a dedicated email link to the privacy, accessibility and terms pages in both languages. Controller identification remains under review.
