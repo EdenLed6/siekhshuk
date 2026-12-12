@@ -1,5 +1,24 @@
 import {additionalReviewedBranches} from './reviewed-branch-location-data.mjs';
 
+// Directory evidence supports address search only. Never derive a point or price identity from it.
+const yohananof='https://yochananof.co.il/branches';
+const shufersal='https://www.shufersal.co.il/feeds/rsssnifim.json';
+const addressReviews=new Map([
+  ['bina:maayan2000|0|61', ['ויצמן','','','טבריה','הנשיא ויצמן 65','https://branches.m2000.co.il/']],
+  ['cerberus:yohananof|1|29', ['בת ים','בת ים','בת ים','בת ים','ניסנבאום 34 פינת החרושת',yohananof]],
+  ['cerberus:yohananof|1|33', ['איירפורט סיטי','','','קריית שדה התעופה','שרון 1',yohananof]],
+  ['shufersal:shufersal|8|155', ['יוניברס צור יגאל- מרכז מסחרי','1306','מרכז מסחרי','כוכב יאיר','LARO צומת מצפה ספיר',shufersal]],
+  ['shufersal:shufersal|6|499', ['יש חסד עפולה עילית','עפולה','24 פנחס רוזן','עפולה','צבי פנקס 42',shufersal]]
+]);
+
+export function withReviewedAddress(store) {
+  const review=addressReviews.get(store.id);
+  if(!review || store.status!=='physical' || store.lat!=null || store.lon!=null || store.coordinateSource)return store;
+  const [name,sourceCity,sourceAddress,city,address,locationSourceUrl]=review;
+  if(store.name!==name || store.city!==sourceCity || store.address!==sourceAddress)return store;
+  return {...store,city,address,locationSourceUrl,reviewedAddress:true};
+}
+
 const city = 'תל אביב -יפו';
 const coordinateSource = 'https://www.openstreetmap.org/copyright';
 

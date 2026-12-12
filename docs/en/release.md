@@ -1,5 +1,17 @@
 # ChicShuk release notes
 
+## Contact and branch address searches
+
+- Added a dedicated email link to the privacy, accessibility and terms pages in both languages. Controller identification remains under review.
+- Five branch addresses from the Maayan 2000, Yohananof and Shufersal directories support search when the original branch record still matches. No price, pin or branch identity changes.
+
+## Directions, installation and public pages
+
+- Project and design documents remain in the repository. Both public and preview servers exclude them.
+- Google Maps links use a store destination. Approximate points use route preview and numbered addresses without a point use search.
+- A first-visit install offer and menu action provide native installation when supported or browser instructions.
+- Bilingual privacy, accessibility and terms pages describe the online service. Controller identity, contact channels and applicable accessibility obligations still need operator review.
+
 ## Branch price updates and data quality
 
 - For eight physical Shufersal branches, keep historical observations separate from active offers. An omission in a verified full file does not prove stock status. Older prices for that branch cannot fill the gap in a basket. Weekly estimates keep their own observation dates.

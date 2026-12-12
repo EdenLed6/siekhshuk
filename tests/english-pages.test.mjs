@@ -25,7 +25,7 @@ test('both shopping entry points name the same project, set native document dire
   assert.ok(fields.every(a=>!/[א-ת]/.test(a)||a.includes('עברית')),fields.join(' | '));
 });
 
-test('each public project page, design guide and credits has a reachable English counterpart',async()=>{
+test('archived project material, design guide and credits retain their English counterparts',async()=>{
   const folders=await readdir(new URL('project/',root),{withFileTypes:true});
   const paths=['project/index.html','design-system/index.html','photo-credits/index.html',
     ...folders.filter(entry=>entry.isDirectory()).map(entry=>'project/'+entry.name+'/index.html')];
@@ -36,6 +36,29 @@ test('each public project page, design guide and credits has a reachable English
     assert.match(top,/dir="ltr"/,path);
     assert.match(title(html),/[a-zA-Z]/,path);
     assert.doesNotMatch(title(html),/[א-ת]|Sal Mekomi/i,path);
+  }
+});
+
+test('storefront links to bilingual notices and never points customers at internal documents',async()=>{
+  for (const prefix of ['', 'en/']) {
+    const home=await page(prefix+'index.html');
+    const footer=home.match(/<footer>[\s\S]*?<\/footer>/)[0];
+    assert.doesNotMatch(home+await page('app.js'),/\/(?:en\/)?(?:project|design-system)\b|עדכוני הפרויקט|Project updates/i);
+    assert.ok(home.match(/<nav class="shop-menu-panel"[\s\S]*?<\/nav>/)[0].includes('href="/'+prefix+'accessibility/"'));
+    for (const name of ['privacy','terms','accessibility']) {
+      assert.ok(footer.includes('href="/'+prefix+name+'/"'),name);
+      const html=await page(prefix+name+'/index.html');
+      assert.ok(html.includes('dir="'+(prefix?'ltr':'rtl')+'"'));
+      assert.ok(html.includes('href="/'+(prefix?'':'en/')+name+'/"'));
+      assert.doesNotMatch(html,/\/project|github|TODO|placeholder|@example\./i);
+      assert.equal((html.match(/<h1>/g)||[]).length,1);
+      const mailbox='chic.shuk.inquiries@gmail.com';
+      assert.equal(html.split('href="mailto:'+mailbox+'"').length,2,name);
+      assert.ok(html.includes('<bdi dir="ltr">'+mailbox+'</bdi>'),name);
+      assert.ok(html.includes(prefix?'Contact ChicShuk':'יצירת קשר עם שיקשוק'),name);
+      if(name==='accessibility') assert.ok(html.includes(prefix?'request an accommodation':'בקשת התאמה'));
+      if(name==='privacy') for(const term of ['Cloudflare','OpenStreetMap','Google Maps',prefix?'correction':'תיקון']) assert.ok(html.includes(term),term);
+    }
   }
 });
 

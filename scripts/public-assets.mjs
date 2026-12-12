@@ -1,0 +1,11 @@
+// Dist also contains internal project notes and the generated Worker bundle.
+// Only files used by customers belong in either public static file server.
+export function isPublicAsset(path) {
+  if (path.includes('\\') || path.split('/').some(part=>part.startsWith('.'))) return false;
+  return /^\/(?:en\/)?(?:(?:privacy|terms|accessibility|photo-credits)\/)?index\.html$/.test(path)
+    || /^\/(?:en\/)?(?:privacy|terms|accessibility|photo-credits)\/[\w.-]+\.css$/.test(path)
+    || /^\/[\w.-]+\.(?:m?js|css|webmanifest)$/.test(path)
+    || /^\/data\/(?:places\/)?[\w.-]+\.json$/.test(path)
+    || path==='/data/places/NOTICE.txt'
+    || /^\/assets\/.+\.(?:jpg|png|webp|woff2|svg|css|m?js|json|txt)$/.test(path);
+}

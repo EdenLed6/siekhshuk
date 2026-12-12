@@ -33,6 +33,8 @@
           <a id="nav-compare" href="/en/comparison/" data-shop-page="comparison"><i data-icon="scale"></i><span>Compare prices</span></a>
           <a id="nav-nearby" href="/en/nearby/" data-shop-page="nearby"><i data-icon="map-pin"></i><span>Nearby stores</span></a>
           <a id="nav-account" href="/en/account/" data-shop-page="account"><i data-icon="account"></i><span>My account</span></a>
+          <button id="pwa-menu-install" type="button" hidden><img src="/assets/brand.svg" width="18" height="18" alt="">Install ChicShuk</button>
+          <a href="/en/accessibility/"><i data-icon="info"></i><span>Accessibility statement</span></a>
           <div class="shop-menu-footer">
             <button type="button" data-action="about"><i data-icon="info"></i>How it works</button>
             <a id="language-switch" href="/?lang=he" hreflang="he" lang="he">עברית</a>
@@ -43,6 +45,17 @@
     </div>
     <p id="pwa-offline-notice" class="pwa-offline-notice" role="status" hidden>You’re offline. Prices on this page may be out of date.</p>
   </header>
+  <div id="pwa-home" class="wrap">
+    <aside id="pwa-offer" aria-label="Install ChicShuk" hidden>
+      <div class="pwa-row">
+        <img src="/assets/pwa/180-any.png" width="40" height="40" alt="">
+        <span><strong>ChicShuk app</strong><small>Open your basket in a tap</small></span>
+        <button id="pwa-install" type="button" aria-label="Install ChicShuk">Install</button>
+        <button id="pwa-dismiss" type="button" aria-label="Dismiss installation offer"><span aria-hidden="true">×</span></button>
+      </div>
+      <p id="pwa-instructions" hidden></p>
+    </aside>
+  </div>
   <main class="wrap" id="top">
     <section class="hero" aria-labelledby="main-title">
       <div class="hero-copy">
@@ -100,7 +113,7 @@
       <header class="workspace-title"><i data-icon="account"></i><h1 id="account-heading">My account</h1></header>
       <div id="account-panel"></div>
     </section>
-    <footer><a class="logo footer-logo" href="#top"><img alt="" src="/assets/brand.svg" width="28" height="28">ChicShuk<span class="brand-dot">.</span></a><div class="footer-links"><button data-action="about">Data sources</button><button data-action="online-directory">Online grocery sites</button><a href="/en/privacy/">Privacy and storage</a><button id="pwa-install" type="button" hidden>Install ChicShuk</button><button data-action="privacy-info">Privacy settings</button><a href="/en/photo-credits/">Product photos</a><a href="/en/project/">Project updates</a></div></footer>
+    <footer><a class="logo footer-logo" href="#top"><img alt="" src="/assets/brand.svg" width="28" height="28">ChicShuk<span class="brand-dot">.</span></a><div class="footer-links"><button data-action="about">Data sources</button><button data-action="online-directory">Online grocery sites</button><a href="/en/privacy/">Privacy and storage</a><button data-action="privacy-info">Privacy settings</button><a href="/en/photo-credits/">Product photos</a><a href="/en/terms/">Terms of use</a><a href="/en/accessibility/">Accessibility statement</a></div></footer>
   </main>
   <button id="mobile-basket" class="mobile-basket" hidden><i data-icon="basket"></i><span id="mobile-count"></span><i data-icon="arrow-left"></i></button>
   <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>

@@ -1,65 +1,118 @@
 (() => {
   const install = document.getElementById('pwa-install');
+  const menuInstall = document.getElementById('pwa-menu-install');
+  const offer = document.getElementById('pwa-offer');
+  const dismiss = document.getElementById('pwa-dismiss');
+  const inline = document.getElementById('pwa-instructions');
   const help = document.getElementById('pwa-help');
   const copy = document.getElementById('pwa-help-copy');
   const notice = document.getElementById('pwa-offline-notice');
-  if (!install || !help || !copy || !notice) return;
+  if (!install || !menuInstall || !offer || !dismiss || !inline || !help || !copy || !notice) return;
 
   const english = document.documentElement.lang === 'en';
   const standalone = matchMedia('(display-mode: standalone)');
-  const touch = matchMedia('(pointer: coarse)');
   const ios = /iP(?:ad|hone|od)/.test(navigator.userAgent)
     || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const macSafari = /Macintosh.*Version\/[\d.]+.*Safari\//.test(navigator.userAgent);
   const instructions = ios
-    ? (english ? 'In Safari, open Share, then choose Add to Home Screen.' : 'ב־Safari פותחים את תפריט השיתוף ובוחרים ״הוספה למסך הבית״.')
+    ? (english ? 'In Safari, tap Share, then Add to Home Screen. Enable Open as Web App if shown and tap Add.' : 'ב־Safari לחצו על שיתוף ובחרו ״הוספה למסך הבית״. אם מופיעה האפשרות ״פתיחה כיישום אינטרנט״, הפעילו אותה ולחצו על ״הוספה״.')
+    : macSafari
+    ? (english ? 'In Safari, open File, choose Add to Dock if available, then click Add.' : 'ב־Safari פתחו את התפריט ״קובץ״, בחרו ״הוספה ל־Dock״ אם האפשרות זמינה ולחצו על ״הוספה״.')
     : (english ? 'In your browser menu, choose Install app or Add to Home screen, if available.' : 'בתפריט הדפדפן בוחרים ״התקנת אפליקציה״ או ״הוספה למסך הבית״, אם האפשרות זמינה.');
   let promptEvent;
-  let installed = false;
+  const key = 'siekhshuk:install-offer:v1';
+  let preference;
+  try { preference = localStorage.getItem(key); } catch { /* Use in-page state only. */ }
+  let installed = preference === 'installed';
+  let dismissed = preference === 'dismissed';
+
+  function remember(choice) {
+    dismissed = true;
+    installed ||= choice === 'installed';
+    try { localStorage.setItem(key, installed ? 'installed' : 'dismissed'); }
+    catch { /* Dismissal still applies in this page. */ }
+    updateInstall();
+  }
 
   function updateConnection() {
     notice.hidden = navigator.onLine;
   }
 
   function updateInstall() {
-    install.hidden = installed || standalone.matches || navigator.standalone === true
-      || (!promptEvent && !touch.matches && !ios);
+    menuInstall.hidden = installed || standalone.matches || navigator.standalone === true;
+    offer.hidden = menuInstall.hidden || dismissed;
+    if (menuInstall.hidden && help.open) help.close();
+    if (promptEvent) {
+      inline.hidden = true;
+      install.removeAttribute('aria-expanded');
+      install.removeAttribute('aria-controls');
+    } else {
+      install.setAttribute('aria-controls', inline.id);
+      install.setAttribute('aria-expanded', String(!inline.hidden));
+    }
   }
 
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
+    // The browser may offer installation again after an uninstall.
+    if (installed) {
+      installed = false;
+      remember('dismissed');
+    }
     promptEvent = event;
     updateInstall();
   });
   window.addEventListener('appinstalled', () => {
-    installed = true;
     promptEvent = undefined;
-    updateInstall();
+    remember('installed');
   });
   standalone.addEventListener('change', updateInstall);
-  touch.addEventListener('change', updateInstall);
   window.addEventListener('offline', updateConnection);
   window.addEventListener('online', updateConnection);
 
-  install.addEventListener('click', async () => {
+  const dialog = document.getElementById('dialog');
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) document.getElementById('pwa-home').append(offer);
+  });
+  dismiss.addEventListener('click', () => {
+    remember('dismissed');
+    const next = dialog.open ? dialog.querySelector('.dialog-language') : document.querySelector('#shop-menu summary');
+    next?.focus({preventScroll:true});
+  });
+  async function requestInstall(event) {
+    const fromMenu = event.currentTarget === menuInstall;
+    if (fromMenu) {
+      const menu = document.getElementById('shop-menu');
+      menu.open = false;
+      menu.querySelector('summary').focus({preventScroll:true});
+    }
     if (promptEvent) {
       const prompt = promptEvent;
       promptEvent = undefined;
-      install.disabled = true;
+      install.disabled = menuInstall.disabled = true;
       try {
         await prompt.prompt();
         const choice = await prompt.userChoice;
-        installed ||= choice.outcome === 'accepted';
+        remember(choice.outcome === 'accepted' ? 'installed' : 'dismissed');
         return;
       } catch (error) {
         console.warn('Browser install prompt unavailable', error);
       } finally {
-        install.disabled = false;
+        install.disabled = menuInstall.disabled = false;
         updateInstall();
       }
     }
-    copy.textContent = instructions;
-    if (!help.open) help.showModal();
-  });
+    if (fromMenu) {
+      copy.textContent = instructions;
+      if (!help.open) help.showModal();
+    } else {
+      inline.textContent = instructions;
+      inline.hidden = !inline.hidden;
+      updateInstall();
+    }
+  }
+  install.addEventListener('click', requestInstall);
+  menuInstall.addEventListener('click', requestInstall);
 
   if ('serviceWorker' in navigator && window.isSecureContext) {
     navigator.serviceWorker.register('/sw.js', {updateViaCache:'none'}).catch(error => {
