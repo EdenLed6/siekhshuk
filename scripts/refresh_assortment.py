@@ -10,7 +10,7 @@ import tempfile
 import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -95,6 +95,49 @@ def chain_rows(chain,cache):
         if not data['rows']:raise ValueError('Incomplete pagination')
         offset+=len(data['rows'])
     return items
+def catalog_index(rows):
+    index = {}
+    for row in rows:
+        if (not isinstance(row, list) or len(row) != 5 or not all(isinstance(x, str) for x in row)
+                or not row[0] or valid_gtin(row[0]) != row[0] or not row[1].strip() or not row[4].strip()):
+            raise ValueError("Invalid catalog product")
+        key = row[0].lstrip("0")
+        if key in index:
+            raise ValueError("Duplicate product identity")
+        index[key] = row
+    return index
+
+def preserve_listings(prior, current):
+    """Keep old basket identities separate from the raw rows used for price eligibility."""
+    before = date.fromisoformat(prior["updated"])
+    after = date.fromisoformat(current["updated"])
+    if not before <= after <= datetime.now(timezone.utc).date():
+        raise ValueError("Invalid catalog date")
+    old = catalog_index(prior["rows"])
+    new = catalog_index(current["rows"])
+    if not new or len(new.keys() & old.keys()) * 5 < len(old) * 4:
+        raise ValueError("Incomplete product catalog")
+    # Compare with what shoppers saw, even after consecutive incomplete refreshes.
+    history = prior.get("preserved", [])
+    archived = catalog_index([r[0] for r in history])
+    dates = {}
+    for row, stamp, reason in history:
+        key = row[0].lstrip("0")
+        if date.fromisoformat(stamp) > before or reason != ("changed" if key in old else "missing"):
+            raise ValueError("Invalid catalog history")
+        dates[key] = stamp
+    old.update(archived)
+    preserved = [[row, dates.get(key, prior["updated"]), "changed" if key in new else "missing"]
+                 for key, row in old.items() if new.get(key) != row]
+    preserved.sort(key=lambda item: item[0][0])
+    if preserved:
+        current["preserved"] = preserved
+    else:
+        current.pop("preserved", None)
+    missing = len(old.keys() - new.keys())
+    return {"missing": missing, "changed": len(preserved) - missing,
+            "added": len(new.keys() - old.keys()), "searchable": len(old.keys() | new.keys())}
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--cache',type=Path)
@@ -127,13 +170,15 @@ def main():
     for id,fields in curated.items():
         row=products.get(id.lstrip('0'))
         if row and fields['brand']:row[2]=fields['brand']
-    (ROOT/'dist/data/featured-labels.json').write_text(json.dumps(curated,ensure_ascii=False,separators=(',',':'))+'\n')
     # Shared barcodes come first for broad branch matching. The UI pins curated staple products.
     ordered=sorted(products.values(),key=lambda r:(-seen[r[0].lstrip('0')],r[4]=='מוצרים נוספים',r[1]))
     sourceCounts={chain:len({r[0].lstrip('0') for r in rows}) for chain,rows in groups.items()}
     data={'updated':datetime.now(timezone.utc).date().isoformat(),'sourceCounts':sourceCounts,'sources':[SHUF,TABLE],'rows':ordered}
     dest=ROOT/'dist/data/assortment.json'
-    with tempfile.NamedTemporaryFile(mode='w',dir=dest.parent,delete=False) as t:json.dump(data,t,ensure_ascii=False,separators=(',',':'));path=t.name
+    if dest.exists():
+        preserve_listings(json.loads(dest.read_bytes()), data)
+    (ROOT/'dist/data/featured-labels.json').write_text(json.dumps(curated,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
+    with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=dest.parent,delete=False) as t:json.dump(data,t,ensure_ascii=False,separators=(',',':'));path=t.name
     Path(path).replace(dest)
     print(len(ordered),sourceCounts,flush=True)
 if __name__=='__main__':main()

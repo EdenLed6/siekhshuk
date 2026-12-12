@@ -53,7 +53,7 @@ async function mount(savedMode, onlineFails=false, settings={}) {
     if(url.pathname==='/api/area-services')return Response.json({city,stores:[],kiosks:[],deliveryOptions:[]});
     if(url.pathname==='/data/branches.json'||url.pathname==='/data/local-kiosks.json')return Response.json({stores:[]});
     if(url.pathname==='/data/photos.json') return Response.json({});
-    if(url.pathname==='/data/assortment.json')return Response.json({rows:settings.assortmentRows || []});
+    if(url.pathname==='/data/assortment.json')return Response.json({rows:settings.assortmentRows || [],preserved:settings.preserved});
     if(url.pathname==='/api/products' && settings.productSearch)return Response.json(await settings.productSearch());
     if(url.pathname==='/data/localities.json'||url.pathname.startsWith('/data/places/')) return new Response(await readFile(new URL('../dist'+url.pathname,import.meta.url)));
     if(options.body)url.searchParams.set('posted',String(options.body));
@@ -69,6 +69,26 @@ async function mount(savedMode, onlineFails=false, settings={}) {
   await setImmediate();
   return {get,doc,saved,calls,gpsRequests:()=>gpsRequests};
 }
+
+test('Saved baskets show prior names and warn about disputed packages after the larger index loads',async()=>{
+  const id='036000291452', missing='054881006972';
+  const {get,doc,saved}=await mount('physical',false,{
+    basket:{[id]:2,[missing]:1},
+    assortmentRows:[[id,'אריזה חדשה','','2 קג','מזון']],
+    preserved:[[[id,'אריזה מקורית','','1 קג','מזון'],'2026-12-01','changed'],
+      [[missing,'אורז ישן','','','מזון'],'2026-12-01','missing']]
+  });
+  const body=get('#basket-body').innerHTML;
+  assert.match(body,/אריזה מקורית/);
+  assert.match(body,/אורז ישן/);
+  assert.match(body,/פרטים קודמים/);
+  assert.doesNotMatch(body,/אריזה חדשה/);
+  assert.deepEqual(JSON.parse(saved.get('sal-katan:basket:v1')),{[id]:2,[missing]:1});
+  await clickAction(doc,'product',{id});
+  assert.match(get('#dialog-content').innerHTML,/יש לבדוק את המוצר והאריזה/);
+  await get('#nav-compare').emit('click');
+  assert.match(get('#comparison').innerHTML,/אריזה מקורית/);
+});
 
 test('בהפעלה ראשונה נדרשים אופן קנייה ויישוב. GPS מבקש אישור רק אחרי לחיצה ומאפשר הזנה ידנית בסירוב',async()=>{
   const {get,doc,saved,gpsRequests}=await mount();
