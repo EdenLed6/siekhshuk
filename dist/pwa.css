@@ -1,0 +1,13 @@
+#pwa-install[hidden], .pwa-offline-notice[hidden]{display:none}
+.pwa-offline-notice{
+  margin:0;
+  padding:.5rem 1rem;
+  border-block-start:1px solid var(--line);
+  background:var(--pale);
+  color:var(--green-dark);
+  text-align:center;
+  font-weight:600;
+}
+#pwa-help{padding:1.35rem}
+#pwa-help h2{margin-block-start:0}
+#pwa-help p{max-inline-size:36ch}

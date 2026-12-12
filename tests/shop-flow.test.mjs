@@ -119,7 +119,7 @@ test('כשל אונליין במצב משולב אינו מוחק את מחיר�
   assert.doesNotMatch(get('#online-results').innerHTML,/סניף ידוע/);
 });
 
-test('סניפים חלקיים אינם מוצגים כברירת מחדל, ורק פתיחת אפשרות הפיצול מגלה תכנית מלאה אמיתית',async()=>{
+test('סלים חלקיים מוסתרים בשני הערוצים, ופתיחת אפשרות הפיצול מגלה תכנית מלאה',async()=>{
   const other='7290000066134', basket={[code]:2,[other]:1};
   const std={chain:'רשת בדיקה',city,address:'רחוב א',asOf:'2026-11-24'};
   const a={...std,id:'A',name:'חנות אלון',prices:{[code]:198}};
@@ -127,10 +127,14 @@ test('סניפים חלקיים אינם מוצגים כברירת מחדל, ו�
   const {get}=await mount('both',false,{basket,physicalResults:[a,b],onlineResults:[{...a,channel:'online',name:'ספק חלקי נסתר'}]});
   await get('#nav-compare').emit('click');
   const physicalMarkup=get('#physical-results').innerHTML;
-  assert.match(physicalMarkup,/<details class="partial-offers"><summary>/);
+  assert.match(physicalMarkup,/<details class="comparison-secondary partial-offers"><summary>/);
   assert.doesNotMatch(physicalMarkup,/id="ranked-physical"/);
   assert.match(physicalMarkup,/חנות אלון/);
-  assert.doesNotMatch(get('#online-results').innerHTML,/ספק חלקי נסתר/);
+  const onlineMarkup=get('#online-results').innerHTML;
+  assert.match(onlineMarkup,/<details class="comparison-secondary partial-offers"><summary>/);
+  assert.match(onlineMarkup,/data-result-group="online-partial"/);
+  assert.match(onlineMarkup,/ספק חלקי נסתר/);
+  assert.doesNotMatch(onlineMarkup,/data-result-group="online-full"/);
   const unopened=get('#split-choice').innerHTML;
   assert.match(unopened,/data-split/);
   assert.doesNotMatch(unopened,/חנות אלון|חנות רימון/);
@@ -212,12 +216,16 @@ test('בהשוואת אונליין בנקודה, מחיר זול מספק שע�
   await get('#nav-compare').emit('click');
   const contents=get('#online-results').innerHTML;
   assert.match(contents,/סלים שמחכים לאימות הכתובת/);
-  assert.match(contents,/class="verdict"[^]*?<\/div>/);
-  const verdict=contents.match(/class="verdict"[^]*?<\/div>/)[0];
-  assert.match(verdict,/12\.00/);
-  assert.doesNotMatch(verdict,/(^|[^1-9])2\.00/);
-  assert.ok(contents.indexOf('מכוסה בנקודה')<contents.indexOf('סלים שמחכים לאימות הכתובת'));
-  assert.ok(contents.indexOf('עיר בלבד')>contents.indexOf('סלים שמחכים לאימות הכתובת'));
+  const fullStart=contents.indexOf('data-result-group="online-full"');
+  const pendingStart=contents.indexOf('data-result-group="online-address"');
+  assert.ok(fullStart>=0&&pendingStart>fullStart);
+  const full=contents.slice(fullStart,pendingStart),pending=contents.slice(pendingStart);
+  assert.match(full,/מכוסה בנקודה/);
+  assert.match(full,/12\.00/);
+  assert.doesNotMatch(full,/עיר בלבד|(^|[^1-9])2\.00/);
+  assert.match(pending,/עיר בלבד/);
+  assert.match(pending,/(^|[^0-9])2\.00/);
+  assert.doesNotMatch(pending,/מכוסה בנקודה/);
 });
 
 test('קישור ליד מחיר היחידה כולל את הברקוד, תת-הרשת, הסניף ותאריך רשומת המחיר המדויקת',async()=>{
@@ -434,7 +442,7 @@ test('comparison separates grocery offers from unrelated specialties and duplica
   assert.doesNotMatch(online,/הסלסילה שלי|מרלוג אינטרנט|מחסן פנימי|137/);
   assert.equal((online.match(/<strong>סופר נוסף<\/strong>/g)||[]).length,1);
   assert.equal((online.match(/data-action="order-prompt"/g)||[]).length,2);
-  assert.equal((online.match(/class="online-reference"/g)||[]).length,1);
+  assert.equal((online.match(/class="comparison-secondary online-reference"/g)||[]).length,1);
 });
 
 
@@ -451,4 +459,50 @@ test('precise location is used in this visit but not persisted without opt-in',a
   await clickAction(doc,'forget-location');
   assert.equal(JSON.parse(saved.get(savedKey)).position,undefined);
   assert.deepEqual(JSON.parse(saved.get('sal-katan:basket:v1')),{[code]:2});
+});
+
+test('full-address search requires a selection and editing can explicitly restore the verified address',async()=>{
+  for(const [pageUrl,fullAddress,unknownAddress,expected] of [
+    ['https://qa.example/','מרמורק 10, תל אביב','מרמורק 98864, תל אביב',/מרמורק 10/],
+    ['https://qa.example/en/','10 Marmorek, Tel Aviv','98864 Marmorek, Tel Aviv',/Marmorek 10/]
+  ]){
+    const {get,doc,saved,calls}=await mount(null,false,{pageUrl});
+    get('#place-type').value='address';
+    await get('#place-type').emit('change');
+    get('input[name="shop-mode"]:checked').value='physical';
+    get('#full-address').value=fullAddress;
+    await get('#full-address').emit('input');
+    await get('#city-form').emit('submit');
+    assert.match(get('#place-results').innerHTML,/data-action="pick-place"/);
+    assert.equal(get('#chosen-address-card').hidden,true);
+    assert.equal(saved.has(savedKey),false);
+    await clickAction(doc,'pick-place',{index:'0'});
+    assert.equal(get('#location-editor').hidden,true);
+    assert.equal(get('#chosen-address-card').hidden,false);
+    assert.match(get('#chosen-address-label').textContent,expected);
+
+    await clickAction(doc,'edit-address');
+    assert.equal(get('#location-editor').hidden,false);
+    assert.equal(get('#cancel-address-edit').hidden,false);
+    get('#full-address').value=unknownAddress;
+    await get('#full-address').emit('input');
+    await get('#city-form').emit('submit');
+    assert.equal(get('#place-results').innerHTML,'');
+    assert.equal(get('#chosen-address-card').hidden,true);
+    assert.equal(saved.has(savedKey),false);
+    assert.equal(calls.some(url=>url.pathname==='/api/geocode'),false);
+
+    await clickAction(doc,'cancel-address-edit');
+    assert.equal(get('#location-editor').hidden,true);
+    assert.match(get('#chosen-address-label').textContent,expected);
+    await get('#city-form').emit('submit');
+    assert.equal(get('#dialog').open,false);
+    assert.equal(JSON.parse(saved.get(savedKey)).position,undefined);
+    assert.equal(JSON.parse(saved.get(savedKey)).houseNumber,undefined);
+    await get('#nav-compare').emit('click');
+    const request=calls.find(url=>url.pathname==='/api/basket'&&url.searchParams.has('posted'));
+    const nearby=JSON.parse(request.searchParams.get('posted'));
+    assert.ok(nearby.lat>32&&nearby.lat<33);
+    assert.ok(nearby.lon>34&&nearby.lon<35);
+  }
 });

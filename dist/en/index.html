@@ -11,23 +11,37 @@
   <link rel="stylesheet" href="/assets/map/leaflet.css">
   <link rel="stylesheet" href="/location.css">
   <link rel="stylesheet" href="/search.css">
+  <link rel="manifest" href="/manifest-en.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/pwa/180-any.png">
+  <link rel="stylesheet" href="/pwa.css">
+  <script src="/pwa.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#catalog">Skip to products</a>
   <header class="header">
     <div class="wrap header-row">
-      <a class="logo" href="#top" aria-label="ChicShuk home"><img src="/assets/brand.svg" alt="" width="40" height="40">ChicShuk<span class="brand-dot">.</span></a>
-      <nav class="main-nav" aria-label="Main navigation">
-        <button class="nav-item current" id="nav-catalog" type="button">Products</button>
-        <button class="nav-item" id="nav-compare" type="button">Compare basket</button>
-        <button class="nav-item" data-action="about" type="button">How it works</button>
-      </nav>
+      <a class="logo" href="/en/" data-home aria-label="ChicShuk home"><img src="/assets/brand.svg" alt="" width="40" height="40">ChicShuk<span class="brand-dot">.</span></a>
       <div class="header-actions">
-        <a id="language-switch" class="language-switch" href="/?lang=he" hreflang="he" lang="he">עברית</a>
         <button class="area-button" data-action="area" aria-label="Select location and shopping method"><i data-icon="map-pin"></i><span id="area-label">Choose area</span><i data-icon="chevron-down"></i></button>
-        <button class="bag-button" id="nav-basket" aria-label="Open basket"><i data-icon="bag"></i><span id="nav-count">0</span></button>
+        <a class="bag-button" id="nav-basket" href="/en/basket/" data-shop-page="basket" aria-label="Open shopping basket"><i data-icon="bag"></i><span class="bag-label">My basket</span><span id="nav-count">0</span></a>
+        <details class="shop-menu" id="shop-menu">
+          <summary aria-label="Navigation menu"><i data-icon="menu"></i><span>Menu</span></summary>
+          <nav class="shop-menu-panel" aria-label="Main navigation">
+          <a id="nav-catalog" href="/en/" data-shop-page="catalog"><i data-icon="grid"></i><span>Products</span></a>
+          <a id="nav-menu-basket" href="/en/basket/" data-shop-page="basket"><i data-icon="bag"></i><span>My basket</span></a>
+          <a id="nav-saved-baskets" href="/en/saved-baskets/" data-shop-page="saved-baskets"><i data-icon="basket"></i><span>Saved baskets</span></a>
+          <a id="nav-compare" href="/en/comparison/" data-shop-page="comparison"><i data-icon="scale"></i><span>Compare prices</span></a>
+          <a id="nav-nearby" href="/en/nearby/" data-shop-page="nearby"><i data-icon="map-pin"></i><span>Nearby stores</span></a>
+          <a id="nav-account" href="/en/account/" data-shop-page="account"><i data-icon="account"></i><span>My account</span></a>
+          <div class="shop-menu-footer">
+            <button type="button" data-action="about"><i data-icon="info"></i>How it works</button>
+            <a id="language-switch" href="/?lang=he" hreflang="he" lang="he">עברית</a>
+          </div>
+          </nav>
+        </details>
       </div>
     </div>
+    <p id="pwa-offline-notice" class="pwa-offline-notice" role="status" hidden>You’re offline. Prices on this page may be out of date.</p>
   </header>
   <main class="wrap" id="top">
     <section class="hero" aria-labelledby="main-title">
@@ -70,10 +84,27 @@
       </aside>
     </div>
     <section id="comparison" class="comparison" hidden tabindex="-1"></section>
-    <footer><a class="logo footer-logo" href="#top"><img alt="" src="/assets/brand.svg" width="28" height="28">ChicShuk<span class="brand-dot">.</span></a><div class="footer-links"><button data-action="about">Data sources</button><button data-action="online-directory">Online grocery sites</button><a href="/en/privacy/">Privacy and storage</a><button data-action="privacy-info">Privacy settings</button><a href="/en/photo-credits/">Product photos</a><a href="/en/project/">Project updates</a></div></footer>
+    <section id="saved-baskets" class="account-workspace" hidden tabindex="-1" aria-labelledby="saved-baskets-heading">
+      <header class="workspace-title"><i data-icon="basket"></i><h1 id="saved-baskets-heading">Manage baskets</h1></header>
+      <div id="saved-baskets-panel"></div>
+    </section>
+    <section id="nearby" class="account-workspace nearby-workspace" hidden tabindex="-1" aria-labelledby="nearby-heading">
+      <header class="workspace-title"><i data-icon="map-pin"></i><h1 id="nearby-heading">Nearby stores</h1></header>
+      <div id="nearby-store-map"></div>
+    </section>
+    <section id="account" class="account-workspace" hidden tabindex="-1" aria-labelledby="account-heading">
+      <header class="workspace-title"><i data-icon="account"></i><h1 id="account-heading">My account</h1></header>
+      <div id="account-panel"></div>
+    </section>
+    <footer><a class="logo footer-logo" href="#top"><img alt="" src="/assets/brand.svg" width="28" height="28">ChicShuk<span class="brand-dot">.</span></a><div class="footer-links"><button data-action="about">Data sources</button><button data-action="online-directory">Online grocery sites</button><a href="/en/privacy/">Privacy and storage</a><button id="pwa-install" type="button" hidden>Install ChicShuk</button><button data-action="privacy-info">Privacy settings</button><a href="/en/photo-credits/">Product photos</a><a href="/en/project/">Project updates</a></div></footer>
   </main>
   <button id="mobile-basket" class="mobile-basket" hidden><i data-icon="basket"></i><span id="mobile-count"></span><i data-icon="arrow-left"></i></button>
   <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
+  <dialog id="pwa-help" aria-labelledby="pwa-help-title">
+    <h2 id="pwa-help-title">Install ChicShuk</h2>
+    <p id="pwa-help-copy"></p>
+    <form method="dialog"><button class="secondary" autofocus>Close</button></form>
+  </dialog>
   <div id="notice" class="notice" role="status" hidden></div>
   <div aria-live="polite" class="sr-only" id="announcer"></div>
   <script src="/app.js" type="module"></script>

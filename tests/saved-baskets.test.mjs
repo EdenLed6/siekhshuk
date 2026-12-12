@@ -1,0 +1,213 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {DatabaseSync} from 'node:sqlite';
+import test from 'node:test';
+import {savedBasketsAPI} from '../server/saved-baskets.mjs';
+
+const origin = 'https://shop.example.test';
+const path = '/api/saved-baskets';
+const now = 1796893200;
+const clientId = 'unit-test.apps.googleusercontent.com';
+const encoder = new TextEncoder();
+const base64url = data => Buffer.from(data).toString('base64url');
+const keyPair = await crypto.subtle.generateKey({
+  name:'RSASSA-PKCS1-v1_5',hash:'SHA-256',modulusLength:2048,publicExponent:new Uint8Array([1,0,1])
+},true,['sign','verify']);
+const jwk = {...await crypto.subtle.exportKey('jwk',keyPair.publicKey),kid:'test-key',use:'sig'};
+
+function makeDb(t) {
+  const sql = new DatabaseSync(':memory:');
+  t.after(() => sql.close());
+  sql.exec('PRAGMA foreign_keys=ON;');
+  sql.exec(readFileSync(new URL('../migrations/saved-baskets/0001.sql',import.meta.url),'utf8'));
+  return {sql,prepare(query) {
+    return {bind(...params) {
+      return {
+        first:async () => sql.prepare(query).get(...params) ?? null,
+        all:async () => ({results:sql.prepare(query).all(...params)}),
+        run:async () => sql.prepare(query).run(...params)
+      };
+    }};
+  },async batch(statements) {
+    sql.exec('BEGIN');
+    try {for (const s of statements) await s.run();sql.exec('COMMIT');}
+    catch (error) {sql.exec('ROLLBACK');throw error;}
+  }};
+}
+
+async function token(claims) {
+  const prefix = base64url(JSON.stringify({alg:'RS256',kid:jwk.kid})) + '.' +
+    base64url(JSON.stringify({iss:'https://accounts.google.com',aud:clientId,iat:now,exp:now+60,...claims}));
+  return prefix + '.' + base64url(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',keyPair.privateKey,encoder.encode(prefix)));
+}
+
+function apiFor(db) {
+  const env = {SAVED_BASKETS_DB:db,GOOGLE_CLIENT_ID:clientId,GOOGLE_CLIENT_SECRET:'synthetic',SAVED_BASKETS_ORIGIN:origin};
+  return (suffix = '',{method = 'GET',body,cookie,siteOrigin = origin,fetcher,clock = now,binding = env} = {}) => {
+    const headers = {Origin:siteOrigin};
+    if (body !== undefined) headers['Content-Type']='application/json';
+    if (cookie) headers.Cookie=cookie;
+    return savedBasketsAPI(new Request(origin+path+suffix,{method,headers,body:body === undefined ? undefined : JSON.stringify(body)}),binding,fetcher,clock);
+  };
+}
+
+async function login(api, sub, options = {}) {
+  const body = {english:options.english ?? true};
+  if (options.returnTo !== undefined) body.returnTo = options.returnTo;
+  const start = await api('/auth/start',{method:'POST',body});
+  assert.equal(start.status,200);
+  const flowCookie = start.headers.getSetCookie()[0].split(';')[0];
+  const redirect = new URL((await start.json()).url);
+  assert.equal(redirect.origin,'https://accounts.google.com');
+  assert.equal(redirect.searchParams.get('scope'),'openid');
+  assert.equal(redirect.searchParams.get('code_challenge_method'),'S256');
+  const state = redirect.searchParams.get('state');
+  const key = redirect.searchParams.get('nonce');
+  const callbackPath = '/auth/callback?state=' + state + '&code=synthetic-code';
+  const fetcher = async (url, req) => {
+    if (url === 'https://www.googleapis.com/oauth2/v3/certs') return Response.json({keys:[jwk]});
+    assert.equal(url,'https://oauth2.googleapis.com/token');
+    assert.equal(req.redirect,'error');
+    assert.equal(req.body.get('redirect_uri'),origin+path+'/auth/callback');
+    const challenge = base64url(await crypto.subtle.digest('SHA-256',encoder.encode(req.body.get('code_verifier'))));
+    assert.equal(challenge,redirect.searchParams.get('code_challenge'));
+    return Response.json({id_token:await token({nonce:key,sub,...options.claims})});
+  };
+  const callback = await api(callbackPath,{cookie:options.wrongCookie ? flowCookie+'x' : flowCookie,fetcher});
+  assert.equal(callback.status,303);
+  const session = callback.headers.getSetCookie().find(value => value.startsWith('__Host-siekhshuk-session='));
+  return {session:session?.split(';')[0],callback,flowCookie,callbackPath,fetcher};
+}
+
+test('saved accounts are unavailable until configured and requests cannot mutate across origins',async t => {
+  const db=makeDb(t), api=apiFor(db);
+  assert.deepEqual(await (await api('',{binding:{}})).json(),{enabled:false});
+  assert.equal((await api('/auth/start',{method:'POST',body:{},siteOrigin:'https://unrelated.example'})).status,403);
+  assert.equal((await api('',{method:'POST',body:{name:'Guest',items:{7290000066318:2}}})).status,401);
+  const wrong = await login(api,'person',{wrongCookie:true});
+  assert.equal(wrong.session,undefined);
+  const bad = await login(api,'person',{claims:{aud:'other.apps.googleusercontent.com'}});
+  assert.equal(bad.session,undefined);
+  assert.equal(db.sql.prepare('SELECT count(*) AS total FROM basket_accounts').get().total,0);
+});
+
+test('Google authorization codes issue a short-lived opaque browser session once and cannot be replayed',async t => {
+  const db=makeDb(t), api=apiFor(db);
+  const {session,callback,flowCookie,callbackPath,fetcher}=await login(api,'person');
+  assert.ok(session);
+  assert.match(callback.headers.get('location'),/^\/en\/\?saved-baskets=1#basket$/);
+  assert.match(callback.headers.getSetCookie()[1],/Path=\/; Secure; HttpOnly; SameSite=Strict; Max-Age=604800/);
+  const replay = await api(callbackPath,{cookie:flowCookie,fetcher:()=>{assert.fail('replayed callback used the code');}});
+  assert.equal(replay.headers.getSetCookie().length,1);
+  const expired = await api('',{cookie:session,clock:now+7*86400});
+  assert.equal((await expired.json()).signedIn,false);
+});
+
+test('Google login returns to the selected account or saved-basket page in either language',async t => {
+  const api=apiFor(makeDb(t));
+  for (const english of [false,true]) {
+    for (const returnTo of ['account','saved-baskets']) {
+      const {session,callback}=await login(api,'person',{english,returnTo});
+      const expected=(english?'/en':'')+'/'+returnTo+'/?saved-baskets=1';
+      assert.ok(session);
+      assert.equal(callback.headers.get('location'),expected);
+    }
+  }
+  const external=await login(api,'person',{returnTo:'https://unrelated.example/redirect'});
+  assert.ok(external.session);
+  assert.equal(external.callback.headers.get('location'),'/en/?saved-baskets=1#basket');
+
+  const denied=await login(api,'person',{english:false,returnTo:'account',claims:{aud:'incorrect.apps.googleusercontent.com'}});
+  assert.equal(denied.session,undefined);
+  assert.equal(denied.callback.headers.get('location'),'/account/?saved-baskets=error');
+});
+
+test('exact quantities and identifiers survive another session, with account isolation and version checks',async t => {
+  const db=makeDb(t),api=apiFor(db);
+  const alice=(await login(api,'alice')).session;
+  const bob=(await login(api,'bob')).session;
+  const items={'7290000066318':3,'produce:banana':2};
+  const saved = await api('',{method:'POST',body:{name:'שבועי',items},cookie:alice});
+  assert.equal(saved.status,201);
+  const {basket:record}=await saved.json();
+  const aliceOtherDevice=(await login(api,'alice')).session;
+  const listing=await (await api('',{cookie:aliceOtherDevice})).json();
+  assert.deepEqual(listing.baskets.map(x=>x.items),[items]);
+  assert.deepEqual((await (await api('',{cookie:bob})).json()).baskets,[]);
+  for(const method of ['PATCH','DELETE']){
+    assert.equal((await api('/'+record.id,{method,body:{name:'Other account',version:1},cookie:bob})).status,404);
+  }
+  assert.equal((await api('/'+record.id,{method:'PATCH',body:{name:'Renamed',version:1},cookie:aliceOtherDevice})).status,200);
+  assert.equal((await api('/'+record.id,{method:'DELETE',body:{version:1},cookie:alice})).status,409);
+  assert.equal((await api('/'+record.id,{method:'DELETE',body:{version:2},cookie:alice})).status,200);
+  const wrongQuantity=await api('',{method:'POST',body:{name:'Invalid',items:{'7290000066318':0}},cookie:alice});
+  assert.equal(wrongQuantity.status,400);
+});
+
+test('creating an empty basket and modifying its items preserves optimistic concurrency',async t => {
+  const api=apiFor(makeDb(t));
+  const alice=(await login(api,'alice')).session;
+  const bob=(await login(api,'bob')).session;
+  const create=items=>api('',{method:'POST',body:{name:'Groceries',items},cookie:alice});
+  const created=await create({});
+  assert.equal(created.status,201);
+  const {basket:initial}=await created.json();
+  assert.deepEqual(initial.items,{});
+  assert.equal(initial.version,1);
+  const update=(body,cookie=alice)=>api('/'+initial.id,{method:'PATCH',body,cookie});
+  const items={'7290000066318':3,'produce:banana':2};
+  assert.equal((await update({items,version:1},bob)).status,404);
+  const added=await update({items,version:1});
+  assert.equal(added.status,200);
+  assert.deepEqual((await added.json()).basket,{...initial,items,version:2});
+
+  const reduced={'7290000066318':1};
+  const [accepted,stale]=await Promise.all([
+    update({name:'Refill',items:reduced,version:2}),
+    update({items:{'produce:banana':3},version:1})
+  ]);
+  assert.equal(accepted.status,200);
+  assert.equal(stale.status,409);
+  assert.deepEqual((await accepted.json()).basket,{...initial,name:'Refill',items:reduced,version:3});
+
+  const cleared=await update({items:{},version:3});
+  assert.equal(cleared.status,200);
+  assert.deepEqual((await cleared.json()).basket,{...initial,name:'Refill',items:{},version:4});
+  const anotherSession=(await login(api,'alice')).session;
+  const listing=await (await api('',{cookie:anotherSession})).json();
+  assert.deepEqual(listing.baskets,[{...initial,name:'Refill',items:{},version:4}]);
+});
+
+test('item edits validate payloads without discarding the saved contents',async t => {
+  const api=apiFor(makeDb(t)), cookie=(await login(api,'alice')).session;
+  const items={'7290000066318':2};
+  const create=items=>api('',{method:'POST',body:{name:'Original',items},cookie});
+  const created=await create(items);
+  assert.equal(created.status,201);
+  const {basket:record}=await created.json();
+  const patch=body=>api('/'+record.id,{method:'PATCH',body,cookie});
+
+  for (const malformed of [null,[],3,'',{'7290000066318':0},{'7290000066318':1000},{'7290000066318':'2'},{'not-an-item':2}]) {
+    assert.equal((await create(malformed)).status,400);
+    assert.equal((await patch({name:'Invalid edit',items:malformed,version:1})).status,400);
+  }
+  assert.equal((await create(undefined)).status,400);
+  assert.equal((await patch({version:1})).status,400);
+  assert.equal((await patch({name:'   ',items:{},version:1})).status,400);
+  const renamed=await patch({name:'Renamed',version:1});
+  assert.equal(renamed.status,200);
+  assert.deepEqual((await renamed.json()).basket,{...record,name:'Renamed',version:2});
+});
+
+test('sign-out revokes one session and account deletion revokes all account data',async t => {
+  const db=makeDb(t),api=apiFor(db);
+  const a=(await login(api,'alice')).session, second=(await login(api,'alice')).session, b=(await login(api,'bob')).session;
+  assert.equal((await api('',{method:'POST',body:{name:'Weekly',items:{'7290000066318':1}},cookie:a})).status,201);
+  assert.equal((await api('/auth/logout',{method:'POST',cookie:a})).status,200);
+  assert.equal((await (await api('',{cookie:a})).json()).signedIn,false);
+  assert.equal((await (await api('',{cookie:second})).json()).baskets.length,1);
+  assert.equal((await api('/auth/account',{method:'DELETE',cookie:second})).status,200);
+  assert.equal((await (await api('',{cookie:second})).json()).signedIn,false);
+  assert.equal((await (await api('',{cookie:b})).json()).signedIn,true);
+  assert.equal(db.sql.prepare('SELECT count(*) AS total FROM saved_baskets').get().total,0);
+});

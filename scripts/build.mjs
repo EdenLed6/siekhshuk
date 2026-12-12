@@ -1,5 +1,5 @@
 import {readFileSync,writeFileSync,readdirSync,mkdirSync} from 'node:fs';
-import {extname,relative,join,resolve} from 'node:path';
+import {extname,relative,join,resolve,sep} from 'node:path';
 import {gzipSync} from 'node:zlib';
 import {execFileSync} from 'node:child_process';
 import {build} from 'esbuild';
@@ -7,7 +7,7 @@ import {build} from 'esbuild';
 execFileSync('python',['scripts/project-pages.py'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/photo-credits.mjs'],{stdio:'inherit'});
 const root = resolve('dist');
-const mime = {'.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.svg':'image/svg+xml','.html':'text/html; charset=utf-8','.css':'text/css','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.txt':'text/plain; charset=utf-8'};
+const mime = {'.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.svg':'image/svg+xml','.html':'text/html; charset=utf-8','.css':'text/css','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.txt':'text/plain; charset=utf-8'};
 const assets = {};
 const serverDirectories = new Set(['/data/price-ranges.json','/data/branches.json','/data/online-stores.json','/data/online-local.json','/data/branch-prices.json']);
 function collect(dir) {
@@ -17,7 +17,7 @@ function collect(dir) {
     if (item.isDirectory()) { collect(path);continue; }
     const type = mime[extname(path)];
     if (!type) continue;
-    const url = '/'+relative(root,path);
+    const url = '/'+relative(root,path).split(sep).join('/');
     if (serverDirectories.has(url)) continue;
     const data = readFileSync(path);
     const pack = data.length > 320 && /text|json|svg/.test(type);

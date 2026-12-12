@@ -1,0 +1,118 @@
+import {BodyTooLarge, readBoundedJSON} from './request-json.mjs';
+import {basketConfig, basketOwner, completeBasketLogin, expireBasketSession, startBasketLogin} from './basket-auth.mjs';
+import {validBasketItem} from './basket-items.mjs';
+
+const root = '/api/saved-baskets';
+const savedId = /^\/([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/;
+const namePattern = /^[^\p{Cc}\p{Cf}]{1,80}$/u;
+const fields = 'id, name, items_json, version, created_at, updated_at';
+
+function json(data, status = 200, headers = {}) {
+  return Response.json(data,{status,headers:{'Cache-Control':'no-store','Referrer-Policy':'no-referrer',
+    'X-Content-Type-Options':'nosniff',...headers}});
+}
+
+function basket(row) {
+  return {id:row.id,name:row.name,items:JSON.parse(row.items_json),version:row.version,
+    createdAt:row.created_at,updatedAt:row.updated_at};
+}
+
+function nameFrom(body) {
+  const name = typeof body?.name === 'string' ? body.name.trim() : '';
+  return namePattern.test(name) ? name : null;
+}
+
+function validBasketItems(items) {
+  if (!items || typeof items !== 'object' || Array.isArray(items)) return false;
+  const entries = Object.entries(items);
+  return entries.length <= 80 && entries.every(([id, quantity]) => validBasketItem(id,quantity));
+}
+
+async function jsonBody(request) {
+  if (request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+    throw new SyntaxError('Expected JSON');
+  }
+  try {return await readBoundedJSON(request,8192);}
+  catch (error) {
+    if (error instanceof BodyTooLarge) throw error;
+    throw new SyntaxError('Invalid JSON');
+  }
+}
+
+export async function savedBasketsAPI(request, env = {}, fetcher = fetch, now = Math.floor(Date.now()/1000)) {
+  const url = new URL(request.url);
+  if (url.pathname !== root && !url.pathname.startsWith(root + '/')) return null;
+  const path = url.pathname.slice(root.length);
+  const config = basketConfig(env,url.origin);
+  const method = request.method;
+  if (!config) return path === '' && method === 'GET' ? json({enabled:false}) : json({error:'unavailable'},503);
+  const isRead = method === 'GET';
+  if (!isRead && request.headers.get('Origin') !== config.origin) return json({error:'origin'},403);
+  const {db} = config;
+  try {
+    if (path === '/auth/start' && method === 'POST') {
+      const body = await jsonBody(request);
+      const choice = await startBasketLogin(config,body?.english === true,now,body?.returnTo);
+      return json({url:choice.url},200,{'Set-Cookie':choice.cookie});
+    }
+    if (path === '/auth/callback' && isRead) return await completeBasketLogin(request,config,now,fetcher);
+    const owner = await basketOwner(request,config,now);
+    if (path === '' && isRead) {
+      if (!owner) return json({enabled:true,signedIn:false});
+      const {results} = await db.prepare('SELECT ' + fields + ' FROM saved_baskets WHERE owner_id = ? ORDER BY updated_at DESC, id')
+        .bind(owner.id).all();
+      return json({enabled:true,signedIn:true,baskets:results.map(basket)});
+    }
+    if (!owner) return json({error:'sign_in'},401);
+    if (path === '/auth/logout' && method === 'POST') {
+      await db.prepare('DELETE FROM basket_sessions WHERE key = ?').bind(owner.key).run();
+      return json({signedIn:false},200,{'Set-Cookie':expireBasketSession()});
+    }
+    if (path === '/auth/account' && method === 'DELETE') {
+      await db.prepare('DELETE FROM basket_accounts WHERE id = ?').bind(owner.id).run();
+      return json({signedIn:false},200,{'Set-Cookie':expireBasketSession()});
+    }
+    if (path === '' && method === 'POST') {
+      const body = await jsonBody(request);
+      const name = nameFrom(body);
+      const items = body?.items;
+      if (!name || !validBasketItems(items)) return json({error:'basket'},400);
+      const row = await db.prepare('INSERT INTO saved_baskets (id, owner_id, name, items_json, created_at, updated_at) ' +
+        'SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT count(*) FROM saved_baskets WHERE owner_id = ?) < 100 RETURNING ' + fields)
+        .bind(crypto.randomUUID(),owner.id,name,JSON.stringify(items),now,now,owner.id).first();
+      return row ? json({basket:basket(row)},201) : json({error:'limit'},409);
+    }
+    const match = path.match(savedId);
+    if (!match || (method !== 'PATCH' && method !== 'DELETE')) return json({error:'not_found'},404);
+    const [,id] = match;
+    const body = await jsonBody(request);
+    if (!Number.isSafeInteger(body?.version) || body.version < 1) return json({error:'version'},400);
+    let name = null, itemsJson = null;
+    if (method === 'PATCH') {
+      const hasName = Object.hasOwn(body,'name');
+      const hasItems = Object.hasOwn(body,'items');
+      if (!hasName && !hasItems) return json({error:'name'},400);
+      if (hasName) {
+        name = nameFrom(body);
+        if (!name) return json({error:'name'},400);
+      }
+      if (hasItems) {
+        if (!validBasketItems(body.items)) return json({error:'basket'},400);
+        itemsJson = JSON.stringify(body.items);
+      }
+    }
+    const row = method === 'PATCH'
+      ? await db.prepare('UPDATE saved_baskets SET name = COALESCE(?, name), items_json = COALESCE(?, items_json), ' +
+        'updated_at = ?, version = version + 1 WHERE id = ? AND owner_id = ? AND version = ? RETURNING ' + fields)
+        .bind(name,itemsJson,now,id,owner.id,body.version).first()
+      : await db.prepare('DELETE FROM saved_baskets WHERE id = ? AND owner_id = ? AND version = ? RETURNING id')
+        .bind(id,owner.id,body.version).first();
+    if (row) return method === 'PATCH' ? json({basket:basket(row)}) : json({deleted:true});
+    const owned = await db.prepare('SELECT id FROM saved_baskets WHERE id = ? AND owner_id = ?').bind(id,owner.id).first();
+    return owned ? json({error:'conflict'},409) : json({error:'not_found'},404);
+  } catch (error) {
+    if (error instanceof BodyTooLarge) return json({error:'body_too_large'},413);
+    if (error instanceof SyntaxError) return json({error:'invalid_json'},400);
+    return json({error:'unavailable'},503);
+  }
+}

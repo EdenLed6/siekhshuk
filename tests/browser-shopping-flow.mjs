@@ -2,8 +2,10 @@
 // Only price/coverage API responses are controlled; fixture amounts are never published.
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
+import {randomUUID} from 'node:crypto';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {chromium} from 'playwright';
+import {displayName as englishName} from '../dist/english-data.mjs';
 
 const origin='http://127.0.0.1:3417';
 const server=spawn(process.execPath,['scripts/preview.mjs','--port','3417'],{stdio:'inherit'});
@@ -30,8 +32,14 @@ try {
           localStorage.setItem('siekhshuk:language',lang);
         }
       },{code,lang});
+      let savedRows=null;
+      const comparisons=[];
       await context.route('**/api/**',async route=>{
-        const path=new URL(route.request().url()).pathname;
+        const request=route.request(), url=new URL(request.url()), path=url.pathname, method=request.method();
+        if(path==='/api/basket'||path==='/api/online'){
+          const items=method==='POST'?request.postDataJSON().items:JSON.parse(url.searchParams.get('items'));
+          comparisons.push(items);
+        }
         let payload;
         if(path==='/api/basket')payload={results:[{store:physical}],totalStores:1,asOf:physical.asOf};
         else if(path==='/api/online')payload={results:[{store:online}],totalStores:1,asOf:online.asOf,
@@ -40,6 +48,27 @@ try {
         else if(path==='/api/area-services')payload={city:'פתח תקווה',stores:[],kiosks:[],deliveryOptions:[]};
         else if(path==='/api/product-range')payload={range:null};
         else if(path==='/api/products')payload={products:[],nextCursor:null};
+        else if(path==='/api/saved-baskets') {
+          if(method==='GET')payload=savedRows?{enabled:true,signedIn:true,baskets:savedRows}:{enabled:false};
+          else {
+            const basket={...request.postDataJSON(),id:randomUUID(),version:1,createdAt:1,updatedAt:1};
+            savedRows.unshift(basket);
+            return route.fulfill({status:201,json:{basket}});
+          }
+        }
+        else if(path.startsWith('/api/saved-baskets/')&&savedRows){
+          const id=path.split('/').at(-1), index=savedRows.findIndex(row=>row.id===id);
+          if(index<0)return route.fulfill({status:404,json:{error:'missing'}});
+          const body=request.postDataJSON();
+          assert.equal(body.version,savedRows[index].version);
+          if(method==='DELETE'){
+            savedRows.splice(index,1);
+            payload={ok:true};
+          }else{
+            savedRows[index]={...savedRows[index],...body,version:body.version+1};
+            payload={basket:savedRows[index]};
+          }
+        }
         else return route.fulfill({status:404,body:''});
         await route.fulfill({json:payload});
       });
@@ -52,10 +81,23 @@ try {
       await page.waitForFunction(()=>document.documentElement.dataset.shopView==='catalog');
       const checkView=async view=>{
         await page.waitForFunction(v=>document.documentElement.dataset.shopView===v,view);
-        for(const id of ['catalog','basket','comparison']){
+        for(const id of ['catalog','basket','comparison','saved-baskets','nearby','account']){
           assert.equal(await page.locator('#'+id).isVisible(),id===view,lang+': '+id+' visibility');
         }
       };
+      const menu=async (id)=>{
+        await page.locator('#shop-menu summary').click();
+        await page.locator('#'+id).click();
+        assert.equal(await page.locator('#shop-menu').evaluate(el=>el.open),false);
+      };
+      await checkView('catalog');
+      await menu('nav-saved-baskets');
+      await checkView('saved-baskets');
+      assert.match(new URL(page.url()).pathname,/\/saved-baskets\/$/);
+      await page.locator('#saved-baskets-panel .dialog-copy').filter({
+        hasText:lang==='he'?'שמירת סלים בחשבון עדיין לא זמינה':'Account saves are unavailable'
+      }).waitFor();
+      await menu('nav-catalog');
       await checkView('catalog');
       await page.locator('#nav-basket').click();
       await checkView('basket');
@@ -65,6 +107,11 @@ try {
       await checkView('comparison');
       await page.locator('#physical-results .result').first().waitFor();
       await page.locator('#online-results .result').first().waitFor();
+      assert.match(await page.locator('.comparison-summary').innerText(),lang==='he'?/מוצר אחד/:/1 item/);
+      assert.equal(await page.locator('#physical-results').getAttribute('aria-labelledby'),'physical-heading');
+      assert.equal(await page.locator('#online-results').getAttribute('aria-labelledby'),'online-heading');
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),lang+' comparison has no horizontal overflow');
+      assert.equal(await page.locator('.channel-nav').isVisible(),mobile);
       const result=await page.locator('#comparison').innerText();
       assert.match(result,/Yellow/);
       assert.doesNotMatch(result,/הסלסילה שלי|מרלוג אינטרנט|פז קמעונאות/);
@@ -72,6 +119,10 @@ try {
       await page.locator('#physical-results .result summary').first().click();
       await page.locator('#physical-results .item-prices tbody tr').first().waitFor();
       assert.equal(await page.locator('#catalog #search-form').count(),1);
+      assert.equal(await page.locator('#comparison-map-details').evaluate(el=>el.open),false);
+      assert.equal(await page.locator('#stores-map-canvas').isVisible(),false);
+      assert.equal(await page.locator('script[src="/assets/map/leaflet.js"]').count(),0);
+      await page.locator('#comparison-map-details > summary').click();
       await page.locator('#stores-map-canvas').waitFor({state:'visible',timeout:30000});
       await page.locator('.map-list-details > summary').click();
       await page.locator('#stores-map-list a[href*="hypermor.shopo.co.il"]').first().waitFor({timeout:30000});
@@ -96,6 +147,107 @@ try {
       assert.ok(await page.locator('#basket [data-action="catalog-nav"]').evaluate(el=>document.activeElement===el),lang+': focus after removing last item');
       await page.keyboard.press('Enter');
       await checkView('catalog');
+      await menu('nav-nearby');
+      await checkView('nearby');
+      await page.locator('#nearby-map-canvas').waitFor({state:'visible',timeout:10000});
+      await page.locator('#nearby-map-list a[href*="hypermor.shopo.co.il"]').first().waitFor({timeout:10000});
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),lang+' shopping header has no horizontal overflow');
+      await menu('nav-catalog');
+      await checkView('catalog');
+      await page.locator('.area-button').click();
+      await page.locator('#place-type').selectOption('address');
+      const fullAddress=page.locator('#full-address');
+      await fullAddress.fill(lang==='he'?'מרמורק 10, תל אביב':'10 Marmorek, Tel Aviv');
+      await fullAddress.press('Enter');
+      const matches=page.locator('#place-results [data-action="pick-place"]');
+      await matches.first().click();
+      const chosen=page.locator('#chosen-address-card');
+      await chosen.waitFor({state:'visible'});
+      assert.match(await chosen.innerText(),lang==='he'?/מרמורק 10/:/Marmorek 10/);
+      assert.equal(await fullAddress.isVisible(),false);
+      assert.equal(await page.locator('#city').isVisible(),false);
+      await page.locator('#change-address').click();
+      assert.equal(await fullAddress.isVisible(),true);
+      await fullAddress.fill(lang==='he'?'מרמורק 98864, תל אביב':'98864 Marmorek, Tel Aviv');
+      await fullAddress.press('Enter');
+      await page.locator('#area-error').filter({hasText:lang==='he'?'לא נמצאה התאמה':'No match'}).waitFor();
+      assert.equal(await matches.count(),0);
+      assert.equal(await chosen.isVisible(),false);
+      await page.locator('#cancel-address-edit').click();
+      assert.equal(await chosen.isVisible(),true);
+      assert.equal(await fullAddress.isVisible(),false);
+      await page.locator('#city-form button[type="submit"]').click();
+      await page.locator('#dialog').waitFor({state:'hidden'});
+      const storedArea=await page.evaluate(()=>JSON.parse(localStorage.getItem('sal-katan:area:v1')));
+      assert.equal(storedArea.position,undefined);
+      assert.equal(storedArea.houseNumber,undefined);
+
+      savedRows=[];
+      await page.locator('#catalog [data-action="add"][data-id="'+code+'"]').click();
+      await menu('nav-saved-baskets');
+      const input=page.locator('#new-saved-basket-name');
+      await input.fill('QA empty');
+      await page.locator('[data-saved-create="empty"]').click();
+      const empty=page.locator('.saved-card').filter({hasText:'QA empty'});
+      await empty.waitFor();
+      assert.equal(await empty.locator('[data-saved-action="compare"]').isDisabled(),true);
+      assert.deepEqual(savedRows[0].items,{});
+      await input.fill('QA active');
+      await page.locator('[data-saved-create="active"]').click();
+      await page.locator('.saved-card').filter({hasText:'QA active'}).waitFor();
+      assert.deepEqual(savedRows[0].items,{[code]:1});
+      await empty.locator('[data-saved-action="edit"]').click();
+      await page.locator('#saved-editor-name').fill('QA edited');
+      await page.locator('[data-saved-search]').fill(code);
+      await page.locator('[data-saved-action="add-product"][data-saved-id="'+code+'"]').click();
+      await page.locator('[data-saved-quantity="'+code+'"]').fill('3');
+      await page.locator('[data-saved-form="edit"] button[type="submit"]').click();
+      const edited=page.locator('.saved-card').filter({hasText:'QA edited'});
+      await edited.waitFor();
+      assert.deepEqual(savedRows.find(row=>row.name==='QA edited').items,{[code]:3});
+      await page.reload();
+      await edited.waitFor();
+      await edited.locator('[data-saved-action="compare"]').click();
+      await checkView('comparison');
+      await page.locator('#physical-results .result').first().waitFor();
+      assert.deepEqual(comparisons.at(-1),{[code]:3});
+      assert.equal(await page.locator('#nav-count').textContent(),'1');
+      await page.reload();
+      await page.locator('#physical-results .result').first().waitFor();
+      assert.deepEqual(comparisons.at(-1),{[code]:3});
+      await menu('nav-saved-baskets');
+      await edited.locator('[data-saved-action="remove"]').click();
+      await edited.locator('[data-saved-action="confirm"]').click();
+      await edited.waitFor({state:'detached'});
+      await menu('nav-account');
+      await checkView('account');
+      await page.reload();
+      await page.locator('#account [data-saved-action="logout"]').waitFor();
+      assert.equal(await page.locator('#account .saved-card').count(),0);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),lang+' account has no horizontal overflow');
+      await menu('nav-nearby');
+      await page.locator('#nearby-map-list > ul a[href="https://www.tlvmall.com/stores/carrefour"]').waitFor();
+      const victoryHaarbaaUrl=new URL('https://victory.co.il/branch/סניף-תל-אביב/').href;
+      await page.locator(`#nearby-map-list > ul a[href="${victoryHaarbaaUrl}"]`).waitFor();
+      await page.locator('#nearby-map-list > ul a[href*="saronamarket.co.il/"]').waitFor();
+      const benZviAddress='דרך בן צבי 112';
+      await page.locator('#nearby-map-list > ul > li').filter({
+        hasText:lang==='en'?englishName(benZviAddress):benZviAddress
+      }).waitFor();
+      await page.evaluate(()=>{
+        localStorage.setItem('sal-katan:area:v1',JSON.stringify({
+          city:'קלנסווה',mode:'both',physicalScope:'radius',radiusKm:3,locationType:'pin',rememberPrecise:true,
+          position:{lat:32.2817098,lon:34.9834599}
+        }));
+      });
+      await page.reload();
+      const approximate=lang==='he'?'מיקום משוער':'Approximate location';
+      const street=lang==='he'?'אל-רשיד':englishName('אל-רשיד');
+      await page.locator('#nearby-map-list > ul > li').filter({hasText:street}).getByText(approximate).waitFor();
+      await page.locator('#nearby-map-list > ul a[href="https://wolt.com/he/isr/hasharon/venue/king-store-qalansawe"]').waitFor();
+      const approximateMarker=page.locator('#nearby-map-canvas [title$="'+approximate+'"]');
+      await approximateMarker.click();
+      await page.locator('#nearby-map-canvas .leaflet-popup').getByText(approximate).waitFor();
       assert.deepEqual(errors,[],lang+' page errors');
       console.log('Browser scenario passed:',lang,viewport.width+'x'+viewport.height);
     }finally{await context.close();}
