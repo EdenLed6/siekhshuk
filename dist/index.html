@@ -33,6 +33,8 @@
           <a id="nav-compare" href="/comparison/" data-shop-page="comparison"><i data-icon="scale"></i><span>השוואת מחירים</span></a>
           <a id="nav-nearby" href="/nearby/" data-shop-page="nearby"><i data-icon="map-pin"></i><span>חנויות קרובות</span></a>
           <a id="nav-account" href="/account/" data-shop-page="account"><i data-icon="account"></i><span>החשבון שלי</span></a>
+          <button id="pwa-menu-install" type="button" hidden><img src="/assets/brand.svg" width="18" height="18" alt="">התקנת שיקשוק</button>
+          <a href="/accessibility/"><i data-icon="info"></i><span>הצהרת נגישות</span></a>
           <div class="shop-menu-footer">
             <button type="button" data-action="about"><i data-icon="info"></i>איך זה עובד?</button>
             <a id="language-switch" href="/en/?lang=en" hreflang="en" lang="en">English</a>
@@ -43,6 +45,17 @@
     </div>
     <p id="pwa-offline-notice" class="pwa-offline-notice" role="status" hidden>אין חיבור לאינטרנט. ייתכן שהמחירים בעמוד הזה כבר אינם עדכניים.</p>
   </header>
+  <div id="pwa-home" class="wrap">
+    <aside id="pwa-offer" aria-label="התקנת שיקשוק" hidden>
+      <div class="pwa-row">
+        <img src="/assets/pwa/180-any.png" width="40" height="40" alt="">
+        <span><strong>אפליקציית שיקשוק</strong><small>הסל שלך במרחק לחיצה</small></span>
+        <button id="pwa-install" type="button" aria-label="התקנת שיקשוק">התקנה</button>
+        <button id="pwa-dismiss" type="button" aria-label="סגירת הצעת ההתקנה"><span aria-hidden="true">×</span></button>
+      </div>
+      <p id="pwa-instructions" hidden></p>
+    </aside>
+  </div>
   <main class="wrap" id="top">
     <section class="hero" aria-labelledby="main-title">
       <div class="hero-copy">
@@ -96,7 +109,7 @@
       <header class="workspace-title"><i data-icon="account"></i><h1 id="account-heading">החשבון שלי</h1></header>
       <div id="account-panel"></div>
     </section>
-    <footer><a class="logo footer-logo" href="#top"><img alt="" src="/assets/brand.svg" width="28" height="28">שיקשוק<span class="brand-dot">.</span></a><div class="footer-links"><button data-action="about">מקורות הנתונים</button><button data-action="online-directory">אתרי סופר באונליין</button><a href="/privacy/">פרטיות ואחסון</a><button id="pwa-install" type="button" hidden>התקנת שיקשוק</button><button data-action="privacy-info">הגדרות פרטיות</button><a href="/photo-credits">צילומי מוצרים</a><a href="/project">עדכוני הפרויקט</a></div></footer>
+    <footer><a class="logo footer-logo" href="#top"><img alt="" src="/assets/brand.svg" width="28" height="28">שיקשוק<span class="brand-dot">.</span></a><div class="footer-links"><button data-action="about">מקורות הנתונים</button><button data-action="online-directory">אתרי סופר באונליין</button><a href="/privacy/">פרטיות ואחסון</a><button data-action="privacy-info">הגדרות פרטיות</button><a href="/photo-credits/">צילומי מוצרים</a><a href="/terms/">תנאי שימוש</a><a href="/accessibility/">הצהרת נגישות</a></div></footer>
   </main>
   <button id="mobile-basket" class="mobile-basket" hidden><i data-icon="basket"></i><span id="mobile-count"></span><i data-icon="arrow-left"></i></button>
   <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>

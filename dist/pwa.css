@@ -1,4 +1,40 @@
-#pwa-install[hidden], .pwa-offline-notice[hidden]{display:none}
+#pwa-offer{
+  background:var(--pale);
+  color:var(--green-dark);
+  border:1px solid #cedfc2;
+  border-radius:16px;
+  padding:9px;
+  container-type:inline-size;
+}
+#pwa-home #pwa-offer{margin-block-start:16px}
+#dialog #pwa-offer{margin-block-end:16px}
+.pwa-row{display:flex;gap:10px;align-items:center}
+.pwa-row img{border-radius:10px}
+.pwa-row strong,.pwa-row small{display:block;line-height:1.3}
+.pwa-row small{font-size:.83rem;margin-block-start:2px}
+.pwa-row button{flex:none;min-block-size:44px;border-radius:12px}
+#pwa-install{background:var(--green);color:var(--white);margin-inline-start:auto;padding:7px 16px;font-weight:650}
+#pwa-dismiss{width:44px;font-size:1.55rem;line-height:1}
+#pwa-dismiss:hover{background:#d8e7ca}
+#pwa-instructions{font-size:.93rem;line-height:1.5;margin:10px 5px 3px}
+#pwa-menu-install{width:100%}
+@container (max-width:380px){
+  .pwa-row{gap:5px}
+  .pwa-row img{width:32px;height:32px}
+  .pwa-row strong{font-size:.93rem}
+  #pwa-install{font-size:.93rem;padding-inline:12px}
+}
+@container (max-width:305px){
+  .pwa-row small{display:none}
+}
+@container (max-width:280px){
+  .pwa-row img{display:none}
+}
+@container (max-width:220px){
+  .pwa-row{flex-wrap:wrap}
+  .pwa-row>span{width:100%}
+  #pwa-install{margin-inline-start:0}
+}
 .pwa-offline-notice{
   margin:0;
   padding:.5rem 1rem;

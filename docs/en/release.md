@@ -1,5 +1,12 @@
 # ChicShuk release notes
 
+## Directions, installation and public pages
+
+- Project and design documents remain in the repository. Both public and preview servers exclude them.
+- Google Maps links use a store destination. Approximate points use route preview and numbered addresses without a point use search.
+- A first-visit install offer and menu action provide native installation when supported or browser instructions.
+- Bilingual privacy, accessibility and terms pages describe the online service. Controller identity, contact channels and applicable accessibility obligations still need operator review.
+
 ## Checkout data publication gate — release candidate
 
 Public online pricebook downloads apply the same permission and expiry checks as basket rankings. The local online data response excludes raw checkout evidence; ordering links remain available. Unit and Worker smoke checks cover the boundary. Source records and Git history are not deleted. Delivery geometry, local menus, photo rights and repository redistribution still need review; no legal clearance or account launch is claimed.

@@ -25,7 +25,13 @@ if (expectedReport !== undefined) {
   assert(Array.isArray(expectedReport.sources) && expectedReport.sources.length > 0);
 }
 async function smoke(handler) {
-  for (const path of ['/', '/en/', '/project/', '/en/project/', '/privacy/', '/en/privacy/', '/data/catalog.json']) {
+  for (const path of ['/project','/project/release/','/project/team.css','/en/project/','/en/project/qa/index.html',
+                      '/design-system/','/en/design-system/index.html']) {
+    const result = await handler(new Request(origin + path,{redirect:'manual'}));
+    assert.equal(result.status,404,'Internal page is public: '+path);
+  }
+  for (const path of ['/', '/en/', '/privacy/', '/en/privacy/', '/terms/', '/en/terms/', '/accessibility/',
+                      '/en/accessibility/', '/photo-credits/', '/en/photo-credits/', '/data/catalog.json']) {
     const response = await handler(new Request(origin + path));
     assert.equal(response.status, 200, path);
     if (path.endsWith('.json')) assert(response.headers.get('content-type').includes('application/json'));
@@ -34,8 +40,12 @@ async function smoke(handler) {
       const english = path.startsWith('/en/');
       assert(html.includes(english ? 'lang="en"' : 'lang="he"'), path);
       assert(html.includes(english ? 'ChicShuk' : 'שיקשוק'), `Incorrect public brand on ${path}`);
+      assert.doesNotMatch(html, /(?:href|src)\s*=\s*["']\/(?:en\/)?(?:project|design-system)(?:[/?#'"])/i, path);
     }
   }
+  const notice = await handler(new Request(origin + '/data/places/NOTICE.txt'));
+  assert.equal(notice.status,200);
+  assert.match(await notice.text(), /OpenStreetMap/);
   if (expectedReport !== undefined) {
     const url = origin + '/data/price-refresh-status.json?run=' + encodeURIComponent(expectedReport.runId);
     const report = await handler(new Request(url,{headers:{'Cache-Control':'no-cache'}}));

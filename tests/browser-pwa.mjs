@@ -15,11 +15,18 @@ try {
   browser = await chromium.launch({headless:true});
   for (const lang of ['he','en']) {
     const context = await browser.newContext({
-      isMobile:true, hasTouch:true, viewport:{width:390,height:844}
+      isMobile:true, hasTouch:true, viewport:{width:390,height:844},
+      userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'
     });
     try {
       await context.route('https://**/*', route => route.abort());
       await context.route(origin + '/api/**', route => route.fulfill({status:503, json:{error:'unavailable'}}));
+      await context.addInitScript(() => {
+        window.addEventListener('beforeinstallprompt', event => {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        });
+      });
       const page = await context.newPage();
       const path = lang === 'en' ? '/en/' : '/';
       const url = origin + path + '?lang=' + lang;
@@ -29,6 +36,29 @@ try {
       assert.match(manifest.headers()['content-type'], /application\/manifest\+json/);
       assert.equal((await manifest.json()).display, 'standalone');
       assert.equal(await page.locator('#pwa-install').isVisible(), true);
+      const offer = page.locator('#pwa-offer');
+      assert.equal(await offer.count(), 1);
+      assert.equal(await page.locator('footer #pwa-install').count(), 0);
+      await page.locator('#dialog[open] #pwa-offer').waitFor();
+      const bounds = await offer.boundingBox();
+      assert.ok(bounds.y >= 0 && bounds.y + bounds.height < 844);
+      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 390);
+      await page.locator('#pwa-install').click();
+      assert.match(await page.locator('#pwa-instructions').innerText(), lang==='en'?/Add to Home Screen/:/הוספה למסך הבית/);
+      assert.equal(await page.locator('dialog[open]').count(), 1);
+      await page.locator('#pwa-dismiss').click();
+      assert.equal(await offer.isVisible(), false);
+      await page.locator('input[name=shop-mode][value=online]').check();
+      await page.locator('#city').fill('פתח תקווה');
+      await page.locator('#city-form button[type=submit]').click();
+      await page.locator('#dialog').waitFor({state:'hidden'});
+      await page.reload();
+      assert.equal(await offer.isVisible(), false);
+      await page.locator('#shop-menu summary').click();
+      assert.equal(await page.locator('#pwa-menu-install').isVisible(), true);
+      await page.locator('#pwa-menu-install').click();
+      assert.match(await page.locator('#pwa-help[open]').innerText(), /Safari/);
+      await page.locator('#pwa-help button').click();
       assert.equal(await page.locator('#pwa-offline-notice').isVisible(), false);
 
       await context.setOffline(true);
@@ -46,7 +76,48 @@ try {
       await context.close();
     }
   }
-  console.log('PWA browser checks passed for Hebrew and English mobile viewports.');
+  const desktop = await browser.newContext({viewport:{width:1366,height:768}});
+  try {
+    await desktop.route('https://**/*', route => route.abort());
+    await desktop.route(origin + '/api/**', route => route.fulfill({status:503,json:{error:'unavailable'}}));
+    await desktop.addInitScript(() => {
+      localStorage.setItem('sal-katan:area:v1',JSON.stringify({city:'פתח תקווה',mode:'both'}));
+      if (location.search.includes('standalone')) Object.defineProperty(navigator, 'standalone', {value:true});
+      window.installClicks = 0;
+      window.simulateInstall = outcome => {
+        const event = new Event('beforeinstallprompt', {cancelable:true});
+        event.prompt = async () => { window.installClicks++; };
+        event.userChoice = Promise.resolve({outcome});
+        window.dispatchEvent(event);
+        return event.defaultPrevented;
+      };
+    });
+    const page = await desktop.newPage();
+    await page.goto(origin + '/?standalone');
+    assert.equal(await page.locator('#pwa-offer').isVisible(), false);
+    assert.equal(await page.locator('#pwa-menu-install').getAttribute('hidden'), '');
+    await page.goto(origin);
+    const offer = page.locator('#pwa-home #pwa-offer');
+    assert.equal(await offer.isVisible(), true);
+    assert.ok((await offer.boundingBox()).y < 170);
+    assert.equal(await page.evaluate(() => window.simulateInstall('dismissed')), true);
+    assert.equal(await page.evaluate(() => window.installClicks), 0);
+    await page.locator('#pwa-install').click();
+    assert.equal(await page.evaluate(() => window.installClicks), 1);
+    assert.equal(await offer.isVisible(), false);
+    assert.equal(await page.evaluate(() => window.simulateInstall('accepted')), true);
+    assert.equal(await offer.isVisible(), false);
+    await page.locator('#shop-menu summary').click();
+    await page.locator('#pwa-menu-install').click();
+    assert.equal(await page.evaluate(() => window.installClicks), 2);
+    await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+    assert.equal(await page.locator('#pwa-menu-install').getAttribute('hidden'), '');
+    await page.reload();
+    assert.equal(await offer.isVisible(), false);
+  } finally {
+    await desktop.close();
+  }
+  console.log('PWA checks passed for Hebrew and English mobile, desktop install events and standalone mode.');
 } finally {
   await browser?.close();
   server.kill();
