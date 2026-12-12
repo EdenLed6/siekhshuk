@@ -1,4 +1,8 @@
 .loc-method,.place-search-fields{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+a.store-directions,.leaflet-container a.store-directions{display:flex;align-items:center;gap:6px;width:fit-content;max-width:100%;box-sizing:border-box;min-height:44px;margin-block:6px;padding:8px 12px;border:1px solid #b2d6be;border-radius:12px;background:#ecf6ee;color:#194d39;text-decoration:none;font:600 14px/1.35 Rubik,sans-serif;overflow-wrap:anywhere}
+a.store-directions .icon{flex:none;width:18px;height:18px}
+a.store-directions:hover{text-decoration:underline}
+a.store-directions:focus-visible{outline:3px solid #194d39;outline-offset:2px}
 .loc-method select,.pin-entry input{padding:9px;border:1px solid var(--line);border-radius:9px;background:white}
 .loc-method select{min-height:44px;flex:1}.loc-method .gps-choice{width:auto;flex:1;white-space:nowrap;margin:0}
 .place-search-fields .dialog-field{flex:3;min-width:130px}.place-search-fields #house-field{flex:1;min-width:65px}

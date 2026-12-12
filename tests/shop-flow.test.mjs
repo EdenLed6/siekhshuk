@@ -17,6 +17,7 @@ class Surface {
     for (const fn of this.listeners.get(type) || []) await fn({target:this,preventDefault(){},...extra});
   }
   showModal(){ this.open = true; }
+  after(node){ this.nextElementSibling = node; }
   close(){ this.open = false; }
   setAttribute(){}
   querySelectorAll(){ return []; }
@@ -73,6 +74,7 @@ test('בהפעלה ראשונה נדרשים אופן קנייה ויישוב. G
   const {get,doc,saved,gpsRequests}=await mount();
   assert.equal(get('#dialog').open,true);
   const html=get('#dialog-content').innerHTML;
+  assert.equal(get('#dialog-content .dialog-header').nextElementSibling,get('#pwa-offer'));
   assert.deepEqual([...html.matchAll(/name="shop-mode" value="([^"]+)"/g)].map(x=>x[1]).sort(),['both','online','physical']);
   assert.match(html,/id="city"[^>]*required/);
   assert.equal(gpsRequests(),0);

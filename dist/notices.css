@@ -1,0 +1,10 @@
+.notice-page {padding:0 max(1.25rem, (100% - 44rem) / 2) 3rem; line-height:1.7; overflow-wrap:anywhere}
+.notice-page :is(header,nav){display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1.5rem;padding:1rem 0}
+.notice-page header{justify-content:space-between;border-bottom:1px solid var(--line)}
+.notice-page nav{border-top:1px solid var(--line);margin-top:2.5rem}
+.notice-page a{display:inline-flex;gap:.5rem;align-items:center;min-height:44px;color:var(--green);text-decoration:underline;text-underline-offset:4px;font-weight:550}
+.notice-page a:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.notice-page h1{font-size:clamp(1.8rem,6vw,2.7rem);margin:2rem 0 .25rem;line-height:1.2}
+.notice-page .notice-date{color:var(--muted);font-size:.93rem;margin-bottom:1.5rem}
+.notice-page h2{font-size:1.3rem;color:var(--green-dark);margin:1.75rem 0 .45rem}
+.notice-page p{font-size:1.08rem;margin:0}

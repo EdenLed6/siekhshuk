@@ -164,8 +164,8 @@ async function basket(city, items, fetcher, params) {
     ...(nearby ? {searchMode:nearby.searchMode,radiusKm:nearby.radiusKm,
       ...(nearby.origin.approximate?{origin:nearby.origin}:{}),
       // Include directory locations even when the requested products have no published price.
-      locations:nearby.stores.map(({id,name,chain,city,address,lat,lon,distanceKm,coordinateSource})=>
-        ({id,name,chain,city,address,lat,lon,distanceKm,coordinateSource})),
+      locations:nearby.stores.map(({id,name,chain,city,address,lat,lon,distanceKm,coordinateSource,locationPrecision})=>
+        ({id,name,chain,city,address,lat,lon,distanceKm,coordinateSource,locationPrecision})),
       priceSourceUnavailable:prices.sourceDown,coverage:{mapped:branchCoverage.mapped,physical:branchCoverage.physical,
       unmapped:branchCoverage.unmapped,asOf:directoryDate,nearby:stores.size,withPrices:results.length}} : {})});
 }

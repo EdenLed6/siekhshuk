@@ -1,6 +1,47 @@
 <!doctype html>
-<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy and device storage | ChicShuk</title><link rel="stylesheet" href="/styles.css"></head><body><main class="wrap" style="max-width:800px;padding-block:32px"><a href="/en/?lang=en">Back to ChicShuk</a><h1 style="font-size:2rem;margin:24px 0">Privacy and device storage</h1><p>ChicShuk compares grocery basket prices. The current version supports guest use without an account. Sharing a precise location is optional; you can compare by town alone.</p><section style="margin-block:24px"><h2 style="font-size:1.25rem">What is stored on your device</h2><p>The basket, selected product details, language and shopping preferences are saved in browser localStorage to survive reloads. Precise location, address and GPS point are saved for future visits only if you explicitly opt in. Otherwise they remain in page memory during the visit, and only town and shopping preferences are retained.</p></section>
-<section style="margin-block:24px"><h2 style="font-size:1.25rem">Comparison and search</h2><p>Comparison requests are sent to the site's server hosted by Cloudflare and include your basket and the required area. If you choose a precise point, it may be included in the comparison request. Price sources receive product and branch identifiers or a town as needed. Town, street and house number are sent to Girsot La'am only when you explicitly choose the additional address-registry search.</p></section>
-<section style="margin-block:24px"><h2 style="font-size:1.25rem">Third parties</h2><p>When you load street tiles, your browser contacts OpenStreetMap, which may receive your IP address and the map area. Product photo and price requests may use external sources. Retailer links are governed by the destination's policies. The current application code contains no advertising or analytics trackers; infrastructure providers may process operational and security data, including IP addresses.</p></section>
-<section style="margin-block:24px"><h2 style="font-size:1.25rem">Your controls</h2><p>Use the site's privacy settings to remove precise location without clearing your basket. You can change preferences or clear site data in browser settings. You do not need to consent to storing a precise point to compare prices. You can also revoke browser geolocation permission.</p></section>
-<section style="margin-block:24px"><h2 style="font-size:1.25rem">Rights and review status</h2><p>This notice describes the current guest version. Applicable law may give you rights to access and correct personal information. The controller's details, private contact channel, infrastructure retention periods and third-party obligations still require verification before commercial launch. Do not submit personal information to public GitHub issues.</p></section><p><a href="/privacy/" hreflang="he">עברית</a></p></main></body></html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Privacy and device storage | ChicShuk</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/notices.css">
+  <link rel="icon" href="/assets/brand.svg" type="image/svg+xml">
+</head>
+<body class="notice-page">
+  <header>
+    <a href="/en/?lang=en"><img src="/assets/brand.svg" width="34" height="34" alt="">Back to ChicShuk</a>
+    <a href="/privacy/" hreflang="he" lang="he">עברית</a>
+  </header>
+  <main>
+    <h1>Privacy and device storage</h1>
+    <p class="notice-date">Updated 11 December 2026</p>
+    <p>Using ChicShuk as a guest is voluntary. You have no legal obligation to provide information. Regional comparison requires a town and selected products. You can choose a town without sharing an address or exact location. Distances will then be based on the area you choose instead of your personal starting point.</p>
+    <section>
+      <h2>On your device</h2>
+      <p>Your browser uses local storage for the active basket, product details, language, town, shopping settings and installation preference. An address or precise point is saved for future visits only if you opt in. Data remains on the device until changed, deleted or cleared by the browser. Other people using a shared device may see your basket.</p>
+    </section>
+    <section>
+      <h2>Search and comparison</h2>
+      <p>Cloudflare hosts the site. Depending on the action, the service receives a search, items and quantities or the chosen area to find shops and compare prices. The area may include an exact point. Price providers including OVER receive product IDs, branch IDs or a town as needed. They do not receive your GPS point. Only a separate request to use the external address register sends the town, street and house number to OVER.</p>
+    </section>
+    <section>
+      <h2>Maps and external sites</h2>
+      <p>When a street map opens, OpenStreetMap may receive your IP address and the map area. Following a Google Maps link sends Google the store destination or branch search details. The link omits your starting location. Google’s use of device location depends on your permissions. Retailers, image providers and other external sites have their own policies.</p>
+    </section>
+    <section>
+      <h2>Sign-in and security</h2>
+      <p>Guests can compare prices. Where available, Google sign-in is optional. For access across devices, Cloudflare D1 stores a hashed account identifier, temporary sign-in records and the baskets you choose to save. Authentication cookies verify sign-in and maintain the session for up to seven days. Infrastructure providers may process IP addresses, operational and security data, including outside Israel.</p>
+    </section>
+    <section>
+      <h2>Your choices, access and correction</h2>
+      <p>Under Israel’s Privacy Protection Law, subject to its provisions, you have the right to access your personal information and request correction of inaccurate, incomplete, unclear or outdated information. Privacy settings let you remove a precise location while keeping your basket. You can also revoke location access and clear site data in your browser. Clearing the browser does not delete baskets saved in an account.</p>
+    </section>
+  </main>
+  <nav aria-label="Site information">
+    <a href="/en/terms/">Terms of use</a>
+    <a href="/en/accessibility/">Accessibility statement</a>
+    <a href="/en/photo-credits/">Product photos</a>
+  </nav>
+</body>
+</html>
