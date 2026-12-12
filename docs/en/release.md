@@ -1,5 +1,10 @@
 # ChicShuk release notes
 
+## Weekly refresh reliability
+
+- Keep the previous spelling if the only change is a missing space before a final house number for the same physical branch, chain, name and town. Preserve the reported address separately.
+- Download previously complete archives first, with up to three concurrent transfers and a one-hour range budget. Price, date and coverage checks still apply.
+
 ## Retaining products across catalog updates
 
 - Search and baskets keep the original barcode and dated description when a weekly catalog omits or changes a listing.

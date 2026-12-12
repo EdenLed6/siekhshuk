@@ -60,8 +60,13 @@ def download(chain,table,cache,sample_limit=0):
     raise RuntimeError('download failed')
 
 def download_all(chains,cache,sample_limit):
-    work=[(c,t) for c in chains for t in ('כיסוי יומי','מוצרים','מחירים')]
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+    # The nightly guard requires every previously complete archive. Preserve
+    # aggregation order for tie-breaking, and limit concurrent export requests.
+    prior=DATA/'price-ranges.json'
+    required=set(read_json(prior)['coverage']['fullChainArchives']) if prior.is_file() else set()
+    ordered=sorted(chains,key=lambda c:c['chain'] not in required)
+    work=[(c,t) for c in ordered for t in ('כיסוי יומי','מוצרים','מחירים')]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         futures={pool.submit(download,c,t,cache,sample_limit):(c,t) for c,t in work}
         for f in concurrent.futures.as_completed(futures):
             c,t=futures[f]

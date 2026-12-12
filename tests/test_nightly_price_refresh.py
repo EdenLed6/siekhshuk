@@ -10,6 +10,53 @@ def row(stamp="2026-12-05", cost=500):
     return {"stores": [{"id":"test|1|1","asOf":stamp,"prices":{"7290000066318":cost}}]}
 
 class TestNightlyPriceRefresh(unittest.TestCase):
+    def test_weekly_directory_keeps_verified_house_spacing_only_for_same_branch(self):
+        import json, tempfile
+        from unittest.mock import patch
+        import nightly_price_refresh as nightly
+        source = next(s for s in nightly.METADATA if s[0] == "branch-directory")
+        old = dict(id="shufersal:shufersal|8|297", name="יוניברס חדרה- ארבע האגודות",
+                   chainId="shufersal:shufersal", city="חדרה", address="ארבע אגודות 1", status="physical")
+        def directory(store):
+            return json.dumps({"stores":[store],"coverage":{"physical":1,"byChain":{}}})
+        with tempfile.TemporaryDirectory() as folder, patch.object(nightly, "ROOT", Path(folder)):
+            path = Path(folder) / source[2][0]
+            path.parent.mkdir(parents=True)
+            def publish(store):
+                path.write_text(directory(old))
+                with patch.object(nightly.subprocess, "run",
+                                  side_effect=lambda *a, **kw: path.write_text(directory(store))):
+                    self.assertIn(nightly.refresh_metadata(source, True)["status"], ("updated","unchanged"))
+                return json.loads(path.read_bytes())["stores"][0]
+            incoming = dict(old, address="ארבע אגודות1")
+            fixed = publish(incoming)
+            self.assertEqual(fixed["address"], old["address"])
+            self.assertEqual(fixed["reportedAddress"], incoming["address"])
+            for change in [{"address":"ארבע אגודות11"}, {"address":"ארבע אגודות1א"},
+                           {"address":"ארבעאגודות1"}, {"name":"אחר"}, {"city":"נתניה"},
+                           {"status":"online"}, {"id":"another"}]:
+                candidate = {**incoming, **change}
+                self.assertEqual(publish(candidate), candidate)
+
+    def test_weekly_range_budget_covers_large_archives_and_fits_the_job(self):
+        from nightly_price_refresh import SOURCES, METADATA
+        timeout = next(s[-1] for s in SOURCES if s[0] == "catalog-price-ranges")
+        self.assertGreaterEqual(timeout, 60 * 60)
+        self.assertLessEqual(sum(s[-1] for s in SOURCES + METADATA), 140 * 60)
+
+    def test_weekly_downloads_prioritize_complete_archives_without_changing_aggregation_order(self):
+        import refresh_price_ranges as ranges
+        from unittest.mock import patch
+        chains = [{"chain":c} for c in ("other","required","also-required")]
+        with patch.object(ranges, "read_json", return_value={"coverage":{"fullChainArchives":["required","also-required"]}}), \
+             patch.object(ranges.concurrent.futures,"ThreadPoolExecutor") as pool, \
+             patch.object(ranges.concurrent.futures,"as_completed",return_value=[]):
+            ranges.download_all(chains,Path("."),0)
+            queue = pool.return_value.__enter__.return_value.submit.call_args_list
+        self.assertEqual([call.args[1]["chain"] for call in queue], ["required"]*3+["also-required"]*3+["other"]*3)
+        self.assertEqual(chains[0]["chain"],"other")
+        self.assertLessEqual(pool.call_args.kwargs["max_workers"],3)
+
     def test_weekly_catalog_carries_missing_and_changed_products_without_repricing(self):
         import json, tempfile
         from unittest.mock import patch
