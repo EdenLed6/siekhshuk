@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
     ("api-regional", "refresh_snapshot.py", "dist/data/catalog.json", "catalog", 600),
-    ("api-national", "refresh_branch_prices.py", "dist/data/branch-prices.json", "national", 360),
+    ("api-national", "refresh_branch_prices.py", "dist/data/branch-prices.json", "national", 900),
     ("retailer-shufersal", "refresh_retailer_pricebooks.py", "server/retailer-pricebooks.json", "retailer", 360),
     ("api-online", "refresh_online_prices.py", "dist/data/online-stores.json", "online", 360),
     ("api-produce", "refresh_produce.py", "server/produce-observations.json", "produce", 900),
@@ -177,7 +177,7 @@ def archive_snapshot(data, kind, today, *, root=None):
     fingerprint = hashlib.sha256(json.dumps(facts, default=str, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
     path = root / scope / (fingerprint + ".json.gz")
     if path.exists():
-        return str(path.relative_to(root))
+        return path.relative_to(root).as_posix()
     payload = {"formatVersion": 1, "scope": scope, "kind": kind,
                "archivedAt": dt.datetime.now(dt.timezone.utc).isoformat(),
                "sourceData": data}
@@ -189,7 +189,7 @@ def archive_snapshot(data, kind, today, *, root=None):
         print("::warning::Price history exceeds 75% of the configured storage cap; plan free archive migration")
     path.parent.mkdir(parents=True, exist_ok=True)
     atomic_bytes(path, packed)
-    return str(path.relative_to(root))
+    return path.relative_to(root).as_posix()
 
 def restore_files(files):
     for path, content in files.items():
@@ -319,6 +319,21 @@ def full_collection_due(previous, today, force=False):
                 and previous.get("fullRefresh") is True
                 and any(source.get("status") == "retained" for source in previous.get("sources", []))))
 
+def link_range_evidence(results, previous):
+    """Keep the produce snapshot that was used to build the weekly index."""
+    current = {s["source"]: s for s in results}
+    ranges = current["catalog-price-ranges"]
+    if ranges["status"] in {"updated", "unchanged"}:
+        ranges["produceHistory"] = current["api-produce"]["history"]
+        return
+    prior = {s["source"]: s for s in previous.get("sources", [])}
+    old = prior.get("catalog-price-ranges", {})
+    if old.get("history") != ranges["history"]:
+        raise ValueError("No matching weekly range history")
+    # The pre-link report used the same produce snapshot, verified by the range tests.
+    ranges["produceHistory"] = old.get("produceHistory") or prior["api-produce"]["history"]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-id", required=True)
@@ -336,6 +351,7 @@ def main():
     # Weekly metadata precedes price refreshes, which depend on the branch and product indexes.
     results = [refresh_metadata(source, full) for source in METADATA]
     results.extend(refresh(source, today, full) for source in SOURCES)
+    link_range_evidence(results, previous)
     results.extend({"source": name, "status": "permission-review", "reason": "Direct storefront collection paused pending permission review"} for name in PAUSED_SOURCES)
     report = {"runId": args.run_id, "attemptedAt": now.isoformat(), "localDate": today.isoformat(),
               "fullRefresh": full, "sources": results,
