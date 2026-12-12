@@ -631,7 +631,8 @@ async function showStoresMap(){
   try{
     const origin=(!nearby&&comparisonOrigin)||physicalPoint()||await localityAnchor(area.city);
     if(!stillOpen())return;
-    if(!validGeoPoint(origin?.lat,origin?.lon))throw Error('location');
+    const townOnly=nearby&&origin==null&&area.city;
+    if(!townOnly&&!validGeoPoint(origin?.lat,origin?.lon))throw Error('location');
     if(!physicalDirectoryPromise)physicalDirectoryPromise=fetch('/data/branches.json',{signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error();return r.json();}).catch(e=>{physicalDirectoryPromise=null;throw e;});
     if(!localDirectoryPromise)localDirectoryPromise=fetch('/data/local-kiosks.json',{signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error();return r.json();}).catch(e=>{localDirectoryPromise=null;throw e;});
     const [directory,local]=await Promise.allSettled([physicalDirectoryPromise,localDirectoryPromise]);
@@ -646,7 +647,9 @@ async function showStoresMap(){
       const ranks=new Map(rankCompleteBaskets([...mapPriceRows.values()],origin,rankWeight).map((row,i)=>[storeMapId(row.store.id),i]));
       data.mapped.sort((a,b)=>(ranks.get(a.id)??Infinity)-(ranks.get(b.id)??Infinity)||a.distanceKm-b.distanceKm);
     }
-    status.textContent=data.mapped.length+ui(' חנויות ממופות',' mapped stores')+(area.position?'':ui(' · נקודת ייחוס משוערת ביישוב',' · approximate town reference point'))+((directory.status==='rejected'||local.status==='rejected')?ui(' · כיסוי חלקי',' · partial coverage'):'');
+    const summary=townOnly?ui('אין נקודת ייחוס ליישוב. אפשר לחפש לפי כתובת החנות.','No town reference point. You can search by store address.'):
+      data.mapped.length+ui(' חנויות ממופות',' mapped stores')+(area.position?'':ui(' · נקודת ייחוס משוערת ביישוב',' · approximate town reference point'));
+    status.textContent=summary+((directory.status==='rejected'||local.status==='rejected')?ui(' · כיסוי חלקי',' · partial coverage'):'');
     const line=s=>'<li>'+storeMapDescription(s,!nearby)+(nearby?'':'<strong class="map-list-price">'+escapeHtml(mapPriceLabel(s))+'</strong>')+'</li>';
     const mappedList='<ul class="store-map-list">'+data.mapped.map(line).join('')+'</ul>';
     const unmappedList=data.unmapped.length?'<details><summary>'+data.unmapped.length+

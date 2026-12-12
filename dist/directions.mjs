@@ -21,10 +21,11 @@ export function googleMapsDestination(store){
     url.searchParams.set('destination',lat+','+lon);
     if(kind==='directions')url.searchParams.set('dir_action','navigate');
   }else{
-    if(!name || !city || city==='0' || !/\p{L}/u.test(address) || !/[1-9]/.test(address))return null;
+    if(!name || !city || city==='0' || !/\p{L}/u.test(address) || (!store.reviewedAddress && !/[1-9]/.test(address)))return null;
     kind='search';
     url=new URL('https://www.google.com/maps/search/?api=1');
-    url.searchParams.set('query',[name,address,city,'ישראל'].join(', '));
+    const label=store.reviewedAddress && store.chain ? store.chain+' '+name : name;
+    url.searchParams.set('query',[label,address,city,'ישראל'].join(', '));
   }
   return url.href.length<=2048?{kind,href:url.href}:null;
 }
