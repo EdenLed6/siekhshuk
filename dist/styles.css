@@ -207,3 +207,10 @@ html[data-shop-view="basket"] .shopping-intro,html[data-shop-view="comparison"] 
   .saved-actions{gap:6px}
   .saved-create .saved-actions>*{flex:1 1 120px}
 }
+
+.price-health{margin:12px 0;font-size:14px;line-height:1.5;color:var(--green)}
+.price-health summary{width:fit-content;cursor:pointer;font-weight:600}
+.price-health p{margin:6px 0 0}
+.price-health a{text-decoration:underline;white-space:nowrap}
+.price-health:not([data-state="ok"]){background:#fff2d8;color:#70430a;padding:9px 13px;border-radius:12px}
+html[data-shop-view="account"] .price-health,html[data-shop-view="saved-baskets"] .price-health{display:none}

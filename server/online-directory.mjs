@@ -1,6 +1,6 @@
 import online from '../dist/data/online-stores.json' with {type:'json'};
 import local from '../dist/data/online-local.json' with {type:'json'};
-import {isGroceryDeliveryProvider} from '../dist/online.mjs';
+import {isGroceryDeliveryProvider,knownCost} from '../dist/online.mjs';
 import {checkoutPriceIsCurrent,publishedDeliveryTerms} from './online-local.mjs';
 
 function orderSite(value){
@@ -34,12 +34,13 @@ export function onlineDirectory(config=online,providers=local.providers,now=Date
     const terms=publishedDeliveryTerms(source);
     if(Number.isSafeInteger(terms.publishedDeliveryFeeAgorot)||Number.isSafeInteger(terms.publishedMinimumAgorot))Object.assign(group,terms);
     else if(!checkout&&source.pricebookScope!=='reference'){
-      if(Number.isSafeInteger(source.standardFeeAgorot))group.publishedDeliveryFeeAgorot=source.standardFeeAgorot;
-      if(Number.isSafeInteger(source.minimumAgorot))group.publishedMinimumAgorot=source.minimumAgorot;
-      if(Number.isSafeInteger(source.standardFeeAgorot)||Number.isSafeInteger(source.minimumAgorot)){
+      const fee=knownCost(source.standardFeeAgorot),minimum=knownCost(source.minimumAgorot);
+      if(fee!==null)group.publishedDeliveryFeeAgorot=fee;
+      if(minimum!==null)group.publishedMinimumAgorot=minimum;
+      if(fee!==null||minimum!==null){
         group.deliveryTermsCheckedAt=source.verifiedAt||null;group.deliveryTermsUrl=orderSite(source.coverageUrl)?.href||url.href;
       }
-      for(const [city,fee] of Object.entries(source.feesByCity||{}))if(Number.isSafeInteger(fee)&&fee>=0)group.cityFees[city]=fee;
+      for(const [city,amount] of Object.entries(source.feesByCity||{}))if(knownCost(amount)!==null)group.cityFees[city]=amount;
     }
     groups.set(key,group);
   }

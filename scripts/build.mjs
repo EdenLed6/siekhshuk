@@ -3,13 +3,15 @@ import {extname,relative,join,resolve,sep} from 'node:path';
 import {gzipSync} from 'node:zlib';
 import {execFileSync} from 'node:child_process';
 import {build} from 'esbuild';
+import {publicKiosks} from '../server/public-kiosks.mjs';
+import {branchModulePath,publicBranchModule} from './public-branch-module.mjs';
 
 execFileSync('python',['scripts/project-pages.py'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/photo-credits.mjs'],{stdio:'inherit'});
 const root = resolve('dist');
 const mime = {'.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.svg':'image/svg+xml','.html':'text/html; charset=utf-8','.css':'text/css','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.txt':'text/plain; charset=utf-8'};
 const assets = {};
-const serverDirectories = new Set(['/data/price-ranges.json','/data/branches.json','/data/online-stores.json','/data/online-local.json','/data/branch-prices.json']);
+const serverDirectories = new Set(['/data/price-ranges.json','/data/branches.json','/data/online-stores.json','/data/online-local.json','/data/local-kiosks.json','/data/branch-prices.json']);
 function collect(dir) {
   for (const item of readdirSync(dir,{withFileTypes:true})) {
     if (item.name.startsWith('.') || (dir === root && item.name === 'server')) continue;
@@ -19,7 +21,7 @@ function collect(dir) {
     if (!type) continue;
     const url = '/'+relative(root,path).split(sep).join('/');
     if (serverDirectories.has(url)) continue;
-    const data = readFileSync(path);
+    const data = url===branchModulePath ? Buffer.from(publicBranchModule()) : readFileSync(path);
     const pack = data.length > 320 && /text|json|svg/.test(type);
     assets[url] = [type,(pack ? gzipSync(data) : data).toString('base64'),pack];
   }
@@ -38,6 +40,7 @@ await build({
   plugins:[{
     name:'public-files',
     setup(builder) {
+      builder.onLoad({filter:/[\\/]local-kiosks\.json$/},()=>({contents:JSON.stringify(publicKiosks()),loader:'json'}));
       builder.onResolve({filter:/^siekhshuk:assets$/},()=>({path:'files',namespace:'sal-assets'}));
       builder.onLoad({filter:/.*/,namespace:'sal-assets'},()=>({contents:JSON.stringify(assets),loader:'json'}));
     }
