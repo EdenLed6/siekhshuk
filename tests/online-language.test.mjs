@@ -30,7 +30,11 @@ test('rural shopping guide and delivery terms appear in English, including retai
   useEnglish(t);
   const data=areaGuide('נתיב העשרה');
   const html=guideMarkup(data,'both',s=>s,(href,label)=>'<a href="'+href+'">'+label+'</a>',n=>'₪'+(n/100).toFixed(2));
-  assert.match(html,/Shopping near/);assert.match(html,/Nearby stores/);assert.match(html,/Delivery to your town/);assert.match(html,/Kiosks and grocers/);assert.match(html,/Sample prices/);
+  assert.match(html,/Shopping near/);assert.match(html,/Nearby stores/);assert.match(html,/Delivery to your town/);assert.match(html,/Kiosks and grocers/);
+  assert.match(html,/Menu prices are withheld pending permission review/);
+  assert.doesNotMatch(html,/Sample prices|Full price list/);
+  const menu=data.kiosks.find(s=>s.status==='menu-permission-review');
+  assert.ok(menu?.sourceUrl && html.includes(menu.sourceUrl));
   assert.doesNotMatch(html.replace(/<[^>]+>/g,''),/[א-ת]/);
   for(const source of [...onlineStores.stores,...localProviders.providers]){
     for(const note of [source.deliveryNote,source.coverageNote].filter(Boolean)){

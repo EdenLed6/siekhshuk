@@ -1,4 +1,5 @@
 import samples from '../dist/data/price-ranges.json' with {type:'json'};
+import retailerBooks from './retailer-pricebooks.json' with {type:'json'};
 import {decodePriceRange,recentEstimateDate} from '../dist/price-ranges.mjs';
 import {branchById} from './nearby.mjs';
 import {packagedGtin} from './catalog.mjs';
@@ -12,7 +13,8 @@ export function observedRange(id,rows,now=new Date()) {
   const code=id.replace(/^0+(?=\d)/,''), branches=new Map(), conflicts=new Set();
   for (const r of rows) {
     const sid=[r.chain,r.sub_chain_id,r.store_id].join('|'), store=branchById.get(sid);
-    if (!store || store.status!=='physical' || conflicts.has(sid) ||
+    const cutoff=retailerBooks.stores[sid]?.withheld?.[code];
+    if ((cutoff && !(r.as_of>cutoff)) || !store || store.status!=='physical' || conflicts.has(sid) ||
         String(r.item_code_bare).replace(/^0+(?=\d)/,'')!==code ||
         ![true,'true',1,'1'].includes(r.is_current) || !recentEstimateDate(r.as_of,now)) continue;
     const amount=Number(r.item_price), cents=Math.round(amount*100);

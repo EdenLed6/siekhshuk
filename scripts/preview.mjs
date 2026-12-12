@@ -7,6 +7,7 @@ import {api} from '../server/api.mjs';
 import {publicOnlineData} from '../server/public-online-data.mjs';
 import {shopShell} from '../dist/shop-routes.mjs';
 import {isPublicAsset} from './public-assets.mjs';
+import {branchModulePath,publicBranchModule} from './public-branch-module.mjs';
 
 const root = resolve('dist');
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.mjs':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2'};
@@ -29,7 +30,13 @@ export const previewServer=http.createServer(async (req,res) => {
     }
     let path = resolve(root,'.'+decodeURIComponent(shopShell(url.pathname)));
     if (path !== root && !path.startsWith(root+sep)) {res.writeHead(404).end();return;}
-    const publicData=publicOnlineData('/'+path.slice(root.length+1).split(sep).join('/'),req.method);
+    const assetPath='/'+path.slice(root.length+1).split(sep).join('/').toLowerCase();
+    if(assetPath===branchModulePath){
+      res.writeHead(200,{'Content-Type':types['.mjs'],'Cache-Control':'no-cache'});
+      res.end(req.method==='HEAD'?null:publicBranchModule());
+      return;
+    }
+    const publicData=publicOnlineData(assetPath,req.method);
     if(publicData){
       res.writeHead(publicData.status,Object.fromEntries(publicData.headers));
       if(publicData.body)Readable.fromWeb(publicData.body).pipe(res);else res.end();

@@ -59,15 +59,26 @@ jobs:
         run: python -m pip install 'lxml>=5,<7' 'shapely>=2,<3' 'pyproj>=3,<4'
       - name: Verify refresh safeguards
         if: steps.due.outputs.collect == 'true'
-        run: python -m unittest discover -s tests -p 'test_nightly_price_refresh.py'
+        run: |
+          python -m unittest discover -s tests -p 'test_nightly_price_refresh.py'
+          python -m unittest discover -s tests -p 'test_retailer_reconciliation.py'
       - name: Refresh verified sources and archive prior prices
         if: steps.due.outputs.collect == 'true'
         env:
+          PRICE_DIAGNOSTICS: ${{ runner.temp }}/price-diagnostics
           FULL: ${{ inputs.full }}
         run: |
           args=()
           if [ "$FULL" = "true" ]; then args+=(--full); fi
           python scripts/nightly_price_refresh.py --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "${args[@]}"
+      - name: Preserve barcode decisions and date regressions even when validation fails
+        if: always() && steps.due.outputs.collect == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: price-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/price-diagnostics/*.json
+          if-no-files-found: warn
+          retention-days: 30
       - if: steps.due.outputs.collect == 'true'
         run: npm ci
       - if: steps.due.outputs.collect == 'true'
@@ -97,6 +108,7 @@ jobs:
           # Fail safely on a concurrent main change. Never overwrite newer development.
           git push origin HEAD:main
       - name: Verify production refresh, optionally retry build using a deploy hook
+        if: steps.due.outputs.collect == 'true'
         env:
           DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
         run: |
@@ -112,7 +124,7 @@ jobs:
                       data = json.load(response)
                   if data == expected:
                       print("Production has the exact expected refresh report", expected["runId"], flush=True)
-                      retained = [s["source"] for s in data["sources"] if s["status"] == "retained"]
+                      retained = [s["source"] for s in data["sources"] if s["status"] in {"retained","partial"}]
                       if retained:
                           raise SystemExit("Report verified; sources retained prior data: "+", ".join(retained))
                       break

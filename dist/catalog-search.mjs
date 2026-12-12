@@ -4,6 +4,7 @@ export function catalogText(text) {
   return String(text || '').toLowerCase()
     .replace(/[\u0591-\u05c7]/g,'')
     .replace(/["'״׳]/g,'')
+    .replace(/(^|[^א-ת])אפייה(?=$|[^א-ת])/g,'$1אפיה')
     .replace(/[־‑–\-\/+,]/g,' ')
     .replace(/\s+/g,' ').trim();
 }

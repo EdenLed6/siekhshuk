@@ -146,7 +146,11 @@ labels(`
 חיטה מלאה|Whole wheat
 סוכר חום|Brown sugar
 אבקת סוכר|Icing sugar
-אבקת אפייה|Baking powder
+אבקת אפייה;אבקת אפיה|Baking powder
+אבקת אפייה ללא גלוטן;אבקת אפיה ללא גלוטן|Gluten-free baking powder
+תערובת אפייה;תערובת אפיה|Baking mix
+לאפייה;לאפיה|For baking
+שמרים יבשים אינסטנט|Instant dry yeast
 רסק עגבניות|Tomato paste
 רוטב עגבניות|Tomato sauce
 רוטב סויה|Soy sauce
@@ -1048,8 +1052,110 @@ labels(`
 ללא תוספת סוכר|No added sugar
 כשר לפסח;כשל״פ|Kosher for Passover
 מוגז|Carbonated
-ללא גלוטן|Gluten free
 מילוי חוזר|Refill
+`);
+
+// Match the full phrase first. Similar dietary labels are not interchangeable.
+labels(`
+אננס מיובש ללא סוכר|Sugar-free dried pineapple
+מנגו מיובש ללא סוכר|Sugar-free dried mango
+אננס מיובש ללא תוספת סוכר|Dried pineapple with no added sugar
+מנגו מיובש ללא תוספת סוכר|Dried mango with no added sugar
+אננס מיובש בהקפאה|Freeze-dried pineapple
+מנגו מיובש בהקפאה|Freeze-dried mango
+בננה מיובש בהקפאה;בננה מיובשת בהקפאה|Freeze-dried banana
+פיטאיה מיובש בהקפאה;פיטאיה מיובשת בהקפאה|Freeze-dried dragon fruit
+אננס מיובש|Dried pineapple
+מנגו מיובש|Dried mango
+תפוח עץ מיובש|Dried apple
+משמש מיובש|Dried apricot
+מיובש בהקפאה;מיובשת בהקפאה;מיובשים בהקפאה;מיובשות בהקפאה|Freeze-dried
+מיובש;מיובשת;מיובשים;מיובשות|Dried
+ומסוכר;ומסוכרת;ומסוכרים;ומסוכרות|and candied
+פפאיה|Papaya
+ממרח עגבניות מיובשות|Dried tomato spread
+עגבניות מיובשות|Dried tomatoes
+פטריות שטאקי מיובשות;פטריות שיטאקי מיובשות|Dried shiitake mushrooms
+שמן חמניות|Sunflower oil
+בשמן חמניות|in sunflower oil
+גרעיני חמניות|Sunflower seeds
+סרדינים בשמן חמניות|Sardines in sunflower oil
+פטרוזיליה קצוצה|Chopped parsley
+פטרוזיליה|Parsley
+כוסברה קצוצה|Chopped cilantro
+כוסברה|Cilantro
+בטטה;בטטות|Sweet potato
+ציפס בטטה|Sweet potato fries
+רביולי בטטה|Sweet potato ravioli
+רביולי|Ravioli
+כרוב כבוש|Sauerkraut
+מלפפונים בחומץ|Cucumbers pickled in vinegar
+מלפפונים במי מלח|Cucumbers pickled in brine
+בחומץ|in vinegar
+במי מלח|in brine
+ברוטב עגבניות|in tomato sauce
+ברוטב|in sauce
+פולי קפה|Coffee beans
+פולי סויה|Soybeans
+פולי קקאו|Cocoa beans
+שבבי שוקולד|Chocolate chips
+חלב עמיד הומוגני|Homogenized UHT milk
+חלב תנובה עמיד|Tnuva UHT milk
+שוקו תנובה עמיד|Tnuva UHT chocolate milk
+איטריות;איטריות נודלס|Noodles
+איטריות ביצים;אטריות ביצים|Egg noodles
+איטריות ביצים דקות;אטריות ביצים דקות|Thin egg noodles
+איטריות ביצים דקיקות;אטריות ביצים דקיקות|Extra-thin egg noodles
+איטריות ביצים רחבות;אטריות ביצים רחבות|Wide egg noodles
+איטריות ביצים רצועות;אטריות ביצים רצועות|Egg noodle strips
+איטריות ביצים מס;אטריות ביצים מס|Egg noodles No
+איטריות ביצים פטוציני;אטריות ביצים פטוציני|Egg fettuccine noodles
+איטריות ביצים פפרדלה;אטריות ביצים פפרדלה|Egg pappardelle noodles
+איטריות חיטה;אטריות חיטה|Wheat noodles
+איטריות דקות;אטריות דקות|Thin noodles
+איטריות בינוניות;אטריות בינוניות|Medium noodles
+להכנה מהירה|Quick-cooking
+טורטייה;טורטיה|Tortilla
+מקמח חיטה|with wheat flour
+מקמח חומוס|with chickpea flour
+מקמח עדשים|with lentil flour
+מקמח כוסמין|with spelt flour
+מקמח כוסמת|with buckwheat flour
+מקלוני ירקות|Vegetable sticks
+בייגלה מקלות מלוחים|Salted pretzel sticks
+בייגלה מקלות|Pretzel sticks
+מקלות|Sticks
+מקלוני אוזניים;מקלוני אוזנים|Cotton swabs
+פלסטרים עמידים במים|Water-resistant bandages
+עמיד במים;עמידה במים;עמידים במים;עמידות במים|Water-resistant
+מטהר אוויר;מטהר אויר|Air freshener
+טבליות למדיח;טבליות למדיח כלים|Dishwasher tablets
+מלח למדיח;מלח למדיח כלים|Dishwasher salt
+למדיח;למדיח כלים|For dishwashers
+טבליות|Tablets
+אקונומיקה|Bleach
+מטאטא|Broom
+רדיד אלומיניום;רדיד אלומניום|Aluminum foil
+קופסאות אחסון|Storage containers
+מפת שולחן|Tablecloth
+קופסאות|Boxes
+מחבת|Frying pan
+מכסה|Lid
+סכיני גילוח|Razor blades
+קצף גילוח|Shaving foam
+ערכת גילוח|Shaving kit
+כמוסות|Capsules
+פמפרס|Pampers
+פיירי|Fairy
+קלרו|Claro
+יבוא מקביל;ייבוא מקביל|Parallel import
+עשירייה;עשיריה|Pack of ten
+קינדר|Kinder
+קנור|Knorr
+פיניש|Finish
+רקסונה|Rexona
+פריסקיז|Friskies
+מילקי|Milky
 `);
 
 const cityOverrides={

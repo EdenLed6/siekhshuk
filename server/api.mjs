@@ -12,6 +12,7 @@ import {inDeliveryArea, readDeliveryPoint} from './delivery.mjs';
 import {checkoutPriceIsCurrent,deliveryOptionsFor,publishedDeliveryTerms} from './online-local.mjs';
 import {geocodeAddress} from './geocode.mjs';
 import {compareBasket, cityKey} from '../dist/compare.mjs';
+import {knownCost,onlineCosts} from '../dist/online.mjs';
 import branchExclusions from '../dist/data/branch-exclusions.json' with { type: 'json' };
 
 import onlineConfig from '../dist/data/online-stores.json' with { type: 'json' };
@@ -177,8 +178,8 @@ function onlineStore(source,city,point) {
     coverageUrl:coverageByCity?.[matchedCity] || source.coverageUrl,id:[source.chainId,source.subChainId,source.storeId].join('|'),city,
     channel:'online',dataMode:'live',address:'',prices:{},asOf:'',
     sourceUrl:source.priceSourceUrl || base+'store/'+encodeURIComponent(source.chainId)+'/'+encodeURIComponent(source.storeId),
-    deliveryFeeAgorot:Number.isSafeInteger(source.deliveryFeeAgorot) ? source.deliveryFeeAgorot : null,
-    minimumAgorot:Number.isSafeInteger(source.minimumAgorot) ? source.minimumAgorot : null};
+    deliveryFeeAgorot:knownCost(source.deliveryFeeAgorot),
+    minimumAgorot:knownCost(source.minimumAgorot)};
 }
 
 export async function onlineBasket(city,items,fetcher,config=onlineConfig,point=null,now=Date.now()) {
@@ -261,10 +262,8 @@ export async function onlineBasket(city,items,fetcher,config=onlineConfig,point=
     .filter(option=>!includedCheckouts.has(option.id));
   if (eligible.length && !stores.length && !deliveryOptions.length) return json({error:'source_unavailable',unavailableStores},503);
   const results = compareBasket(stores.filter(s=>Object.keys(s.prices).length),items).map(row=>{
-    const minimum = row.store.minimumAgorot, fee = row.store.deliveryFeeAgorot;
-    const belowMinimum = row.complete && minimum !== null && row.totalAgorot < minimum;
-    const delivered = row.complete && !belowMinimum && minimum !== null && fee !== null && !row.store.additionalFeesUnknown;
-    return {...row,belowMinimum,deliveryTotalAgorot:delivered ? row.totalAgorot+fee : null};
+    const {belowMinimum,deliveredTotal}=onlineCosts(row);
+    return {...row,belowMinimum,deliveryTotalAgorot:deliveredTotal};
   });
   const dataMode = resultingMode(stores);
   const unavailableOnly = stores.length && stores.every(s=>s.dataMode==='snapshot' || !Object.keys(s.prices).length) && unavailableStores.length>0;

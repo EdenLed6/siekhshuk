@@ -67,6 +67,10 @@
       <div class="hero-visual" aria-hidden="true"><div class="hero-disc"></div><span class="hero-spark spark-one">✳</span><span class="hero-spark spark-two">✳</span><img src="/assets/design/grocery-hero.webp" alt="" fetchpriority="high" width="920" height="613"></div>
     </section>
     <section class="shopping-intro" aria-label="Getting started"><ol class="shopping-steps"><li>Choose your area and shopping method</li><li>Add the exact products you need</li><li>Compare the available basket prices</li></ol><p class="coverage-disclaimer">Prices are based on available published data. Not all stores or products are covered; prices and availability may differ at checkout.</p></section>
+    <details class="price-health" id="price-health" hidden>
+      <summary></summary>
+      <p><span></span> <a href="/data/price-refresh-status.json" target="_blank" rel="noopener">Source report (JSON)</a></p>
+    </details>
     <section id="area-guide" class="area-guide" hidden aria-label="Shopping options nearby"></section>
     <div class="workspace">
       <section class="catalog" id="catalog" aria-labelledby="catalog-title" tabindex="-1">
@@ -121,4 +125,5 @@
   <div id="notice" class="notice" role="status" hidden></div>
   <div aria-live="polite" class="sr-only" id="announcer"></div>
   <script src="/app.js" type="module"></script>
+  <script src="/price-health-view.mjs" type="module"></script>
 </body></html>
