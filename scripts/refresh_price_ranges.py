@@ -221,6 +221,9 @@ def aggregate(chains,cache,sample_limit,offline):
                     elif date==prev[1] and amount!=prev[0]:observations[code]=(None,date)
             book=books['stores'].get(sid)
             if book:
+                for code,cutoff in book.get('withheld',{}).items():
+                    if code in observations and observations[code][1]<=cutoff:
+                        del observations[code]
                 items=book['prices']
                 for j in range(0,len(items),2):
                     code=books['codes'][items[j]];amount=items[j+1]

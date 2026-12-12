@@ -2,6 +2,7 @@
 import argparse
 import datetime as dt
 import json
+import os
 import gzip
 import hashlib
 from pathlib import Path
@@ -10,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 from zoneinfo import ZoneInfo
+from retailer_reconciliation import audit_changes
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
@@ -132,16 +134,22 @@ def retailer_coverage_change(old, new):
             "branches": [{"id": sid, **changes(old_stores.get(sid, set()), new_stores.get(sid, set()))}
                          for sid in sorted(old_stores.keys() | new_stores.keys())]}
 
-def validate(old, new, kind=None):
+def validate(old, new, kind=None, *, retailer_audit=None, diagnostics=None):
     if len(new) * 5 < len(old) * 4:
         raise ValueError("Price observation coverage fell by more than 20%")
     if len({s for s, _ in new}) * 5 < len({s for s, _ in old}) * 4:
         raise ValueError("Store coverage fell by more than 20%")
-    if kind != "ranges" and {c for _, c in old} - {c for _, c in new}:
+    reconciled = kind == "retailer" and retailer_audit == old.keys() - new.keys()
+    if kind != "ranges" and not reconciled and {c for _, c in old} - {c for _, c in new}:
         raise ValueError("Previously covered barcodes disappeared")
     if len(old.keys() & new.keys()) * 5 < len(old) * 4:
         raise ValueError("Too many previous price identities disappeared")
-    if any(new[k][1] < old[k][1] for k in old.keys() & new.keys()):
+    regressions = [k for k in old.keys() & new.keys() if new[k][1] < old[k][1]]
+    if regressions:
+        if diagnostics is not None:
+            facts = [{"store":k[0], "code":k[1], "previous":old[k][1].isoformat(),
+                      "candidate":new[k][1].isoformat()} for k in sorted(regressions)]
+            atomic_bytes(diagnostics, json.dumps(facts).encode())
         raise ValueError("Source date regressed for an existing price")
 
 def atomic_bytes(path, content):
@@ -207,16 +215,34 @@ def refresh(source, today, full=False):
     if name in WEEKLY and not full:
         return {"source": name, "status": "not-due", "cadence": "weekly", "history": baseline, **summary(old, kind)}
     candidate_coverage = None
+    branch_report = {}
+    audit_root = os.environ.get("PRICE_DIAGNOSTICS")
+    if audit_root:
+        Path(audit_root).mkdir(parents=True, exist_ok=True)
     try:
         with tempfile.TemporaryDirectory() as cache:
             extra = ["--cache", cache] if name in {"api-produce", "catalog-price-ranges"} else []
+            if kind == "retailer":
+                audit = Path(audit_root or cache) / "retailer-branches.json"
+                extra = ["--audit", str(audit)]
             subprocess.run([sys.executable, str(ROOT / "scripts" / script), *extra],
                            cwd=ROOT, check=True, timeout=timeout)
+            if kind == "retailer":
+                branch_report = json.loads(audit.read_bytes())
         candidate = json.loads(path.read_bytes())
         new = observations(candidate, kind, today)
         if kind == "retailer":
             candidate_coverage = retailer_coverage_change(old, new)
-        validate(old, new, kind)
+            if audit_root:
+                previous_codes = {code for _, code in old}
+                candidate_codes = {code for _, code in new}
+                changes = {"lostFromAll": sorted(previous_codes - candidate_codes),
+                           "newAcrossFeed": sorted(candidate_codes - previous_codes),
+                           "retainedBranches": sorted(s for s, a in branch_report.items() if a["status"] == "retained")}
+                atomic_bytes(Path(audit_root) / "retailer-coverage.json", json.dumps(changes).encode())
+        checked = audit_changes(old, new, candidate, branch_report) if kind == "retailer" else None
+        validate(old, new, kind, retailer_audit=checked,
+                 diagnostics=Path(audit_root) / (name + "-regressions.json") if audit_root else None)
         for related in files:
             if related != path:
                 payload = json.loads(related.read_bytes())
@@ -235,8 +261,15 @@ def refresh(source, today, full=False):
         # A new collection date alone is not a new price observation.
         metadata_changed = any(p.read_bytes() != old_bytes for p, old_bytes in files.items())
         status = "updated" if changed or removed else "unchanged"
+        details = {}
+        if kind == "retailer":
+            retained = sorted(s for s,r in branch_report.items() if r["status"] == "retained")
+            details = {"candidateCoverage":candidate_coverage, "retainedBranches":retained}
+            if retained:
+                status = "partial"
+                print("::warning::Retained prior files for " + ", ".join(retained), flush=True)
         return {"source": name, "status": status, "history": history, "metadataChanged": metadata_changed,
-                "changedPriceFacts": changed, "removedPriceFacts": removed, **summary(new, kind)}
+                "changedPriceFacts": changed, "removedPriceFacts": removed, **details, **summary(new, kind)}
     except (subprocess.SubprocessError, OSError, ValueError, TypeError, KeyError, IndexError) as error:
         restore_files(files)
         print(f"::warning::{name} refresh rejected; previous data retained ({type(error).__name__}: {error})", flush=True)
@@ -310,14 +343,14 @@ def collection_due(previous, event, local_date):
         return not previous
     sources = previous.get("sources", [])
     return (previous.get("localDate") != local_date or not sources
-            or any(source.get("status") == "retained" for source in sources))
+            or any(source.get("status") in {"retained","partial"} for source in sources))
 
 def full_collection_due(previous, today, force=False):
     # Retry a failed weekly/initial full collection on the same local day.
     return (force or today.weekday() == 6 or not previous
             or (previous.get("localDate") == today.isoformat()
                 and previous.get("fullRefresh") is True
-                and any(source.get("status") == "retained" for source in previous.get("sources", []))))
+                and any(source.get("status") in {"retained","partial"} for source in previous.get("sources", []))))
 
 def link_range_evidence(results, previous):
     """Keep the produce snapshot that was used to build the weekly index."""

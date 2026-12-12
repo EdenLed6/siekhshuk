@@ -26,6 +26,8 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_markdown_html.py'
       - name: Test nightly price refresh safeguards
         run: python -m unittest discover -s tests -p 'test_nightly_price_refresh.py'
+      - name: Test physical retailer reconciliation
+        run: python -m unittest discover -s tests -p 'test_retailer_reconciliation.py'
       - name: Install pinned browser QA tooling (CI only)
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.65.2

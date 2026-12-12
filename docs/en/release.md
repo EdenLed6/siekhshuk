@@ -1,5 +1,16 @@
 # ChicShuk release notes
 
+## Branch price updates and data quality
+
+- For eight physical Shufersal branches, keep historical observations separate from active offers. An omission in a verified full file does not prove stock status. Older prices for that branch cannot fill the gap in a basket. Weekly estimates keep their own observation dates.
+- Reject mismatched branches, older publications and files retaining less than 80% of prior branch barcodes. Hold price moves beyond a factor of five in either direction for review. Flag partial updates and retain barcode and date diagnostics in GitHub Actions for up to 30 days.
+- Show refresh health in both languages and check the published report daily. Require valid mandatory fees for complete delivery totals.
+- Withhold kiosk menu items and nine map pins pending source review. Keep place listings searchable. Improve English product titles and baking powder search.
+
+## Store listings and map sources
+
+The area guide and public downloads keep business links and withhold 28 historical entries from seven ordering menus while permissions are under review. The map also withholds points from Google business cards and embedded address searches pending independent verification.
+
 ## Checkout data publication gate — release candidate
 
 Public online pricebook downloads apply the same permission and expiry checks as basket rankings. The local online data response excludes raw checkout evidence; ordering links remain available. Unit and Worker smoke checks cover the boundary. Source records and Git history are not deleted. Delivery geometry, local menus, photo rights and repository redistribution still need review; no legal clearance or account launch is claimed.

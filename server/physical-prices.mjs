@@ -46,6 +46,8 @@ export async function collectPhysical(stores,batches,lookup,market,accept,fetche
         if (!ids.has(id)) continue;
         const code=String(row.item_code_bare).replace(/^0+(?=\d)/,'');
         if (lookup.has(code) && batch.codes.includes(code)) {
+          const cutoff=retailerBooks.stores[id]?.withheld?.[code];
+          if (cutoff && !(row.as_of>cutoff)) continue;
           observed.add(id+':'+code);accept(stores.get(id),lookup.get(code),row,rejected);
         }
       }
@@ -96,7 +98,9 @@ export async function collectPhysical(stores,batches,lookup,market,accept,fetche
     // A rejected observation is never replaced with another price for that item.
     for (const [code,product] of lookup) {
       if (s.prices[product] || observed.has(s.id+':'+code) || rejected.has(s.id+':'+product)) continue;
-      const saved=retailerPrice(s,code) || (pending?.has(code) ? savedPrice(s,code) : null);
+      const cutoff=retailerBooks.stores[s.id]?.withheld?.[code];
+      const fallback=pending?.has(code) ? savedPrice(s,code) : null;
+      const saved=cutoff ? (fallback?.date>cutoff ? fallback : null) : retailerPrice(s,code)||fallback;
       if (!saved) {
         if (pending?.has(code)) unavailable.add(s.id);
         continue;

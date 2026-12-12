@@ -2,7 +2,10 @@
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
-from decimal import Decimal, InvalidOperation
+from retailer_reconciliation import reconcile_items, check_branch
+from hashlib import sha256
+import argparse
+from zoneinfo import ZoneInfo
 import gzip
 from html.parser import HTMLParser
 import json
@@ -19,7 +22,7 @@ DIRECTORY='https://prices.shufersal.co.il/FileObject/UpdateCategory?catID=2&stor
 STORES=['229','380','114','159','248','118','226','92']
 VALID_BRANCHES={s['id'] for s in json.loads((ROOT/'dist/data/branches.json').read_text())['stores'] if s['status']=='physical'}
 CACHE=Path(tempfile.gettempdir())/'sal-shufersal-full-files'
-CACHE.mkdir(exist_ok=True)
+
 
 
 class FullFileLinks(HTMLParser):
@@ -30,15 +33,7 @@ class FullFileLinks(HTMLParser):
         if tag=='a' and '/pricefull/' in href.lower(): self.candidates.append(href)
 
 
-def canonical(code):
-    if not re.fullmatch(r'\d{7,8}|\d{11,14}',code or ''):return None
-    if len(code) in (7,11):code='0'+code
-    if (not code.strip('0') or (len(code)>=12 and 20<=int(code.zfill(14)[1:3])<=29) or
-        sum(int(c)*(3 if i%2 else 1) for i,c in enumerate(reversed(code)))%10): return None
-    return code.lstrip('0')
-
-
-def one(number):
+def one(number, saved, audit, today):
     url=DIRECTORY+number;links=FullFileLinks();links.feed(urlopen(url,timeout=22).read().decode('utf8'))
     for link in links.candidates:
         file=urlsplit(link).path.split('/')[-1]
@@ -48,66 +43,70 @@ def one(number):
     dest=CACHE/file
     if not dest.is_file():
         content=urlopen(link,timeout=28).read(); gzip.decompress(content);dest.write_bytes(content)
-    root=ET.fromstring(gzip.decompress(dest.read_bytes()))
+    payload=dest.read_bytes()
+    audit.update(file=file,sha256=sha256(payload).hexdigest())
+    root=ET.fromstring(gzip.decompress(payload))
     if root.findtext('ChainID')!='7290027600007' or str(int(root.findtext('StoreID')))!=number or int(root.findtext('SubChainID'))!=int(m[1]):
         raise ValueError('Source branch mismatch')
     identity='shufersal:shufersal|'+str(int(m[1]))+'|'+number
     if identity not in VALID_BRANCHES:raise ValueError('Retailer ID does not match the current independent branch directory')
-    prices={}; rejected=set()
-    previous=saved['stores'].get(identity, {})
-    previous_codes={saved['codes'][previous['prices'][i]] for i in range(0,len(previous.get('prices', [])),2)}
-    prior_rejections={}
-    def note_rejection(code, reason):
-        if code in previous_codes:
-            prior_rejections.setdefault(code,set()).add(reason)
-    raw_rows=0
-    for item in root.iter('Item'):
-        raw_rows+=1
-        code=canonical(item.findtext('ItemCode'))
-        if not code:continue
-        if item.findtext('bIsWeighted')!='0':
-            note_rejection(code,'weighted_or_unknown_unit');continue
-        if item.findtext('ItemStatus')=='0':
-            note_rejection(code,'explicitly_inactive');continue
-        try:price=Decimal(item.findtext('ItemPrice'))*100
-        except (InvalidOperation,TypeError):
-            note_rejection(code,'invalid_price');continue
-        if not price.is_finite() or price!=int(price) or price<=0:
-            note_rejection(code,'invalid_price');continue
-        if code in prices and prices[code]!=int(price):rejected.add(code)
-        prices[code]=int(price)
-    for c in rejected:
-        prices.pop(c,None)
-        note_rejection(c,'conflicting_prices')
-    # A missing canonical GTIN may be absent from the publication or no longer
-    # parseable as the same GTIN. Do not infer stock status from absence alone.
-    missing=previous_codes-prices.keys()
-    reasons=Counter()
-    for code in missing:
-        flags=prior_rejections.get(code,set())
-        reasons[next(iter(flags)) if len(flags)==1 else ('multiple_reasons' if flags else 'absent_or_unparseable')]+=1
-    print('Retailer full-file diagnostics',json.dumps({'branch':identity,'file':file,'rawRows':raw_rows,
-        'previous':len(previous_codes),'candidate':len(prices),'missing':len(missing),
-        'added':len(prices.keys()-previous_codes),'missingReasons':dict(reasons)},sort_keys=True),flush=True)
-    if not prices:raise ValueError('Empty retailer price publication')
-    return identity,{'asOf':datetime.strptime(m[3],'%Y%m%d').date().isoformat(),'sourceUrl':url,'file':file,'prices':prices}
+    previous=saved['stores'].get(identity,{})
+    if not previous and any(sid.rsplit('|',1)[-1]==number for sid in saved['stores']):
+        raise ValueError('Branch subchain changed')
+    prior=unpack(saved,previous)
+    stamp=datetime.strptime(m[3],'%Y%m%d').date().isoformat()
+    prices,held,details=reconcile_items(root,prior,previous.get('reviewBaseline',{}))
+    audit.update(details,asOf=stamp)
+    reasons=Counter(v[0] if len(v)==1 else 'multiple_reasons' for v in details['missing'].values())
+    print('Retailer full-file diagnostics',json.dumps({'branch':identity,'file':file,'rawRows':details['rawRows'],
+        'previous':len(prior),'candidate':len(prices),'missing':len(details['missing']),
+        'added':len(details['added']),'missingReasons':dict(reasons)},sort_keys=True),flush=True)
+    check_branch(prior,prices,previous.get('asOf'),stamp,today)
+    withheld={code:stamp for code in (previous.get('withheld',{}).keys() | details['missing'].keys()
+              | details['rejected'].keys()) - prices.keys()}
+    return identity,{'asOf':stamp,'sourceUrl':url,'file':file,'prices':prices,
+                     'withheld':withheld,'reviewBaseline':held}
 
 
-output=ROOT/'server/retailer-pricebooks.json'
-saved=json.loads(output.read_text()) if output.is_file() else {'codes':[],'stores':{}}
-def safe(n):
-    try:return one(n)
-    except (OSError,ValueError) as error:
-        print(n,error,flush=True)
+def unpack(saved,rec):
+    items=rec.get('prices',[])
+    return {saved['codes'][items[i]]:items[i+1] for i in range(0,len(items),2)}
+
+
+def safe(number, saved, today):
+    audit={}
+    try:
+        sid,book=one(number,saved,audit,today)
+        return sid,book,{**audit,'status':'accepted'}
+    except (OSError,ValueError,ET.ParseError,TypeError,EOFError) as error:
+        print('Retaining prior retailer branch',number,type(error).__name__,flush=True)
         for sid,rec in saved['stores'].items():
-            if sid.rsplit('|',1)[-1]==n:
-                return sid,{**rec,'prices':{saved['codes'][rec['prices'][i]]:rec['prices'][i+1] for i in range(0,len(rec['prices']),2)}}
-        return None
+            if sid.rsplit('|',1)[-1]==number:
+                return sid,{**rec,'prices':unpack(saved,rec)},{**audit,'status':'retained','reason':type(error).__name__}
+        raise
 
-with ThreadPoolExecutor(max_workers=3) as pool:rows=dict(x for x in pool.map(safe,STORES) if x)
-if not rows:raise ValueError('No verified retailer pricebooks')
-codes=sorted({c for row in rows.values() for c in row['prices']});indices={c:i for i,c in enumerate(codes)}
-for row in rows.values():
-    row['prices']=[x for c,p in sorted(row['prices'].items()) for x in (indices[c],p)]
-output.write_text(json.dumps({'codes':codes,'stores':rows},separators=(',',':'))+'\n')
-print('Physical store files',len(rows),'distinct GTINs',len(codes),'observations',sum(len(r['prices'])//2 for r in rows.values()),[x['file'] for x in rows.values()])
+
+def main(today=None):
+    today=today or datetime.now(ZoneInfo('Asia/Jerusalem')).date()
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--audit',type=Path,default=Path(tempfile.gettempdir())/'retailer-branches.json')
+    args=parser.parse_args()
+    CACHE.mkdir(exist_ok=True)
+    output=ROOT/'server/retailer-pricebooks.json'
+    saved=json.loads(output.read_text()) if output.is_file() else {'codes':[],'stores':{}}
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        results=list(pool.map(lambda n:safe(n,saved,today),STORES))
+    rows={sid:book for sid,book,_ in results}
+    audit={sid:report for sid,_,report in results}
+    args.audit.write_text(json.dumps(audit,sort_keys=True))
+    if len(rows)!=len(STORES) or all(a['status']=='retained' for a in audit.values()):
+        raise ValueError('No complete retailer update')
+    codes=sorted({c for row in rows.values() for c in row['prices']});indices={c:i for i,c in enumerate(codes)}
+    for row in rows.values():
+        row['prices']=[x for c,p in sorted(row['prices'].items()) for x in (indices[c],p)]
+    output.write_text(json.dumps({'codes':codes,'stores':rows},separators=(',',':'))+'\n')
+    print('Physical store files',len(rows),'distinct GTINs',len(codes),'observations',sum(len(r['prices'])//2 for r in rows.values()),[x['file'] for x in rows.values()])
+
+
+if __name__=='__main__':
+    main()
