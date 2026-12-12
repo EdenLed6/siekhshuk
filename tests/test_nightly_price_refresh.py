@@ -72,6 +72,7 @@ class TestNightlyPriceRefresh(unittest.TestCase):
             duplicate=archive_snapshot({**row(), "generatedAt":"another collection time"}, "catalog", TODAY, root=root)
             two=archive_snapshot(row("2026-12-06", 510), "catalog", TODAY, root=root)
             self.assertEqual(one, duplicate)
+            self.assertRegex(one, r"^physical-regional/[a-f0-9]{64}\.json\.gz$")
             self.assertNotEqual(one, two)
             self.assertEqual(len(list(root.rglob("*.json.gz"))), 2)
             self.assertEqual(json.loads(gzip.decompress((root/one).read_bytes()))["sourceData"]["stores"][0]["asOf"], "2026-12-05")

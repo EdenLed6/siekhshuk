@@ -177,7 +177,7 @@ def archive_snapshot(data, kind, today, *, root=None):
     fingerprint = hashlib.sha256(json.dumps(facts, default=str, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
     path = root / scope / (fingerprint + ".json.gz")
     if path.exists():
-        return str(path.relative_to(root))
+        return path.relative_to(root).as_posix()
     payload = {"formatVersion": 1, "scope": scope, "kind": kind,
                "archivedAt": dt.datetime.now(dt.timezone.utc).isoformat(),
                "sourceData": data}
@@ -189,7 +189,7 @@ def archive_snapshot(data, kind, today, *, root=None):
         print("::warning::Price history exceeds 75% of the configured storage cap; plan free archive migration")
     path.parent.mkdir(parents=True, exist_ok=True)
     atomic_bytes(path, packed)
-    return str(path.relative_to(root))
+    return path.relative_to(root).as_posix()
 
 def restore_files(files):
     for path, content in files.items():
