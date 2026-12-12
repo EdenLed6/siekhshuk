@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {gunzipSync} from 'node:zlib';
 import {decodePriceRange,recentEstimateDate} from '../dist/price-ranges.mjs';
 import {observedRange,productRangeAPI} from '../server/product-range.mjs';
 import {branchById} from '../server/nearby.mjs';
@@ -31,18 +32,46 @@ test('מחיר סותר, לא פעיל, מזערי לא תקין או שבר א�
   assert.deepEqual([r.minAgorot,r.maxAgorot,r.branchCount],[630,630,1]);
   assert.equal(observedRange(code,input.slice(0,-1),now),null);
 });
-test('מחיר תפוזים חושב לפי קילוגרם ובדיוק לפי תצפיות המוצר בכל סניף פיזי',async()=>{
+test('טווחי תוצרת לפי קילוגרם תואמים לתצפיות הסניפים ששימשו ליצירת האינדקס',async()=>{
   const load=async path=>JSON.parse(await readFile(new URL(path,import.meta.url),'utf8'));
-  const [index,produce]=await Promise.all([load('../dist/data/price-ranges.json'),load('../server/produce-observations.json')]);
-  const id='produce:orange';
+  const [index,report]=await Promise.all([load('../dist/data/price-ranges.json'),load('../dist/data/price-refresh-status.json')]);
+  const ranges=report.sources.find(s=>s.source==='catalog-price-ranges');
+  const daily=report.sources.find(s=>s.source==='api-produce');
+  const evidence=ranges.produceHistory??daily.history;
+  async function archivedProduce(path) {
+    assert.match(path,/^physical-produce\/[a-f0-9]{64}\.json\.gz$/);
+    const archive=JSON.parse(gunzipSync(await readFile(new URL('../price-history/'+path,import.meta.url))));
+    assert.equal(archive.kind,'produce');
+    return archive.sourceData;
+  }
+  const current=await archivedProduce(daily.history);
+  assert.deepEqual(current.stores,(await load('../server/produce-observations.json')).stores);
+  const produce=evidence===daily.history?current:await archivedProduce(evidence);
   const snapshotDate=new Date(index.coverage.generatedOn+'T12:00:00Z');
-  const expected=Object.entries(produce.stores).filter(([sid])=>branchById.get(sid)?.status==='physical').map(([,items])=>items[id]).filter(x=>x && recentEstimateDate(x.date,snapshotDate));
-  const r=decodePriceRange(index,id,snapshotDate);
-  assert.ok(expected.length>1);
-  assert.equal(r.branchCount,expected.length);assert.equal(r.unit,'kg');
-  assert.equal(r.minAgorot,Math.min(...expected.map(x=>x.agorot)));
-  assert.equal(r.maxAgorot,Math.max(...expected.map(x=>x.agorot)));
-  assert.equal(new URL(r.sourceUrl).searchParams.get('item_code'),produce.stores[r.minStoreId][id].code);
+  const byProduct=new Map();
+  for (const [sid,items] of Object.entries(produce.stores)) {
+    if (branchById.get(sid)?.status!=='physical') continue;
+    for (const [id,item] of Object.entries(items)) {
+      if (!recentEstimateDate(item.date,snapshotDate)) continue;
+      if (!byProduct.has(id)) byProduct.set(id,[]);
+      byProduct.get(id).push(item);
+    }
+  }
+  assert.ok(byProduct.get('produce:orange')?.length>1);
+  assert.deepEqual(Object.keys(index.rows).filter(id=>id.startsWith('produce:')).sort(),[...byProduct.keys()].sort());
+  for (const [id,expected] of byProduct) {
+    const r=decodePriceRange(index,id,snapshotDate);
+    assert.equal(r.branchCount,expected.length,id);
+    assert.equal(r.unit,'kg',id);
+    assert.equal(r.minAgorot,Math.min(...expected.map(x=>x.agorot)),id);
+    assert.equal(r.maxAgorot,Math.max(...expected.map(x=>x.agorot)),id);
+    for (const [sid,amount,url] of [[r.minStoreId,r.minAgorot,r.sourceUrl],[r.maxStoreId,r.maxAgorot,r.maxSourceUrl]]) {
+      const item=produce.stores[sid][id];
+      assert.ok(expected.includes(item),id);
+      assert.equal(item.agorot,amount,id);
+      assert.equal(new URL(url).searchParams.get('item_code'),item.code,id);
+    }
+  }
 });
 test('חיפוש ברקוד לא ידוע מבחין בין היעדר מחיר לתקלה ומאמת כל עמוד תשובה',async()=>{
   const request=id=>new Request('https://example.org/api/product-range?id='+id);

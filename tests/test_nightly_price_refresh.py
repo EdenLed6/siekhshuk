@@ -10,6 +10,24 @@ def row(stamp="2026-12-05", cost=500):
     return {"stores": [{"id":"test|1|1","asOf":stamp,"prices":{"7290000066318":cost}}]}
 
 class TestNightlyPriceRefresh(unittest.TestCase):
+    def test_weekly_ranges_keep_their_produce_evidence_across_daily_refreshes(self):
+        from nightly_price_refresh import link_range_evidence
+        def sources(status, history, produce):
+            return [{"source": "api-produce", "history": produce},
+                    {"source": "catalog-price-ranges", "status": status, "history": history}]
+        previous = sources("retained", "ranges-old", "produce-old")
+        for status in ("not-due", "retained", "not-due"):
+            current = sources(status, "ranges-old", "produce-new")
+            link_range_evidence(current, {"sources": previous})
+            self.assertEqual(current[1]["produceHistory"], "produce-old")
+            previous = current
+        for status in ("updated", "unchanged"):
+            current = sources(status, "ranges-new", "produce-new")
+            link_range_evidence(current, {"sources": previous})
+            self.assertEqual(current[1]["produceHistory"], "produce-new")
+        with self.assertRaises(ValueError):
+            link_range_evidence(sources("retained", "unrelated", "produce-new"), {"sources": previous})
+
     def test_positive_integer_price_and_source_date(self):
         self.assertEqual(observations(row(), "catalog", TODAY)[("test|1|1","7290000066318")], (500,dt.date(2026,12,5)))
         for value in (0,-1,1.5,True):
