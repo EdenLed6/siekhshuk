@@ -1,5 +1,9 @@
 # ChicShuk release notes
 
+## Check the branch map before processing prices
+
+Each new branch directory runs through the map checks first. If it fails, the previous directory stays in use and the report flags a partial refresh. Price sources are checked independently and all publication checks still run.
+
 ## Weekly refresh reliability
 
 - Keep the previous spelling if the only change is a missing space before a final house number for the same physical branch, chain, name and town. Preserve the reported address separately.

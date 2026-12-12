@@ -10,6 +10,35 @@ def row(stamp="2026-12-05", cost=500):
     return {"stores": [{"id":"test|1|1","asOf":stamp,"prices":{"7290000066318":cost}}]}
 
 class TestNightlyPriceRefresh(unittest.TestCase):
+    def test_rejected_map_restores_directory_before_price_processing(self):
+        import json, subprocess, tempfile
+        from unittest.mock import patch
+        import nightly_price_refresh as nightly
+        source = next(s for s in nightly.METADATA if s[0] == "branch-directory")
+        store = dict(id="cerberus:paz_bo|1|345", name="מתחם יפעת -טלי קציר", status="physical")
+        with tempfile.TemporaryDirectory() as folder, patch.object(nightly, "ROOT", Path(folder)):
+            path = Path(folder) / source[2][0]
+            path.parent.mkdir(parents=True)
+            data = {"stores":[store],"coverage":{"physical":1,"byChain":{}}}
+            previous = json.dumps(data,indent=2).encode()
+            store["name"] = "מתחם יפעת - אבשלום א"
+            def run(cmd, **options):
+                if cmd[0] == sys.executable:
+                    path.write_text(json.dumps(data))
+                    return
+                self.assertEqual(cmd, ["node","--test","tests/store-map.test.mjs"])
+                self.assertTrue(options["check"])
+                self.assertEqual(options["cwd"], Path(folder))
+                self.assertEqual(json.loads(path.read_bytes())["stores"], [store])
+                raise subprocess.CalledProcessError(1,cmd)
+            path.write_bytes(previous)
+            with patch.object(nightly.subprocess, "run", run):
+                result = nightly.refresh_metadata(source, True)
+            self.assertEqual(result["status"], "retained")
+            self.assertEqual(result["reason"], "CalledProcessError")
+            self.assertEqual(path.read_bytes(),previous)
+            self.assertTrue(nightly.collection_due({"localDate":str(TODAY),"sources":[result]}, "schedule", str(TODAY)))
+
     def test_weekly_directory_keeps_verified_house_spacing_only_for_same_branch(self):
         import json, tempfile
         from unittest.mock import patch
@@ -24,8 +53,12 @@ class TestNightlyPriceRefresh(unittest.TestCase):
             path.parent.mkdir(parents=True)
             def publish(store):
                 path.write_text(directory(old))
-                with patch.object(nightly.subprocess, "run",
-                                  side_effect=lambda *a, **kw: path.write_text(directory(store))):
+                def run(cmd, **kwargs):
+                    if cmd[0] == sys.executable:
+                        path.write_text(directory(store))
+                    else:
+                        self.assertEqual(cmd, ["node","--test","tests/store-map.test.mjs"])
+                with patch.object(nightly.subprocess, "run", run):
                     self.assertIn(nightly.refresh_metadata(source, True)["status"], ("updated","unchanged"))
                 return json.loads(path.read_bytes())["stores"][0]
             incoming = dict(old, address="ארבע אגודות1")

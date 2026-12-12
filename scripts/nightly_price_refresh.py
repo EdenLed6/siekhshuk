@@ -337,6 +337,11 @@ def refresh_metadata(source, full):
                 raise ValueError("Missing or changed featured labels")
             diagnostics["catalogReview"] = preserve_listings(prior, new)
         atomic_bytes(ROOT / paths[0], (json.dumps(new, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
+        if name == "branch-directory":
+            # Validate the candidate while the directory backup is still available.
+            # The full suite runs again against the final publication.
+            subprocess.run(["node", "--test", "tests/store-map.test.mjs"],
+                           cwd=ROOT, check=True, timeout=90)
         return {"source": name, "status": "updated" if any(p.read_bytes()!=b for p,b in files.items()) else "unchanged", "cadence": "weekly", **diagnostics}
     except (subprocess.SubprocessError, OSError, ValueError, TypeError, KeyError, IndexError) as error:
         restore_files(files)
