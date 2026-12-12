@@ -3,6 +3,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import gzip
 import hashlib
 from pathlib import Path
@@ -20,7 +21,7 @@ SOURCES = (
     ("retailer-shufersal", "refresh_retailer_pricebooks.py", "server/retailer-pricebooks.json", "retailer", 360),
     ("api-online", "refresh_online_prices.py", "dist/data/online-stores.json", "online", 360),
     ("api-produce", "refresh_produce.py", "server/produce-observations.json", "produce", 900),
-    ("catalog-price-ranges", "refresh_price_ranges.py", "dist/data/price-ranges.json", "ranges", 1500),
+    ("catalog-price-ranges", "refresh_price_ranges.py", "dist/data/price-ranges.json", "ranges", 3600),
 )
 # Full-chain exports are much heavier than normal price requests; refresh weekly.
 WEEKLY = {"catalog-price-ranges"}
@@ -306,6 +307,14 @@ def refresh_metadata(source, full):
             # Preserve previously verified coordinates only for identical store identity and address.
             for key, store in current.items():
                 old = old_stores.get(key, {})
+                # Some feeds drop the single space before the final house number.
+                address = store.get("address", "")
+                if (old.get("status") == store.get("status") == "physical"
+                        and all(old.get(k) == store.get(k) for k in ("name", "city", "chainId"))
+                        and address and address != old.get("address")
+                        and re.sub(r"(?<=[א-ת])(?=[0-9]+$)", " ", address) == old.get("address")):
+                    store.setdefault("reportedAddress", address)
+                    store["address"] = old["address"]
                 if store.get("status") == old.get("status") == "physical" and all(store.get(k)==old.get(k) for k in ("city","address")) and not store.get("coordinateSource") and old.get("coordinateSource"):
                     for k in ("lat", "lon", "coordinateSource"):
                         store[k] = old[k]
