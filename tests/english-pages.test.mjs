@@ -52,6 +52,11 @@ test('storefront links to bilingual notices and never points customers at intern
       assert.ok(html.includes('href="/'+(prefix?'':'en/')+name+'/"'));
       assert.doesNotMatch(html,/\/project|github|TODO|placeholder|@example\./i);
       assert.equal((html.match(/<h1>/g)||[]).length,1);
+      const mailbox='chic.shuk.inquiries@gmail.com';
+      assert.equal(html.split('href="mailto:'+mailbox+'"').length,2,name);
+      assert.ok(html.includes('<bdi dir="ltr">'+mailbox+'</bdi>'),name);
+      assert.ok(html.includes(prefix?'Contact ChicShuk':'יצירת קשר עם שיקשוק'),name);
+      if(name==='accessibility') assert.ok(html.includes(prefix?'request an accommodation':'בקשת התאמה'));
       if(name==='privacy') for(const term of ['Cloudflare','OpenStreetMap','Google Maps',prefix?'correction':'תיקון']) assert.ok(html.includes(term),term);
     }
   }

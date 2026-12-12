@@ -1,5 +1,10 @@
 # ChicShuk release notes
 
+## Contact and branch address searches
+
+- Added a dedicated email link to the privacy, accessibility and terms pages in both languages. Controller identification remains under review.
+- Five branch addresses from the Maayan 2000, Yohananof and Shufersal directories support search when the original branch record still matches. No price, pin or branch identity changes.
+
 ## Directions, installation and public pages
 
 - Project and design documents remain in the repository. Both public and preview servers exclude them.

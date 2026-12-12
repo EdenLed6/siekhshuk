@@ -1,6 +1,6 @@
 import {cityKey,distanceKm} from './compare.mjs';
 import {validGeoPoint} from './location.mjs';
-import {reviewedBranches,reviewedBusinesses} from './reviewed-store-locations.mjs';
+import {reviewedBranches,reviewedBusinesses,withReviewedAddress} from './reviewed-store-locations.mjs';
 import {reviewedDuplicateBranches} from './reviewed-branch-location-data.mjs';
 export const storeMapId=id=>String(id??'').replaceAll('/','|');
 export function mapCoverage(rows=[],locations=[]){
@@ -16,7 +16,8 @@ const hasStorePoint=store=>(store.verified||store.locationPrecision==='approxima
 // Directory membership is independent of price availability. Locations require reviewed evidence.
 export function nearbyStoreMap(branches,localStores,{origin,city='',radiusKm=5,coverage=new Map(),reviewedLocations=false}={}){
   const radius=Number(radiusKm);
-  if(!validGeoPoint(origin?.lat,origin?.lon)||!Number.isFinite(radius)||radius<1||radius>50)return {mapped:[],unmapped:[]};
+  const hasOrigin=validGeoPoint(origin?.lat,origin?.lon);
+  if((!hasOrigin&&(!reviewedLocations||origin!=null||!cityKey(city)))||!Number.isFinite(radius)||radius<1||radius>50)return {mapped:[],unmapped:[]};
   const mapped=[],unmapped=[],seen=new Set();
   const key=cityKey(city);
   const physical=branches.filter(s=>s.status==='physical');
@@ -37,7 +38,7 @@ export function nearbyStoreMap(branches,localStores,{origin,city='',radiusKm=5,c
     const addLocation=matchesCity&&(matchesOldPoint||!s.coordinateSource||!validGeoPoint(s.lat,s.lon));
     const row=addLocation?{...s,city:evidence.city,cityCode:correctedCity?null:s.cityCode,address:evidence.address,lat:evidence.lat,lon:evidence.lon,
       coordinateSource:evidence.coordinateSource||evidence.coordinateSourceUrl,locationSourceUrl:evidence.locationSourceUrl,
-      locationPrecision:evidence.locationPrecision}:s;
+      locationPrecision:evidence.locationPrecision}:reviewedLocations?withReviewedAddress(s):s;
     return {...row,verified:!!row.coordinateSource&&row.locationPrecision!=='approximate'};
   });
   const locatedBranches=reviewedLocations?new Set(branchLocations.filter(hasStorePoint).map(s=>storeMapId(s.id))):null;
@@ -55,6 +56,7 @@ export function nearbyStoreMap(branches,localStores,{origin,city='',radiusKm=5,c
     const status=coverage.get(id)||(s.independent?'none':'unchecked');
     const record={...s,id,priceStatus:status};
     if(hasStorePoint(s)){
+      if(!hasOrigin)continue;
       const km=distanceKm(origin,s);
       if(km<=radius)mapped.push({...record,distanceKm:km});
     }else if(key&&cityKey(s.city)===key)unmapped.push(record);
