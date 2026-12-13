@@ -1,5 +1,11 @@
 # ChicShuk release notes
 
+## Saved baskets and price comparisons
+
+Opening or creating a saved basket replaces the active basket, even when empty. Product and quantity changes save automatically. Edit changes the name, description and tag. If the same basket changes on another device, keep local edits as a temporary copy.
+
+Online price checks start alongside branch location lookup. When a feed times out, you can review partial results and retry the affected channel with a longer wait.
+
 ## Reinstall ChicShuk
 
 The storefront footer now includes an “Install the app” button even after you dismiss the offer or uninstall the app. It opens the browser installation prompt when available and shows installation instructions otherwise.

@@ -1,13 +1,13 @@
 # Named saved baskets
 
-The guest basket stays in local browser storage. Open Manage baskets to create an empty basket or save a named copy of the active basket. Edit a saved basket to rename it, add products, change quantities, or remove lines. Compare again uses the saved quantities and leaves the active basket intact. Open basket asks before replacing a different active basket. My account handles signing in, signing out, and account deletion. Google sign-in returns to the page where it started.
+Guests keep a local basket. Creating or opening a saved basket immediately activates it, even when empty. Edit changes only the name, description and tag. Changes from the catalog and basket use serialized versioned updates. The device retains the current selection, quantities and pending sync state across reloads. A conflict preserves local edits as a temporary copy when requested. Compare again leaves the active basket intact. Signing out detaches the local copy from the account.
 
 ## Account setup
 
 The Worker account endpoint is disabled until all settings are present for the exact HTTPS origin. Main, development preview, and ordinary CI do not require those settings.
 
 - Register a Google web OAuth client for the approved site. Add `<approved-origin>/api/saved-baskets/auth/callback` as its exact redirect URI and complete the consent screen. The code requests only `openid`.
-- Use a D1 database under an approved free-tier account and apply `migrations/saved-baskets/0001.sql` once with the migration tooling selected for that database. Bind it as `SAVED_BASKETS_DB`.
+- Use a free-tier D1 database bound as `SAVED_BASKETS_DB`. Apply `migrations/saved-baskets/0001.sql` once for a fresh database, then `0002.sql` once before deploying the metadata API. Existing databases with the first migration need only the second. Check `PRAGMA table_info(saved_baskets)` before and after.
 - Configure `SAVED_BASKETS_ORIGIN` with the exact HTTPS origin and `GOOGLE_CLIENT_ID` with the client ID. Store `GOOGLE_CLIENT_SECRET` as a Worker secret. Keep credentials out of Git and build logs.
 - Before attaching bindings, confirm the deployment upload preserves the approved D1, origin, client ID and secret bindings across builds. The existing upload script is still responsible for deploying the production Worker.
 - Before activation, review both privacy notices, retention and deletion practices, request logging, and account route abuse limits. Run the real Google flow on an approved staging origin with two accounts and multiple browser contexts. Check guest basket preservation, signing out, deletion, and settings across a new staging build.

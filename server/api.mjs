@@ -6,6 +6,7 @@ import {areaServicesAPI} from './area-services.mjs';
 import {onlineDirectoryAPI} from './online-directory.mjs';
 import {isProduce,collectProduce,resultingMode} from './produce-prices.mjs';
 import {collectPhysical} from './physical-prices.mjs';
+import {runPriceTasks} from './price-pool.mjs';
 import {branchById, branchCoverage, directoryDate, radiusSelection, radiusQueries, priceQueries} from './nearby.mjs';
 import {catalogAPI} from './catalog.mjs';
 import {inDeliveryArea, readDeliveryPoint} from './delivery.mjs';
@@ -30,7 +31,7 @@ async function upstream(path, query, fetcher) {
   const hit = cache.get(key);
   if (hit && hit.until > Date.now()) return hit.value;
   const response = await fetcher(url, {headers: {Accept: 'application/json'}, signal: AbortSignal.timeout(18000)});
-  if (!response.ok) throw Error('Source unavailable');
+  if (!response.ok) throw Object.assign(Error('Source unavailable'),{status:response.status});
   const value = await response.json();
   if (cache.size >= 64) cache.delete(cache.keys().next().value);
   cache.set(key, {value, until:Date.now() + ttl});
@@ -147,7 +148,10 @@ async function basket(city, items, fetcher, params) {
       stores.set(s.id,{...s,prices:{},asOf:'',sourceUrl:base+'store/'+encodeURIComponent(s.chainId)+'/'+encodeURIComponent(s.storeId)});
       byIdentity.push(s);
     }
-    if (cityIds.length) for (let i=0; i<codes.length; i+=4) batches.push({filters:{city},targetIds:cityIds,codes:codes.slice(i,i+4)});
+    // Size for all branches returned by the feed, including ones excluded from comparison.
+    // Keep the previous four-code groups if the directory is missing or unusually large.
+    const perBatch=directory.stores.length ? Math.max(4,Math.min(40,Math.floor(800/directory.stores.length))) : 4;
+    if (cityIds.length) for (let i=0; i<codes.length; i+=perBatch) batches.push({filters:{city},targetIds:cityIds,codes:codes.slice(i,i+perBatch)});
     batches.push(...priceQueries(byIdentity,codes));
   }
   const [prices,produceState]=await Promise.all([
@@ -195,35 +199,52 @@ export async function onlineBasket(city,items,fetcher,config=onlineConfig,point=
   if (lookup.size !== packaged.length) return json({error:'duplicate_product'},400);
   const stores = [], unavailableStores = [];
   const codes = [...lookup.keys()];
-  for (let i=0; i<eligible.length; i+=3) {
-    const group = eligible.slice(i,i+3);
-    const settled = await Promise.allSettled(group.map(async s => {
-      const store = onlineStore(s,city,point);
-      const id = store.id;
-      const rejected = new Set();
+  const byChain=new Map(), groups=[], retry=[], live=new Map();
+  for(const source of eligible) {
+    if(!byChain.has(source.chainId)) byChain.set(source.chainId,[]);
+    byChain.get(source.chainId).push(source);
+  }
+  // At most 20 venues x 40 products per request. Keep paging and full branch identity checks.
+  for(const sources of byChain.values()) {
+    for(let i=0;i<sources.length;i+=20) groups.push(sources.slice(i,i+20));
+  }
+  async function loadGroup(group) {
+    const entries=group.map(s=>onlineStore(s,city,point));
+    const byId=new Map(entries.map(store=>[store.id,store]));
+    const filters={chain:group[0].chainId,store_id:group.map(s=>s.storeId).join(',')};
+    const rejected=new Set();
+    try {
       for (let start=0; start<codes.length; start+=40) {
-        const rows = await marketChunk({chain:s.chainId,store_id:String(s.storeId)},codes.slice(start,start+40),fetcher);
+        const batch=codes.slice(start,start+40);
+        const rows = await marketChunk(filters,batch,fetcher);
         for (const row of rows) {
-          if (storeKey(row) === id) acceptPrice(store,lookup.get(bare(row.item_code_bare)),row,rejected);
+          const store=byId.get(storeKey(row)), code=bare(row.item_code_bare);
+          if (store && batch.includes(code)) acceptPrice(store,lookup.get(code),row,rejected);
         }
       }
-      return store;
-    }));
-    for (const [idx,result] of settled.entries()) {
-      if (result.status === 'fulfilled') stores.push(result.value);
-      else {
-        const source = group[idx];
-        unavailableStores.push(source.name);
-        if (source.prices && /^\d{4}-\d\d-\d\d$/.test(source.asOf)) {
-          const saved = onlineStore(source,city,point);
-          saved.asOf = source.asOf;
-          saved.dataMode = 'snapshot';
-          for (const [original,amount] of Object.entries(source.prices)) {
-            const requested = lookup.get(bare(original));
-            if (requested && Number.isSafeInteger(amount) && amount>0) saved.prices[requested]=amount;
-          }
-          stores.push(saved);
+      group.forEach((source,i)=>live.set(source,entries[i]));
+    } catch(error) {
+      // Isolate a bad venue without fanning out requests after throttling or timeouts.
+      if(group.length>1 && ![408,429,503,504].includes(error?.status) && !['AbortError','TimeoutError'].includes(error?.name)) {
+        for(const source of group) retry.push([source]);
+      }
+    }
+  }
+  await runPriceTasks(groups,3,loadGroup);
+  await runPriceTasks(retry,3,loadGroup);
+  for (const source of eligible) {
+    if (live.has(source)) stores.push(live.get(source));
+    else {
+      unavailableStores.push(source.name);
+      if (source.prices && /^\d{4}-\d\d-\d\d$/.test(source.asOf)) {
+        const saved = onlineStore(source,city,point);
+        saved.asOf = source.asOf;
+        saved.dataMode = 'snapshot';
+        for (const [original,amount] of Object.entries(source.prices)) {
+          const requested = lookup.get(bare(original));
+          if (requested && Number.isSafeInteger(amount) && amount>0) saved.prices[requested]=amount;
         }
+        stores.push(saved);
       }
     }
   }
@@ -302,19 +323,40 @@ export async function api(request,fetcher = fetch) {
       if ((!city && !(url.searchParams.has('lat') && url.searchParams.has('lon'))) || city.length > 80 || !items || typeof items !== 'object' || Array.isArray(items)) return json({error:'basket'},400);
       const entries = Object.entries(items);
       if (!entries.length || entries.length > 80 || entries.some(([id,n]) => !validBasketItem(id,n))) return json({error:'items'},400);
-      // Leave time for the dated fallback to reach the browser when a price feed stalls.
-      const deadline = Date.now() + Math.min(170000,23500 + 1800*entries.length);
-      const priceFetch = (input,options) => {
+      const extended=request.headers.get('X-Price-Wait')==='extended';
+      const start=Date.now();
+      const fullDeadline=start+Math.min(170000,23500+1800*entries.length);
+      // Bound the initial wait for an unresponsive feed, including fallback lookups.
+      let deadline=extended?fullDeadline:start+6500, timedOut=false;
+      const priceFetch = async (input,options) => {
         const remaining = deadline-Date.now();
-        if (remaining<=0) throw Error('Price lookup timed out');
-        return fetcher(input,{...options,signal:AbortSignal.timeout(Math.min(18000,remaining))});
+        if (remaining<=0) {
+          timedOut=true;
+          throw new DOMException('Price lookup timed out','TimeoutError');
+        }
+        const signal=AbortSignal.timeout(Math.min(18000,remaining));
+        try {
+          const response=await fetcher(input,{...options,signal});
+          if (!extended && response.ok && input.pathname.includes('/table/')) deadline=start+18000;
+          return response;
+        } catch (error) {
+          if (signal.aborted || error.name==='TimeoutError') timedOut=true;
+          throw error;
+        }
       };
-      if (url.pathname === '/api/online') {
-        let point;
-        try {point=readDeliveryPoint(url.searchParams);} catch {return json({error:'point'},400);}
-        return await onlineBasket(city,items,priceFetch,onlineConfig,point);
+      let result;
+      try {
+        if (url.pathname === '/api/online') {
+          let point;
+          try {point=readDeliveryPoint(url.searchParams);} catch {return json({error:'point'},400);}
+          result=await onlineBasket(city,items,priceFetch,onlineConfig,point);
+        } else result=await basket(city,items,priceFetch,url.searchParams);
+      } catch (error) {
+        if(!timedOut)throw error;
+        result=json({error:'source_unavailable'},503);
       }
-      return await basket(city,items,priceFetch,url.searchParams);
+      if(timedOut&&!extended)result.headers.set('X-Price-Retry','extended');
+      return result;
     }
     return json({error:'not_found'},404);
   } catch {

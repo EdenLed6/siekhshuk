@@ -5,7 +5,7 @@ import {validBasketItem} from './basket-items.mjs';
 const root = '/api/saved-baskets';
 const savedId = /^\/([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/;
 const namePattern = /^[^\p{Cc}\p{Cf}]{1,80}$/u;
-const fields = 'id, name, items_json, version, created_at, updated_at';
+const fields = 'id, name, description, tag, items_json, version, created_at, updated_at';
 
 function json(data, status = 200, headers = {}) {
   return Response.json(data,{status,headers:{'Cache-Control':'no-store','Referrer-Policy':'no-referrer',
@@ -13,13 +13,28 @@ function json(data, status = 200, headers = {}) {
 }
 
 function basket(row) {
-  return {id:row.id,name:row.name,items:JSON.parse(row.items_json),version:row.version,
+  return {id:row.id,name:row.name,description:row.description,tag:row.tag,items:JSON.parse(row.items_json),version:row.version,
     createdAt:row.created_at,updatedAt:row.updated_at};
 }
 
 function nameFrom(body) {
   const name = typeof body?.name === 'string' ? body.name.trim() : '';
   return namePattern.test(name) ? name : null;
+}
+
+function metadataFrom(body) {
+  // NULL preserves omitted fields on PATCH. An empty string explicitly clears them.
+  const details = {description:null,tag:null};
+  for (const key of Object.keys(details)) {
+    if (!Object.hasOwn(body,key)) continue;
+    if (typeof body[key] !== 'string') return {error:key};
+    const value = body[key].trim().replace(/\r\n?/g,'\n');
+    const description = key === 'description';
+    if ([...value].length > (description ? 240 : 32) ||
+        /[\p{Cc}\p{Cf}\p{Cs}]/u.test(description ? value.replaceAll('\n','') : value)) return {error:key};
+    details[key] = value;
+  }
+  return details;
 }
 
 function validBasketItems(items) {
@@ -77,9 +92,11 @@ export async function savedBasketsAPI(request, env = {}, fetcher = fetch, now = 
       const name = nameFrom(body);
       const items = body?.items;
       if (!name || !validBasketItems(items)) return json({error:'basket'},400);
-      const row = await db.prepare('INSERT INTO saved_baskets (id, owner_id, name, items_json, created_at, updated_at) ' +
-        'SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT count(*) FROM saved_baskets WHERE owner_id = ?) < 100 RETURNING ' + fields)
-        .bind(crypto.randomUUID(),owner.id,name,JSON.stringify(items),now,now,owner.id).first();
+      const details = metadataFrom(body);
+      if (details.error) return json(details,400);
+      const row = await db.prepare('INSERT INTO saved_baskets (id, owner_id, name, description, tag, items_json, created_at, updated_at) ' +
+        'SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE (SELECT count(*) FROM saved_baskets WHERE owner_id = ?) < 100 RETURNING ' + fields)
+        .bind(crypto.randomUUID(),owner.id,name,details.description ?? '',details.tag ?? '',JSON.stringify(items),now,now,owner.id).first();
       return row ? json({basket:basket(row)},201) : json({error:'limit'},409);
     }
     const match = path.match(savedId);
@@ -87,11 +104,13 @@ export async function savedBasketsAPI(request, env = {}, fetcher = fetch, now = 
     const [,id] = match;
     const body = await jsonBody(request);
     if (!Number.isSafeInteger(body?.version) || body.version < 1) return json({error:'version'},400);
-    let name = null, itemsJson = null;
+    let name = null, itemsJson = null, details;
     if (method === 'PATCH') {
       const hasName = Object.hasOwn(body,'name');
       const hasItems = Object.hasOwn(body,'items');
-      if (!hasName && !hasItems) return json({error:'name'},400);
+      details = metadataFrom(body);
+      if (details.error) return json(details,400);
+      if (!hasName && !hasItems && details.description === null && details.tag === null) return json({error:'name'},400);
       if (hasName) {
         name = nameFrom(body);
         if (!name) return json({error:'name'},400);
@@ -102,9 +121,10 @@ export async function savedBasketsAPI(request, env = {}, fetcher = fetch, now = 
       }
     }
     const row = method === 'PATCH'
-      ? await db.prepare('UPDATE saved_baskets SET name = COALESCE(?, name), items_json = COALESCE(?, items_json), ' +
+      ? await db.prepare('UPDATE saved_baskets SET name = COALESCE(?, name), description = COALESCE(?, description), ' +
+        'tag = COALESCE(?, tag), items_json = COALESCE(?, items_json), ' +
         'updated_at = ?, version = version + 1 WHERE id = ? AND owner_id = ? AND version = ? RETURNING ' + fields)
-        .bind(name,itemsJson,now,id,owner.id,body.version).first()
+        .bind(name,details.description,details.tag,itemsJson,now,id,owner.id,body.version).first()
       : await db.prepare('DELETE FROM saved_baskets WHERE id = ? AND owner_id = ? AND version = ? RETURNING id')
         .bind(id,owner.id,body.version).first();
     if (row) return method === 'PATCH' ? json({basket:basket(row)}) : json({deleted:true});

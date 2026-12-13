@@ -1,6 +1,7 @@
 import retailerBooks from './retailer-pricebooks.json' with {type:'json'};
 import observations from '../dist/data/branch-prices.json' with {type:'json'};
 import {priceQueries} from './nearby.mjs';
+import {runPriceTasks} from './price-pool.mjs';
 
 const codeIndex = new Map(observations.codes.map((id,index)=>[id.replace(/^0+(?=\d)/,''),index]));
 
@@ -53,8 +54,15 @@ export async function collectPhysical(stores,batches,lookup,market,accept,fetche
       }
       successful++;
       if (retry) for (const id of ids) for (const code of batch.codes) missing.get(id)?.delete(code);
-    } catch {
+    } catch(error) {
       if (retry) return;
+      if (batch.filters.city && batch.codes.length>4 && [400,413,414,422].includes(error?.status)) {
+        // A feed that rejects the larger filter still gets the original query size.
+        for (let i=0;i<batch.codes.length;i+=4) {
+          await run({...batch,codes:batch.codes.slice(i,i+4)},false);
+        }
+        return;
+      }
       liveFailure=true;
       for (const id of ids) {
         if (!missing.has(id)) missing.set(id,new Set());
@@ -62,10 +70,7 @@ export async function collectPhysical(stores,batches,lookup,market,accept,fetche
       }
     }
   }
-  async function waves(tasks,retry) {
-    for(let i=0;i<tasks.length;i+=3) await Promise.all(tasks.slice(i,i+3).map(t=>run(t,retry)));
-  }
-  await waves(batches,false);
+  await runPriceTasks(batches,3,batch=>run(batch,false));
   // A second indexed view of the same public feed can serve the request during transient failures.
   if (missing.size) {
     const retries=[], cityGroups=new Map(), byGroup=new Map();
@@ -89,7 +94,7 @@ export async function collectPhysical(stores,batches,lookup,market,accept,fetche
       const restricted=group.stores.filter(s=>s.chainId===retry.filters.chain && retry.filters.store_id.split(',').includes(s.storeId));
       retries.push({...retry,targetIds:restricted.map(s=>s.id)});
     }
-    await waves(retries.slice(0,9),true);
+    await runPriceTasks(retries.slice(0,9),3,batch=>run(batch,true));
   }
   const unavailable=new Set();
   for (const s of stores.values()) {

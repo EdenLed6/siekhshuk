@@ -15,11 +15,13 @@ const keyPair = await crypto.subtle.generateKey({
 },true,['sign','verify']);
 const jwk = {...await crypto.subtle.exportKey('jwk',keyPair.publicKey),kid:'test-key',use:'sig'};
 
-function makeDb(t) {
+function makeDb(t, beforeMetadata) {
   const sql = new DatabaseSync(':memory:');
   t.after(() => sql.close());
   sql.exec('PRAGMA foreign_keys=ON;');
   sql.exec(readFileSync(new URL('../migrations/saved-baskets/0001.sql',import.meta.url),'utf8'));
+  beforeMetadata?.(sql);
+  sql.exec(readFileSync(new URL('../migrations/saved-baskets/0002.sql',import.meta.url),'utf8'));
   return {sql,prepare(query) {
     return {bind(...params) {
       return {
@@ -197,6 +199,49 @@ test('item edits validate payloads without discarding the saved contents',async 
   const renamed=await patch({name:'Renamed',version:1});
   assert.equal(renamed.status,200);
   assert.deepEqual((await renamed.json()).basket,{...record,name:'Renamed',version:2});
+});
+
+test('metadata migration preserves legacy baskets, account isolation and versions',async t => {
+  const owner=base64url(await crypto.subtle.digest('SHA-256',encoder.encode('google:alice')));
+  const id=crypto.randomUUID(), items={'7290000066318':3};
+  const db=makeDb(t,sql=>{
+    sql.prepare('INSERT INTO basket_accounts (id) VALUES (?)').run(owner);
+    sql.prepare('INSERT INTO saved_baskets (id,owner_id,name,items_json,version,created_at,updated_at) VALUES (?,?,?,?,?,?,?)')
+      .run(id,owner,'Original',JSON.stringify(items),9,now-5,now-1);
+  });
+  const api=apiFor(db), cookie=(await login(api,'alice')).session;
+  const list=await (await api('',{cookie})).json();
+  assert.deepEqual(list.baskets,[{id,name:'Original',description:'',tag:'',items,version:9,createdAt:now-5,updatedAt:now-1}]);
+  const bob=(await login(api,'bob')).session;
+  const patch=(body,session=cookie)=>api('/'+id,{method:'PATCH',body,cookie:session});
+  assert.equal((await patch({tag:'Other',version:9},bob)).status,404);
+  const edited=await patch({description:'  משפחה\r\nשבת  ',tag:' שבועי ',version:9});
+  assert.equal(edited.status,200);
+  const expected={...list.baskets[0],description:'משפחה\nשבת',tag:'שבועי',version:10,updatedAt:now};
+  assert.deepEqual((await edited.json()).basket,expected);
+  assert.equal((await patch({items:{},version:9})).status,409);
+  const saved=await patch({items:{},version:10});
+  assert.deepEqual((await saved.json()).basket,{...expected,items:{},version:11});
+  const cleared=await patch({tag:'',version:11});
+  assert.deepEqual((await cleared.json()).basket,{...expected,items:{},tag:'',version:12});
+});
+
+test('metadata validates create and update without partial writes',async t => {
+  const api=apiFor(makeDb(t)),cookie=(await login(api,'alice')).session;
+  const create=details=>api('',{method:'POST',body:{name:'New',items:{},...details},cookie});
+  const details={description:'א'.repeat(240),tag:'ב'.repeat(32)};
+  const created=await create(details);
+  assert.equal(created.status,201);
+  const {basket:record}=await created.json();
+  assert.equal(record.description,details.description);
+  assert.equal(record.tag,details.tag);
+  for (const invalid of [{description:details.description+'x'},{tag:details.tag+'x'},{tag:null},{description:1},
+    {tag:'tag\nname'},{description:'bad\u0000content'},{tag:'bad\u202econtent'}]) {
+    assert.equal((await create(invalid)).status,400);
+    const response=await api('/'+record.id,{method:'PATCH',body:{name:'Changed',version:1,...invalid},cookie});
+    assert.equal(response.status,400);
+  }
+  assert.deepEqual((await (await api('',{cookie})).json()).baskets,[record]);
 });
 
 test('sign-out revokes one session and account deletion revokes all account data',async t => {

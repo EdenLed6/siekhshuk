@@ -111,6 +111,15 @@ test('בהפעלה ראשונה נדרשים אופן קנייה ויישוב. G
   assert.doesNotMatch(html,/כרטיס אשראי|מועדון/);
 });
 
+test('online comparison starts before resolving the branch location',async()=>{
+  const {get,calls}=await mount('both');
+  const comparison=get('#nav-compare').emit('click');
+  const immediate=calls.map(url=>url.pathname);
+  await comparison;
+  assert.ok(immediate.includes('/api/online'));
+  assert.equal(calls.filter(url=>url.pathname==='/api/basket').length,1);
+});
+
 test('סניפים, אונליין וגם וגם פונים רק לערוצים שנבחרו, עם אותו סל ואותו יישוב',async()=>{
   for (const [mode, expected] of [['physical',['/api/basket']],['online',['/api/online']],['both',['/api/basket','/api/online']]]) {
     const {get,calls,gpsRequests}=await mount(mode);
