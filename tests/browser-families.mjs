@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {chromium} from 'playwright';
+import {previewServer} from '../scripts/preview.mjs';
+import {familyById} from '../dist/equivalents.mjs';
+import reviewed from '../scripts/reviewed-equivalents.json' with {type:'json'};
+
+const id='family:eggs-l-12',exact='7290001201589',winner=familyById(id).ids[0];
+const items={[id]:1,[exact]:1};
+const live=process.env.SHOP_SMOKE_ORIGIN;
+if(!live){
+  previewServer.listen(0,'127.0.0.1');
+  await once(previewServer,'listening');
+}
+const origin=live||'http://127.0.0.1:'+previewServer.address().port;
+let browser;
+try{
+  browser=await chromium.launch({headless:true});
+  for(const [lang,width] of [['he',390],['en',1280]]){
+    const errors=[],sent=[];
+    const context=await browser.newContext({viewport:{width,height:844},isMobile:width===390,hasTouch:width===390,serviceWorkers:'block'});
+    await context.addInitScript(lang=>{
+      localStorage.setItem('sal-katan:area:v1',JSON.stringify({city:'פתח תקווה',mode:'both'}));
+      localStorage.setItem('siekhshuk:language',lang);
+      localStorage.setItem('siekhshuk:install-offer:v1','dismissed');
+    },lang);
+    await context.route('**/*',route=>{
+      const req=route.request(),url=new URL(req.url()),path=url.pathname;
+      if(url.origin!==origin)return route.abort();
+      if(!live&&path==='/data/assortment.json')return route.fulfill({json:{
+        rows:reviewed.flatMap(g=>g[3].map(p=>p.slice(0,5))),updated:'2026-12-13'
+      }});
+      if(!path.startsWith('/api/'))return route.continue();
+      if(path==='/api/basket'||path==='/api/online'){
+        sent.push(req.method()==='POST'?req.postDataJSON().items:JSON.parse(url.searchParams.get('items')));
+        const snapshot=req.headers()['x-price-mode']==='snapshot';
+        const store={id:'example|1|1',chainId:'example',chain:'סופר',city:'פתח תקווה',name:'סופר',address:'הדקל 1',
+          lat:32.091798,lon:34.859482,asOf:'2026-12-10',prices:{[id]:1200,[exact]:1450},
+          selectedSkus:{[id]:winner},priceSourceCodes:{[id]:winner},dataMode:snapshot?'snapshot':'live'};
+        if(path==='/api/online')Object.assign(store,{channel:'online',orderUrl:'https://example.org'});
+        return route.fulfill({json:{results:[{store}],totalStores:1,asOf:store.asOf,dataMode:store.dataMode}});
+      }
+      if(path==='/api/area-services')return route.fulfill({json:{stores:[],kiosks:[],deliveryOptions:[]}});
+      if(path==='/api/products')return route.fulfill({json:{products:[],nextCursor:null}});
+      if(path==='/api/product-range')return route.fulfill({json:{range:null}});
+      if(path==='/api/saved-baskets')return route.fulfill({json:{enabled:false}});
+      return route.fulfill({status:404,body:''});
+    });
+    const page=await context.newPage();
+    page.setDefaultTimeout(12500);
+    page.on('pageerror',err=>errors.push(err.message));
+    const search=page.locator('#search');
+    const add=sku=>page.locator('#cards [data-action="add"][data-id="'+sku+'"]');
+    const basket=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('sal-katan:basket:v1')));
+    await page.goto(origin+(lang==='en'?'/en/':'/')+'?lang='+lang);
+    await page.locator('#departments [data-dept="eggs"]').click();
+    await page.locator('#subdepartments [data-sub="dozen"]').click();
+    await add(id).waitFor();
+    assert.equal(await add(id).count(),1);
+    await page.locator('.image-notice strong').waitFor();
+    assert.equal(await page.locator('#cards .product:not(:has(.sku-caption))').count(),0);
+    assert.equal(await page.locator('#cards .product:not(:has(.sku-art svg))').count(),0);
+    if(process.env.SHOP_SCREENSHOTS)await page.screenshot({path:'../choice-'+lang+'.png'});
+    await add(id).click();
+    await search.fill(lang==='he'?'ביצים L מלסר':'eggs L Leser');
+    await add(exact).waitFor();
+    await search.press('Enter');
+    await add(exact).scrollIntoViewIfNeeded();
+    assert.equal(await page.locator('#cards .flexible').count(),0);
+    assert.equal(await page.locator('#cards .product').first().locator('[data-action="add"]').getAttribute('data-id'),exact);
+    assert.doesNotMatch(await page.locator('#cards').innerText(),/XL/);
+    if(process.env.SHOP_SCREENSHOTS)await page.screenshot({path:'../leser-'+lang+'.png'});
+    await add(exact).click();
+    assert.deepEqual(await basket(),items);
+    await page.reload();
+    await page.locator('#nav-basket').click();
+    await page.locator('#basket [data-action="increase"][data-id="'+id+'"]').waitFor();
+    assert.deepEqual(await basket(),items);
+    await page.locator('#basket [data-action="compare"]').click();
+    for(const channel of ['physical','online']){
+      const result=page.locator('#'+channel+'-results .result').first();
+      await result.locator('summary').click();
+      await result.locator('.chosen-pack').waitFor();
+      assert.ok((await result.locator('.chosen-pack').innerText()).includes(winner));
+      assert.match(await result.innerText(),/26[.,]50/);
+    }
+    assert.ok(sent.length>=2);
+    for(const lines of sent)assert.deepEqual(lines,items);
+    assert.deepEqual(errors,[]);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await context.close();
+    console.log(lang,width,'passed brand search, illustrated groups, basket restore, physical and delivery winners');
+  }
+}finally{
+  await browser?.close();
+  if(!live)previewServer.close();
+}
+

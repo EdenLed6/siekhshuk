@@ -1,4 +1,6 @@
 import {displayName,sourceQuery} from './english-data.mjs';
+import {skuInfo} from './equivalents.mjs';
+import {sourceName} from './source-names.mjs';
 
 export function catalogText(text) {
   return String(text || '').toLowerCase()
@@ -70,11 +72,21 @@ function department(product,title) {
   if(/^(?:קונפיטור|ריבה|חומץ|קטשופ|רוטב|מחית|רסק)/.test(title))return 'מזווה';
   return product.category || 'מוצרים נוספים';
 }
+function nameWords(text) {
+  return catalogText(text).replace(/([א-ת])(?=[a-z0-9])|([a-z])(?=[א-ת0-9])|([0-9])(?=[א-תa-z])/g,'$& ')
+    .replace(/(^| )מ[. ]*לסר(?= |$)/g,'$1מלסר')
+    .replace(/(^| )ביצי(?= |$)/g,'$1ביצים');
+}
 export function indexItem(product) {
   const brand=cleanBrand(product.brand),titleKey=catalogText(product.name);
   const category=department(product,titleKey);
-  const searchKey=catalogText([product.name,brand,product.size,category,...(product.searchTerms || [])].filter(Boolean).join(' '));
-  return {...product,brand,category,titleKey,searchKey};
+  const alias=sourceName(product);
+  const searchTerms=alias?[...new Set([...(product.searchTerms||[]),alias])]:product.searchTerms;
+  const fields=[product.name,brand,product.size,...(searchTerms || []),...(skuInfo(product.id)?.terms||[])].filter(Boolean);
+  const raw=fields.join(' ');
+  const nameKey=nameWords(raw);
+  const searchKey=catalogText(raw+' '+category);
+  return {...product,brand,category,titleKey,searchKey,nameKey,searchTerms,alias};
 }
 export function isIngredientSearch(query){return Boolean(intentOf(query));}
 function familyMatch(product,intent) {
@@ -94,10 +106,14 @@ function latinSearchKey(product) {
   return latinSearchKeys.get(product);
 }
 export function searchIndexed(local,remote,query) {
-  const q=catalogText(sourceQuery(query));
+  // In an egg query L denotes a grade. The general translator converts it to litres.
+  const raw=nameWords(query);
+  const eggs=/(?:^| )(?:ביצים|eggs?|מלסר|לסר|leser)(?: |$)/.test(raw);
+  const q=eggs?raw.replace(/\beggs?\b/g,'ביצים').replace(/\bleser\b/g,'מלסר'):catalogText(sourceQuery(query));
   if(!q)return local;
   const numeric=/^\d{7,14}$/.test(q);
-  const words=q.split(' '),intent=numeric?null:intentOf(q);
+  const words=q.split(' '),intent=numeric||eggs?null:intentOf(q);
+  const names=nameWords(q).split(' ');
   const seen=new Set(),results=[];
   function add(product) {
     const id=skuIdentity(product.id);
@@ -107,9 +123,17 @@ export function searchIndexed(local,remote,query) {
       if(id!==skuIdentity(q))return;
     }else if(intent){
       if(!familyMatch(p,intent))return;
-    }else if(!words.every(w=>p.searchKey.includes(w)||(/[a-z]/i.test(w)&&latinSearchKey(p).includes(w))))return;
+    }else if(eggs){
+      if(!names.every(w=>/^(?:xl|l|m|s|\d+|ביצים)$/.test(w)?(' '+p.nameKey+' ').includes(' '+w+' '):p.nameKey.includes(w)))return;
+    }else if(!words.every(w=>p.searchKey.includes(w)||(/[a-z]/i.test(w)&&latinSearchKey(p).includes(w)))&&
+      !names.every(w=>p.nameKey.includes(w)))return;
     const title=p.titleKey;
     let score=numeric || title===q?50:title.startsWith(q)?40:title.includes(q)?30:words.every(w=>title.includes(w))?20:10;
+    if(skuInfo(p.id)){
+      score+=60;
+      if(!/אומגה|חופש|אורגני|קפוא/.test(skuInfo(p.id).he))score+=10;
+      if(/(?:^|\D)12(?:\D|$)/.test(title))score+=5;
+    }
     if(intent && !intent.rest.length){
       const facet=productFacet(p);
       if(p.id==='produce:'+intent.family.id)score+=1200;

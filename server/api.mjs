@@ -1,4 +1,5 @@
 import {barcode,validBasketItem} from './basket-items.mjs';
+import {familyById} from '../dist/equivalents.mjs';
 import {BodyTooLarge,readBoundedJSON} from './request-json.mjs';
 import {recentEstimateDate} from '../dist/price-ranges.mjs';
 import {productRangeAPI} from './product-range.mjs';
@@ -44,6 +45,59 @@ function json(data, status = 200) {
 
 function bare(code) {
   return String(code).replace(/^0+(?=\d)/,'');
+}
+
+// Expand only server-approved families. An explicit SKU remains its own basket line
+// even when the same upstream code is also eligible for a flexible line.
+function productPlan(items) {
+  const lookup=new Map(), families=[];
+  for(const id of Object.keys(items)) {
+    if(isProduce(id)) continue;
+    const family=familyById(id);
+    if(family) families.push(family);
+    else {
+      if(lookup.has(bare(id))) return null;
+      lookup.set(bare(id),id);
+    }
+  }
+  for(const family of families) for(const sku of family.ids) {
+    if(!lookup.has(bare(sku))) lookup.set(bare(sku),sku);
+  }
+  function selectPrices(stores) {
+    if(!families.length) return;
+    for(const store of stores) {
+      const lines=Object.keys(store.prices).filter(id=>Object.hasOwn(items,id)).map(id=>[id,id]);
+      for(const family of families) {
+        let winner, price=Infinity;
+        for(const sku of family.ids) {
+          const amount=store.prices[lookup.get(bare(sku))];
+          if(!Number.isSafeInteger(amount) || amount<=0) continue;
+          if(amount<price || (amount===price && sku<winner)) {
+            winner=sku;
+            price=amount;
+          }
+        }
+        if(!winner) continue;
+        lines.push([family.id,lookup.get(bare(winner))]);
+        (store.selectedSkus??={})[family.id]=winner;
+      }
+      // Project the source, date and mode from the same accepted row as the price.
+      for(const field of ['prices','priceDates','priceModes','priceSourceUrls','priceSourceCodes']) {
+        const values=store[field];
+        if(values) store[field]=Object.fromEntries(lines.filter(([,id])=>Object.hasOwn(values,id))
+          .map(([line,id])=>[line,values[id]]));
+      }
+      if(store.selectedSkus) {
+        store.priceSourceCodes={...store.priceSourceCodes,...store.selectedSkus};
+        if(!store.priceDates && store.dataMode==='snapshot')
+          store.priceDates=Object.fromEntries(lines.map(([line])=>[line,store.asOf]));
+      }
+      if(store.priceDates) store.asOf=Object.values(store.priceDates).sort()[0] || '';
+      if(store.retailerFilename && !Object.keys(store.priceSourceUrls||{}).some(id=>!isProduce(id)))
+        delete store.retailerFilename;
+    }
+  }
+  return {lookup,selectPrices,hasFamilies:families.length>0};
 }
 
 function physicalDirectory(entry, city, cityCode) {
@@ -101,9 +155,9 @@ function acceptPrice(store, id, row, rejected, cityCode=null) {
 
 async function basket(city, items, fetcher, params, snapshotOnly) {
   const weighed=Object.keys(items).filter(isProduce);
-  const packaged=Object.keys(items).filter(id=>!isProduce(id));
-  const lookup=new Map(packaged.map(id=>[bare(id),id]));
-  if (lookup.size !== packaged.length) return json({error:'duplicate_product'},400);
+  const plan=productPlan(items);
+  if (!plan) return json({error:'duplicate_product'},400);
+  const {lookup}=plan;
   const codes = Array.from(lookup.keys());
   const nearby = radiusSelection(params);
   if (nearby === false) return json({error:'invalid_radius'},400);
@@ -164,7 +218,8 @@ async function basket(city, items, fetcher, params, snapshotOnly) {
     collectPhysical(stores,batches,lookup,marketChunk,(s,id,row,rejected)=>acceptPrice(s,id,row,rejected,cityCode),fetcher,snapshotOnly),
     collectProduce(stores,weighed,marketChunk,fetcher,acceptPrice,snapshotOnly)
   ]);
-  if(weighed.length) {
+  plan.selectPrices(stores.values());
+  if(weighed.length || plan.hasFamilies) {
     prices.dataMode=resultingMode(stores.values());
     prices.sourceDown=(prices.sourceDown||produceState.allFailed) && ![...stores.values()].some(s=>Object.keys(s.prices).length);
   }
@@ -200,9 +255,9 @@ export async function onlineBasket(city,items,fetcher,config=onlineConfig,point=
   const checkoutBooks = known.filter(s => s.pricebookScope === 'checkout-snapshot' && checkoutPriceIsCurrent(s,now));
   const eligible = known.filter(s => s.pricebookScope !== 'reference' && s.pricebookScope !== 'checkout-snapshot');
   const weighed=Object.keys(items).filter(isProduce);
-  const packaged=Object.keys(items).filter(id=>!isProduce(id));
-  const lookup=new Map(packaged.map(id=>[bare(id),id]));
-  if (lookup.size !== packaged.length) return json({error:'duplicate_product'},400);
+  const plan=productPlan(items);
+  if (!plan) return json({error:'duplicate_product'},400);
+  const {lookup}=plan;
   const stores = [], unavailableStores = [];
   const codes = [...lookup.keys()];
   const byChain=new Map(), groups=[], retry=[], live=new Map();
@@ -291,6 +346,7 @@ export async function onlineBasket(city,items,fetcher,config=onlineConfig,point=
   const deliveryOptions = deliveryOptionsFor(city,point,config === onlineConfig ? undefined : {providers:config.directProviders || []})
     .filter(option=>!includedCheckouts.has(option.id));
   if (!snapshotOnly && eligible.length && !stores.length && !deliveryOptions.length) return json({error:'source_unavailable',unavailableStores},503);
+  plan.selectPrices(stores);
   const results = compareBasket(stores.filter(s=>Object.keys(s.prices).length),items).map(row=>{
     const {belowMinimum,deliveredTotal}=onlineCosts(row);
     return {...row,belowMinimum,deliveryTotalAgorot:deliveredTotal};
