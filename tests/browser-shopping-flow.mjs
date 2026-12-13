@@ -34,6 +34,7 @@ try {
       },{code,lang});
       let savedRows=null;
       const comparisons=[];
+      let retryOffered=false, extendedRequests=0;
       await context.route('**/api/**',async route=>{
         const request=route.request(), url=new URL(request.url()), path=url.pathname, method=request.method();
         if(path==='/api/basket'||path==='/api/online'){
@@ -70,6 +71,14 @@ try {
           }
         }
         else return route.fulfill({status:404,body:''});
+        if(path==='/api/online' && !retryOffered){
+          retryOffered=true;
+          return route.fulfill({json:payload,headers:{'X-Price-Retry':'extended'}});
+        }
+        if(request.headers()['x-price-wait']==='extended'){
+          assert.equal(path,'/api/online');
+          extendedRequests++;
+        }
         await route.fulfill({json:payload});
       });
       // Never depend on a third-party tile server or real retailer during a regression run.
@@ -107,6 +116,11 @@ try {
       await checkView('comparison');
       await page.locator('#physical-results .result').first().waitFor();
       await page.locator('#online-results .result').first().waitFor();
+      const retry=page.locator('#online-results .comparison-note button');
+      await retry.click();
+      await retry.waitFor({state:'detached'});
+      await page.locator('#online-results .result').first().waitFor();
+      assert.equal(extendedRequests,1);
       assert.match(await page.locator('.comparison-summary').innerText(),lang==='he'?/מוצר אחד/:/1 item/);
       assert.equal(await page.locator('#physical-results').getAttribute('aria-labelledby'),'physical-heading');
       assert.equal(await page.locator('#online-results').getAttribute('aria-labelledby'),'online-heading');
@@ -186,25 +200,67 @@ try {
       await page.locator('#catalog [data-action="add"][data-id="'+code+'"]').click();
       await menu('nav-saved-baskets');
       const input=page.locator('#new-saved-basket-name');
+      await input.fill('QA active');
+      await page.locator('[data-saved-create="active"]').click();
+      await checkView('basket');
+      assert.deepEqual(savedRows[0].items,{[code]:1});
+      assert.equal(await page.locator('#basket-title').textContent(),'QA active');
+      await menu('nav-saved-baskets');
+      await input.waitFor();
+      assert.equal(await page.locator('[data-saved-create="active"]').count(),0);
       await input.fill('QA empty');
       await page.locator('[data-saved-create="empty"]').click();
+      await checkView('basket');
+      assert.equal(await page.locator('#nav-count').textContent(),'0');
+      assert.equal(await page.locator('#basket-title').textContent(),'QA empty');
+      await menu('nav-saved-baskets');
       const empty=page.locator('.saved-card').filter({hasText:'QA empty'});
       await empty.waitFor();
       assert.equal(await empty.locator('[data-saved-action="compare"]').isDisabled(),true);
       assert.deepEqual(savedRows[0].items,{});
-      await input.fill('QA active');
-      await page.locator('[data-saved-create="active"]').click();
-      await page.locator('.saved-card').filter({hasText:'QA active'}).waitFor();
-      assert.deepEqual(savedRows[0].items,{[code]:1});
+      const prior=page.locator('.saved-card').filter({hasText:'QA active'});
+      await prior.locator('[data-saved-action="open"]').click();
+      await checkView('basket');
+      assert.equal(await page.locator('#nav-count').textContent(),'1');
+      await menu('nav-saved-baskets');
+      await empty.locator('[data-saved-action="open"]').click();
+      await checkView('basket');
+      assert.equal(await page.locator('#nav-count').textContent(),'0');
+      await page.locator('[data-action="new-temporary"]').click();
+      await menu('nav-catalog');
+      await page.locator('#catalog [data-action="add"][data-id="'+code+'"]').click();
+      await menu('nav-saved-baskets');
+      await empty.locator('[data-saved-action="open"]').click();
+      await checkView('basket');
+      assert.equal(await page.locator('#nav-count').textContent(),'0');
+      await menu('nav-catalog');
+      await page.locator('#catalog [data-action="add"][data-id="'+code+'"]').click();
+      await page.locator('#nav-basket').click();
+      const increase=page.locator('#basket [data-action="increase"][data-id="'+code+'"]');
+      await increase.click();
+      await increase.click();
+      await page.locator('#active-sync[data-state="saved"]').waitFor();
+      await page.reload();
+      await checkView('basket');
+      assert.equal(await page.locator('#basket-count').textContent(),'3');
+      assert.equal(await page.locator('#basket-title').textContent(),'QA empty');
+      assert.deepEqual(savedRows.find(row=>row.name==='QA active').items,{[code]:1});
+      await menu('nav-saved-baskets');
       await empty.locator('[data-saved-action="edit"]').click();
       await page.locator('#saved-editor-name').fill('QA edited');
-      await page.locator('[data-saved-search]').fill(code);
-      await page.locator('[data-saved-action="add-product"][data-saved-id="'+code+'"]').click();
-      await page.locator('[data-saved-quantity="'+code+'"]').fill('3');
+      assert.equal(await page.locator('[data-saved-search],[data-saved-quantity]').count(),0);
+      await page.locator('#saved-editor-description').fill('Family favourites');
+      await page.locator('#saved-editor-tag').fill('Weekly');
       await page.locator('[data-saved-form="edit"] button[type="submit"]').click();
       const edited=page.locator('.saved-card').filter({hasText:'QA edited'});
       await edited.waitFor();
       assert.deepEqual(savedRows.find(row=>row.name==='QA edited').items,{[code]:3});
+      assert.equal(await edited.locator('.saved-tag').innerText(),'Weekly');
+      assert.equal(await edited.locator('.saved-description').innerText(),'Family favourites');
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),lang+' saved baskets have no horizontal overflow');
+      await prior.locator('[data-saved-action="open"]').click();
+      await checkView('basket');
+      await menu('nav-saved-baskets');
       await page.reload();
       await edited.waitFor();
       await edited.locator('[data-saved-action="compare"]').click();

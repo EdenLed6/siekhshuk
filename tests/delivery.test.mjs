@@ -35,11 +35,11 @@ test('same-city Wolt branches use individual polygons; no precise point leaves t
     {...make('703'),pricebookScope:'delivery'}, {...make('704'),pricebookScope:'reference'}]};
   const seen=[];
   const fetcher=async url=>{
-    const id=url.searchParams.get('store_id');
-    seen.push(id);
+    const ids=url.searchParams.get('store_id').split(',');
+    seen.push(...ids);
     assert.equal(url.searchParams.has('lat') || url.searchParams.has('lon') || url.searchParams.has('city'),false);
-    return Response.json({has_more:false,rows:[{chain:'qa-delivery-area',sub_chain_id:'1',store_id:id,
-      item_code_bare:item,item_price:'5.10',is_weighted:'0',is_current:true,item_status:'1',as_of:'2026-11-24'}]});
+    return Response.json({has_more:false,rows:ids.map(id=>({chain:'qa-delivery-area',sub_chain_id:'1',store_id:id,
+      item_code_bare:item,item_price:'5.10',is_weighted:'0',is_current:true,item_status:'1',as_of:'2026-11-24'}))});
   };
   const data=await (await onlineBasket(city,{[item]:2},fetcher,config,inside)).json();
   assert.deepEqual(seen.sort(),['701','703']);
@@ -53,6 +53,7 @@ test('same-city Wolt branches use individual polygons; no precise point leaves t
   assert.equal(unknownCity.results[0].store.coverageMatch,'published-area');
   assert.deepEqual(unknownCity.references,[]);
   assert.equal(cityOnly.totalStores,3);
+  assert.equal(cityOnly.results.length,3);
   assert.ok(cityOnly.results.every(r=>r.store.coverageMatch==='city'));
 });
 

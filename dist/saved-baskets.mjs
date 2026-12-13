@@ -14,15 +14,13 @@ export async function savedBasketRequest(path = '', method = 'GET', body) {
 
 export function connectSavedBaskets(panel,{
   ui,escapeHtml,isEnglish,getBasket,loadBasket,loginFailed,
-  view='saved',compareBasket,findProducts,productName
+  view='saved',compareBasket,getActiveId=()=>null,onSavedChange,onSavedRemove,onSignOut,onList,beforeAction,returnToBasket
 }) {
   const account = view === 'account';
   let state, editor = null, pending = null, busy = false, saveName = '';
   let message = loginFailed ? ui('ההתחברות לא הושלמה. אפשר לנסות שוב.','Sign-in did not finish. Try again.') : '';
-  let searchQuery = '', searchResults = [], searchMessage = '', searchRevision = 0, searchTimer;
+  let blocked = false;
   const text = value => escapeHtml(value);
-  const currentItems = () => Object.entries(getBasket());
-  const names = id => productName?.(id) || id;
   const button = (action,label,id = '',{kind='secondary',disabled=false}={}) =>
     '<button type="button" class="' + kind + '" data-saved-action="' + action + '" data-saved-id="' + text(id) + '"' +
     (busy || disabled ? ' disabled' : '') + '>' + label + '</button>';
@@ -32,82 +30,63 @@ export function connectSavedBaskets(panel,{
     button('confirm',ui('אישור','Confirm'),id,{kind:destructive?'secondary saved-danger':'primary'}) +
     button('cancel',ui('ביטול','Cancel')) + '</div></div>';
 
-  function resetEditor() {
-    editor = null;
-    searchQuery = '';
-    searchResults = [];
-    searchMessage = '';
-    searchRevision++;
-    clearTimeout(searchTimer);
-  }
-
-  function productResultsMarkup() {
-    return (searchMessage ? '<p class="hint" role="status">' + text(searchMessage) + '</p>' : '') +
-      (searchResults.length ? '<ul>' + searchResults.map(product => {
-        const inBasket = Object.hasOwn(editor.items,product.id);
-        return '<li class="saved-line"><div><strong>' + text(product.name) + '</strong>' +
-          (product.details ? '<small>' + text(product.details) + '</small>' : '') + '</div>' +
-          button('add-product',inBasket ? ui('כבר בסל','In basket') : ui('הוספה','Add'),product.id,{disabled:inBasket}) + '</li>';
-      }).join('') + '</ul>' : '');
-  }
-
   function editorMarkup() {
-    const lines = Object.entries(editor.items).map(([id,quantity],index) => {
-      const inputId = 'saved-quantity-' + index;
-      const product = names(id);
-      return '<li class="saved-line"><div><strong>' + text(product) + '</strong>' +
-        (product === id ? '' : '<small dir="ltr">' + text(id) + '</small>') + '</div>' +
-        '<label for="' + inputId + '">' + ui('כמות','Quantity') + '</label><input id="' + inputId +
-        '" type="number" required min="1" max="999" step="1" inputmode="numeric" data-saved-quantity="' + text(id) +
-        '" value="' + text(quantity) + '" aria-label="' + text(ui('כמות של ','Quantity of ') + product) + '"' +
-        (busy ? ' disabled' : '') + '>' +
-        button('remove-product',ui('הסרה','Remove'),id,{kind:'secondary saved-danger'}) + '</li>';
-    }).join('');
-    const search = findProducts ? '<div class="saved-product-search"><label for="saved-product-search">' +
-      ui('חיפוש מוצרים להוספה','Find products to add') + '</label><input id="saved-product-search" type="search" maxlength="120"' +
-      ' autocomplete="off" data-saved-search value="' + text(searchQuery) + '"' + (busy ? ' disabled' : '') +
-      '><div class="saved-product-results" data-saved-results aria-live="polite">' + productResultsMarkup() + '</div></div>' : '';
+    const field = (name,label,limit) => '<label for="saved-editor-' + name + '">' + label + '</label>' +
+      '<input id="saved-editor-' + name + '" name="' + name + '" maxlength="' + limit + '"' +
+      (name === 'name' ? ' required' : '') + ' value="' + text(editor[name] ?? '') +
+      '" dir="auto"' + (busy ? ' disabled' : '') + '>';
     return '<form class="saved-editor" data-saved-form="edit" data-saved-id="' + text(editor.id) + '">' +
-      '<label for="saved-editor-name">' + ui('שם הסל','Basket name') + '</label><input id="saved-editor-name" required maxlength="80" name="name"' +
-      ' value="' + text(editor.name) + '" dir="auto"' + (busy ? ' disabled' : '') + '>' +
-      (lines ? '<ul class="saved-editor-items">' + lines + '</ul>' : '<p class="hint">' + ui('הסל ריק.','This basket is empty.') + '</p>') +
-      search + '<div class="saved-actions"><button type="submit" class="primary"' + (busy ? ' disabled' : '') + '>' +
-      ui('שמירת שינויים','Save changes') + '</button>' + button('edit-cancel',ui('ביטול','Cancel'),editor.id) + '</div></form>';
+      field('name',ui('שם הסל','Basket name'),80) +
+      '<label for="saved-editor-description">'+ui('תיאור','Description')+'</label>'+
+      '<textarea name="description" id="saved-editor-description" rows="2" dir="auto" maxlength="240"'+
+      (busy?' disabled':'')+'>'+text(editor.description??'')+'</textarea>'+
+      field('tag',ui('תג','Tag'),32) + '<div class="saved-actions"><button type="submit" class="primary"' +
+      (busy ? ' disabled' : '') + '>' + ui('שמירת שינויים','Save changes') + '</button>' +
+      button('edit-cancel',ui('ביטול','Cancel'),editor.id) + '</div></form>';
   }
 
   function itemMarkup(item) {
     const size = Object.keys(item.items).length;
-    const editingAnother = editor !== null && editor.id !== item.id;
-    const countLabel = size === 1 ? ui('מוצר אחד','1 product') : size + ui(' מוצרים',' products');
-    return '<article class="saved-card"><h3 dir="auto">' + text(item.name) + '</h3><p class="hint">' +
-      (size ? countLabel : ui('סל ריק','Empty basket')) + '</p>' +
-      (editor?.id === item.id ? editorMarkup() :
-        '<div class="saved-actions">' + button('edit',ui('עריכת סל','Edit basket'),item.id,{disabled:editingAnother}) +
-        (compareBasket ? button('compare',ui('השוואה מחדש','Compare again'),item.id,{disabled:!size || editingAnother}) : '') +
-        button('open',ui('פתיחת סל','Open basket'),item.id,{disabled:editingAnother}) +
-        button('remove',ui('מחיקת סל','Delete basket'),item.id,{kind:'secondary saved-danger',disabled:editingAnother}) + '</div>') +
-      (pending?.id === item.id && (pending.action === 'remove'
-        ? confirmation(item.id,ui('למחוק את הסל השמור מכל המכשירים?','Delete this saved basket from every device?'),true)
-        : confirmation(item.id,ui('הסל השמור יחליף את הסל הפעיל במכשיר הזה.','The saved basket will replace the active basket on this device.'))) || '') +
+    const active = getActiveId() === item.id;
+    const count = !size ? ui('סל ריק','Empty basket') :
+      size === 1 ? ui('מוצר אחד','1 product') : size + ui(' מוצרים',' products');
+    const title = '<span class="saved-summary"><span class="saved-title"><bdi>' + text(item.name) + '</bdi>' +
+      (active ? '<span class="saved-current">' + ui('סל פעיל','Active') + '</span>' : '') + '</span>' +
+      (item.description ? '<bdi class="saved-description">' + text(item.description) + '</bdi>' : '') +
+      '<span class="saved-details">' + count +
+      (item.tag ? '<bdi class="saved-tag">' + text(item.tag) + '</bdi>' : '') + '</span></span>';
+    const open = button('open',title + '<span class="saved-go">' + ui('פתיחה','Open') +
+      '<span aria-hidden="true"></span></span>',item.id,{kind:'saved-open',disabled:!!editor});
+    return '<article class="saved-card" data-active="' + active + '">' +
+      (editor?.id === item.id ? editorMarkup() : '<h3>' + open + '</h3><div class="saved-tools">' +
+        (compareBasket ? button('compare',ui('השוואה מחדש','Compare again'),item.id,{kind:'saved-compare',disabled:!size || !!editor}) : '') +
+        button('edit',ui('עריכה','Edit'),item.id,{kind:'saved-edit',disabled:!!editor}) +
+        button('remove',ui('מחיקה','Delete'),item.id,{kind:'saved-danger',disabled:!!editor}) + '</div>') +
+      (pending?.id === item.id && pending.action === 'remove'
+        ? confirmation(item.id,ui('למחוק את הסל השמור מכל המכשירים?','Delete this saved basket from every device?'),true) : '') +
       '</article>';
   }
 
   function createMarkup() {
-    const canCopy = currentItems().length > 0;
-    return '<form class="saved-create" data-saved-form="create"><h2>' + ui('סל חדש','New basket') +
-      '</h2><label for="new-saved-basket-name">' + ui('שם לסל החדש','Name for the new basket') +
-      '</label><input required maxlength="80" id="new-saved-basket-name" name="name" value="' + text(saveName) +
-      '" dir="auto"' + (busy ? ' disabled' : '') + '><div class="saved-actions"><button class="primary" type="submit" data-saved-create="empty"' +
-      (busy ? ' disabled' : '') + '>' + ui('יצירת סל ריק','Create empty basket') + '</button>' +
-      '<button class="secondary" type="submit" data-saved-create="active"' + (busy || !canCopy ? ' disabled' : '') + '>' +
-      ui('יצירה מהסל הפעיל','Create from active basket') + '</button></div>' +
-      (canCopy ? '' : '<p class="hint">' + ui('אפשר להוסיף מוצרים בקטלוג וליצור מהם סל שמור.','Add products in the catalog to create a saved copy of the active basket.') + '</p>') +
-      '</form>';
+    const canCopy = !getActiveId() && Object.keys(getBasket()).length > 0;
+    const disabled = busy || editor ? ' disabled' : '';
+    return '<form class="saved-create" data-saved-form="create"><label for="new-saved-basket-name">' +
+      ui('שם לסל החדש','Name for the new basket') + '</label><input required maxlength="80" id="new-saved-basket-name" name="name" value="' +
+      text(saveName) + '" dir="auto"' + disabled + '><div class="saved-actions"><button class="primary" type="submit" data-saved-create="empty"' +
+      disabled + '>' + ui('יצירת סל ריק','Create empty basket') + '</button>' +
+      (canCopy ? '<button class="secondary" type="submit" data-saved-create="active"' + disabled + '>' +
+      ui('יצירה מהסל הפעיל','Create from active basket') + '</button>' : '') + '</div></form>';
   }
 
   function render() {
     if (!panel.isConnected) return;
     const status = '<p class="dialog-status" role="status" aria-live="polite">' + text(message) + '</p>';
+    if (blocked) {
+      panel.innerHTML = status + '<div class="saved-actions">' +
+        button('return-basket',ui('חזרה לסל הפעיל','Return to active basket'),'',{kind:'primary'}) +
+        button('refresh',ui('ניסיון נוסף','Try again')) + '</div>';
+      return;
+    }
     if (!state) {
       panel.innerHTML = status + (busy ? '<p>' + ui('טוענים…','Loading…') + '</p>' : button('refresh',ui('ניסיון נוסף','Try again')));
       return;
@@ -137,7 +116,7 @@ export function connectSavedBaskets(panel,{
           'Delete your account and all saved baskets?'),true) : '') + '</section>';
       return;
     }
-    const list = state.baskets.length ? state.baskets.map(itemMarkup).join('') :
+    const list = state.baskets.length ? '<div class="saved-rows">' + state.baskets.map(itemMarkup).join('') + '</div>' :
       '<p class="dialog-copy">' + ui('עדיין אין סלים שמורים.','You have no saved baskets yet.') + '</p>';
     panel.innerHTML = status + createMarkup() + '<section class="saved-list"><h2>' +
       ui('הסלים שלי','My saved baskets') + '</h2>' + list + '</section>';
@@ -145,29 +124,45 @@ export function connectSavedBaskets(panel,{
 
   async function refresh() {
     state = await savedBasketRequest();
+    if (!panel.isConnected) return;
+    if (state.signedIn) onList?.(state.baskets);
+    else if (state.signedIn === false) onSignOut?.();
   }
 
   function upsertItem(item) {
     state.baskets = [item,...state.baskets.filter(row => row.id !== item.id)];
   }
 
-  async function mutate(run,after) {
+  async function mutate(run,after,flush = !account) {
     if (busy) return;
     busy = true;
     render();
     try {
+      if (flush && beforeAction && !(await beforeAction())) {
+        blocked = true;
+        message = ui('השינויים בסל הפעיל עדיין לא נשמרו.','Your active basket still has unsaved changes.');
+        return;
+      }
+      if (blocked) {
+        blocked = false;
+        message = '';
+        pending = null;
+        editor = null;
+      }
+      if (!panel.isConnected) return;
       await run();
     } catch (error) {
       message = ui('הפעולה לא הושלמה. אפשר לנסות שוב.','The action did not finish. Try again.');
       if (error.status === 401) {
-        resetEditor();
+        editor = null;
         state = {enabled:true,signedIn:false};
+        onSignOut?.();
       } else if (error.code === 'limit') {
         message = ui('אפשר לשמור עד 100 סלים.','You can save up to 100 baskets.');
       } else if (error.code === 'conflict' || error.code === 'not_found') {
         try {
           await refresh();
-          resetEditor();
+          editor = null;
           message = ui('רשימת הסלים עודכנה. פתחו מחדש את הסל כדי להמשיך.',
             'The basket list was refreshed. Reopen your basket to continue.');
         } catch {
@@ -182,47 +177,12 @@ export function connectSavedBaskets(panel,{
   }
 
   function captureEditor(form) {
-    editor.name = form.elements.namedItem('name').value;
-    editor.items = Object.fromEntries([...form.querySelectorAll('[data-saved-quantity]')].map(input =>
-      [input.dataset.savedQuantity,input.value]));
+    for (const field of ['name','description','tag']) editor[field] = form.elements.namedItem(field).value;
   }
-
-  function updateSearch(input) {
-    searchQuery = input.value;
-    searchResults = [];
-    searchMessage = '';
-    const query = searchQuery.trim();
-    const revision = ++searchRevision;
-    clearTimeout(searchTimer);
-    const showResults = () => {
-      const target = panel.querySelector('[data-saved-results]');
-      if (target && editor && revision === searchRevision) target.innerHTML = productResultsMarkup();
-    };
-    if (query.length < 2) {showResults();return;}
-    searchMessage = ui('מחפשים מוצרים…','Searching for products…');
-    showResults();
-    searchTimer = setTimeout(async () => {
-      try {
-        const matches = await findProducts(query);
-        if (!panel.isConnected || revision !== searchRevision) return;
-        searchResults = matches.slice(0,8);
-        searchMessage = searchResults.length ? '' : ui('לא נמצאו מוצרים.','No products found.');
-      } catch {
-        if (!panel.isConnected || revision !== searchRevision) return;
-        searchMessage = ui('החיפוש לא הצליח. אפשר לשנות את החיפוש ולנסות שוב.','Search did not finish. Change your query to try again.');
-      }
-      showResults();
-    },250);
-  }
-
-  panel.addEventListener('keydown',event => {
-    if (event.key === 'Enter' && event.target.matches('[data-saved-search]')) event.preventDefault();
-  });
 
   panel.addEventListener('input',event => {
     const input = event.target;
-    if (input.matches('[data-saved-search]')) updateSearch(input);
-    else if (input.form?.dataset.savedForm === 'create') saveName = input.value;
+    if (input.form?.dataset.savedForm === 'create') saveName = input.value;
     else if (editor && input.form?.dataset.savedForm === 'edit') captureEditor(input.form);
   });
 
@@ -240,15 +200,16 @@ export function connectSavedBaskets(panel,{
         upsertItem(basket);
         saveName = '';
         message = ui('הסל נשמר.','Basket saved.');
+        if (panel.isConnected) loadBasket(basket);
       });
     } else if (editor) {
       captureEditor(form);
-      const {id,name,version} = editor;
-      const items = Object.fromEntries(Object.entries(editor.items).map(([key,value]) => [key,Number(value)]));
+      const {id,name,description,tag,version} = editor;
       void mutate(async () => {
-        const {basket} = await savedBasketRequest('/' + id,'PATCH',{name,items,version});
+        const {basket} = await savedBasketRequest('/' + id,'PATCH',{name,description,tag,version});
+        onSavedChange?.(basket);
         upsertItem(basket);
-        resetEditor();
+        editor = null;
         message = ui('השינויים נשמרו.','Changes saved.');
       },() => focusAction('edit',id));
     }
@@ -259,6 +220,7 @@ export function connectSavedBaskets(panel,{
     if (!control || busy) return;
     const {savedAction:action,savedId:id} = control.dataset;
     const item = state?.baskets?.find(row => row.id === id);
+    if (action === 'return-basket') {returnToBasket?.();return;}
     if (action === 'refresh') {void mutate(refresh);return;}
     if (action === 'sign-in') {
       void mutate(async () => {
@@ -268,55 +230,37 @@ export function connectSavedBaskets(panel,{
         const target = new URL(url);
         if (target.origin !== 'https://accounts.google.com' || target.pathname !== '/o/oauth2/v2/auth') throw new Error('Unexpected sign-in URL');
         globalThis.location.assign(target.href);
-      });
+      },undefined,false);
       return;
     }
     if (action === 'logout') {
       void mutate(async () => {
         await savedBasketRequest('/auth/logout','POST');
         state = {enabled:true,signedIn:false};
+        onSignOut?.();
         pending = null;
         message = ui('יצאתם מהחשבון.','Signed out.');
       },() => focusAction('sign-in'));
       return;
     }
     if (action === 'edit' && item) {
-      resetEditor();
       pending = null;
-      editor = {...item,items:{...item.items}};
+      editor = {...item};
       render();
       panel.querySelector('#saved-editor-name')?.focus();
       return;
     }
     if (action === 'edit-cancel') {
-      resetEditor();
+      editor = null;
       render();
       focusAction('edit',id);
       return;
     }
-    if (editor && (action === 'add-product' || action === 'remove-product')) {
-      const form = control.closest('[data-saved-form="edit"]');
-      captureEditor(form);
-      if (action === 'remove-product') delete editor.items[id];
-      else if (Object.keys(editor.items).length >= 80) {
-        message = ui('אפשר לשמור עד 80 מוצרים שונים בסל.','You can save up to 80 distinct products in a basket.');
-        render();
-        panel.querySelector('[data-saved-search]')?.focus();
-        return;
-      } else editor.items[id] = 1;
-      render();
-      panel.querySelector('[data-saved-search]')?.focus();
+    if (item && (action === 'open' || action === 'compare' && Object.keys(item.items).length)) {
+      void mutate(() => action === 'open' ? loadBasket(item) : compareBasket?.(item));
       return;
     }
-    if (action === 'compare' && item && Object.keys(item.items).length) {compareBasket?.(item);return;}
-    if (action === 'open' && item) {
-      const current = currentItems();
-      if (!current.length || (current.length === Object.keys(item.items).length && current.every(([key,n]) => item.items[key] === n))) {
-        loadBasket(item.items);
-        return;
-      }
-    }
-    if (((action === 'open' || action === 'remove') && item) || action === 'delete-account') {
+    if ((action === 'remove' && item) || action === 'delete-account') {
       pending = {action,id,version:item?.version};
       render();
       focusAction('confirm',id);
@@ -332,17 +276,18 @@ export function connectSavedBaskets(panel,{
     if (action !== 'confirm' || !pending || pending.id !== id) return;
     const {action:operation,version} = pending;
     pending = null;
-    if (operation === 'open' && item) {loadBasket(item.items);return;}
     if (operation === 'remove' && item) {
       void mutate(async () => {
         await savedBasketRequest('/' + item.id,'DELETE',{version});
         state.baskets = state.baskets.filter(row => row.id !== item.id);
+        onSavedRemove?.(item.id);
         message = ui('הסל נמחק.','Basket deleted.');
       },() => panel.querySelector('#new-saved-basket-name')?.focus());
     } else if (operation === 'delete-account') {
       void mutate(async () => {
         await savedBasketRequest('/auth/account','DELETE');
         state = {enabled:true,signedIn:false};
+        onSignOut?.();
         message = ui('החשבון והסלים השמורים נמחקו.','The account and saved baskets were deleted.');
       },() => focusAction('sign-in'));
     }

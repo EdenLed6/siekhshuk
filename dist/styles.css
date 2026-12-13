@@ -182,20 +182,44 @@ html[data-shop-view="basket"] .shopping-intro,html[data-shop-view="comparison"] 
 .workspace-title{display:flex;align-items:center;gap:12px;margin-bottom:24px;color:var(--green-dark)}
 .workspace-title .icon{width:30px;height:30px;flex:none}
 .workspace-title h1{font-size:clamp(28px,4.5vw,42px);line-height:1.17;letter-spacing:-.045em}
-.saved-create,.saved-card,.saved-editor,.account-controls{padding:clamp(14px,3vw,24px);border:1px solid var(--line);border-radius:14px;background:var(--white)}
+.saved-create,.saved-rows,.account-controls{padding:clamp(14px,3vw,24px);border:1px solid var(--line);border-radius:14px;background:var(--white)}
 .account-controls+.account-controls,.saved-list{margin-top:22px}
-.saved-list h2,.saved-create h2,.account-controls h2{font-size:1.2rem;color:var(--green-dark);margin-bottom:10px}
-.saved-card{margin-block:10px}
-.saved-card strong{overflow-wrap:anywhere}
+.saved-list h2,.account-controls h2{font-size:1.2rem;color:var(--green-dark);margin-bottom:10px}
+.saved-rows{padding:0;box-shadow:var(--shadow)}
+.saved-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 16px;padding:6px 16px}
+.saved-card+.saved-card{border-top:1px solid var(--line)}
+.saved-card:first-child{border-start-start-radius:inherit;border-start-end-radius:inherit}
+.saved-card:last-child{border-end-start-radius:inherit;border-end-end-radius:inherit}
+.saved-card[data-active=true]{background:#f3f7eb;border-inline-start:4px solid var(--green)}
+.saved-open{display:flex;align-items:center;gap:12px;justify-content:space-between;width:100%;min-height:60px;text-align:start;padding-block:8px;border-radius:8px;color:var(--green-dark)}
+.saved-summary{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.saved-title,.saved-details{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px}
+.saved-title{font-size:17px;font-weight:650}
+.saved-details,.saved-description{font-weight:400;color:var(--muted);font-size:13px}
+.saved-description{font-size:14px;line-height:1.45;white-space:pre-line}
+.saved-editor textarea{width:100%;min-width:0;resize:vertical;font:inherit;font-size:16px;line-height:1.45;padding:10px 12px;border:1px solid #cdd3c6;border-radius:10px}
+.saved-tag,.saved-current{border-radius:8px;padding:3px 8px;font-size:12px;font-weight:550;background:var(--pale);color:var(--green-dark)}
+.saved-current{background:var(--green);color:white}
+.saved-go{flex:none;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding-inline-end:4px}
+.saved-go span{width:7px;height:7px;border-inline-end:2px solid;border-block-start:2px solid;transform:rotate(45deg)}
+[dir=rtl] .saved-go span{transform:rotate(-45deg)}
+.saved-tools{display:flex;align-items:center;gap:4px}
+.saved-tools button{min-width:44px;min-height:44px;font-size:14px;font-weight:550;padding:7px 11px;color:var(--green);border-radius:10px}
+.saved-tools .saved-compare{background:var(--pale)}
+.saved-tools button:disabled{color:var(--muted);background:transparent;opacity:.72}
+.saved-open:hover .saved-go,.saved-tools button:not(:disabled):hover{text-decoration:underline}
 .saved-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .saved-actions button,.account-controls button,.saved-confirm button{min-height:44px}
-.saved-danger{color:#8d3438}
+.saved-danger,.saved-tools .saved-danger{color:#8d3438}
 .account-controls>p{margin-bottom:12px}
-.saved-create input,.saved-editor input{display:block;width:min(100%,26rem)}
-.saved-editor-items,.saved-product-results{display:grid;gap:6px;margin-block:10px}
-.saved-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;border-bottom:1px solid var(--line);padding-block:6px}
-.saved-line input[type="number"]{width:5.25rem;max-width:100%}
-.saved-confirm{margin-top:10px;padding:10px;background:var(--pale);border-radius:9px}
+.saved-create,.saved-editor{display:grid;align-items:end;gap:6px 12px}
+.saved-create{grid-template-columns:minmax(0,1fr) auto}
+.saved-create .saved-actions{margin-top:0}
+.saved-create label,.saved-editor label{grid-column:1/-1;font-size:14px;font-weight:550}
+.saved-create input,.saved-editor input{display:block;width:100%;min-width:0;min-height:44px;border:1px solid #cdd3c6;border-radius:10px;background:white;padding:10px 12px;font-size:16px}
+.saved-editor,.saved-confirm{grid-column:1/-1;padding-block:10px}
+.saved-editor{grid-template-columns:minmax(0,1fr)}
+.saved-confirm{padding:10px;margin-bottom:8px;background:var(--pale);border-radius:9px}
 .nearby-workspace{width:min(100%,940px)}
 #nearby-map-canvas{height:clamp(260px,50dvh,510px);border:1px solid var(--line);border-radius:12px;margin-block:10px;background:#e9eee5;direction:ltr}
 #nearby-map-status{font-size:13px;color:var(--muted)}
@@ -205,10 +229,21 @@ html[data-shop-view="basket"] .shopping-intro,html[data-shop-view="comparison"] 
   .header-row .bag-label,.shop-menu>summary span{display:none}
   .shop-menu>summary{width:44px;padding:0}
   .saved-actions{gap:6px}
+  .saved-create,.saved-card{grid-template-columns:minmax(0,1fr)}
+  .saved-create .saved-actions{margin-top:4px}
+  .saved-card{padding:6px 12px}
+  .saved-tools{flex-wrap:wrap;justify-content:space-between}
+  .saved-tools button{padding-inline:6px;font-size:13px}
+  .saved-tools .saved-compare{margin-inline-end:auto;padding-inline:10px}
   .saved-create .saved-actions>*{flex:1 1 120px}
 }
 
 .price-health{margin:12px 0;font-size:14px;line-height:1.5;color:var(--green)}
+#active-sync:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 0;color:var(--green-dark);font-size:14px}
+#active-sync button{font:inherit;color:inherit;text-decoration:underline;min-height:40px}
+#active-sync[data-problem="true"]{color:#78400a;background:#fff2d8;padding:12px;border-radius:12px}
+#basket-title{overflow-wrap:anywhere}
+#mobile-count{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .price-health summary{width:fit-content;cursor:pointer;font-weight:600}
 .price-health p{margin:6px 0 0}
 .price-health a{text-decoration:underline;white-space:nowrap}
