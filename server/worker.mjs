@@ -6,6 +6,7 @@ import branches from '../dist/data/branches.json' with {type:'json'};
 import branchPrices from '../dist/data/branch-prices.json' with {type:'json'};
 import {publicOnlineData} from './public-online-data.mjs';
 import {shopShell} from '../dist/shop-routes.mjs';
+import {documentHeaders} from './security-headers.mjs';
 
 const directories = new Map([['/data/price-ranges.json',ranges],['/data/branches.json',branches],['/data/branch-prices.json',branchPrices]]);
 
@@ -28,9 +29,11 @@ export default {
     const [type,data,zipped] = asset;
     const headers = {
       'Content-Type':type,
-      'X-Content-Type-Options':'nosniff',
-      'Permissions-Policy':'geolocation=(self)',
-      'Referrer-Policy':'strict-origin-when-cross-origin',
+      ...(type.startsWith('text/html')?documentHeaders:{
+        'X-Content-Type-Options':'nosniff',
+        'Permissions-Policy':'geolocation=(self)',
+        'Referrer-Policy':'strict-origin-when-cross-origin'
+      }),
       'Cache-Control':path.startsWith('/assets/') ? 'private, max-age=3600' : 'private, no-cache'
     };
     if (request.method === 'HEAD') return new Response(null,{headers});

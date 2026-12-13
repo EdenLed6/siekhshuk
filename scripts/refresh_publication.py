@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -42,8 +43,13 @@ def changes(base, target):
         yield path, status
 
 
-def candidate():
-    base, head = revision("HEAD^"), revision("HEAD")
+def candidate(expected_base):
+    head, *parents = git("rev-list", "--parents", "-1", "HEAD").decode().split()
+    if len(parents) != 1:
+        raise SystemExit("Expected a price commit with exactly one parent")
+    base = parents[0]
+    if base != expected_base:
+        raise SystemExit("Price commit does not directly follow the verified checkout")
     files = dict(changes(base, head))
     if REPORT not in files:
         raise SystemExit("Missing price refresh report")
@@ -56,14 +62,14 @@ def candidate():
 
 
 def archive(folder):
-    info, patch = candidate()
+    info, patch = candidate(os.environ.get("PRICE_PUBLICATION_BASE"))
     folder.mkdir()
     (folder / "verified.patch").write_bytes(patch)
     (folder / "manifest.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
 
 
 def retry(folder):
-    info, patch = candidate()
+    info, patch = candidate(os.environ.get("PRICE_PUBLICATION_BASE"))
     if (json.loads((folder / "manifest.json").read_text(encoding="utf-8")) != info
             or (folder / "verified.patch").read_bytes() != patch):
         raise SystemExit("Recovery bundle does not match the price commit")
@@ -76,7 +82,7 @@ def retry(folder):
         raise SystemExit("No safe presentation-only change. Preserve the verified patch for review.")
     git("switch", "--detach", tip)
     git("cherry-pick", info["candidate"])
-    if candidate()[1] != patch:
+    if candidate(tip)[1] != patch:
         raise SystemExit("Replayed price diff differs from the verified patch")
 
 

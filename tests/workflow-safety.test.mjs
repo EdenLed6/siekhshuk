@@ -1,0 +1,43 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,readdirSync} from 'node:fs';
+
+const root=new URL('../.github/workflows/',import.meta.url);
+const read=name=>readFileSync(new URL(name,root),'utf8').replaceAll('\r\n','\n');
+
+test('automation uses immutable actions and keeps credentials out of checked out files',()=>{
+  for(const name of readdirSync(root).filter(x=>/\.ya?ml$/.test(x))){
+    const file=read(name);
+    for(const [,action] of file.matchAll(/^\s*(?:- )?uses: (\S+)/gm)){
+      assert.match(action,/^actions\/[\w-]+@[a-f0-9]{40}$/,name);
+    }
+    const steps=file.split(/\n      - /);
+    for(const step of steps.filter(s=>s.startsWith('uses: actions/checkout@'))){
+      assert.match(step,/persist-credentials: false/,name);
+    }
+    if(name==='ci.yml'){
+      assert.match(file,/contents: read/);
+      assert.doesNotMatch(file,/contents: write|pull_request_target/);
+      assert.match(file,/npm audit --audit-level=high/);
+    }
+  }
+});
+
+test('only the two bounded price pushes receive the explicit repository token',()=>{
+  const file=read('nightly-prices.yml');
+  assert.match(file,/id: checkout/);
+  const steps=file.split(/\n      - /);
+  const timed=steps.filter(s=>s.includes('GH_TOKEN:'));
+  assert.equal(timed.length,2);
+  for(const step of timed){
+    assert.match(step,/git push origin HEAD:main/);
+    assert.doesNotMatch(step,/npm |python |node |--force/);
+    assert.match(step,/gh auth setup-git/);
+    assert.match(step,/git remote get-url --push origin/);
+  }
+  const checks=steps.filter(s=>s.includes('python scripts/refresh_publication.py '));
+  assert.equal(checks.length,2);
+  for(const step of checks)assert.ok(step.includes('PRICE_PUBLICATION_BASE: ${{ steps.checkout.outputs.commit }}'));
+  assert.match(file,/needs: refresh/);
+  assert.match(file,/steps: \*refresh_steps/);
+});

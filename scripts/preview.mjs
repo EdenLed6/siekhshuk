@@ -6,6 +6,7 @@ import {pathToFileURL} from 'node:url';
 import {api} from '../server/api.mjs';
 import {publicOnlineData} from '../server/public-online-data.mjs';
 import {shopShell} from '../dist/shop-routes.mjs';
+import {documentHeaders} from '../server/security-headers.mjs';
 import {isPublicAsset} from './public-assets.mjs';
 import {branchModulePath,publicBranchModule} from './public-branch-module.mjs';
 
@@ -44,7 +45,8 @@ export const previewServer=http.createServer(async (req,res) => {
     }
     if ((await stat(path)).isDirectory()) path = resolve(path,'index.html');
     if (!isPublicAsset('/'+path.slice(root.length+1).split(sep).join('/'))) {res.writeHead(404).end();return;}
-    res.writeHead(200,{'Content-Type':types[extname(path)] || 'application/octet-stream','Permissions-Policy':'geolocation=(self)'});
+    const type=types[extname(path)] || 'application/octet-stream';
+    res.writeHead(200,{'Content-Type':type,...(type.startsWith('text/html')?documentHeaders:{'Permissions-Policy':'geolocation=(self)'})});
     res.end(await readFile(path));
   } catch {res.writeHead(404).end('Not found');}
 });

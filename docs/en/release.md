@@ -1,5 +1,9 @@
 # ChicShuk release notes
 
+## Browser and release protections
+
+Pages only load scripts from this site and prevent embedding in frames. Release checks now include a local recovery drill with synthetic baskets, dependency checks and verification of the starting commit for price updates.
+
 ## Partial price updates
 
 Verified prices can update even when some retailers’ price lists are unavailable. Retained prices keep their original publication dates. If an update problem persists, the status message shows the latest known source date when available. Weekly ranges refresh separately from daily prices.
