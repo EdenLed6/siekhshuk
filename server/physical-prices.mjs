@@ -35,7 +35,7 @@ function savedPrice(store,code) {
   return null;
 }
 
-export async function collectPhysical(stores,batches,lookup,market,accept,fetcher) {
+export async function collectPhysical(stores,batches,lookup,market,accept,fetcher,snapshotOnly=false) {
   const missing = new Map(), rejected = new Set(), observed=new Set();
   let successful=0, liveFailure=false;
   async function run(batch, retry) {
@@ -70,7 +70,7 @@ export async function collectPhysical(stores,batches,lookup,market,accept,fetche
       }
     }
   }
-  await runPriceTasks(batches,3,batch=>run(batch,false));
+  if (!snapshotOnly) await runPriceTasks(batches,3,batch=>run(batch,false));
   // A second indexed view of the same public feed can serve the request during transient failures.
   if (missing.size) {
     const retries=[], cityGroups=new Map(), byGroup=new Map();
@@ -104,7 +104,7 @@ export async function collectPhysical(stores,batches,lookup,market,accept,fetche
     for (const [code,product] of lookup) {
       if (s.prices[product] || observed.has(s.id+':'+code) || rejected.has(s.id+':'+product)) continue;
       const cutoff=retailerBooks.stores[s.id]?.withheld?.[code];
-      const fallback=pending?.has(code) ? savedPrice(s,code) : null;
+      const fallback=snapshotOnly || pending?.has(code) ? savedPrice(s,code) : null;
       const saved=cutoff ? (fallback?.date>cutoff ? fallback : null) : retailerPrice(s,code)||fallback;
       if (!saved) {
         if (pending?.has(code)) unavailable.add(s.id);

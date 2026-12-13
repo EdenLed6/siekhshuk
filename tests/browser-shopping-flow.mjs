@@ -34,11 +34,20 @@ try {
       },{code,lang});
       let savedRows=null;
       const comparisons=[];
+      const feed=Promise.withResolvers();
+      let expectedQuantity=2;
+      let pendingFeed=true;
       let retryOffered=false, extendedRequests=0;
       await context.route('**/api/**',async route=>{
         const request=route.request(), url=new URL(request.url()), path=url.pathname, method=request.method();
         if(path==='/api/basket'||path==='/api/online'){
           const items=method==='POST'?request.postDataJSON().items:JSON.parse(url.searchParams.get('items'));
+          if(request.headers()['x-price-mode']==='snapshot'){
+            assert.deepEqual(items,{[code]:expectedQuantity});
+            const store={...(path==='/api/online'?online:physical),dataMode:'snapshot',prices:{[code]:325}};
+            return route.fulfill({json:{results:[{store}],dataMode:'snapshot',asOf:store.asOf,totalStores:1}});
+          }
+          if(pendingFeed)await feed.promise;
           comparisons.push(items);
         }
         let payload;
@@ -114,6 +123,19 @@ try {
       assert.equal(await page.locator('#basket-count').textContent(),'2');
       await page.locator('#basket [data-action="compare"]').click();
       await checkView('comparison');
+      for(const channel of ['physical','online']){
+        const panel=page.locator('#'+channel+'-results');
+        await panel.locator('.price-refreshing').waitFor({timeout:5000});
+        const result=panel.locator('.result').first();
+        assert.match(await result.innerText(),/6[.,]50/);
+        await result.locator('summary').click();
+        await result.locator('.price-date').waitFor();
+        assert.match(await result.locator('.price-date').innerText(),/24/);
+        assert.ok((await result.locator('.unit-record').getAttribute('href')).startsWith('https://'));
+      }
+      pendingFeed=false;
+      feed.resolve();
+      await page.waitForFunction(()=>!document.querySelector('.price-refreshing'));
       await page.locator('#physical-results .result').first().waitFor();
       await page.locator('#online-results .result').first().waitFor();
       const retry=page.locator('#online-results .comparison-note button');
@@ -263,6 +285,7 @@ try {
       await menu('nav-saved-baskets');
       await page.reload();
       await edited.waitFor();
+      expectedQuantity=3;
       await edited.locator('[data-saved-action="compare"]').click();
       await checkView('comparison');
       await page.locator('#physical-results .result').first().waitFor();

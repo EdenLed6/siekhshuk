@@ -6,11 +6,11 @@ export const isProduce = id => Object.hasOwn(aliases,id);
 const bare = id => String(id).replace(/^0+(?=\d)/,'');
 const physicalId = row => [row.chain,row.sub_chain_id,row.store_id].join('|');
 
-export async function collectProduce(stores, ids, market, fetcher, accept) {
+export async function collectProduce(stores, ids, market, fetcher, accept,snapshotOnly=false) {
   if (!ids.length || !stores.size) return {failed:false};
   const groups=new Map(), offersByProduct=new Map();
   let failures=0;
-  for (const store of stores.values()) {
+  if (!snapshotOnly) for (const store of stores.values()) {
     const chain=store.chainId || store.id.split('|')[0];
     if (!groups.has(chain)) groups.set(chain,[]);
     groups.get(chain).push(store);
