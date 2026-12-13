@@ -1,8 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {priceHealth,healthCopy,fetchReport} from '../dist/price-health.mjs';
-import {checkProduction} from '../scripts/check-price-health.mjs';
+import {checkCandidate,checkProduction,reportResult} from '../scripts/check-price-health.mjs';
 
 const now=new Date('2026-12-11T05:00:00Z');
 const day='2026-12-11';
@@ -64,11 +66,63 @@ test('retained and partial source results stay visible in both languages includi
   assert.match(healthCopy(stale,true).detail,/Shufersal/);
 });
 
+test('only a structurally valid report with usable prices can be a partial success',()=>{
+  for(const mutate of [
+    r=>r.sources.splice(0,1),r=>r.sources.push(r.sources[1]),
+    r=>r.sources[0].status='failed',r=>r.sources[0].status='not-due',
+    r=>r.sources[2].observations=0,r=>r.sources[2].latestPublication='2026-12-13',
+    r=>r.sources[0].reviewCount=-1,r=>r.sources[0].reviewCount=2,
+    r=>r.sources.slice(0,5).forEach(s=>s.status='retained'),
+    r=>r.sources.slice(0,5).forEach(s=>s.status='partial'),
+    r=>r.sources.slice(0,5).forEach(s=>s.latestPublication=s.oldestPublication='2026-10-01')
+  ]){
+    const r=report();
+    r.sources[4].status='retained';
+    mutate(r);
+    assert.equal(priceHealth(r,now).state,'unavailable',String(mutate));
+  }
+  const r=report();
+  for(const s of r.sources.slice(0,5))s.status='retained';
+  r.sources[4].oldestPublication=r.sources[4].latestPublication='2026-10-01';
+  Object.assign(r.sources[0],{status:'partial',reviewCount:2,reviewsByReason:{invalid:2}});
+  const partial=priceHealth(r,now);
+  assert.equal(partial.state,'partial');
+  assert.equal(partial.issues.length,5);
+  assert.match(healthCopy(partial,false).detail,/2/);
+  assert.match(healthCopy(partial,true).detail,/2/);
+});
+
 test('reject missing or untrustworthy report dates and metadata',()=>{
   for(const data of [null,{}, {...report(),localDate:'2026-02-31'}, {...report(),attemptedAt:'2026-12-11T06:01:00Z'},
-    {...report(),sources:{}},{...report(),runId:''},{...report(),attemptedAt:'2026-12-09T01:00:00Z'}]){
+    {...report(),sources:{}},{...report(),runId:''},{...report(),runId:'invalid'},{...report(),attemptedAt:'2026-12-09T01:00:00Z'}]){
     assert.equal(priceHealth(data,now).state,'unavailable');
   }
+});
+
+test('candidate and public watchdog warn for isolated rows but fail a bad report',async t=>{
+  const r=report();
+  const log=t.mock.method(console,'log',()=>{});
+  const dir=await mkdtemp(join(tmpdir(),'price-health-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const summaryPath=join(dir,'summary.md');
+  assert.throws(()=>checkCandidate(r,'different-run',now),/does not belong/);
+  assert.equal(reportResult(checkCandidate(r,r.runId,now),'Candidate',summaryPath),true);
+  assert.doesNotMatch(log.mock.calls.at(-1).arguments[0],/^::/);
+  Object.assign(r.sources[0],{status:'partial',reviewCount:2,reviewsByReason:{date:2}});
+  r.sources[4].status='retained';
+  const read=()=>Response.json(r);
+  for(const result of [checkCandidate(r,r.runId,now),await checkProduction(read,now)]){
+    assert.equal(reportResult(result,'Check',summaryPath),true);
+    assert.match(log.mock.calls.at(-1).arguments[0],/^::warning::.*2 under review/);
+  }
+  const text=await readFile(summaryPath,'utf8');
+  assert.match(text,/api-regional .*partial .*2 under review/);
+  assert.match(text,/retailer-shufersal .*retained .*latest publication 2026-12-11/);
+  assert.equal(reportResult(await checkProduction(read,new Date('2026-12-14')),'Stale',summaryPath),false);
+  r.sources.pop();
+  r.sources.pop();
+  assert.equal(reportResult(await checkProduction(read,now),'Missing',summaryPath),false);
+  assert.match(log.mock.calls.at(-1).arguments[0],/^::error::/);
 });
 
 test('watchdog only reads public report, fails closed and never requests price feeds',async()=>{

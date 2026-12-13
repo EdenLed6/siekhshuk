@@ -107,6 +107,26 @@ def catalog_index(rows):
         index[key] = row
     return index
 
+def review_listings(current):
+    """Remove ambiguous keys before the strict validation and raw overlap checks."""
+    rows, issues, disputed = {}, [], set()
+    for row in current["rows"]:
+        try:
+            key = next(iter(catalog_index([row])))
+        except ValueError:
+            code = row[0] if isinstance(row, list) and row and isinstance(row[0], str) else None
+            issues.append({"code": code, "reason": "invalid_listing", "action": "omitted"})
+            if code:
+                disputed.add(code.lstrip("0"))
+            continue
+        if key in rows and key not in disputed:
+            disputed.add(key)
+            issues.append({"code": row[0], "reason": "duplicate_listing", "action": "omitted"})
+        rows[key] = row
+    current["rows"] = [v for k,v in rows.items() if k not in disputed]
+    return issues
+
+
 def preserve_listings(prior, current):
     """Keep old basket identities separate from the raw rows used for price eligibility."""
     before = date.fromisoformat(prior["updated"])
@@ -176,9 +196,12 @@ def main():
     data={'updated':datetime.now(timezone.utc).date().isoformat(),'sourceCounts':sourceCounts,'sources':[SHUF,TABLE],'rows':ordered}
     dest=ROOT/'dist/data/assortment.json'
     if dest.exists():
+        if args.cache:
+            issues = review_listings(data)
+            (args.cache/'catalog-review.json').write_text(json.dumps(issues))
         preserve_listings(json.loads(dest.read_bytes()), data)
     (ROOT/'dist/data/featured-labels.json').write_text(json.dumps(curated,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
     with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=dest.parent,delete=False) as t:json.dump(data,t,ensure_ascii=False,separators=(',',':'));path=t.name
     Path(path).replace(dest)
-    print(len(ordered),sourceCounts,flush=True)
+    print(len(data['rows']),sourceCounts,flush=True)
 if __name__=='__main__':main()

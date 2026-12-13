@@ -1,8 +1,12 @@
 # ChicShuk release notes
 
-## Check the branch map before processing prices
+## Isolate records during nightly refreshes
 
-Each new branch directory runs through the map checks first. If it fails, the previous directory stays in use and the report flags a partial refresh. Price sources are checked independently and all publication checks still run.
+When a reviewed branch changes identity, the directory keeps its previous details and date and holds new physical prices for review. Other branches can update. Map checks run before price processing.
+
+Invalid records can reuse previous listings or ranges only with valid evidence. When one date covers an entire branch, a conflict may require retaining that branch's previous book. Unverified records are omitted.
+
+The report flags partial updates and counts records under review. Diagnostic files contain the details. Isolated records alone do not trigger another collection that day. Widespread coverage loss blocks the affected source. Publication still requires validated prices and passing checks.
 
 ## Weekly refresh reliability
 

@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 import gzip
 from html.parser import HTMLParser
 import json
+import os
 from pathlib import Path
 import re
 import tempfile
@@ -76,6 +77,10 @@ def unpack(saved,rec):
 def safe(number, saved, today):
     audit={}
     try:
+        blocked = json.loads(os.environ.get("PRICE_BLOCKED_STORES", "[]"))
+        if any(sid in saved["stores"] and sid.rsplit("|",1)[-1] == number for sid in blocked):
+            audit["review"] = "disputed_branch"
+            raise ValueError("Branch identity awaiting review")
         sid,book=one(number,saved,audit,today)
         return sid,book,{**audit,'status':'accepted'}
     except (OSError,ValueError,ET.ParseError,TypeError,EOFError) as error:

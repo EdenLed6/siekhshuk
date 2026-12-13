@@ -14,10 +14,11 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
+import threading
 import tempfile
 import time
 import urllib.parse
+import urllib.error
 import urllib.request
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -30,7 +31,16 @@ def dump_json(path,value):
     temp=path.with_suffix('.tmp');temp.write_text(json.dumps(value,ensure_ascii=False,separators=(',',':'))+'\n');temp.replace(path)
 def read_json(file):return json.loads(file.read_text())
 
-def download(chain,table,cache,sample_limit=0):
+def _copy_export(response,stream,stop):
+    while not stop.is_set():
+        block=response.read(256*1024)
+        if not block:return
+        stream.write(block)
+    raise concurrent.futures.CancelledError()
+
+
+def download(chain,table,cache,sample_limit=0,stop=None):
+    stop=stop or threading.Event()
     source=APPEND+chain['dataset_id']+'/download.csv?'+urllib.parse.urlencode({'current':'true','table':table})
     file=cache/(chain['dataset_id']+'-'+table+'.csv.gz')
     if file.is_file():return file
@@ -39,6 +49,7 @@ def download(chain,table,cache,sample_limit=0):
         if file.is_file():return file
     tmp=file.with_suffix('.part')
     for attempt in range(2):
+        if stop.is_set():raise concurrent.futures.CancelledError()
         try:
             req=urllib.request.Request(source,headers={'Accept-Encoding':'gzip','User-Agent':'SiekhShuk shelf index/1.0'})
             with urllib.request.urlopen(req,timeout=70) as response, tmp.open('wb') as stream:
@@ -48,14 +59,14 @@ def download(chain,table,cache,sample_limit=0):
                     with io.TextIOWrapper(source_body,encoding='utf-8-sig',newline='') as text, gzip.GzipFile(fileobj=stream,mode='wb') as packed:
                         with io.TextIOWrapper(packed,encoding='utf-8',newline='') as output:
                             csv.writer(output).writerows(itertools.islice(csv.reader(text),1+sample_limit))
-                elif response.headers.get('Content-Encoding')=='gzip':shutil.copyfileobj(response,stream,1024*256)
+                elif response.headers.get('Content-Encoding')=='gzip':_copy_export(response,stream,stop)
                 else:
-                    with gzip.GzipFile(fileobj=stream,mode='wb') as packed:shutil.copyfileobj(response,packed,1024*256)
+                    with gzip.GzipFile(fileobj=stream,mode='wb') as packed:_copy_export(response,packed,stop)
             with gzip.open(tmp,'rb') as check:
                 while check.read(1024*1024):pass
             tmp.replace(file);return file
         except (OSError,EOFError,ValueError) as err:
-            if attempt==1:raise
+            if attempt==1 or (isinstance(err,urllib.error.HTTPError) and err.code==429):raise
             time.sleep(2)
     raise RuntimeError('download failed')
 
@@ -64,14 +75,25 @@ def download_all(chains,cache,sample_limit):
     # aggregation order for tie-breaking, and limit concurrent export requests.
     prior=DATA/'price-ranges.json'
     required=set(read_json(prior)['coverage']['fullChainArchives']) if prior.is_file() else set()
-    ordered=sorted(chains,key=lambda c:c['chain'] not in required)
-    work=[(c,t) for c in ordered for t in ('כיסוי יומי','מוצרים','מחירים')]
+    if sample_limit:required=set()
+    missing=required-{c['chain'] for c in chains}
+    if missing:raise ValueError('Missing required networks: '+', '.join(sorted(missing)))
+    stop=threading.Event()
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
-        futures={pool.submit(download,c,t,cache,sample_limit):(c,t) for c,t in work}
-        for f in concurrent.futures.as_completed(futures):
-            c,t=futures[f]
-            try:file=f.result();print('Ready',c['chain'],t,file.stat().st_size,flush=True)
-            except Exception as err:print('Unavailable',c['chain'],t,str(err),flush=True)
+        for mandatory in (True,False):
+            work=[(c,t) for c in chains if (c['chain'] in required)==mandatory
+                  for t in ('כיסוי יומי','מוצרים','מחירים')]
+            futures={pool.submit(download,c,t,cache,sample_limit,stop):(c,t) for c,t in work}
+            for f in concurrent.futures.as_completed(futures):
+                c,t=futures[f]
+                try:file=f.result();print('Ready',c['chain'],t,file.stat().st_size,flush=True)
+                except Exception as err:
+                    print('Unavailable',c['chain'],t,str(err),flush=True)
+                    if mandatory:
+                        # This candidate cannot pass the completeness gate.
+                        stop.set()
+                        for pending in futures:pending.cancel()
+                        raise ValueError(f"Missing required export {c['chain']} {t}") from err
 
 def parse_cents(value):
     s=str(value or '')
@@ -188,6 +210,10 @@ def online_quotes(cache,wanted,offline):
 def aggregate(chains,cache,sample_limit,offline):
     directory=read_json(DATA/'branches.json')
     store_ids=[s['id'] for s in directory['stores'] if s['status']=='physical']
+    blocked=json.loads(os.environ.get('PRICE_BLOCKED_STORES','[]'))
+    if not isinstance(blocked,list) or not all(isinstance(s,str) and s for s in blocked):
+        raise ValueError('Invalid blocked store IDs')
+    blocked=set(blocked)
     store_idx={s:i for i,s in enumerate(store_ids)}
     allowed={r[0].lstrip('0') for r in read_json(DATA/'assortment.json')['rows']}
     allowed.update(p['id'].lstrip('0') for p in read_json(DATA/'catalog.json')['products'])
@@ -236,8 +262,9 @@ def aggregate(chains,cache,sample_limit,offline):
                     prior=observations.get(code); date=book['asOf']
                     if not prior or date>prior[1]:observations[code]=(amount,date)
                     elif date==prior[1] and amount!=prior[0]:observations[code]=(None,date)
-            for code,(amount,date) in observations.items():
-                if amount and EARLIEST<=date<=str(TODAY):add(code,amount,date,sid,1<<i);store_count.add(sid)
+            if sid not in blocked:
+                for code,(amount,date) in observations.items():
+                    if amount and EARLIEST<=date<=str(TODAY):add(code,amount,date,sid,1<<i);store_count.add(sid)
             for code,o in produce.get(sid,{}).items():
                 if valid_date(o.get('date')) and o['date']>=EARLIEST and o.get('sourceUrl') and o.get('code') and isinstance(o.get('agorot'),int) and o['agorot']>0:
                     add(code,o['agorot'],o['date'],sid,1<<i,str(o['code']));store_count.add(sid)

@@ -57,11 +57,9 @@ jobs:
       - name: Install source parser dependencies
         if: steps.due.outputs.collect == 'true'
         run: python -m pip install 'lxml>=5,<7' 'shapely>=2,<3' 'pyproj>=3,<4'
-      - name: Verify refresh safeguards
+      - name: Verify refresh and row isolation safeguards
         if: steps.due.outputs.collect == 'true'
-        run: |
-          python -m unittest discover -s tests -p 'test_nightly_price_refresh.py'
-          python -m unittest discover -s tests -p 'test_retailer_reconciliation.py'
+        run: python -m unittest discover -s tests -p 'test_*.py'
       - name: Refresh verified sources and archive prior prices
         if: steps.due.outputs.collect == 'true'
         env:
@@ -83,8 +81,9 @@ jobs:
         run: npm ci
       - if: steps.due.outputs.collect == 'true'
         run: npm test
-      - if: steps.due.outputs.collect == 'true'
-        run: python -m unittest discover -s tests -p 'test_markdown_html.py'
+      - name: Require a fresh report with validated prices and summarize isolated records
+        if: steps.due.outputs.collect == 'true'
+        run: node scripts/check-price-health.mjs --candidate
       - name: Install pinned browser QA tooling (CI only)
         if: steps.due.outputs.collect == 'true'
         run: |
@@ -124,9 +123,8 @@ jobs:
                       data = json.load(response)
                   if data == expected:
                       print("Production has the exact expected refresh report", expected["runId"], flush=True)
-                      retained = [s["source"] for s in data["sources"] if s["status"] in {"retained","partial"}]
-                      if retained:
-                          raise SystemExit("Report verified; sources retained prior data: "+", ".join(retained))
+                      with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as summary:
+                          print("Production matches the validated report for this run.",file=summary)
                       break
                   print("Report contents differ from expected run", expected["runId"], flush=True)
               except urllib.error.HTTPError as error:

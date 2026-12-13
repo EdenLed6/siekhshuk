@@ -15,7 +15,7 @@ class TestNightlyPriceRefresh(unittest.TestCase):
         from unittest.mock import patch
         import nightly_price_refresh as nightly
         source = next(s for s in nightly.METADATA if s[0] == "branch-directory")
-        store = dict(id="cerberus:paz_bo|1|345", name="מתחם יפעת -טלי קציר", status="physical")
+        store = dict(id="cerberus:paz_bo|1|345", chainId="cerberus:paz_bo", subChainId="1", storeId="345", city="Yifat", address="", name="מתחם יפעת -טלי קציר", status="physical")
         with tempfile.TemporaryDirectory() as folder, patch.object(nightly, "ROOT", Path(folder)):
             path = Path(folder) / source[2][0]
             path.parent.mkdir(parents=True)
@@ -32,7 +32,7 @@ class TestNightlyPriceRefresh(unittest.TestCase):
                 self.assertEqual(json.loads(path.read_bytes())["stores"], [store])
                 raise subprocess.CalledProcessError(1,cmd)
             path.write_bytes(previous)
-            with patch.object(nightly.subprocess, "run", run):
+            with patch("directory_review.reviewed_ids", return_value=set()), patch.object(nightly.subprocess, "run", run):
                 result = nightly.refresh_metadata(source, True)
             self.assertEqual(result["status"], "retained")
             self.assertEqual(result["reason"], "CalledProcessError")
@@ -44,7 +44,7 @@ class TestNightlyPriceRefresh(unittest.TestCase):
         from unittest.mock import patch
         import nightly_price_refresh as nightly
         source = next(s for s in nightly.METADATA if s[0] == "branch-directory")
-        old = dict(id="shufersal:shufersal|8|297", name="יוניברס חדרה- ארבע האגודות",
+        old = dict(id="shufersal:shufersal|8|297", subChainId="8", storeId="297", name="יוניברס חדרה- ארבע האגודות",
                    chainId="shufersal:shufersal", city="חדרה", address="ארבע אגודות 1", status="physical")
         def directory(store):
             return json.dumps({"stores":[store],"coverage":{"physical":1,"byChain":{}}})
@@ -58,7 +58,7 @@ class TestNightlyPriceRefresh(unittest.TestCase):
                         path.write_text(directory(store))
                     else:
                         self.assertEqual(cmd, ["node","--test","tests/store-map.test.mjs"])
-                with patch.object(nightly.subprocess, "run", run):
+                with patch("directory_review.reviewed_ids", return_value=set()), patch.object(nightly.subprocess, "run", run):
                     self.assertIn(nightly.refresh_metadata(source, True)["status"], ("updated","unchanged"))
                 return json.loads(path.read_bytes())["stores"][0]
             incoming = dict(old, address="ארבע אגודות1")
@@ -67,7 +67,7 @@ class TestNightlyPriceRefresh(unittest.TestCase):
             self.assertEqual(fixed["reportedAddress"], incoming["address"])
             for change in [{"address":"ארבע אגודות11"}, {"address":"ארבע אגודות1א"},
                            {"address":"ארבעאגודות1"}, {"name":"אחר"}, {"city":"נתניה"},
-                           {"status":"online"}, {"id":"another"}]:
+                           {"status":"delivery"}, {"id":"shufersal:shufersal|8|298","storeId":"298"}]:
                 candidate = {**incoming, **change}
                 self.assertEqual(publish(candidate), candidate)
 

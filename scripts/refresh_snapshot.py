@@ -185,7 +185,26 @@ def enrich_coordinates(stores, directory):
                 store.pop(field, None)
 
 
-def build(cache):
+def agorot(value):
+    try:
+        amount = Decimal(str(value)) * 100
+    except ArithmeticError:
+        return None
+    if not amount.is_finite() or amount <= 0 or amount != amount.to_integral_value():
+        return None
+    return int(amount)
+
+
+def check_book_date(store, stamp, issues):
+    if not stamp or (store.get("asOf") and store["asOf"] != stamp):
+        if issues is None:
+            raise ValueError("Inconsistent file dates for branch " + store["id"])
+        issues[store["id"].replace("/", "|")] = "inconsistent_dates"
+        return
+    store["asOf"] = stamp
+
+
+def build(cache, issues=None):
     products = read_featured()
     codes = [p["id"] for p in products]
     exclusions = json.loads((ROOT / "dist/data/branch-exclusions.json").read_text())
@@ -205,19 +224,22 @@ def build(cache):
                         or str(row["is_weighted"]) != "0" or row["item_price"] is None
                         or str(row["item_status"]).strip() == "0"):
                     continue
-                amount = Decimal(str(row["item_price"])) * 100
-                if not amount.is_finite() or amount <= 0 or amount != amount.to_integral_value():
+                amount = agorot(row["item_price"])
+                if amount is None:
                     continue
                 store = stores[key]
-                if not row["as_of"] or (store.get("asOf") and store["asOf"] != row["as_of"]):
-                    raise ValueError("Inconsistent file dates for branch " + repr(key))
-                store["asOf"] = row["as_of"]
-                if code in store["prices"] and store["prices"][code] != int(amount):
+                check_book_date(store, row.get("as_of"), issues)
+                if code in store["prices"] and store["prices"][code] != amount:
                     conflicts.add((key, code))
-                store["prices"][code] = int(amount)
+                store["prices"][code] = amount
     for key, code in conflicts:
         stores[key]["prices"].pop(code, None)
     branches = [s for s in stores.values() if s["prices"]]
+    if issues:
+        old = json.loads((ROOT / "dist/data/catalog.json").read_bytes())
+        previous = {s["id"]:s for s in old["stores"]}
+        branches = [previous[s["id"]] if s["id"].replace("/", "|") in issues else s
+                    for s in branches if s["id"] in previous or s["id"].replace("/", "|") not in issues]
     if not branches or set(CITIES.values()) != {(s["cityCode"], s["city"]) for s in branches}:
         raise ValueError("Expected city coverage missing; retaining previous snapshot")
     for s in branches:
@@ -238,6 +260,7 @@ def build(cache):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--review", type=Path)
     parser.add_argument("--cache", type=Path, help="New empty directory per run. Reuse only to resume interrupted run.")
     parser.add_argument("--enrich-coordinates", action="store_true",
                         help="Update only existing snapshot coordinates from the verified physical branch directory.")
@@ -251,7 +274,10 @@ def main():
         with tempfile.TemporaryDirectory() as temp:
             cache = args.cache or Path(temp)
             cache.mkdir(parents=True, exist_ok=True)
-            catalog = build(cache)
+            issues = {} if args.review else None
+            catalog = build(cache, issues)
+            if args.review:
+                args.review.write_text(json.dumps(issues))
     out.parent.mkdir(exist_ok=True, parents=True)
     with tempfile.NamedTemporaryFile("w", dir=out.parent, delete=False) as stream:
         json.dump(catalog, stream, ensure_ascii=False, separators=(",", ":"))
