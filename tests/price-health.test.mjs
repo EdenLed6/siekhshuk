@@ -4,7 +4,7 @@ import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {priceHealth,healthCopy,fetchReport} from '../dist/price-health.mjs';
-import {checkCandidate,checkProduction,reportResult} from '../scripts/check-price-health.mjs';
+import {checkCandidate,checkProduction,reportResult,verifyPublished} from '../scripts/check-price-health.mjs';
 
 const now=new Date('2026-12-11T05:00:00Z');
 const day='2026-12-11';
@@ -138,6 +138,63 @@ test('watchdog only reads public report, fails closed and never requests price f
   for(const fail of [()=>Response.json(report(),{status:500}),()=>new Response('invalid'),()=>{throw Error('offline');}]){
     assert.equal(await fetchReport('/data/price-refresh-status.json',fail),null);
     assert.equal((await checkProduction(fail,now)).state,'unavailable');
+  }
+});
+
+test('nightly publish verification reads the exact report with the watchdog client',async t=>{
+  t.mock.method(console,'log',()=>{});
+  const expected=report();
+  expected.sources[0].status='retained';
+  let reads=0;
+  await verifyPublished(expected,{
+    fetcher:async(url,options)=>{
+      assert.equal(url,'https://siekhshuk.edenledom6.workers.dev/data/price-refresh-status.json?run='+expected.runId);
+      assert.equal(options.cache,'no-store');
+      assert.equal(options.redirect,'error');
+      assert.ok(options.signal);
+      reads++;
+      if(reads===1)return Response.json({...expected,runId:'111-2'});
+      if(reads===2)return Response.json({...expected,sources:[]});
+      return Response.json(Object.fromEntries(Object.entries(expected).reverse()));
+    },wait:async()=>{}
+  });
+  assert.equal(reads,3);
+  const workflow=await readFile(new URL('../.github/workflows/nightly-prices.yml',import.meta.url),'utf8');
+  assert.match(workflow,/run: node scripts\/check-price-health\.mjs --verify-published/);
+});
+
+test('denied or throttled verification stops without a build or second request',async t=>{
+  t.mock.method(console,'log',()=>{});
+  for(const status of [401,403,429]){
+    let calls=0;
+    await assert.rejects(verifyPublished(report(),{
+      fetcher:async()=>{calls++;return new Response('',{status});},
+      hook:'https://example.org/build',wait:async()=>assert.fail('unnecessary wait')
+    }),/denied or rate-limited/);
+    assert.equal(calls,1);
+  }
+});
+
+test('a persistent mismatch fails after the bounded checks and only one optional build',async t=>{
+  t.mock.method(console,'log',()=>{});
+  for(const hook of ['', 'https://example.org/build']){
+    let reads=0,builds=0;
+    await assert.rejects(verifyPublished(report(),{
+      hook,wait:async()=>{},
+      fetcher:async(url,options)=>{
+        if(options.method==='POST'){
+          assert.equal(url,hook);
+          assert.equal(options.redirect,'error');
+          assert.equal(reads,9);
+          builds++;
+          return new Response();
+        }
+        reads++;
+        return reads===1?new Response('not JSON'):Response.json({...report(),sources:[]});
+      }
+    }),/not verified/);
+    assert.equal(reads,28);
+    assert.equal(builds,hook?1:0);
   }
 });
 
