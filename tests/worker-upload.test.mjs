@@ -10,6 +10,7 @@ test('Worker upload retains the saved basket database, variables and secrets wit
   assert.deepEqual(metadata, {
     main_module: 'index.js',
     compatibility_date: '2026-12-06',
+    compatibility_flags: ['fetch_redirect_error'],
     keep_bindings: ['d1', 'plain_text', 'secret_text'],
   });
   const module = form.get(metadata.main_module);
