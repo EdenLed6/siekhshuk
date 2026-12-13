@@ -97,6 +97,7 @@ jobs:
       - if: steps.due.outputs.collect == 'true'
         run: node scripts/deploy-cloudflare.mjs --dry-run
       - name: Commit only validated data and history
+        id: publish
         if: steps.due.outputs.collect == 'true'
         run: |
           git config user.name 'github-actions[bot]'
@@ -104,8 +105,25 @@ jobs:
           git add -f -- dist/data/catalog.json dist/data/branch-prices.json server/retailer-pricebooks.json dist/data/online-stores.json dist/data/online-local.json server/produce-observations.json server/produce-aliases.json dist/data/produce.json dist/data/price-ranges.json dist/data/branches.json dist/data/assortment.json dist/data/featured-labels.json dist/data/price-refresh-status.json price-history
           git diff --cached --quiet && exit 0
           git commit -m "Refresh verified prices and append historical source snapshots"
-          # Fail safely on a concurrent main change. Never overwrite newer development.
-          git push origin HEAD:main
+          python scripts/refresh_publication.py archive "$RUNNER_TEMP/verified-prices"
+          if ! git push origin HEAD:main; then
+            python scripts/refresh_publication.py retry "$RUNNER_TEMP/verified-prices"
+            python -m unittest discover -s tests -p 'test_*.py'
+            npm test
+            node scripts/check-price-health.mjs --candidate
+            node tests/browser-shopping-flow.mjs
+            npm run build
+            node scripts/deploy-cloudflare.mjs --dry-run
+            git push origin HEAD:main
+          fi
+      - name: Preserve validated changes when publication fails
+        if: failure() && steps.publish.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-prices-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/verified-prices/
+          retention-days: 7
+          if-no-files-found: warn
       - name: Verify production refresh, optionally retry build using a deploy hook
         if: steps.due.outputs.collect == 'true'
         env:
