@@ -1,5 +1,9 @@
 # ChicShuk release notes
 
+## Verify the report after publication
+
+Nightly publication now reads the live report with the morning health check client. The entire report must match the current run. Access denial or rate limiting still stops verification immediately.
+
 ## Isolate records during nightly refreshes
 
 When a reviewed branch changes identity, the directory keeps its previous details and date and holds new physical prices for review. Other branches can update. Map checks run before price processing.

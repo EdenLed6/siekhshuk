@@ -1,11 +1,39 @@
 import {pathToFileURL} from 'node:url';
 import {appendFileSync,readFileSync} from 'node:fs';
+import {isDeepStrictEqual} from 'node:util';
+import {setTimeout as delay} from 'node:timers/promises';
 import {priceHealth,fetchReport,healthCopy} from '../dist/price-health.mjs';
 
 const reportUrl='https://siekhshuk.edenledom6.workers.dev/data/price-refresh-status.json';
 
 export async function checkProduction(fetcher=fetch,now) {
   return priceHealth(await fetchReport(reportUrl,fetcher),now);
+}
+
+export async function verifyPublished(expected,{fetcher=fetch,wait=delay,hook=''}={}) {
+  const url=reportUrl+'?run='+encodeURIComponent(expected.runId);
+  for(let attempt=1;attempt<=28;attempt++){
+    let status;
+    const data=await fetchReport(url,async (address,options)=>{
+      const response=await fetcher(address,options);
+      status=response.status;
+      return response;
+    });
+    console.log('Report attempt',attempt,status??'unreachable');
+    if([401,403,429].includes(status))throw Error('Production report access denied or rate-limited');
+    if(data&&isDeepStrictEqual(data,expected))return;
+    if(attempt===9&&hook){
+      try {
+        const response=await fetcher(hook,{method:'POST',redirect:'error',signal:AbortSignal.timeout(15000)});
+        if(!response.ok)throw Error('Build request rejected');
+        console.log('Requested one fallback Cloudflare build',response.status);
+      } catch {
+        console.warn('::warning::Fallback deploy hook failed');
+      }
+    }
+    if(attempt<28)await wait(15000);
+  }
+  throw Error('Production refresh report not verified. Check Cloudflare Builds.');
 }
 
 export function checkCandidate(report,runId,now) {
@@ -30,8 +58,15 @@ export function reportResult(result,title,summaryPath=process.env.GITHUB_STEP_SU
 }
 
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
-  const local=process.argv.includes('--candidate');
-  const result=local?checkCandidate(JSON.parse(readFileSync('dist/data/price-refresh-status.json','utf8')),
-    process.env.GITHUB_RUN_ID+'-'+process.env.GITHUB_RUN_ATTEMPT):await checkProduction();
-  if(!reportResult(result,local?'Refresh candidate':'Published report'))process.exitCode=1;
+  const verify=process.argv.includes('--verify-published');
+  const local=verify||process.argv.includes('--candidate');
+  const expected=local&&JSON.parse(readFileSync('dist/data/price-refresh-status.json','utf8'));
+  const result=local?checkCandidate(expected,process.env.GITHUB_RUN_ID+'-'+process.env.GITHUB_RUN_ATTEMPT):await checkProduction();
+  if(verify){
+    if(!['ok','partial'].includes(result.state))throw Error('Invalid refresh candidate');
+    await verifyPublished(expected,{hook:process.env.DEPLOY_HOOK});
+    const message='Production matches the validated report for run '+expected.runId;
+    console.log(message);
+    if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,message+'\n');
+  }else if(!reportResult(result,local?'Refresh candidate':'Published report'))process.exitCode=1;
 }

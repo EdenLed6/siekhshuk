@@ -110,36 +110,4 @@ jobs:
         if: steps.due.outputs.collect == 'true'
         env:
           DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
-        run: |
-          python - <<'PY'
-          import json, os, time, urllib.request, urllib.error
-          expected = json.load(open("dist/data/price-refresh-status.json"))
-          url = "https://siekhshuk.edenledom6.workers.dev/data/price-refresh-status.json"
-          for attempt in range(28):
-              try:
-                  request = urllib.request.Request(url+"?run="+expected["runId"], headers={"Cache-Control":"no-cache"})
-                  with urllib.request.urlopen(request, timeout=15) as response:
-                      print("Report attempt", attempt+1, "HTTP", response.status, flush=True)
-                      data = json.load(response)
-                  if data == expected:
-                      print("Production has the exact expected refresh report", expected["runId"], flush=True)
-                      with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as summary:
-                          print("Production matches the validated report for this run.",file=summary)
-                      break
-                  print("Report contents differ from expected run", expected["runId"], flush=True)
-              except urllib.error.HTTPError as error:
-                  print("Report attempt", attempt+1, "HTTP", error.code, flush=True)
-                  if error.code in (401, 403, 429):
-                      raise SystemExit("Production report access denied or rate-limited; stopping verification")
-              except (OSError, ValueError) as error:
-                  print("Report attempt", attempt+1, type(error).__name__, flush=True)
-              if attempt == 8 and os.environ.get("DEPLOY_HOOK"):
-                  try:
-                      with urllib.request.urlopen(urllib.request.Request(os.environ["DEPLOY_HOOK"], data=b"", method="POST"), timeout=15) as response:
-                          print("Requested one fallback Cloudflare build, status", response.status)
-                  except (OSError, ValueError):
-                      print("::warning::Fallback deploy hook failed")
-              time.sleep(15)
-          else:
-              raise SystemExit("Production refresh report not verified; inspect Cloudflare Builds")
-          PY
+        run: node scripts/check-price-health.mjs --verify-published
