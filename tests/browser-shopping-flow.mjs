@@ -35,6 +35,7 @@ try {
       let savedRows=null;
       const comparisons=[];
       const feed=Promise.withResolvers();
+      let expectedQuantity=2;
       let pendingFeed=true;
       let retryOffered=false, extendedRequests=0;
       await context.route('**/api/**',async route=>{
@@ -42,7 +43,7 @@ try {
         if(path==='/api/basket'||path==='/api/online'){
           const items=method==='POST'?request.postDataJSON().items:JSON.parse(url.searchParams.get('items'));
           if(request.headers()['x-price-mode']==='snapshot'){
-            assert.deepEqual(items,{[code]:2});
+            assert.deepEqual(items,{[code]:expectedQuantity});
             const store={...(path==='/api/online'?online:physical),dataMode:'snapshot',prices:{[code]:325}};
             return route.fulfill({json:{results:[{store}],dataMode:'snapshot',asOf:store.asOf,totalStores:1}});
           }
@@ -284,6 +285,7 @@ try {
       await menu('nav-saved-baskets');
       await page.reload();
       await edited.waitFor();
+      expectedQuantity=3;
       await edited.locator('[data-saved-action="compare"]').click();
       await checkView('comparison');
       await page.locator('#physical-results .result').first().waitFor();
