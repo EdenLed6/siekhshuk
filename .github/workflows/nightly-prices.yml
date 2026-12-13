@@ -26,10 +26,13 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 150
-    steps:
+    outputs:
+      weekly: ${{ steps.collect.outputs.weekly }}
+      revision: ${{ steps.revision.outputs.sha }}
+    steps: &refresh_steps
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ needs.refresh.outputs.revision || 'main' }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -40,7 +43,7 @@ jobs:
         id: due
         env:
           EVENT: ${{ github.event_name }}
-          SCHEDULE: ${{ github.event.schedule }}
+          STAGE: ${{ github.job }}
         run: |
           python - <<'PY'
           import json, os, pathlib, datetime, sys
@@ -50,7 +53,7 @@ jobs:
           p = pathlib.Path("dist/data/price-refresh-status.json")
           today = datetime.datetime.now(ZoneInfo("Asia/Jerusalem")).date().isoformat()
           previous = json.loads(p.read_text()) if p.exists() else {}
-          due = collection_due(previous, os.environ["EVENT"], today)
+          due = os.environ["STAGE"] == "weekly" or collection_due(previous, os.environ["EVENT"], today)
           with open(os.environ["GITHUB_OUTPUT"],"a") as out:
               print("collect="+str(due).lower(),file=out)
           PY
@@ -61,19 +64,23 @@ jobs:
         if: steps.due.outputs.collect == 'true'
         run: python -m unittest discover -s tests -p 'test_*.py'
       - name: Refresh verified sources and archive prior prices
+        id: collect
         if: steps.due.outputs.collect == 'true'
         env:
           PRICE_DIAGNOSTICS: ${{ runner.temp }}/price-diagnostics
           FULL: ${{ inputs.full }}
+          STAGE: ${{ github.job }}
         run: |
           args=()
           if [ "$FULL" = "true" ]; then args+=(--full); fi
-          python scripts/nightly_price_refresh.py --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "${args[@]}"
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then args+=(--recovery); fi
+          python scripts/nightly_price_refresh.py --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --stage "$STAGE" "${args[@]}"
+          python -c 'import json; print("weekly=" + str(bool(json.load(open("dist/data/price-refresh-status.json")).get("pendingWeekly"))).lower())' >> "$GITHUB_OUTPUT"
       - name: Preserve barcode decisions and date regressions even when validation fails
         if: always() && steps.due.outputs.collect == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: price-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          name: price-diagnostics-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/price-diagnostics/*.json
           if-no-files-found: warn
           retention-days: 30
@@ -120,7 +127,7 @@ jobs:
         if: failure() && steps.publish.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
-          name: verified-prices-${{ github.run_id }}-${{ github.run_attempt }}
+          name: verified-prices-${{ github.job }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/verified-prices/
           retention-days: 7
           if-no-files-found: warn
@@ -129,3 +136,13 @@ jobs:
         env:
           DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
         run: node scripts/check-price-health.mjs --verify-published
+      - name: Pin the verified daily publication for weekly work
+        id: revision
+        if: steps.due.outputs.collect == 'true'
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  weekly:
+    needs: refresh
+    if: needs.refresh.outputs.weekly == 'true' && needs.refresh.outputs.revision != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps: *refresh_steps

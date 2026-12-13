@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import tempfile
-from refresh_snapshot import ROOT, agorot, endpoint, load, read_featured
+from refresh_snapshot import ROOT, TRANSPORT_ERRORS, agorot, endpoint, load, read_featured, transport_reason
 
 
 class EmptyPricebook(ValueError):
@@ -69,6 +69,10 @@ def main():
                 return store, None
             try:
                 return fetch_store(store, codes, Path(temp)), None
+            except TRANSPORT_ERRORS as error:
+                if not review:
+                    raise
+                return store, transport_reason(error)
             except (ValueError, ArithmeticError) as error:
                 if not review:
                     raise

@@ -27,6 +27,8 @@ SOURCES = (
 )
 # Full-chain exports are much heavier than normal price requests; refresh weekly.
 WEEKLY = {"catalog-price-ranges"}
+# Extra time is available only when daily and weekly jobs have separate budgets.
+SPLIT_LIMITS = {"api-regional":900, "api-national":1200, "catalog-price-ranges":5400}
 # Do not run commercial storefront collectors until documented permissions are reviewed.
 PAUSED_SOURCES = ("online-delivery-coverage", "retailer-online-local")
 METADATA = (
@@ -217,6 +219,23 @@ def review_summary(name, issues):
     return {"reviewCount": len(issues), "reviewsByReason": dict(Counter(i["reason"] for i in issues))}
 
 
+def run_collector(cmd, kind, cache, timeout, options):
+    if kind == "national":
+        options["env"] = {**os.environ, "PRICE_NATIONAL_SECONDS": str(timeout - 60)}
+    if kind != "ranges":
+        return subprocess.run(cmd, cwd=ROOT, check=True, timeout=timeout, **options)
+    # A private temporary directory and identifier exist only for this invocation.
+    env = {**options.get("env", os.environ), "PRICE_RANGE_RUN_ID":os.urandom(16).hex()}
+    for limit in (min(3600, timeout), timeout - 3600):
+        try:
+            return subprocess.run(cmd, cwd=ROOT, check=True, timeout=limit,
+                                  env={**env, "PRICE_RANGE_OPTIONAL_SECONDS":str(max(0, limit - 600))})
+        except subprocess.TimeoutExpired:
+            if limit != 3600 or timeout <= 3600 or (Path(cache)/'.rate-limited').exists() or not any(Path(cache).glob('*.csv.gz')):
+                raise
+            print("::warning::Resuming interrupted exports from this run after receipt checks", flush=True)
+
+
 def refresh(source, today, full=False, blocked_stores=frozenset()):
     name, script, rel, kind, timeout = source
     path = ROOT / rel
@@ -236,16 +255,15 @@ def refresh(source, today, full=False, blocked_stores=frozenset()):
         with tempfile.TemporaryDirectory() as cache:
             extra = ["--cache", cache] if name in {"api-produce", "catalog-price-ranges"} else []
             failures = Path(cache) / "failed-books.json"
-            if kind in {"catalog", "online"}:
-                extra = ["--review", str(failures)]
+            if kind in {"catalog", "online", "national", "produce"}:
+                extra += ["--review", str(failures)]
             if kind == "retailer":
                 audit = Path(audit_root or cache) / "retailer-branches.json"
                 extra = ["--audit", str(audit)]
             options = {}
             if blocked_stores and kind in {"retailer", "ranges"}:
                 options["env"] = {**os.environ, "PRICE_BLOCKED_STORES": json.dumps(sorted(blocked_stores))}
-            subprocess.run([sys.executable, str(ROOT / "scripts" / script), *extra],
-                           cwd=ROOT, check=True, timeout=timeout, **options)
+            run_collector([sys.executable, str(ROOT / "scripts" / script), *extra], kind, cache, timeout, options)
             if kind == "retailer":
                 branch_report = json.loads(audit.read_bytes())
             failed_books = json.loads(failures.read_bytes()) if failures.exists() else {}
@@ -258,6 +276,10 @@ def refresh(source, today, full=False, blocked_stores=frozenset()):
             issues = review_price_rows(prior, candidate, kind, today, produce_aliases=aliases,
                                        blocked_stores=blocked_stores, failed_books=failed_books)
         details = review_summary(name, issues)
+        if failed_books:
+            missing = Counter(reason for reason in failed_books.values() if reason.startswith("transport_"))
+            if missing:
+                details["transportFailures"] = dict(missing)
         if issues:
             atomic_bytes(path, (json.dumps(candidate, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
         new = observations(candidate, kind, today)
@@ -291,7 +313,7 @@ def refresh(source, today, full=False, blocked_stores=frozenset()):
         # A new collection date alone is not a new price observation.
         metadata_changed = any(p.read_bytes() != old_bytes for p, old_bytes in files.items())
         status = "updated" if changed or removed else "unchanged"
-        if issues:
+        if issues or details.get("transportFailures"):
             status = "partial"
         if kind == "retailer":
             retained = sorted(s for s,r in branch_report.items() if r["status"] == "retained")
@@ -354,8 +376,9 @@ def refresh_metadata(source, full):
 
 def retry_needed(source):
     # Retrying a known row conflict immediately repeats the same upstream requests.
-    return (source.get("status") == "retained" or
-            (source.get("status") == "partial" and not source.get("reviewCount")))
+    return (source.get("status") == "retained" or bool(source.get("transportFailures"))
+            or any(key.startswith("transport_") for key in source.get("reviewsByReason", {}))
+            or (source.get("status") == "partial" and not source.get("reviewCount")))
 
 
 def collection_due(previous, event, local_date):
@@ -367,12 +390,38 @@ def collection_due(previous, event, local_date):
     if event == "push":
         return not previous
     sources = previous.get("sources", [])
-    return (previous.get("localDate") != local_date or not sources
-            or any(retry_needed(source) for source in sources))
+    return (previous.get("localDate") != local_date or not sources or bool(previous.get("pendingWeekly"))
+            or any(retry_needed(source) and source.get("source") not in WEEKLY for source in sources))
+
+
+WEEKLY_NAMES = WEEKLY | {source[0] for source in METADATA}
+
+
+def weekly_due(previous, today, force=False):
+    same_day = previous.get("localDate") == today.isoformat()
+    if force or not previous or (today.weekday() == 6 and not same_day):
+        return set(WEEKLY_NAMES)
+    pending = set(previous.get("pendingWeekly", ())) & WEEKLY_NAMES
+    # One heavy attempt per day. Carry failures across midnight, even on a weekday.
+    pending.update(row["source"] for row in previous.get("sources", [])
+                   if row.get("source") in WEEKLY_NAMES and retry_needed(row)
+                   and (not same_day or row["source"] not in WEEKLY))
+    return pending
+
+
+def track_freshness(row, previous, today):
+    stamp = row.get("latestPublication")
+    if row["status"] == "not-due":
+        return
+    if retry_needed(row) or (stamp and stamp < today.isoformat() and stamp == previous.get("latestPublication")):
+        row["staleAttempts"] = previous.get("staleAttempts", 0) + 1
+        if row["staleAttempts"] >= 2:
+            print(f"::warning::{row['source']} needs attention after {row['staleAttempts']} attempts. "
+                  f"Latest source date {stamp or 'unavailable'}", flush=True)
 
 def full_collection_due(previous, today, force=False):
     # Retry a failed weekly/initial full collection on the same local day.
-    return (force or today.weekday() == 6 or not previous
+    return (bool(weekly_due(previous, today, force)) or today.weekday() == 6
             or (previous.get("localDate") == today.isoformat()
                 and previous.get("fullRefresh") is True
                 and any(retry_needed(source) for source in previous.get("sources", []))))
@@ -392,9 +441,62 @@ def link_range_evidence(results, previous):
     ranges["produceHistory"] = old.get("produceHistory") or prior["api-produce"]["history"]
 
 
+def collect_stage(previous, today, stage, run_id, force=False, recovery=False):
+    prior = {row["source"]:row for row in previous.get("sources", [])}
+    same_day = previous.get("localDate") == today.isoformat()
+    if stage == "weekly":
+        if previous.get("runId") != run_id or not same_day or not previous.get("pendingWeekly"):
+            raise ValueError("Weekly stage needs this run's published daily report")
+        weekly = set(previous["pendingWeekly"]) & WEEKLY
+    else:
+        weekly = weekly_due(previous, today, force)
+    # Validate directory disputes before daily prices. The expensive range exports
+    # wait until publication, except when bootstrapping without prior evidence.
+    pending = sorted(weekly & WEEKLY) if stage == "refresh" and previous else []
+    weekly.difference_update(pending)
+    results = []
+    for source in METADATA:
+        name = source[0]
+        if name in weekly:
+            row = refresh_metadata(source, True)
+            track_freshness(row, prior.get(name, {}), today)
+        elif name in prior and (same_day or retry_needed(prior[name]) or prior[name]["status"] == "partial"):
+            row = prior[name].copy()
+        else:
+            row = {"source":name, "status":"not-due", "cadence":"weekly"}
+        results.append(row)
+    directory = json.loads((ROOT / "dist/data/branches.json").read_bytes())
+    blocked = {s["id"] for s in directory["stores"] if "retainedAsOf" in s}
+    for source in SOURCES:
+        name = source[0]
+        old = prior.get(name, {})
+        if name in WEEKLY:
+            collect = name in weekly
+        else:
+            reuse = recovery and same_day and old and not retry_needed(old) and "branch-directory" not in weekly
+            collect = stage != "weekly" and not reuse
+        if collect:
+            if previous and stage != "all" and name in SPLIT_LIMITS:
+                source = (*source[:-1], SPLIT_LIMITS[name])
+            row = refresh(source, today, name in WEEKLY, blocked)
+            track_freshness(row, old, today)
+        elif name in WEEKLY and (not old or (not same_day and not retry_needed(old))):
+            row = refresh(source, today, False, blocked)
+            if old.get("staleAttempts"):
+                row["staleAttempts"] = old["staleAttempts"]
+        else:
+            row = old.copy()
+        results.append(row)
+    ranges = next(r for r in results if r["source"] == "catalog-price-ranges")
+    if "catalog-price-ranges" in weekly or not ranges.get("produceHistory"):
+        link_range_evidence(results, previous)
+    return results, pending
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-id", required=True)
+    parser.add_argument("--stage", choices=("refresh", "weekly", "all"), default="all")
     parser.add_argument("--full", action="store_true", help="Include weekly directory, assortment, delivery and range rebuild")
     parser.add_argument("--recovery", action="store_true", help="Skip redundant nightly collection when a successful report already exists")
     args = parser.parse_args()
@@ -402,18 +504,14 @@ def main():
     today = now.astimezone(ZoneInfo("Asia/Jerusalem")).date()
     dest = ROOT / "dist/data/price-refresh-status.json"
     previous = json.loads(dest.read_text()) if dest.exists() else {}
-    if args.recovery and not collection_due(previous, "schedule", today.isoformat()):
+    if args.recovery and args.stage != "weekly" and not collection_due(previous, "schedule", today.isoformat()):
         print("A successful local-day refresh already exists; no duplicate collection.")
         return
-    full = full_collection_due(previous, today, args.full)
-    # Weekly metadata precedes price refreshes, which depend on the branch and product indexes.
-    results = [refresh_metadata(source, full) for source in METADATA]
-    directory = json.loads((ROOT / "dist/data/branches.json").read_bytes())
-    blocked = {s["id"] for s in directory["stores"] if "retainedAsOf" in s}
-    results.extend(refresh(source, today, full, blocked) for source in SOURCES)
-    link_range_evidence(results, previous)
+    results, pending = collect_stage(previous, today, args.stage, args.run_id, args.full, args.recovery)
+    full = not pending and all(row["status"] != "not-due" for row in results)
     results.extend({"source": name, "status": "permission-review", "reason": "Direct storefront collection paused pending permission review"} for name in PAUSED_SOURCES)
-    report = {"runId": args.run_id, "attemptedAt": now.isoformat(), "localDate": today.isoformat(),
+    report = {"runId": args.run_id, "attemptedAt": previous["attemptedAt"] if args.stage == "weekly" else now.isoformat(),
+              "localDate": today.isoformat(), "pendingWeekly":pending, "stage":args.stage,
               "fullRefresh": full, "sources": results,
               "historyBytes": sum(p.stat().st_size for p in HISTORY_ROOT.rglob("*.json.gz")),
               "historyLimitBytes": HISTORY_LIMIT,

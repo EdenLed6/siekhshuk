@@ -32,6 +32,19 @@ test('health uses Israel local days, allowing recovery until 06:00 across summer
   }
 });
 
+test('repeated stale attempts surface the last source date without rewriting the price report',()=>{
+  const r=report();
+  Object.assign(r.sources[0],{latestPublication:'2026-12-09',staleAttempts:2});
+  const result=priceHealth(r,now);
+  assert.equal(result.state,'partial');
+  assert.deepEqual(result.issues,['api-regional']);
+  assert.match(healthCopy(result,false).detail,/09\.12\.2026/);
+  assert.match(healthCopy(result,true).detail,/09\.12\.2026/);
+  assert.equal(r.sources[0].status,'unchanged');
+  r.sources[0].staleAttempts=0;
+  assert.equal(priceHealth(r,now).state,'ok');
+});
+
 test('missing, duplicate, failed, skipped and empty sources cannot pass',()=>{
   assert.equal(priceHealth(report(),now).state,'ok');
   for(const mutate of [
