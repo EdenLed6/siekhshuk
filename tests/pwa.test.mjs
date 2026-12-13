@@ -59,6 +59,15 @@ test('both storefronts link localized installation metadata for the same app', (
   }
 });
 
+test('both storefronts have a permanent install action in the footer', () => {
+  for (const [page, label] of [['index.html','התקנת האפליקציה'],['en/index.html','Install the app']]) {
+    const html = read(page).toString();
+    const footer = html.match(/<footer>[\s\S]*?<\/footer>/)?.[0] ?? '';
+    assert.ok(footer.includes('<button id="pwa-footer-install" type="button">' + label + '</button>'), page);
+    assert.equal(html.match(/id="pwa-footer-install"/g)?.length, 1);
+  }
+});
+
 test('navigation fetches fresh HTML and preserves HTTP failures', async () => {
   const sw = worker(async (request, options) => {
     assert.equal(request.url, origin + '/');

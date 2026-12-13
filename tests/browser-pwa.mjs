@@ -61,6 +61,17 @@ try {
       await page.locator('#pwa-help button').click();
       assert.equal(await page.locator('#pwa-offline-notice').isVisible(), false);
 
+      const footerInstall = page.locator('footer #pwa-footer-install');
+      assert.equal(await footerInstall.isVisible(), true);
+      await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+      await page.reload();
+      assert.equal(await offer.isVisible(), false);
+      assert.equal(await footerInstall.isVisible(), true);
+      await footerInstall.click();
+      assert.match(await page.locator('#pwa-help[open]').innerText(), lang==='en'?/Add to Home Screen/:/הוספה למסך הבית/);
+      await page.locator('#pwa-help button').click();
+      assert.equal(await footerInstall.isVisible(), true);
+
       await context.setOffline(true);
       await page.locator('#pwa-offline-notice').waitFor({state:'visible'});
       const offline = await page.goto(url + '&retry=1');
@@ -113,6 +124,13 @@ try {
     await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
     assert.equal(await page.locator('#pwa-menu-install').getAttribute('hidden'), '');
     await page.reload();
+    assert.equal(await offer.isVisible(), false);
+    const footerInstall = page.locator('footer #pwa-footer-install');
+    assert.equal(await footerInstall.isVisible(), true);
+    assert.equal(await page.evaluate(() => window.simulateInstall('dismissed')), true);
+    await footerInstall.click();
+    assert.equal(await page.evaluate(() => window.installClicks), 1);
+    assert.equal(await footerInstall.isVisible(), true);
     assert.equal(await offer.isVisible(), false);
   } finally {
     await desktop.close();
