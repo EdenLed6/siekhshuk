@@ -15,9 +15,12 @@ ARCHIVE = "price-history/physical-national/" + "a" * 64 + ".json.gz"
 
 
 class PublicationTests(unittest.TestCase):
-    def run_cmd(self, folder, *args, check=True):
+    def run_cmd(self, folder, *args, check=True, publication_base=None):
         # Tests must never inherit another checkout's active Git index.
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        env.pop("PRICE_PUBLICATION_BASE", None)
+        if publication_base is not None:
+            env["PRICE_PUBLICATION_BASE"] = publication_base
         env.update(GIT_ALLOW_PROTOCOL="file", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
                    GIT_AUTHOR_NAME="QA", GIT_COMMITTER_NAME="QA",
                    GIT_AUTHOR_EMAIL="qa@example.invalid", GIT_COMMITTER_EMAIL="qa@example.invalid")
@@ -54,7 +57,58 @@ class PublicationTests(unittest.TestCase):
         (self.worker / "private.tmp").write_bytes(b"untracked")
 
     def helper(self, action, check=True):
-        return self.run_cmd(self.worker, sys.executable, SCRIPT, action, self.bundle, check=check)
+        return self.run_cmd(self.worker, sys.executable, SCRIPT, action, self.bundle,
+                            check=check, publication_base=self.base)
+
+    def test_daily_report_pricebooks_and_history_can_publish_together(self):
+        files = ["dist/data/branch-prices.json", "dist/data/online-stores.json",
+                 "server/retailer-pricebooks.json", "server/produce-observations.json"]
+        for name in files:
+            path = self.worker / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('{"stores":{}}', encoding="utf-8")
+        self.git(self.worker, "add", "--", *files)
+        self.git(self.worker, "commit", "--amend", "--no-edit")
+        self.helper("archive")
+        info = json.loads((self.bundle / "manifest.json").read_bytes())
+        self.assertEqual(info["base"], self.base)
+        self.assertEqual(self.git(self.worker, "diff", "--name-only", info["base"], info["candidate"])
+                         .decode().splitlines(), sorted([*files, REPORT, ARCHIVE]))
+
+    def test_mixed_code_and_report_change_is_rejected_before_archiving(self):
+        path = self.worker / "server/worker.mjs"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("export default {}", encoding="utf-8")
+        self.git(self.worker, "add", "--", "server/worker.mjs")
+        self.git(self.worker, "commit", "--amend", "--no-edit")
+        result = self.helper("archive", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"Unexpected file in price commit", result.stderr)
+        self.assertFalse(self.bundle.exists())
+
+    def test_only_one_commit_after_checkout_can_be_published(self):
+        self.commit(self.worker, "server/worker.mjs", b"export default {}")
+        self.commit(self.worker, REPORT, b'{"validated":true,"stage":"weekly"}')
+        result = self.helper("archive", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"checkout", result.stderr)
+        self.assertFalse(self.bundle.exists())
+
+    def test_unknown_checkout_fails_closed(self):
+        result = self.run_cmd(self.worker, sys.executable, SCRIPT, "archive", self.bundle, check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"checkout", result.stderr)
+        self.assertFalse(self.bundle.exists())
+
+    def test_price_commit_cannot_be_a_merge(self):
+        head = self.git(self.worker, "rev-parse", "HEAD").decode()
+        merge = self.git(self.worker, "commit-tree", "HEAD^{tree}", "-p", self.base,
+                         "-p", head, "-m", "synthetic merge").decode()
+        self.git(self.worker, "switch", "--detach", merge)
+        result = self.helper("archive", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"one parent", result.stderr)
+        self.assertFalse(self.bundle.exists())
 
     def test_recover_binary_data_on_presentation_change(self):
         self.helper("archive")
@@ -84,8 +138,12 @@ class PublicationTests(unittest.TestCase):
         self.assertTrue((self.bundle / "verified.patch").exists())
 
     def test_unrelated_commit_cannot_be_archived(self):
-        self.commit(self.worker, "price-history/private.tmp", b"unrelated")
-        self.assertNotEqual(self.helper("archive", check=False).returncode, 0)
+        (self.worker / "price-history/private.tmp").write_bytes(b"unrelated")
+        self.git(self.worker, "add", "--", "price-history/private.tmp")
+        self.git(self.worker, "commit", "--amend", "--no-edit")
+        result = self.helper("archive", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"Unexpected file in price commit", result.stderr)
         self.assertFalse((self.bundle / "verified.patch").exists())
 
     def test_corrupted_backup_blocks_retry_before_switching_branch(self):

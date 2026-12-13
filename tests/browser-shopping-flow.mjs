@@ -25,7 +25,10 @@ try {
     const mobile=viewport.width<600;
     const context=await browser.newContext({viewport,isMobile:mobile,hasTouch:mobile,locale:lang==='he'?'he-IL':'en-US'});
     try {
+      const policyViolations=[];
+      await context.exposeFunction('recordPolicyViolation',directive=>policyViolations.push(directive));
       await context.addInitScript(({code,lang})=>{
+        document.addEventListener('securitypolicyviolation',event=>window.recordPolicyViolation(event.effectiveDirective));
         if(!localStorage.getItem('sal-katan:area:v1')){
           localStorage.setItem('sal-katan:area:v1',JSON.stringify({city:'פתח תקווה',mode:'both'}));
           localStorage.setItem('sal-katan:basket:v1',JSON.stringify({[code]:1}));
@@ -94,7 +97,8 @@ try {
       await context.route('https://**/*',route=>route.abort());
       const page=await context.newPage();
       const errors=[];page.on('pageerror',e=>errors.push(e.message));
-      await page.goto(origin+(lang==='en'?'/en/':'/')+'?lang='+lang);
+      const navigation=await page.goto(origin+(lang==='en'?'/en/':'/')+'?lang='+lang);
+      assert.match(navigation.headers()['content-security-policy'],/script-src 'self'/);
       await page.locator('#catalog .product').first().waitFor({state:'visible',timeout:30000});
       await page.waitForFunction(()=>document.documentElement.dataset.shopView==='catalog');
       const checkView=async view=>{
@@ -327,7 +331,21 @@ try {
       const approximateMarker=page.locator('#nearby-map-canvas [title$="'+approximate+'"]');
       await approximateMarker.click();
       await page.locator('#nearby-map-canvas .leaflet-popup').getByText(approximate).waitFor();
+      // Exercise the sign-in navigation under the real policy without contacting Google.
+      const authorization='https://accounts.google.com/o/oauth2/v2/auth';
+      await page.route(authorization,route=>route.fulfill({contentType:'text/html',body:'<p>Mock authorization page</p>'}));
+      await page.route(origin+'/api/saved-baskets',route=>route.fulfill({json:{enabled:true,signedIn:false}}));
+      await page.route(origin+'/api/saved-baskets/auth/start',route=>{
+        assert.equal(route.request().method(),'POST');
+        assert.equal(route.request().postDataJSON().returnTo,'account');
+        return route.fulfill({json:{url:authorization}});
+      });
+      await page.goto(origin+(lang==='en'?'/en/account/':'/account/')+'?lang='+lang);
+      await page.locator('#account [data-saved-action="sign-in"]').click();
+      await page.waitForURL(authorization);
+      await page.getByText('Mock authorization page').waitFor();
       assert.deepEqual(errors,[],lang+' page errors');
+      assert.deepEqual(policyViolations,[],lang+' content security policy violations');
       console.log('Browser scenario passed:',lang,viewport.width+'x'+viewport.height);
     }finally{await context.close();}
   }
