@@ -1,8 +1,21 @@
-// Display groups never become products or price identities. Apply after all filters.
-export function groupCards(products) {
+import {familyForSku} from './equivalents.mjs';
+
+// Only offer automatic selection if the entire reviewed set survived the filters.
+// Rows that merely have the same display label still require an exact choice.
+export function groupCards(products,flexible=false) {
   const cards=[],positions=new Map();
+  const visible=flexible?new Map(products.filter(p=>!p.review).map(p=>[p.id,p])):null;
+  const shown=new Set();
   for(const item of products){
     if(item.kind==='weighed'||!item.name){cards.push(item);continue;}
+    const family=flexible&&familyForSku(item.id);
+    if(family&&family.ids.length>1&&family.ids.every(id=>visible.has(id))){
+      if(!shown.has(family.id)){
+        cards.push({family,name:family.he,category:item.category,choices:family.ids.map(id=>visible.get(id))});
+        shown.add(family.id);
+      }
+      continue;
+    }
     // This audited label spans conflicting unit fields. Show every original pack in the picker.
     const berry=item.name==='אוכמניות 125 גרם';
     if(item.review&&!berry){cards.push(item);continue;}

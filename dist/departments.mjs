@@ -1,4 +1,5 @@
 import {catalogText} from './catalog-search.mjs';
+import {familyForSku} from './equivalents.mjs';
 
 function department(id,he,en,subs){
   return {id,he,en,subs:subs.map(([id,he,en])=>({id,he,en}))};
@@ -115,5 +116,10 @@ function shelf(t,category,kind){
 }
 
 export function classifyProduct(product){
+  const family=familyForSku(product.id);
+  if(family){
+    if(family.he.startsWith('קורנפלור'))return shelves.get('pantry/baking');
+    return shelves.get(shelf(catalogText(family.he),product.category,product.kind));
+  }
   return shelves.get(shelf(product.titleKey||catalogText(product.name),product.category,product.kind));
 }

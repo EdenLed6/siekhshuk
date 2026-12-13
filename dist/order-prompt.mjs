@@ -16,11 +16,13 @@ export function orderPrompt(store,city,basket,getProduct) {
   if(!url || !items.length)return '';
   const merchant=oneLine(displayName(store.name||store.chain))||ui('החנות שנבחרה','the selected store');
   const lines=items.map(([id,qty])=>{
-    const p=getProduct(id)||{};
+    const chosen=id.startsWith('family:')?store.selectedSkus?.[id]:null;
+    const code=chosen||id;
+    const p=getProduct(code)||getProduct(id)||{};
     const weighed=id.startsWith('produce:')||p.unit==='kg';
-    const name=oneLine(displayName(p.name))||id;
+    const name=oneLine(displayName(p.alias||p.name))||id;
     const description=[name,oneLine(displayName(p.brand)),weighed?'':oneLine(displayName(p.size))].filter(Boolean);
-    const identifyingCode=!weighed&&/^\d{8,14}$/.test(id)?ui(' · ברקוד ',' · barcode ')+id:'';
+    const identifyingCode=!weighed&&/^\d{8,14}$/.test(code)?ui(' · ברקוד ',' · barcode ')+code:'';
     const unit=store.prices?.[id];
     const quote=Number.isSafeInteger(unit)&&unit>0?ui(' · מחיר שדווח בהשוואה ',' · reported price ')+amount(unit)+(weighed?ui(' לק״ג',' per kg'):ui(' לאריזה',' per pack')):'';
     return '• '+[...new Set(description)].join(' · ')+identifyingCode+ui(' · כמות ',' · quantity ')+(weighed?qty+ui(' ק״ג',' kg'):qty===1?ui('אריזה אחת','1 pack'):qty+ui(' אריזות',' packs'))+quote;
