@@ -7,12 +7,13 @@ from threading import Lock
 from datetime import datetime, timezone
 from decimal import Decimal
 import hashlib
+from http.client import IncompleteRead
 import json
 from pathlib import Path
 import re
 import tempfile
 import time
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, quote
 from urllib.request import Request, urlopen
 
@@ -36,12 +37,34 @@ EXCLUDED = re.compile(r"אינטרנט|אונליין|ליקוט|משלוחים|
 _request_lock = Lock()
 _next_request = 0.0
 _rate_limited = False
+_consecutive_failures = 0
+
+
+class SourcePaused(ValueError):
+    pass
+
+
+def transport_reason(error):
+    if isinstance(error, SourcePaused):
+        return str(error)
+    if isinstance(error, HTTPError):
+        if error.code == 429:
+            return "transport_rate_limited"
+        if error.code < 500:
+            raise error
+        return f"transport_http_{error.code}"
+    return "transport_timeout" if isinstance(error, TimeoutError) else "transport_unavailable"
+
+
+TRANSPORT_ERRORS = (SourcePaused, URLError, TimeoutError, ConnectionError, IncompleteRead)
 
 def fetch_json(url):
-    global _next_request, _rate_limited
+    global _next_request, _rate_limited, _consecutive_failures
     with _request_lock:
         if _rate_limited:
-            raise ValueError("Regional source paused after HTTP 429")
+            raise SourcePaused("transport_rate_limited")
+        if _consecutive_failures >= 6:
+            raise SourcePaused("transport_unavailable")
         delay = _next_request - time.monotonic()
         if delay > 0:
             time.sleep(delay)
@@ -49,10 +72,16 @@ def fetch_json(url):
         req = Request(url, headers={"Accept": "application/json", "User-Agent": "SiekhShuk/1.0"})
         try:
             with urlopen(req, timeout=45) as response:
-                return json.load(response)
-        except HTTPError as error:
-            if error.code == 429:
+                result = json.load(response)
+            _consecutive_failures = 0
+            return result
+        except (OSError, IncompleteRead) as error:
+            if isinstance(error, HTTPError) and error.code == 429:
                 _rate_limited = True
+            else:
+                _consecutive_failures += 1
+            if not isinstance(error, TRANSPORT_ERRORS):
+                raise URLError(error) from error
             raise
 
 def load(url, cache):
@@ -62,19 +91,20 @@ def load(url, cache):
     for attempt in range(3):
         try:
             result = fetch_json(url)
-            if "error" in result:
-                raise ValueError(str(result["error"]))
-            with tempfile.NamedTemporaryFile("w", dir=cache, delete=False) as stream:
-                json.dump(result, stream, ensure_ascii=False)
-                complete_response = Path(stream.name)
-            complete_response.replace(path)
-            return result
-        except (TimeoutError, OSError) as error:
+            break
+        except (OSError, IncompleteRead) as error:
             if isinstance(error, HTTPError) and error.code < 500:
                 raise
             if attempt == 2:
                 raise
             time.sleep(2 ** attempt)
+    if "error" in result:
+        raise ValueError(str(result["error"]))
+    with tempfile.NamedTemporaryFile("w", dir=cache, delete=False) as stream:
+        json.dump(result, stream, ensure_ascii=False)
+        complete_response = Path(stream.name)
+    complete_response.replace(path)
+    return result
 
 
 def endpoint(path, **params):
@@ -145,13 +175,17 @@ def geocode(stores, cache):
     candidates = {}
     for store in stores:
         key = address_key(store["address"])
-        if store["cityCode"] == 5000 and re.fullmatch(r"[א-ת '׳״\x22\-]+ \d+", key):
+        if store["cityCode"] == 5000 and not store.get("coordinateSource") and re.fullmatch(r"[א-ת '׳״\x22\-]+ \d+", key):
             candidates.setdefault(key, []).append(store)
     for batch in sorted_chunks(sorted(candidates), 6):
         literals = ["'" + value.replace("'", "''") + suffix + "'" for value in batch for suffix in ("", " ")]
         params = {"where": "t_ktovet_melea IN (" + ",".join(literals) + ")", "outFields": "oid_ktovet,t_ktovet_melea",
                   "returnGeometry": "true", "outSR": "4326", "f": "json"}
-        page = load(GIS + "?" + urlencode(params), cache)
+        try:
+            page = load(GIS + "?" + urlencode(params), cache)
+        except TRANSPORT_ERRORS as error:
+            print("Municipal geocoding interrupted", transport_reason(error), flush=True)
+            break
         if page.get("exceededTransferLimit"):
             raise ValueError("Municipal address result truncated")
         counts = Counter(address_key(f["attributes"]["t_ktovet_melea"]) for f in page["features"])
@@ -209,15 +243,36 @@ def build(cache, issues=None):
     codes = [p["id"] for p in products]
     exclusions = json.loads((ROOT / "dist/data/branch-exclusions.json").read_text())
     excluded_locations = {(r["chain"], r["storeId"], r["excludedCityCode"]) for r in exclusions}
-    stores, conflicts = {}, set()
     origins = {c["chain"]: c["source_url"] for c in load(BASE + "chains", cache)["chains"]}
+    prior = ROOT / "dist/data/catalog.json"
+    previous = {s["id"]:s for s in json.loads(prior.read_bytes())["stores"]} if prior.exists() else {}
+
+    def collect(city):
+        try:
+            directory = city_stores(city, cache, excluded_locations)
+            records = []
+            for batch in sorted_chunks(codes, 4):
+                rows = add_price_rows(city, batch, cache)
+                print(f"{city} {batch[0]}: {len(rows)} price rows", flush=True)
+                records.extend((batch, row) for row in rows)
+            return directory, records, None
+        except TRANSPORT_ERRORS as error:
+            if issues is None:
+                raise
+            return {}, [], transport_reason(error)
+
+    # A book has only one publication date. Never splice a failed page into a newer book.
+    retained, branches = [], []
     with ThreadPoolExecutor(max_workers=3) as pool:
-        for city, directory in zip(CITIES, pool.map(lambda city: city_stores(city, cache, excluded_locations), CITIES)):
-            stores.update(directory)
-        tasks = [(city, batch) for city in CITIES for batch in sorted_chunks(codes, 4)]
-        for (city, batch), rows in zip(tasks, pool.map(lambda t: add_price_rows(*t, cache), tasks)):
-            print(f"{city} {batch[0]}: {len(rows)} price rows", flush=True)
-            for row in rows:
+        for city, (stores, records, reason) in zip(CITIES, pool.map(collect, CITIES)):
+            if reason:
+                print("Retaining city pricebooks", city, reason, flush=True)
+                for old in previous.values():
+                    if (old["cityCode"], old["city"]) == CITIES[city]:
+                        issues[old["id"].replace("/", "|")] = reason
+                continue
+            conflicts = set()
+            for batch, row in records:
                 key = (row["chain"],str(row["sub_chain_id"]),str(row["store_id"]))
                 code = row["item_code_bare"]
                 if (key not in stores or code not in batch or row["city_code"] != CITIES[city][0]
@@ -232,22 +287,27 @@ def build(cache, issues=None):
                 if code in store["prices"] and store["prices"][code] != amount:
                     conflicts.add((key, code))
                 store["prices"][code] = amount
-    for key, code in conflicts:
-        stores[key]["prices"].pop(code, None)
-    branches = [s for s in stores.values() if s["prices"]]
+            for key, code in conflicts:
+                stores[key]["prices"].pop(code, None)
+            branches.extend(s for s in stores.values() if s["prices"])
     if issues:
-        old = json.loads((ROOT / "dist/data/catalog.json").read_bytes())
-        previous = {s["id"]:s for s in old["stores"]}
-        branches = [previous[s["id"]] if s["id"].replace("/", "|") in issues else s
-                    for s in branches if s["id"] in previous or s["id"].replace("/", "|") not in issues]
-    if not branches or set(CITIES.values()) != {(s["cityCode"], s["city"]) for s in branches}:
+        branches = [s for s in branches if s["id"].replace("/", "|") not in issues]
+        retained = [s for s in previous.values() if s["id"].replace("/", "|") in issues]
+    if not branches or set(CITIES.values()) != {(s["cityCode"], s["city"]) for s in branches + retained}:
         raise ValueError("Expected city coverage missing; retaining previous snapshot")
     for s in branches:
         s["retailerSourceUrl"] = origins[s["chainId"]]
-    geocode(branches, cache)
+        old = previous.get(s["id"])
+        if (old and old["cityCode"] == s["cityCode"] and address_key(old["address"]) == address_key(s["address"])
+                and str(old.get("coordinateSource", "")).startswith(GIS)
+                and old.get("lat") is not None and old.get("lon") is not None):
+            for field in ("lat", "lon", "coordinateSource"):
+                s[field] = old[field]
     directory = ROOT / 'dist/data/branches.json'
     if directory.exists():
         enrich_coordinates(branches, json.loads(directory.read_text()))
+    geocode(branches, cache)
+    branches.extend(retained)
     visible = {code for s in branches for code in s["prices"]}
     ordered = sorted(branches, key=lambda s: (s["city"],s["chain"],s["name"],s["id"]))
     return {"asOf": max(s["asOf"] for s in branches),

@@ -56,9 +56,11 @@ export function priceHealth(report,now=new Date()) {
     seen.add(source);
     if(paused.has(source))continue;
     const expired=validDate(latestPublication) && Date.parse(today.day)-Date.parse(latestPublication)>=30*86400000;
-    if(status==='partial'||status==='retained'||expired){
+    const repeated=Number.isSafeInteger(row.staleAttempts)&&row.staleAttempts>=2;
+    if(status==='partial'||status==='retained'||expired||repeated){
       issues.push(source);
-      warnings.push({source,status,reviewCount,latestPublication:validDate(latestPublication)?latestPublication:null});
+      warnings.push({source,status,reviewCount,latestPublication:validDate(latestPublication)?latestPublication:null,
+        ...(repeated?{staleAttempts:row.staleAttempts}:{})});
     }
     // Metadata and retained snapshots alone cannot establish a successful collection.
     const someBranches=source==='retailer-shufersal' && Array.isArray(row.retainedBranches) &&
@@ -89,8 +91,10 @@ export function healthCopy({state,issues,day,warnings=[]},english) {
   };
   const names=issues.map(key=>{
     const name=Object.hasOwn(sources,key)?sources[key][english?1:0]:(english?'Other source':'מקור נוסף');
-    const count=warnings.find(w=>w.source===key)?.reviewCount;
-    return count?name+' ('+count+(english?' under review':' בבדיקה')+')':name;
+    const row=warnings.find(w=>w.source===key),count=row?.reviewCount;
+    const review=count?' ('+count+(english?' under review':' בבדיקה')+')':'';
+    const published=row?.staleAttempts&&row.latestPublication?row.latestPublication.split('-').reverse().join('.'):'';
+    return name+review+(published?(english?' (latest source date ':' (תאריך אחרון במקור ')+published+')':'');
   });
   const warning=issues.length?(english?'Check these sources. ':'נדרש בירור לגבי ')+names.join(', ')+'. ':'';
   return {summary:summary[state],detail:warning+(english?

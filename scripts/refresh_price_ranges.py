@@ -7,6 +7,7 @@ import itertools
 import zlib
 import datetime
 import gzip
+import hashlib
 import html
 from xml.etree import ElementTree
 import io
@@ -27,32 +28,69 @@ AGG='https://www.over.org.il/api/prices/'
 APPEND='https://www.over.org.il/api/append/'
 TODAY=datetime.datetime.now(datetime.timezone.utc).date()
 EARLIEST=(TODAY-datetime.timedelta(days=29)).isoformat()
+LOCAL_RUN=os.urandom(16).hex()
 def dump_json(path,value):
     temp=path.with_suffix('.tmp');temp.write_text(json.dumps(value,ensure_ascii=False,separators=(',',':'))+'\n');temp.replace(path)
 def read_json(file):return json.loads(file.read_text())
 
 def _copy_export(response,stream,stop):
+    received=0
     while not stop.is_set():
         block=response.read(256*1024)
-        if not block:return
+        if not block:
+            length=response.headers.get('Content-Length')
+            if length is not None and received!=int(length):
+                raise EOFError('Truncated export')
+            return
         stream.write(block)
+        received+=len(block)
     raise concurrent.futures.CancelledError()
+
+
+def _digest(file):
+    with file.open('rb') as stream:
+        return hashlib.file_digest(stream,'sha256').hexdigest()
+
+
+def _metadata(chain,table):
+    source=APPEND+chain['dataset_id']+'/download.csv?'+urllib.parse.urlencode({'current':'true','table':table})
+    return {'run':os.environ.get('PRICE_RANGE_RUN_ID') or LOCAL_RUN,'date':str(TODAY),
+            'chain':chain.get('chain'),'source':source}
+
+
+def _validated(file,metadata):
+    receipt=file.with_suffix('.verified')
+    if not file.is_file() or not receipt.is_file():return False
+    try:
+        return read_json(receipt)=={**metadata,'sha256':_digest(file)}
+    except (ValueError,OSError):
+        return False
+
+
+class ExportStop(threading.Event):
+    deadline=None
+
+    def is_set(self):
+        return super().is_set() or (self.deadline is not None and time.monotonic()>=self.deadline)
 
 
 def download(chain,table,cache,sample_limit=0,stop=None):
     stop=stop or threading.Event()
-    source=APPEND+chain['dataset_id']+'/download.csv?'+urllib.parse.urlencode({'current':'true','table':table})
+    metadata=_metadata(chain,table)
     file=cache/(chain['dataset_id']+'-'+table+'.csv.gz')
-    if file.is_file():return file
+    if _validated(file,metadata):return file
     if sample_limit and table=='מחירים':
         file=cache/(chain['dataset_id']+'-מחירים.'+str(sample_limit)+'.sample.csv.gz')
-        if file.is_file():return file
+        metadata['sample']=sample_limit
+        if _validated(file,metadata):return file
     tmp=file.with_suffix('.part')
     for attempt in range(2):
+        if (cache/'.rate-limited').exists():raise ValueError('Export paused after HTTP 429')
         if stop.is_set():raise concurrent.futures.CancelledError()
         try:
-            req=urllib.request.Request(source,headers={'Accept-Encoding':'gzip','User-Agent':'SiekhShuk shelf index/1.0'})
+            req=urllib.request.Request(metadata['source'],headers={'Accept-Encoding':'gzip','User-Agent':'SiekhShuk shelf index/1.0'})
             with urllib.request.urlopen(req,timeout=70) as response, tmp.open('wb') as stream:
+                if getattr(response,'status',200)!=200:raise ValueError('Incomplete HTTP export')
                 if 'text/csv' not in response.headers.get('Content-Type',''):raise ValueError('Not a price CSV')
                 if sample_limit and table=='מחירים':
                     source_body=gzip.GzipFile(fileobj=response) if response.headers.get('Content-Encoding')=='gzip' else response
@@ -63,14 +101,25 @@ def download(chain,table,cache,sample_limit=0,stop=None):
                 else:
                     with gzip.GzipFile(fileobj=stream,mode='wb') as packed:_copy_export(response,packed,stop)
             with gzip.open(tmp,'rb') as check:
+                header=next(csv.reader([check.readline(65536).decode('utf-8-sig')]),[])
+                fields={'מחירים':{'sub_chain_id','store_id','item_code','item_price','item_status'},
+                        'מוצרים':{'item_code'},'כיסוי יומי':{'sub_chain_id','store_id'}}
+                if not header or not fields.get(table,set()).issubset(header):
+                    raise ValueError('Invalid export header')
                 while check.read(1024*1024):pass
-            tmp.replace(file);return file
-        except (OSError,EOFError,ValueError) as err:
-            if attempt==1 or (isinstance(err,urllib.error.HTTPError) and err.code==429):raise
+            tmp.replace(file)
+            dump_json(file.with_suffix('.verified'),{**metadata,'sha256':_digest(file)})
+            return file
+        except (OSError,EOFError,ValueError,zlib.error) as err:
+            if isinstance(err,urllib.error.HTTPError) and err.code==429:
+                stop.set()
+                (cache/'.rate-limited').touch()
+                raise
+            if attempt==1 or (isinstance(err,urllib.error.HTTPError) and err.code<500):raise
             time.sleep(2)
     raise RuntimeError('download failed')
 
-def download_all(chains,cache,sample_limit):
+def download_all(chains,cache,sample_limit,optional_deadline=None):
     # The nightly guard requires every previously complete archive. Preserve
     # aggregation order for tie-breaking, and limit concurrent export requests.
     prior=DATA/'price-ranges.json'
@@ -78,15 +127,25 @@ def download_all(chains,cache,sample_limit):
     if sample_limit:required=set()
     missing=required-{c['chain'] for c in chains}
     if missing:raise ValueError('Missing required networks: '+', '.join(sorted(missing)))
-    stop=threading.Event()
+    if (cache/'.rate-limited').exists():raise ValueError('Export paused after HTTP 429')
+    stop=ExportStop()
+    completed=collections.Counter()
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         for mandatory in (True,False):
+            if not mandatory:
+                stop.deadline=optional_deadline
+                if stop.is_set():
+                    print('Optional export budget exhausted',flush=True)
+                    break
             work=[(c,t) for c in chains if (c['chain'] in required)==mandatory
-                  for t in ('כיסוי יומי','מוצרים','מחירים')]
+                  for t in ('מחירים','כיסוי יומי','מוצרים')]
             futures={pool.submit(download,c,t,cache,sample_limit,stop):(c,t) for c,t in work}
             for f in concurrent.futures.as_completed(futures):
                 c,t=futures[f]
-                try:file=f.result();print('Ready',c['chain'],t,file.stat().st_size,flush=True)
+                try:
+                    file=f.result()
+                    print('Ready',c['chain'],t,file.stat().st_size,flush=True)
+                    completed[c['chain']]+=1
                 except Exception as err:
                     print('Unavailable',c['chain'],t,str(err),flush=True)
                     if mandatory:
@@ -94,6 +153,7 @@ def download_all(chains,cache,sample_limit):
                         stop.set()
                         for pending in futures:pending.cancel()
                         raise ValueError(f"Missing required export {c['chain']} {t}") from err
+    return {chain for chain,count in completed.items() if count==3}
 
 def parse_cents(value):
     s=str(value or '')
@@ -134,10 +194,10 @@ def sampled_rows(file,limit):
     yield from itertools.islice(csv.DictReader(io.StringIO(text)),limit)
 
 
-def archived_chain(chain,cache,allowed,stores,sample_limit=0):
+def archived_chain(chain,cache,allowed,stores,sample_limit=0,online_download=False):
     names=['מוצרים','כיסוי יומי','מחירים']
     files=[cache/(chain['dataset_id']+'-'+name+'.csv.gz') for name in names]
-    partial=not files[2].is_file()
+    partial=not files[2].is_file() or (online_download and sample_limit and not _validated(files[2],_metadata(chain,'מחירים')))
     saved_sample=cache/(chain['dataset_id']+'-מחירים.'+str(sample_limit)+'.sample.csv.gz')
     if partial and sample_limit and saved_sample.is_file():files[2]=saved_sample
     if not all(p.is_file() for p in files[:2]) or (partial and (not sample_limit or not (files[2].exists() or files[2].with_suffix('.part').is_file()))):return None
@@ -207,7 +267,7 @@ def online_quotes(cache,wanted,offline):
         values[code]=amount
     return {k:v for k,v in values.items() if v},date
 
-def aggregate(chains,cache,sample_limit,offline):
+def aggregate(chains,cache,sample_limit,offline,completed=None):
     directory=read_json(DATA/'branches.json')
     store_ids=[s['id'] for s in directory['stores'] if s['status']=='physical']
     blocked=json.loads(os.environ.get('PRICE_BLOCKED_STORES','[]'))
@@ -232,7 +292,10 @@ def aggregate(chains,cache,sample_limit,offline):
     done=[];sampled={};store_count=set()
     for i,chain in enumerate(chains):
         branches={tuple(s.split('|')[1:]):s for s in store_ids if s.split('|')[0]==chain['chain']}
-        result=archived_chain(chain,cache,allowed,branches,sample_limit)
+        # A failed optional export may leave old files in a caller-supplied cache.
+        result=None
+        if completed is None or chain['chain'] in completed:
+            result=archived_chain(chain,cache,allowed,branches,sample_limit,completed is not None)
         source,partial,observed=result or (None,False,0)
         if partial:sampled[chain['chain']]=observed
         elif source is not None:done.append(chain['chain'])
@@ -286,21 +349,37 @@ def aggregate(chains,cache,sample_limit,offline):
     print('Index',summary,flush=True)
 
 
+def chain_directory(cache):
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(AGG+'chains',timeout=20) as response:
+                return json.load(response)
+        except OSError as error:
+            if isinstance(error,urllib.error.HTTPError):
+                if error.code==429:(cache/'.rate-limited').touch()
+                if error.code<500:raise
+            if attempt:raise
+            time.sleep(2)
+
+
 def main():
+    budget=os.environ.get('PRICE_RANGE_OPTIONAL_SECONDS')
+    deadline=time.monotonic()+int(budget) if budget else None
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache',type=Path,default=Path(tempfile.gettempdir())/('sal-range-'+str(TODAY)))
     parser.add_argument('--chains-json',type=Path)
     parser.add_argument('--offline',action='store_true')
     parser.add_argument('--sample-rows',type=int,default=0,help='Bound the number of complete price records downloaded for each uncached chain. Sourced sample sizes are recorded.')
     args=parser.parse_args();args.cache.mkdir(parents=True,exist_ok=True)
-    source=read_json(args.chains_json) if args.chains_json else json.load(urllib.request.urlopen(AGG+'chains',timeout=20))
+    if not args.offline and (args.cache/'.rate-limited').exists():raise ValueError('Export paused after HTTP 429')
+    source=read_json(args.chains_json) if args.chains_json else chain_directory(args.cache)
     physical=read_json(DATA/'branches.json')['coverage']['byChain']
     chains=[c for c in source['chains'] if physical.get(c['chain'],{}).get('physical')]
     # Start with networks carrying the broadest assortment.
     priorities={'cerberus:ramilevi':0,'laib:victory':1,'shufersal:shufersal':2,'carrefour:carrefour':3,'cerberus:tivtaam':4}
     chains.sort(key=lambda c:priorities.get(c['chain'],5))
     if args.sample_rows<0:parser.error('--sample-rows must be nonnegative')
-    if not args.offline:download_all(chains,args.cache,args.sample_rows)
-    aggregate(chains,args.cache,args.sample_rows,args.offline)
+    completed=None if args.offline else download_all(chains,args.cache,args.sample_rows,deadline)
+    aggregate(chains,args.cache,args.sample_rows,args.offline,completed)
 
 if __name__=='__main__':main()

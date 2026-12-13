@@ -75,13 +75,16 @@ def atomic(path,data):
 # The public source allows 60 requests/minute per IP. Leave room for other service users.
 request_lock=Lock()
 next_request=0.0
+rate_limited=False
 def pace(seconds=2.1):
     global next_request
     with request_lock:
         wait=next_request-time.monotonic()
-        if wait>0:time.sleep(wait)
+        if wait>0 and not rate_limited:time.sleep(wait)
+        if rate_limited:raise HTTPError(BASE,429,'Collection stopped after rate limit',{},None)
         next_request=time.monotonic()+seconds
 def pages(table,params,cache,allow_network=True):
+    global rate_limited
     rows=[]
     while True:
         q={**params,'limit':'1000','offset':str(len(rows))}
@@ -96,9 +99,11 @@ def pages(table,params,cache,allow_network=True):
                     if not isinstance(payload.get('rows'),list):raise ValueError('missing data')
                     atomic(path,payload);break
                 except HTTPError as error:
-                    if attempt==2 or error.code not in {429,502,503,504}:raise
-                    wait=60 if error.code==429 else 3
-                    time.sleep(max(wait,int(error.headers.get('Retry-After','0') or 0)))
+                    if error.code==429:rate_limited=True
+                    if attempt==2 or error.code not in {500,502,503,504}:raise
+                    after=(error.headers or {}).get('Retry-After','0')
+                    if not after.isdigit() or int(after)>60:raise
+                    time.sleep(max(3*(attempt+1),int(after)))
                 except (OSError,ValueError):
                     if attempt==2:raise
                     time.sleep(1+attempt*2)
@@ -178,6 +183,7 @@ def save(aliases,obs):
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('--cache',type=Path,required=True)
+    ap.add_argument('--review',type=Path)
     ap.add_argument('--primary-dir',type=Path)
     ap.add_argument('--primary-only',action='store_true')
     ap.add_argument('--cached-only',action='store_true',help='Rebuild from already collected source pages without network calls')
@@ -188,8 +194,10 @@ def main():
     if args.primary_only:save(aliases,obs);return
     terms=list(dict.fromkeys(v[1] for v in TERMS.values()))
     with ThreadPoolExecutor(max_workers=3) as pool:
-        for rows in pool.map(lambda t:verify_records(t,args.cache,not args.cached_only),terms):
-            for key,chain,code in rows:aliases[key][chain].add(code)
+        # An incomplete alias search could hide a conflicting item identity.
+        for start in range(0,len(terms),3):
+            for rows in pool.map(lambda t:verify_records(t,args.cache,not args.cached_only),terms[start:start+3]):
+                for key,chain,code in rows:aliases[key][chain].add(code)
     # A chain-local code cannot be assigned to two distinct produce types.
     claims=defaultdict(lambda:defaultdict(set))
     for key,chains in aliases.items():
@@ -204,21 +212,42 @@ def main():
                 for id in ids:aliases[id][chain].discard(code)
         keys.sort()
         for i in range(0,len(keys),18):batches.append((chain,dict(keys[i:i+18])))
-    lookup={chain:{code:next(iter(ids)) for code,ids in codes.items() if len(ids)==1} for chain,codes in claims.items()}
-    for path in args.cache.glob('*.json'):
-        saved=json.loads(path.read_bytes())
-        if saved.get('table')!='prices_market' or not saved.get('rows'):continue
-        chain=saved['rows'][0]['chain']
-        for row in market_values(saved['rows'],chain,lookup.get(chain,{})):note(obs,*row)
-    save(aliases,obs)
-    if args.cached_only:return
+    if args.cached_only:
+        lookup={chain:{code:next(iter(ids)) for code,ids in codes.items() if len(ids)==1} for chain,codes in claims.items()}
+        for path in args.cache.glob('*.json'):
+            saved=json.loads(path.read_bytes())
+            if saved.get('table')!='prices_market' or not saved.get('rows'):continue
+            chain=saved['rows'][0]['chain']
+            for row in market_values(saved['rows'],chain,lookup.get(chain,{})):note(obs,*row)
+        save(aliases,obs)
+        return
+    failures={}
+    consecutive=0
     def collect(pair):
-        try:return market(pair,args.cache)
+        if rate_limited:return [],'transport_http_429'
+        if consecutive>=3:return [],'transport_paused'
+        try:return market(pair,args.cache),None
         except (OSError,ValueError) as error:
-            print('Price source unavailable',pair[0],type(error).__name__,flush=True)
-            return []
+            if isinstance(error,(PermissionError,FileNotFoundError)):raise
+            reason='transport_http_'+str(error.code) if isinstance(error,HTTPError) else 'transport_'+type(error).__name__
+            print('Price source unavailable',pair[0],reason,flush=True)
+            return [],reason
     with ThreadPoolExecutor(max_workers=2) as pool:
-        for rows in pool.map(collect,batches):
-            for row in rows:note(obs,*row)
+        for start in range(0,len(batches),2):
+            group=batches[start:start+2]
+            for (chain,codes),(rows,error) in zip(group,pool.map(collect,group)):
+                if error:
+                    consecutive+=1
+                    for key in codes.values():failures[chain+'|'+key]=error
+                else:
+                    consecutive=0
+                    for row in rows:note(obs,*row)
+    # One produce key can span several batches. Never compare an incomplete set.
+    for sid,items in list(obs.items()):
+        chain=sid.split('|')[0]
+        for key in list(items):
+            if chain+'|'+key in failures:del items[key]
+        if not items:del obs[sid]
+    if args.review:atomic(args.review,failures)
     save(aliases,obs)
 if __name__=='__main__':main()

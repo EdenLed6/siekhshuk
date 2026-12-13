@@ -1,9 +1,10 @@
 """Save exact published observations for the core shopping list across every feed branch."""
-from collections import Counter
+import argparse
 import datetime
 from decimal import Decimal, InvalidOperation
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import time
@@ -26,6 +27,13 @@ observations={}
 # A subsequent scheduled run may retry; do not immediately repeat a rejected request.
 next_request=0.0
 
+class CollectionDeadline(Exception):
+    """Reserve time for review and writing the completed items."""
+
+def retry_after(error):
+    value=(error.headers or {}).get("Retry-After","0")
+    return int(value) if value.isdecimal() and len(value)<=3 else 61
+
 def fetch_page(url):
     global next_request
     wait=next_request-time.monotonic()
@@ -43,6 +51,7 @@ def responses(code):
         for trial in range(3):
             try:
                 if not file.exists():
+                    if deadline is not None and time.monotonic()>=deadline:raise CollectionDeadline
                     data=fetch_page(url);payload=json.loads(data)
                     if not isinstance(payload.get('rows'),list):raise ValueError('Malformed price feed')
                     file.write_bytes(data)
@@ -50,8 +59,10 @@ def responses(code):
                 break
             except urllib.error.HTTPError as error:
                 if error.code==429 or trial==2:raise
-                if error.code not in {502,503,504}:raise
-                time.sleep(3*(trial+1))
+                if error.code not in {500,502,503,504}:raise
+                delay=max(3*(trial+1),retry_after(error))
+                if delay>60 or (deadline is not None and time.monotonic()+delay>=deadline):raise
+                time.sleep(delay)
             except (ValueError,OSError):
                 if trial==2: raise
                 time.sleep(trial+1)
@@ -80,14 +91,45 @@ def batch(code):
     return code,prices
 
 
-for code in codes:
-    code,rows=batch(code)
+parser=argparse.ArgumentParser()
+parser.add_argument('--review',type=Path)
+review=parser.parse_args().review
+budget=os.environ.get('PRICE_NATIONAL_SECONDS')
+deadline=time.monotonic()+int(budget) if budget and review else None
+failures={}
+consecutive=0
+paused=None
+for index,code in enumerate(codes):
+    if paused:
+        failures[code]=paused
+        continue
+    try:
+        _,rows=batch(code)
+    except CollectionDeadline:
+        failures[code]=paused='transport_deadline'
+        continue
+    except OSError as error:
+        if not review or isinstance(error,(PermissionError,FileNotFoundError)):
+            raise
+        if isinstance(error,urllib.error.HTTPError):
+            if error.code not in {429,500,502,503,504}:raise
+            reason='transport_http_'+str(error.code)
+            if error.code==429 or retry_after(error):paused=reason
+        else:
+            reason='transport_'+type(error).__name__
+        failures[code]=reason
+        print('National price unavailable',code,reason,flush=True)
+        consecutive+=1
+        if consecutive>=3 and not paused:paused='transport_paused'
+        continue
+    consecutive=0
     for k,(price,date) in rows.items():
         if date not in dates:dates.append(date)
-        observations.setdefault(k,[]).extend((codes.index(code),price,dates.index(date)))
+        observations.setdefault(k,[]).extend((index,price,dates.index(date)))
     print(code,len(rows),flush=True)
 
 output={'asOf':TODAY,'sourceUrl':TABLE,'codes':codes,'dates':dates,'stores':observations}
+if review:review.write_text(json.dumps(failures))
 if not observations:raise ValueError('No confirmed item prices')
 dest=DATA/'branch-prices.json';temp=dest.with_suffix('.tmp')
 temp.write_text(json.dumps(output,ensure_ascii=False,separators=(',',':'))+'\n');temp.replace(dest)

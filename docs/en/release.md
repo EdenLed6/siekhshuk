@@ -1,5 +1,9 @@
 # ChicShuk release notes
 
+## Partial price updates
+
+Verified prices can update even when some retailers’ price lists are unavailable. Retained prices keep their original publication dates. If an update problem persists, the status message shows the latest known source date when available. Weekly ranges refresh separately from daily prices.
+
 ## Comparing while prices refresh
 
 When retailer checks take time, saved prices appear with their sources and dates. Results update when checks finish. Searches continue even when there is no saved match.

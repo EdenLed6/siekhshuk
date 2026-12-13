@@ -188,9 +188,11 @@ def _produce_error(item, sid, code, window, aliases, today, before=None):
             return "source_mismatch"
 
 
-def _review_produce(prior, candidate, today, blocked, aliases, record):
+def _review_produce(prior, candidate, today, blocked, aliases, record, failures):
     for sid, rows in candidate["stores"].items():
         for code, item in list(rows.items()):
+            if sid.split("|")[0] + "|" + code in failures:
+                continue  # Discard the entire failed batch in _restore_failed_items.
             previous = prior["stores"].get(sid, {}).get(code)
             before = previous.get("date") if previous else None
             scope = (sid, code, candidate.get("freshness"), aliases, today)
@@ -203,6 +205,46 @@ def _review_produce(prior, candidate, today, blocked, aliases, record):
                 rows[code] = previous.copy()
             else:
                 del rows[code]
+
+
+def _restore_failed_items(prior, candidate, kind, failures, today, aliases, record):
+    if not failures:
+        return
+    if kind == "national":
+        if not prior.get("sourceUrl") or prior["sourceUrl"] != candidate.get("sourceUrl"):
+            raise ValueError("Cannot reuse prices from a different source")
+        codes, dates = candidate["codes"], candidate["dates"]
+        if not failures.keys() <= set(codes):
+            raise ValueError("Unknown failed barcode")
+        for sid, values in candidate["stores"].items():
+            if any(codes[i] in failures for i in values[::3]):
+                raise ValueError("Partial barcode response in candidate")
+        for sid, values in prior["stores"].items():
+            for i, price, di in zip(values[::3],values[1::3],values[2::3]):
+                code = prior["codes"][i]
+                if code not in failures:
+                    continue
+                stamp = prior["dates"][di]
+                if stamp not in dates:
+                    dates.append(stamp)
+                candidate["stores"].setdefault(sid, []).extend((codes.index(code), price, dates.index(stamp)))
+                record(sid, code, failures[code], True, stamp)
+    elif kind == "produce":
+        if not aliases or not candidate.get("freshness"):
+            raise ValueError("Missing evidence for produce recovery")
+        for sid in prior["stores"].keys() | candidate["stores"].keys():
+            old = prior["stores"].get(sid, {})
+            rows = candidate["stores"].get(sid, {})
+            for code in old.keys() | rows.keys():
+                reason = failures.get(sid.split("|")[0] + "|" + code)
+                if not reason:
+                    continue
+                rows.pop(code, None)
+                before = old.get(code)
+                keep = before is not None and not _produce_error(before, sid, code, candidate["freshness"], aliases, today)
+                if keep:
+                    candidate["stores"].setdefault(sid, {})[code] = before.copy()
+                record(sid, code, reason, keep, before.get("date") if before else None)
 
 
 def _identities(data, kind):
@@ -227,9 +269,11 @@ def review_price_rows(prior, candidate, kind, today, *, produce_aliases=None, bl
     elif kind == "national":
         _review_national(prior, candidate, today, blocked_stores, record)
     elif kind == "produce":
-        _review_produce(prior, candidate, today, blocked_stores, produce_aliases, record)
+        _review_produce(prior, candidate, today, blocked_stores, produce_aliases, record, failed_books or {})
     else:
         return []
+    if kind in ("national", "produce"):
+        _restore_failed_items(prior, candidate, kind, failed_books, today, produce_aliases, record)
     retained = [r for r in issues if r["action"]!="omitted"]
     if retained:
         old = _identities(prior,kind)
