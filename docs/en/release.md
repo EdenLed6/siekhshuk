@@ -1,5 +1,9 @@
 # ChicShuk release notes
 
+## Reinstall ChicShuk
+
+The storefront footer now includes an “Install the app” button even after you dismiss the offer or uninstall the app. It opens the browser installation prompt when available and shows installation instructions otherwise.
+
 ## Google sign-in
 
 Worker deployments enable redirect rejection for Google token and signing key requests so the initial requests can run safely.

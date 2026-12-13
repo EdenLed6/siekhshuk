@@ -1,13 +1,14 @@
 (() => {
   const install = document.getElementById('pwa-install');
   const menuInstall = document.getElementById('pwa-menu-install');
+  const footerInstall = document.getElementById('pwa-footer-install');
   const offer = document.getElementById('pwa-offer');
   const dismiss = document.getElementById('pwa-dismiss');
   const inline = document.getElementById('pwa-instructions');
   const help = document.getElementById('pwa-help');
   const copy = document.getElementById('pwa-help-copy');
   const notice = document.getElementById('pwa-offline-notice');
-  if (!install || !menuInstall || !offer || !dismiss || !inline || !help || !copy || !notice) return;
+  if (!install || !menuInstall || !footerInstall || !offer || !dismiss || !inline || !help || !copy || !notice) return;
 
   const english = document.documentElement.lang === 'en';
   const standalone = matchMedia('(display-mode: standalone)');
@@ -41,7 +42,6 @@
   function updateInstall() {
     menuInstall.hidden = installed || standalone.matches || navigator.standalone === true;
     offer.hidden = menuInstall.hidden || dismissed;
-    if (menuInstall.hidden && help.open) help.close();
     if (promptEvent) {
       inline.hidden = true;
       install.removeAttribute('aria-expanded');
@@ -64,6 +64,7 @@
   });
   window.addEventListener('appinstalled', () => {
     promptEvent = undefined;
+    if (help.open) help.close();
     remember('installed');
   });
   standalone.addEventListener('change', updateInstall);
@@ -81,6 +82,7 @@
   });
   async function requestInstall(event) {
     const fromMenu = event.currentTarget === menuInstall;
+    const fromFooter = event.currentTarget === footerInstall;
     if (fromMenu) {
       const menu = document.getElementById('shop-menu');
       menu.open = false;
@@ -89,7 +91,7 @@
     if (promptEvent) {
       const prompt = promptEvent;
       promptEvent = undefined;
-      install.disabled = menuInstall.disabled = true;
+      install.disabled = menuInstall.disabled = footerInstall.disabled = true;
       try {
         await prompt.prompt();
         const choice = await prompt.userChoice;
@@ -98,11 +100,11 @@
       } catch (error) {
         console.warn('Browser install prompt unavailable', error);
       } finally {
-        install.disabled = menuInstall.disabled = false;
+        install.disabled = menuInstall.disabled = footerInstall.disabled = false;
         updateInstall();
       }
     }
-    if (fromMenu) {
+    if (fromMenu || fromFooter) {
       copy.textContent = instructions;
       if (!help.open) help.showModal();
     } else {
@@ -113,6 +115,7 @@
   }
   install.addEventListener('click', requestInstall);
   menuInstall.addEventListener('click', requestInstall);
+  footerInstall.addEventListener('click', requestInstall);
 
   if ('serviceWorker' in navigator && window.isSecureContext) {
     navigator.serviceWorker.register('/sw.js', {updateViaCache:'none'}).catch(error => {

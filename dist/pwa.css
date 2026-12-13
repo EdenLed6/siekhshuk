@@ -18,6 +18,7 @@
 #pwa-dismiss:hover{background:#d8e7ca}
 #pwa-instructions{font-size:.93rem;line-height:1.5;margin:10px 5px 3px}
 #pwa-menu-install{width:100%}
+#pwa-footer-install{min-height:44px;color:var(--green-dark);font-size:14px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
 @container (max-width:380px){
   .pwa-row{gap:5px}
   .pwa-row img{width:32px;height:32px}
