@@ -1,5 +1,9 @@
 # ChicShuk release notes
 
+## Comparing while prices refresh
+
+When retailer checks take time, saved prices appear with their sources and dates. Results update when checks finish. Searches continue even when there is no saved match.
+
 ## Saved baskets and price comparisons
 
 Opening or creating a saved basket replaces the active basket, even when empty. Product and quantity changes save automatically. Edit changes the name, description and tag. If the same basket changes on another device, keep local edits as a temporary copy.

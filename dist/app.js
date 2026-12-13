@@ -1,6 +1,7 @@
 import {ui,isEnglish,displayName,displayCity,storeHeading} from './locale.mjs';
 import {loadPriceRanges,getSavedRange} from './price-ranges.mjs';
 import {basketEstimate} from './estimates.mjs';
+import {progressivePrices} from './progressive-prices.mjs';
 import {guideMarkup,merchantOptions,deliveryText} from './area-guide.mjs';
 import {mappedBranches,nearestCount,radii} from './physical-scope.mjs';
 import {compareBasket,selectStores,validItems,distanceKm,cityKey} from './compare.mjs';
@@ -1085,7 +1086,8 @@ function detailMarkup(row,scope){
     const record = known && priceRecordUrl(store,id);
     const unitCell = record ? '<a class="unit-record" href="'+escapeHtml(record)+'" aria-label="'+escapeHtml(ui('פתיחת מקור המחיר של ','Open the price record for ')+displayName(p.name)+ui(' בסניף הזה',' at this branch'))+'" target="_blank" rel="noopener noreferrer">'+money(unit)+'</a>' : known ? money(unit) : ui('חסר מחיר','No price');
     const savedUnit=known&&(localSnapshot||store.priceModes?.[id]==='snapshot');
-    const origin=savedUnit?'<small class="price-date">'+ui('עותק שמור','Saved price')+(store.priceDates?.[id]?' · '+dateFmt(store.priceDates[id]):'')+'</small>':'';
+    const sourceDate=store.priceDates?.[id]||store.asOf;
+    const origin=savedUnit?'<small class="price-date">'+ui('עותק שמור','Saved price')+(sourceDate?' · '+dateFmt(sourceDate):'')+'</small>':'';
     return '<tr><td>'+escapeHtml(displayName(p.name))+'</td><td>'+qty+(weighedItem(id)?ui(' ק״ג',' kg'):'')+'</td><td>'+unitCell+(weighedItem(id)?ui(' לק״ג',' per kg'):'')+origin+'</td><td>'+(known?money(qty*unit):'—')+'</td></tr>';
   }).join('');
   const source=sourceLink(store.sourceUrl || catalog.sourceUrl);
@@ -1382,20 +1384,27 @@ async function fetchChannel(channel,epoch,scope,city,extended=false){
   const nearby=channel==='physical'&&point;
   const nearest=nearby&&area.physicalScope==='nearest';
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),Math.min(180000,30000+Object.keys(scope).length*1800));
-  let offerRetry=false;
-  try {
+  let offerRetry=false,showingSaved=false;
+  const panel=$('#'+channel+'-results'),current=()=>epoch===compareEpoch,radiusKm=area.radiusKm;
+  async function request(snapshot=false,signal=controller.signal){
     const path=channel==='online'?'/api/online':'/api/basket';
-    const headers=extended?{'X-Price-Wait':'extended'}:{};
-    const res=point ? await fetch(path,{method:'POST',headers:{...headers,'content-type':'application/json'},signal:controller.signal,
-      body:JSON.stringify({city,items:scope,lat:point.lat,lon:point.lon,...(nearest?{searchMode:'nearest'}:nearby?{radiusKm:area.radiusKm}:{})})})
-      : await fetch(path+'?'+new URLSearchParams({city,items:JSON.stringify(scope)}),{headers,signal:controller.signal});
-    offerRetry=!extended&&res.headers.get('X-Price-Retry')==='extended';
+    const headers=snapshot?{'X-Price-Mode':'snapshot'}:extended?{'X-Price-Wait':'extended'}:{};
+    const res=point ? await fetch(path,{method:'POST',headers:{...headers,'content-type':'application/json'},signal,
+      body:JSON.stringify({city,items:scope,lat:point.lat,lon:point.lon,...(nearest?{searchMode:'nearest'}:nearby?{radiusKm}:{})})})
+      : await fetch(path+'?'+new URLSearchParams({city,items:JSON.stringify(scope)}),{headers,signal});
+    if(!snapshot)offerRetry=!extended&&res.headers.get('X-Price-Retry')==='extended';
     if(!res.ok)throw Error();
     const data=await res.json();
     if(!Array.isArray(data.results))throw Error();
-    if(epoch!==compareEpoch)return;
+    return data;
+  }
+  function display(data,preview=false){
+    if(preview){
+      data.results=data.results.filter(({store})=>store?.dataMode==='snapshot'&&store.prices&&
+        Object.keys(store.prices).every(id=>/^\d{4}-\d{2}-\d{2}$/.test(store.priceDates?.[id]||store.asOf)&&priceRecordUrl(store,id)));
+    }
     if(nearby){
-      const acceptable=store=>store&&Number.isFinite(distanceKm(point,store))&&(nearest||distanceKm(point,store)<=area.radiusKm);
+      const acceptable=store=>store&&Number.isFinite(distanceKm(point,store))&&(nearest||distanceKm(point,store)<=radiusKm);
       const locations=(data.locations||[]).filter(acceptable).map(store=>({...store,distanceKm:distanceKm(point,store)}))
         .sort((a,b)=>a.distanceKm-b.distanceKm);
       data.locations=nearest?locations.slice(0,nearestCount):locations;
@@ -1403,8 +1412,33 @@ async function fetchChannel(channel,epoch,scope,city,extended=false){
       data.results=data.results.filter(row=>acceptable(row.store)&&(!nearest||nearbyIds.has(row.store.id)));
     }
     const rows=eligibleRows(data,scope);
+    if(preview&&!rows.some(row=>row.matched>0)){
+      panel.innerHTML=channelHeading(channel)+'<p class="comparison-note" role="status">'+ui('לא נמצא מחיר שמור מתאים. ממשיכים לבדוק מול הרשתות…','No matching saved prices. Still checking retailers…')+'</p>';
+      return false;
+    }
     if(channel==='online')renderOnline(rows,scope,data);
-    else renderComparison(rows,scope,{...data,mode:nearby?'nearby':'live'});
+    else{
+      if(showingSaved)removeStoreMap();
+      renderComparison(rows,scope,{...data,mode:nearby?'nearby':'live'});
+    }
+    if(preview){
+      showingSaved=true;
+      panel.querySelector('.channel-heading').insertAdjacentHTML('afterend','<p class="comparison-note price-refreshing" role="status">'+
+        ui('מוצגים מחירים שמורים לפי תאריך המקור. בודקים עדכונים…','Showing dated saved prices. Checking for updates…')+'</p>');
+    }
+    return true;
+  }
+  try {
+    const result=extended?{data:await request()}:await progressivePrices({
+      live:()=>request(),snapshot:signal=>request(true,signal),current,preview:data=>display(data,true)
+    });
+    if(!current())return;
+    if(result.savedOnly){
+      offerRetry=true;
+      panel.querySelector('.price-refreshing')?.remove();
+      return;
+    }
+    display(result.data);
   }catch{
     if(epoch!==compareEpoch)return;
     if(channel==='online'){
@@ -1427,7 +1461,6 @@ async function fetchChannel(channel,epoch,scope,city,extended=false){
   }finally{
     clearTimeout(timer);
     if(offerRetry&&epoch===compareEpoch){
-      const panel=$('#'+channel+'-results');
       panel.querySelector('[data-action="compare"]')?.remove();
       const note=document.createElement('div');
       note.className='comparison-note';

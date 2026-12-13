@@ -99,7 +99,7 @@ function acceptPrice(store, id, row, rejected, cityCode=null) {
   if (!store.asOf || row.as_of < store.asOf) store.asOf = row.as_of;
 }
 
-async function basket(city, items, fetcher, params) {
+async function basket(city, items, fetcher, params, snapshotOnly) {
   const weighed=Object.keys(items).filter(isProduce);
   const packaged=Object.keys(items).filter(id=>!isProduce(id));
   const lookup=new Map(packaged.map(id=>[bare(id),id]));
@@ -115,15 +115,19 @@ async function basket(city, items, fetcher, params) {
       stores.set(store.id,{...store,prices:{},asOf:'',
         sourceUrl:base+'store/'+encodeURIComponent(store.chainId)+'/'+encodeURIComponent(store.storeId)});
     }
-    batches.push(...radiusQueries(stores.values(),codes));
+    if (!snapshotOnly) batches.push(...radiusQueries(stores.values(),codes));
   } else {
     let directory;
-    try {
-      directory = await upstream('stores',{city,limit:'1000'},fetcher);
-      if (!Array.isArray(directory.stores) || directory.truncated) throw Error('Incomplete store directory');
-    } catch {
+    if (!snapshotOnly) {
+      try {
+        directory = await upstream('stores',{city,limit:'1000'},fetcher);
+      } catch {
+        directory = null;
+      }
+    }
+    if (!Array.isArray(directory?.stores) || directory.truncated) {
       const saved=[...branchById.values()].filter(s=>s.status==='physical' && s.address && cityKey(s.city)===cityKey(city));
-      if (!saved.length) throw Error('City directory unavailable');
+      if (!snapshotOnly && !saved.length) throw Error('City directory unavailable');
       directory={stores:[],city_code:saved.find(s=>s.cityCode)?.cityCode};
       for (const s of saved) stores.set(s.id,{...s,prices:{},asOf:'',
         sourceUrl:base+'store/'+encodeURIComponent(s.chainId)+'/'+encodeURIComponent(s.storeId)});
@@ -151,12 +155,14 @@ async function basket(city, items, fetcher, params) {
     // Size for all branches returned by the feed, including ones excluded from comparison.
     // Keep the previous four-code groups if the directory is missing or unusually large.
     const perBatch=directory.stores.length ? Math.max(4,Math.min(40,Math.floor(800/directory.stores.length))) : 4;
-    if (cityIds.length) for (let i=0; i<codes.length; i+=perBatch) batches.push({filters:{city},targetIds:cityIds,codes:codes.slice(i,i+perBatch)});
-    batches.push(...priceQueries(byIdentity,codes));
+    if (!snapshotOnly) {
+      for (let i=0; cityIds.length && i<codes.length; i+=perBatch) batches.push({filters:{city},targetIds:cityIds,codes:codes.slice(i,i+perBatch)});
+      batches.push(...priceQueries(byIdentity,codes));
+    }
   }
   const [prices,produceState]=await Promise.all([
-    collectPhysical(stores,batches,lookup,marketChunk,(s,id,row,rejected)=>acceptPrice(s,id,row,rejected,cityCode),fetcher),
-    collectProduce(stores,weighed,marketChunk,fetcher,acceptPrice)
+    collectPhysical(stores,batches,lookup,marketChunk,(s,id,row,rejected)=>acceptPrice(s,id,row,rejected,cityCode),fetcher,snapshotOnly),
+    collectProduce(stores,weighed,marketChunk,fetcher,acceptPrice,snapshotOnly)
   ]);
   if(weighed.length) {
     prices.dataMode=resultingMode(stores.values());
@@ -165,7 +171,7 @@ async function basket(city, items, fetcher, params) {
   if (prices.sourceDown && !nearby) return json({error:'source_unavailable'},503);
   const results = compareBasket([...stores.values()].filter(s=>Object.keys(s.prices).length),items);
   const asOf = results.map(r=>r.store.asOf).filter(Boolean).sort()[0] || null;
-  return json({results,asOf,sourceUrl,dataMode:prices.dataMode,totalStores:stores.size,truncated:prices.unavailable>0||produceState.failed,unavailableStores:prices.unavailable,
+  return json({results,asOf,sourceUrl,dataMode:snapshotOnly?'snapshot':prices.dataMode,totalStores:stores.size,truncated:prices.unavailable>0||produceState.failed,unavailableStores:prices.unavailable,
     ...(nearby ? {searchMode:nearby.searchMode,radiusKm:nearby.radiusKm,
       ...(nearby.origin.approximate?{origin:nearby.origin}:{}),
       // Include directory locations even when the requested products have no published price.
@@ -186,7 +192,7 @@ function onlineStore(source,city,point) {
     minimumAgorot:knownCost(source.minimumAgorot)};
 }
 
-export async function onlineBasket(city,items,fetcher,config=onlineConfig,point=null,now=Date.now()) {
+export async function onlineBasket(city,items,fetcher,config=onlineConfig,point=null,now=Date.now(),snapshotOnly=false) {
   const target = cityKey(city);
   const known = config.stores.filter(store => point && store.deliveryArea
     ? inDeliveryArea(store.deliveryArea,point)
@@ -230,12 +236,14 @@ export async function onlineBasket(city,items,fetcher,config=onlineConfig,point=
       }
     }
   }
-  await runPriceTasks(groups,3,loadGroup);
-  await runPriceTasks(retry,3,loadGroup);
+  if (!snapshotOnly) {
+    await runPriceTasks(groups,3,loadGroup);
+    await runPriceTasks(retry,3,loadGroup);
+  }
   for (const source of eligible) {
     if (live.has(source)) stores.push(live.get(source));
     else {
-      unavailableStores.push(source.name);
+      if (!snapshotOnly) unavailableStores.push(source.name);
       if (source.prices && /^\d{4}-\d\d-\d\d$/.test(source.asOf)) {
         const saved = onlineStore(source,city,point);
         saved.asOf = source.asOf;
@@ -257,8 +265,9 @@ export async function onlineBasket(city,items,fetcher,config=onlineConfig,point=
     }
     for(const store of stores)if(store.dataMode==='snapshot'){
       store.priceModes=Object.fromEntries(Object.keys(store.prices).map(id=>[id,'snapshot']));
+      store.priceDates=Object.fromEntries(Object.keys(store.prices).map(id=>[id,store.asOf]));
     }
-    await collectProduce(identified,weighed,marketChunk,fetcher,acceptPrice);
+    await collectProduce(identified,weighed,marketChunk,fetcher,acceptPrice,snapshotOnly);
     resultingMode(stores);
   }
   const includedCheckouts = new Set();
@@ -281,7 +290,7 @@ export async function onlineBasket(city,items,fetcher,config=onlineConfig,point=
   }
   const deliveryOptions = deliveryOptionsFor(city,point,config === onlineConfig ? undefined : {providers:config.directProviders || []})
     .filter(option=>!includedCheckouts.has(option.id));
-  if (eligible.length && !stores.length && !deliveryOptions.length) return json({error:'source_unavailable',unavailableStores},503);
+  if (!snapshotOnly && eligible.length && !stores.length && !deliveryOptions.length) return json({error:'source_unavailable',unavailableStores},503);
   const results = compareBasket(stores.filter(s=>Object.keys(s.prices).length),items).map(row=>{
     const {belowMinimum,deliveredTotal}=onlineCosts(row);
     return {...row,belowMinimum,deliveryTotalAgorot:deliveredTotal};
@@ -289,7 +298,7 @@ export async function onlineBasket(city,items,fetcher,config=onlineConfig,point=
   const dataMode = resultingMode(stores);
   const unavailableOnly = stores.length && stores.every(s=>s.dataMode==='snapshot' || !Object.keys(s.prices).length) && unavailableStores.length>0;
   const dates = results.map(r => r.store.asOf).sort();
-  return json({results,dataMode:unavailableOnly?'snapshot':dataMode,sourceUrl,asOf:dates[0] || null,latestAsOf:dates.at(-1) || null,
+  return json({results,dataMode:snapshotOnly||unavailableOnly?'snapshot':dataMode,sourceUrl,asOf:dates[0] || null,latestAsOf:dates.at(-1) || null,
     totalStores:eligible.length+checkoutBooks.length,unavailableStores,truncated:Boolean(unavailableStores.length),deliveryOptions,
     coverageNote:point
       ? 'באפשרויות עם מפת משלוחים נבדקה הנקודה שנבחרה. בשאר הרשתות נבדק כיסוי היישוב. הרשת מאשרת כתובת, עלויות וחלון אספקה.'
@@ -324,6 +333,7 @@ export async function api(request,fetcher = fetch) {
       const entries = Object.entries(items);
       if (!entries.length || entries.length > 80 || entries.some(([id,n]) => !validBasketItem(id,n))) return json({error:'items'},400);
       const extended=request.headers.get('X-Price-Wait')==='extended';
+      const snapshotOnly=request.headers.get('X-Price-Mode')==='snapshot';
       const start=Date.now();
       const fullDeadline=start+Math.min(170000,23500+1800*entries.length);
       // Bound the initial wait for an unresponsive feed, including fallback lookups.
@@ -349,8 +359,8 @@ export async function api(request,fetcher = fetch) {
         if (url.pathname === '/api/online') {
           let point;
           try {point=readDeliveryPoint(url.searchParams);} catch {return json({error:'point'},400);}
-          result=await onlineBasket(city,items,priceFetch,onlineConfig,point);
-        } else result=await basket(city,items,priceFetch,url.searchParams);
+          result=await onlineBasket(city,items,priceFetch,onlineConfig,point,Date.now(),snapshotOnly);
+        } else result=await basket(city,items,priceFetch,url.searchParams,snapshotOnly);
       } catch (error) {
         if(!timedOut)throw error;
         result=json({error:'source_unavailable'},503);
