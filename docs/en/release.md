@@ -1,5 +1,9 @@
 # ChicShuk release notes
 
+## Google sign-in
+
+Worker deployments enable redirect rejection for Google token and signing key requests so the initial requests can run safely.
+
 ## Preserve saved basket settings during deployment
 
 Worker uploads retain D1 bindings, text variables and secrets configured in Cloudflare. Sign-in requires both the Google configuration and a connected database.
