@@ -1,5 +1,11 @@
 # ChicShuk release notes
 
+## Shop by department
+
+Browse departments and subcategories, then filter by brand, pack size or the lowest estimated in-store price. The price filter uses saved nationwide estimates per pack or kg and hides products without a matching estimate. Classification uses product titles and supplier categories. Unclassified items are available under More products.
+
+Matching listings share a card with a barcode picker. The 125 g blueberry card separates older listings and uncertain pack sizes. The basket and price comparison use the exact item selected. No substitutions are made.
+
 ## Browser and release protections
 
 Pages only load scripts from this site and prevent embedding in frames. Release checks now include a local recovery drill with synthetic baskets, dependency checks and verification of the starting commit for price updates.

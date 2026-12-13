@@ -6,6 +6,10 @@ import {guideMarkup,merchantOptions,deliveryText} from './area-guide.mjs';
 import {mappedBranches,nearestCount,radii} from './physical-scope.mjs';
 import {compareBasket,selectStores,validItems,distanceKm,cityKey} from './compare.mjs';
 import {icon} from './icons.mjs';
+import {renderDepartments} from './department-browser.mjs';
+import {departmentArt} from './department-art.mjs';
+import {classifyProduct} from './departments.mjs';
+import {groupCards,priceMatches,splitChoices} from './catalog-groups.mjs';
 import {browseProducts,facetCounts,indexItem,isIngredientSearch,productFacet,searchIndexed,skuIdentity} from './catalog-search.mjs';
 import {onlineCosts,additionalDeliveryOptions} from './online.mjs';
 import {orderLink,orderPrompt} from './order-prompt.mjs';
@@ -57,6 +61,8 @@ const products=new Map((Array.isArray(savedProducts)?savedProducts:[]).filter(p=
 const disputedKeys=new Set();
 let catalog={products:[],stores:[]}, photos={}, area={city:'',mode:''}, category='', query='', limit=18;
 let selectedIntent='',selectedBrand='',selectedSize='';
+let departmentId='',subId='',ceiling='',catalogScroll=0;
+let foldedSource,foldedCards,activeChoices;
 let networkProducts=[], searchState='idle', searchEpoch=0, searchTimer, searchController;
 let extraCatalog=[], expandedDate='', expandedFailed=false, nextSearchCursor=null, lastSearchList=null, filteredSearchList=[];
 let firstSetup=true;
@@ -264,13 +270,51 @@ async function refreshGuide(){
     node.innerHTML=guideMarkup(data,area.mode,escapeHtml,sourceLink,money);node.hidden=activeView!=='catalog'||!node.innerHTML;
   }catch{}
 }
-function buildCard(product){
+function buildCard(product,index){
+  if(product.choices){
+    const choices=product.choices,added=choices.reduce((n,p)=>n+(basket[p.id]||0),0);
+    const name=escapeHtml(displayName(product.name));
+    const art=departmentArt(classifyProduct(choices[0]).id);
+    return '<article class="product"><button type="button" class="variant-card" data-action="variants" data-group="'+index+
+      '" aria-haspopup="dialog"><span class="variant-art">'+art+'</span><span class="product-info"><span class="product-name">'+name+
+      '</span><span class="product-meta">'+choices.length+ui(' אפשרויות',' options')+(added?' · '+added+ui(' בסל',' in basket'):'')+
+      '</span><span class="variant-cta">'+ui('בחירת מוצר','Choose product')+icon('chevron-down')+'</span></span></button></article>';
+  }
   const id=String(product.id), name=escapeHtml(displayName(product.name || id)), escaped=escapeHtml(id);
   const [art,,bg]=artFor(product);
   const photo=safeUrl(photos[id] || product.image || (product.unit==='kg'?'':'/api/photo?'+new URLSearchParams({barcode:id})),true);
   const image=photo?'<img class="pack" loading="lazy" decoding="async" data-sku="'+escaped+'" src="'+escapeHtml(photo)+'" alt="">':icon('package')+'<span class="art-label">'+ui('צילום המוצר חסר','Photo unavailable')+'</span>';
   const price='<span class="price-from estimated-range" data-range-id="'+escaped+'">'+rangeLabel(id)+'</span>';
   return '<article class="product"><button class="product-art" style="--art-bg:'+bg+'" data-action="product" data-id="'+escaped+'" aria-label="'+ui('פרטים על ','Details for ')+name+'">'+image+(photo && product.imageCaption?'<small class="produce-caption">'+ui('צילום להמחשה','Illustrative photo')+'</small>':'')+'</button><div class="product-info"><button class="product-name" data-action="product" data-id="'+escaped+'">'+name+'</button><p class="product-meta">'+escapeHtml(product.size||product.previousDate?detailsLine(product):[displayName(product.brand),ui('ברקוד ','Barcode ')+id].filter(Boolean).join(' · '))+'</p><div class="product-actions">'+price+(basket[id]?stepper(id,basket[id],product.name):'<button class="add" data-action="add" data-id="'+escaped+'" aria-label="'+ui('הוספת ','Add ')+name+ui(' לסל',' to basket')+'">'+icon('plus')+'</button>')+'</div></div></article>';
+}
+function showChoices(choices,open=true){
+  activeChoices=choices;
+  const {inBasket,current,review}=splitChoices(choices,basket);
+  const rows=list=>list.map(p=>{
+    const id=escapeHtml(p.id),r=rangeFor(p.id);
+    const price=r?rangeLabel(p.id)+' <small>'+escapeHtml(dateFmt(r.latestAsOf||r.asOf))+'</small>':ui('אין אומדן שמור','No saved estimate');
+    const control=basket[p.id]?stepper(p.id,basket[p.id],p.name):
+      '<button class="add" data-action="add" data-id="'+id+'" aria-label="'+ui('הוספת ברקוד ','Add barcode ')+id+'">'+icon('plus')+'</button>';
+    return '<div class="variant-row"><button type="button" class="variant-info" data-action="product" data-id="'+id+'">'+
+      '<strong>'+escapeHtml(detailsLine(p)||displayName(p.name))+'</strong><span>'+ui('ברקוד ','Barcode ')+'<bdi>'+id+'</bdi></span>'+
+      (p.review==='changed'?ui('בדקו את פרטי האריזה','Check pack details'):price)+'</button>'+control+'</div>';
+  }).join('');
+  const more=(label,list)=>list.length?'<details class="variant-more"><summary>'+label+' ('+list.length+')</summary>'+rows(list)+'</details>':'';
+  const content='<p class="variant-hint">'+ui('בחרו לפי האריזה והברקוד. ההשוואה תתבצע עבור המוצר שבחרתם.','Check the pack and barcode. Only the product you choose will be compared.')+'</p>'+
+    (inBasket.length?'<h3>'+ui('בסל שלך','In your basket')+'</h3>'+rows(inBasket):'')+
+    rows(current.slice(0,4))+more(ui('אפשרויות נוספות','More options'),current.slice(4))+
+    more(ui('פרטים קודמים או אריזה שדורשת בדיקה','Previous listings or packs to check'),review);
+  showDialog('variants',displayName(choices[0].name),content,open);
+}
+function browseDepartment(id,sub){
+  departmentId=id;subId=sub||'';selectedBrand='';selectedSize='';ceiling='';limit=18;
+  $('#product-filters').open=false;
+  renderCatalog();
+  const target=sub!==undefined
+    ?$('#subdepartments [aria-pressed="true"]'):id?$('#departments [aria-pressed="true"]'):$('#departments button');
+  target?.focus({preventScroll:true});
+  target?.scrollIntoView({block:'nearest',inline:'center'});
+  $('#catalog').scrollIntoView({block:'start'});
 }
 function listProducts(){
   if(!lastSearchList) {
@@ -290,7 +334,10 @@ function filterOptions(node,items,field,selected,all) {
   return selected;
 }
 function renderCatalog(){
-  const base=listProducts();
+  const browser=$('#department-browser');
+  browser.hidden=!!query;
+  const section=query?{list:listProducts(),title:''}:renderDepartments(listProducts(),departmentId,subId);
+  const base=section.list;
   const hasIntent=Boolean(query && isIngredientSearch(query));
   const counts=hasIntent?facetCounts(base):{};
   const kinds=Object.keys(intentLabels).filter(k=>counts[k]);
@@ -299,21 +346,31 @@ function renderCatalog(){
   intents.hidden=!hasIntent || kinds.length<2;
   intents.innerHTML=intents.hidden?'':['',...kinds].map(k=>'<button type="button" class="intent-choice" data-action="filter-intent" data-intent="'+k+'" aria-pressed="'+(selectedIntent===k)+'">'+(intentLabels[k]||ui('כל הסוגים','All types'))+' <span>'+Number(k?counts[k]:base.length).toLocaleString(locale)+'</span></button>').join('');
   const group=selectedIntent?base.filter(p=>productFacet(p)===selectedIntent):base;
-  const cats=[...new Set(group.map(p=>p.category).filter(Boolean))];
+  $('#categories').hidden=!query;
+  const cats=query?[...new Set(group.map(p=>p.category).filter(Boolean))]:[];
   if(category&&!cats.includes(category))category='';
   $('#categories').innerHTML=['',...cats].map(cat=>'<button class="chip" aria-pressed="'+(category===cat)+'" data-action="category" data-category="'+escapeHtml(cat)+'">'+icon(cat?artFor({category:cat})[0]:'grid')+escapeHtml(displayName(cat)||ui('הכול','All'))+'</button>').join('');
   const department=category?group.filter(p=>p.category===category):group;
-  $('#product-filters').hidden=!query || !department.length;
-  if(query){
+  $('#product-filters').hidden=!(query||departmentId) || !department.length;
+  if(query||departmentId){
     selectedBrand=filterOptions($('#brand-filter'),department,'brand',selectedBrand,ui('כל המותגים','All brands'));
     const brands=selectedBrand?department.filter(p=>p.brand===selectedBrand):department;
     selectedSize=filterOptions($('#size-filter'),brands,'size',selectedSize,ui('כל הגדלים','All sizes'));
     filteredSearchList=selectedSize?brands.filter(p=>p.size===selectedSize):brands;
   }else filteredSearchList=department;
-  $('#reset-product-filters').hidden=!selectedBrand && !selectedSize;
+  $('#price-filter').value=ceiling;
+  $('#price-filter').disabled=!rangeIndexReady;
+  $('#price-filter-note').hidden=!ceiling;
+  if(ceiling)filteredSearchList=filteredSearchList.filter(p=>p.review!=='changed'&&priceMatches(ceiling,getSavedRange(p.id)));
+  if(foldedSource!==filteredSearchList){
+    foldedSource=filteredSearchList;
+    foldedCards=groupCards(filteredSearchList);
+  }
+  filteredSearchList=foldedCards;
+  $('#reset-product-filters').hidden=!selectedBrand && !selectedSize && !ceiling;
   const size=filteredSearchList.length;
-  $('#result-count').textContent=size===1?ui('מוצר אחד','1 product'):size.toLocaleString(locale)+ui(' מוצרים',' products');
-  $('#catalog-title').textContent=query?ui('תוצאות החיפוש','Search results'):ui('קטלוג המוצרים','Product catalog');
+  $('#result-count').textContent=size===1?ui('תוצאה אחת','1 result'):size.toLocaleString(locale)+ui(' תוצאות',' results');
+  $('#catalog-title').textContent=query?ui('תוצאות החיפוש','Search results'):section.title||ui('קנייה לפי מחלקה','Shop by department');
   let status;
   if(searchState==='loading')status=ui('מחפשים גם במאגר הארצי…','Searching the national catalog…');
   else if(searchState==='error')status=ui('המקור הארצי אינו זמין. מוצגים המוצרים שנמצאו עד כה.','The national catalog is unavailable. Showing the products found so far.');
@@ -329,7 +386,7 @@ function renderCatalog(){
   observePriceCards();
   $('#cards').setAttribute('aria-busy',String(searchState==='loading'));
   const more=$('#load-more');
-  more.hidden=size<=limit&&(category!==''||selectedBrand||selectedSize||selectedIntent||nextSearchCursor===null);
+  more.hidden=size<=limit&&(category!==''||selectedBrand||selectedSize||ceiling||selectedIntent||nextSearchCursor===null);
   more.disabled=searchState==='loading'&&size<=limit;
   $('#search-clear').hidden=!query;
 }
@@ -360,6 +417,7 @@ async function loadSearchPage(epoch,cursor){
   finally{clearTimeout(timer);if(epoch===searchEpoch)renderCatalog();}
 }
 function runSearch(){
+  ceiling='';
   query=$('#search').value.trim();category='';selectedIntent='';selectedBrand='';selectedSize='';limit=18;networkProducts=[];lastSearchList=null;nextSearchCursor=null;searchState='idle';
   clearTimeout(searchTimer);searchController?.abort();
   const epoch=++searchEpoch;
@@ -368,7 +426,7 @@ function runSearch(){
 }
 function showMoreProducts(){
   limit+=18;
-  if(!category && !selectedBrand && !selectedSize && !selectedIntent && nextSearchCursor!==null && filteredSearchList.length<limit && searchState!=='loading'){
+  if(!category && !selectedBrand && !selectedSize && !ceiling && !selectedIntent && nextSearchCursor!==null && filteredSearchList.length<limit && searchState!=='loading'){
     searchState='loading';loadSearchPage(searchEpoch,nextSearchCursor);
   }
   renderCatalog();
@@ -1530,6 +1588,8 @@ function viewUrl(view,english=isEnglish()){
   return shopPath(view,english)+(params.size?'?'+params:'');
 }
 function showView(view,{historyMode='push',focus=true,replace=false,loginFailed=false}={}){
+  const returning=view==='catalog'&&activeView!=='catalog';
+  if(activeView==='catalog'&&view!=='catalog')catalogScroll=globalThis.scrollY||0;
   removeStoreMap();
   if(view!=='comparison'){
     savedComparison=null;
@@ -1562,7 +1622,8 @@ function showView(view,{historyMode='push',focus=true,replace=false,loginFailed=
   if(focus){
     const target=$('#'+view);
     target.focus({preventScroll:true});
-    if(view==='catalog')target.scrollIntoView({block:'start'});
+    if(returning&&catalogScroll)globalThis.scrollTo?.({top:catalogScroll,behavior:'instant'});
+    else if(view==='catalog')target.scrollIntoView({block:'start'});
     else globalThis.scrollTo?.({top:0,behavior:'instant'});
   }
 }
@@ -1649,16 +1710,29 @@ document.addEventListener('click',event=>{
     case 'copy-order-prompt':void copyOrderPrompt();break;
     case 'compare-nearest':void compareNearest();break;
     case 'filter-intent':{
+      ceiling='';
       selectedIntent=btn.dataset.intent||'';category='';selectedBrand='';selectedSize='';limit=18;
       renderCatalog();[...$('#product-intents').querySelectorAll('button')].find(b=>b.dataset.intent===selectedIntent)?.focus({preventScroll:true});break;
     }
-    case 'reset-filters':selectedBrand='';selectedSize='';limit=18;renderCatalog();break;
+    case 'reset-filters':selectedBrand='';selectedSize='';ceiling='';limit=18;renderCatalog();break;
+    case 'department':browseDepartment(btn.dataset.dept);break;
+    case 'all-departments':browseDepartment('');break;
+    case 'subdepartment':browseDepartment(departmentId,btn.dataset.sub);break;
+    case 'variants':showChoices(filteredSearchList[Number(btn.dataset.group)].choices);break;
     case 'category':{
+      ceiling='';
       category=btn.dataset.category||'';selectedBrand='';selectedSize='';limit=18;renderCatalog();
       [...$('#categories').querySelectorAll('button')].find(b=>b.dataset.category===category)?.focus({preventScroll:true});break;
     }
-    case 'add':case 'increase':updateQuantity(id,1);break;
-    case 'decrease':updateQuantity(id,-1);break;
+    case 'add':case 'increase':case 'decrease':{
+      const before=basket[id];
+      updateQuantity(id,btn.dataset.action==='decrease'?-1:1);
+      if(currentDialog==='variants'&&basket[id]!==before){
+        if(btn.dataset.action==='add')$('#dialog').close();
+        else showChoices(activeChoices,false);
+      }
+      break;
+    }
     case 'product':showProduct(id);break;
     case 'about':about();break;
     case 'online-directory':void showOnlineDirectory();break;
@@ -1692,12 +1766,18 @@ document.addEventListener('click',event=>{
 $('#dialog').addEventListener('close',()=>{
   if($('#dialog').open)return;
   if(currentDialog==='area')removeMap();
+  if(currentDialog==='variants'&&activeChoices){
+    const index=filteredSearchList.findIndex(c=>c.choices?.some(p=>p.id===activeChoices[0].id));
+    if(index>=0)$('#cards [data-group="'+index+'"]')?.focus({preventScroll:true});
+  }
+  activeChoices=null;
   currentDialog='';
 });
 $('#dialog').addEventListener('cancel',event=>{if(firstSetup&&currentDialog==='area')event.preventDefault();});
 $('#dialog').addEventListener('click',event=>{if(event.target===$('#dialog')&&!(firstSetup&&currentDialog==='area'))$('#dialog').close();});
 $('#brand-filter').addEventListener('change',event=>{selectedBrand=event.target.value;selectedSize='';limit=18;renderCatalog();});
 $('#size-filter').addEventListener('change',event=>{selectedSize=event.target.value;limit=18;renderCatalog();});
+$('#price-filter').addEventListener('change',event=>{ceiling=event.target.value;limit=18;renderCatalog();});
 $('#search').addEventListener('input',runSearch);
 $('#search-clear').addEventListener('click',clearSearch);
 $('#search-form').addEventListener('submit',event=>{event.preventDefault();catalogNav();});

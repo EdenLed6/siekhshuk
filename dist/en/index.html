@@ -14,6 +14,7 @@
   <link rel="manifest" href="/manifest-en.webmanifest">
   <link rel="apple-touch-icon" href="/assets/pwa/180-any.png">
   <link rel="stylesheet" href="/pwa.css">
+  <link rel="stylesheet" href="/departments.css">
   <script src="/pwa.js" defer></script>
 </head>
 <body>
@@ -81,16 +82,29 @@
           <button id="search-clear" type="button" aria-label="Clear search" hidden><i data-icon="x"></i></button>
           <button type="submit" class="search-submit" aria-label="Show search results"><i data-icon="arrow-left"></i></button>
         </form>
+        <nav class="department-browser" id="department-browser" aria-label="Shop by department">
+          <button type="button" data-action="all-departments" id="all-departments" hidden><i data-icon="grid"></i>All departments</button>
+          <div id="departments"></div>
+          <div id="subdepartments" role="group" aria-label="Subcategories" hidden></div>
+        </nav>
         <div id="product-intents" class="product-intents" role="group" aria-label="Product type" hidden></div>
         <div id="categories" class="categories" aria-label="Filter by category"></div>
         <details id="product-filters" class="product-filters" hidden>
-          <summary>Filter by brand and pack size</summary>
+          <summary>Brand, size and price</summary>
           <div class="product-filter-fields">
             <label>Brand or manufacturer<select id="brand-filter"></select></label>
             <label>Pack size<select id="size-filter"></select></label>
+            <label>Lowest estimated price<select id="price-filter" aria-describedby="price-filter-note">
+              <option value="">Any price</option>
+              <option value="1000">Up to ₪10</option>
+              <option value="2000">Up to ₪20</option>
+              <option value="5000">Up to ₪50</option>
+              <option value="10000">Up to ₪100</option>
+            </select></label>
             <button type="button" data-action="reset-filters" id="reset-product-filters" hidden>Clear filters</button>
           </div>
         </details>
+        <p class="catalog-status" id="price-filter-note" hidden>Based on saved national in-store estimates per pack or kg. Items without an estimate are hidden. Local prices can differ.</p>
         <div class="catalog-status" id="catalog-status" role="status"></div>
         <div id="cards" class="cards" aria-busy="true"><div class="loading">Loading products…</div></div>
         <button class="load-more" id="load-more" hidden>Show more products <i data-icon="chevron-down"></i></button>

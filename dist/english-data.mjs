@@ -1239,7 +1239,7 @@ function convert(value) {
 export function displayName(value) {
   if(!value || !hebrew.test(value))return String(value??'');
   if(nameCache.has(value))return nameCache.get(value);
-  const label=convert(value);
+  const label=convert(String(value).replace(/(^|\s)כ[-־ ]?(?=\d+(?:[.,]\d+)?\s*(?:גרם|ק"ג|ק״ג|מ"ל|מ״ל|ליטר)(?:\s|$))/gu,'$1approx. '));
   if(nameCache.size>18000)nameCache.clear();
   nameCache.set(value,label);
   return label;

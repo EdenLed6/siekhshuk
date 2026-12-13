@@ -14,6 +14,7 @@
   <link rel="manifest" href="/manifest-he.webmanifest">
   <link rel="apple-touch-icon" href="/assets/pwa/180-any.png">
   <link rel="stylesheet" href="/pwa.css">
+  <link rel="stylesheet" href="/departments.css">
   <script src="/pwa.js" defer></script>
 </head>
 <body>
@@ -81,16 +82,29 @@
           <button id="search-clear" type="button" aria-label="ניקוי החיפוש" hidden><i data-icon="x"></i></button>
           <button type="submit" class="search-submit" aria-label="הצגת תוצאות החיפוש"><i data-icon="arrow-left"></i></button>
         </form>
+        <nav class="department-browser" id="department-browser" aria-label="קנייה לפי מחלקה">
+          <button type="button" data-action="all-departments" id="all-departments" hidden><i data-icon="grid"></i>כל המחלקות</button>
+          <div id="departments"></div>
+          <div id="subdepartments" role="group" aria-label="תתי קטגוריות" hidden></div>
+        </nav>
         <div id="product-intents" class="product-intents" role="group" aria-label="סוג המוצר שחיפשת" hidden></div>
         <div id="categories" class="categories" aria-label="סינון לפי קטגוריה"></div>
         <details id="product-filters" class="product-filters" hidden>
-          <summary>סינון לפי מותג וגודל אריזה</summary>
+          <summary>מותג, גודל ומחיר</summary>
           <div class="product-filter-fields">
             <label>מותג או יצרן<select id="brand-filter"></select></label>
             <label>גודל אריזה<select id="size-filter"></select></label>
+            <label>מחיר מינימום משוער<select id="price-filter" aria-describedby="price-filter-note">
+              <option value="">כל המחירים</option>
+              <option value="1000">עד 10 ₪</option>
+              <option value="2000">עד 20 ₪</option>
+              <option value="5000">עד 50 ₪</option>
+              <option value="10000">עד 100 ₪</option>
+            </select></label>
             <button type="button" data-action="reset-filters" id="reset-product-filters" hidden>ניקוי הסינון</button>
           </div>
         </details>
+        <p class="catalog-status" id="price-filter-note" hidden>הסינון לפי אומדן שמור מסניפים בארץ לאריזה או לק״ג. מוצרים בלי אומדן מוסתרים. המחיר באזור שלך עשוי להיות שונה.</p>
         <div class="catalog-status" id="catalog-status" role="status"></div>
         <div id="cards" class="cards" aria-busy="true"><div class="loading">טוענים את הקטלוג…</div></div>
         <button class="load-more" id="load-more" hidden>הצגת מוצרים נוספים <i data-icon="chevron-down"></i></button>
