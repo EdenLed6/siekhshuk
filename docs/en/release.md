@@ -1,5 +1,9 @@
 # ChicShuk release notes
 
+## Preserve saved basket settings during deployment
+
+Worker uploads retain D1 bindings, text variables and secrets configured in Cloudflare. Sign-in requires both the Google configuration and a connected database.
+
 ## Verify the report after publication
 
 Nightly publication now reads the live report with the morning health check client. The entire report must match the current run. Access denial or rate limiting still stops verification immediately.

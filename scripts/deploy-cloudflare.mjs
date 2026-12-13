@@ -2,6 +2,7 @@
 // Credentials come from the Cloudflare build environment, never the repository.
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import {workerUpload} from './worker-upload.mjs';
 
 const name = 'siekhshuk';
 const compatibilityDate = '2026-12-06';
@@ -106,12 +107,7 @@ async function call(url, method, body, extra = {}) {
   if (!response.ok || !json.success) throw new Error('Cloudflare ' + method + ' failed: ' + response.status + ' ' + JSON.stringify(json.errors || []));
   return json.result;
 }
-const form = new FormData();
-form.append('metadata', new Blob([JSON.stringify({
-  main_module: 'index.js', compatibility_date: compatibilityDate,
-})], {type:'application/json'}));
-form.append('index.js', new Blob([bytes], {type:'application/javascript+module'}), 'index.js');
-await call(endpoint, 'PUT', form);
+await call(endpoint, 'PUT', workerUpload(bytes, compatibilityDate));
 await call(endpoint + '/subdomain', 'POST', JSON.stringify({enabled:true,previews_enabled:false}), {'Content-Type':'application/json'});
 console.log('Worker uploaded; checking production endpoint.');
 // Allow for edge propagation. Do not announce success without successful HTTP checks.
