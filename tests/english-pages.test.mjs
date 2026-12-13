@@ -97,6 +97,8 @@ test('both storefronts explain the three shopping steps and disclose incomplete 
   }
 });
 test('dietary descriptions translate without changing claims or numeric pack details',()=>{
+  assert.equal(displayName('תות שדה כ-240 גרם'),'Strawberry approx. 240 g');
+  assert.equal(displayName('תות שדה כ240 גרם'),'Strawberry approx. 240 g');
   assert.equal(displayName('נטול לקטוז'),'Lactose-free');
   assert.equal(displayName('נטולת לקטוז'),'Lactose-free');
   assert.equal(displayName('חלב נטול לקטוז 3%'),'Milk Lactose-free 3%');
