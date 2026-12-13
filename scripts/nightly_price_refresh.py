@@ -3,16 +3,18 @@ import argparse
 import datetime as dt
 import json
 import os
-import re
 import gzip
 import hashlib
 from pathlib import Path
-from collections import defaultdict
+from collections import Counter, defaultdict
 import subprocess
 import sys
 import tempfile
 from zoneinfo import ZoneInfo
 from retailer_reconciliation import audit_changes
+from directory_review import review_directory
+from price_row_review import review_price_rows
+from range_row_review import review_ranges
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
@@ -205,7 +207,17 @@ def restore_files(files):
         atomic_bytes(path, content)
 
 
-def refresh(source, today, full=False):
+def review_summary(name, issues):
+    if not issues:
+        return {}
+    root = os.environ.get("PRICE_DIAGNOSTICS")
+    if root:
+        Path(root).mkdir(parents=True, exist_ok=True)
+        atomic_bytes(Path(root) / (name + "-review.json"), json.dumps(issues, ensure_ascii=False).encode())
+    return {"reviewCount": len(issues), "reviewsByReason": dict(Counter(i["reason"] for i in issues))}
+
+
+def refresh(source, today, full=False, blocked_stores=frozenset()):
     name, script, rel, kind, timeout = source
     path = ROOT / rel
     files = {p: p.read_bytes() for p in [path, *(ROOT / rel for rel in RELATED.get(name, ()))]}
@@ -223,14 +235,31 @@ def refresh(source, today, full=False):
     try:
         with tempfile.TemporaryDirectory() as cache:
             extra = ["--cache", cache] if name in {"api-produce", "catalog-price-ranges"} else []
+            failures = Path(cache) / "failed-books.json"
+            if kind in {"catalog", "online"}:
+                extra = ["--review", str(failures)]
             if kind == "retailer":
                 audit = Path(audit_root or cache) / "retailer-branches.json"
                 extra = ["--audit", str(audit)]
+            options = {}
+            if blocked_stores and kind in {"retailer", "ranges"}:
+                options["env"] = {**os.environ, "PRICE_BLOCKED_STORES": json.dumps(sorted(blocked_stores))}
             subprocess.run([sys.executable, str(ROOT / "scripts" / script), *extra],
-                           cwd=ROOT, check=True, timeout=timeout)
+                           cwd=ROOT, check=True, timeout=timeout, **options)
             if kind == "retailer":
                 branch_report = json.loads(audit.read_bytes())
+            failed_books = json.loads(failures.read_bytes()) if failures.exists() else {}
         candidate = json.loads(path.read_bytes())
+        issues = []
+        if kind == "ranges":
+            issues = review_ranges(prior, candidate, today)
+        elif kind != "retailer":
+            aliases = json.loads((ROOT / RELATED[name][0]).read_bytes()) if kind == "produce" else None
+            issues = review_price_rows(prior, candidate, kind, today, produce_aliases=aliases,
+                                       blocked_stores=blocked_stores, failed_books=failed_books)
+        details = review_summary(name, issues)
+        if issues:
+            atomic_bytes(path, (json.dumps(candidate, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
         new = observations(candidate, kind, today)
         if kind == "retailer":
             candidate_coverage = retailer_coverage_change(old, new)
@@ -262,7 +291,8 @@ def refresh(source, today, full=False):
         # A new collection date alone is not a new price observation.
         metadata_changed = any(p.read_bytes() != old_bytes for p, old_bytes in files.items())
         status = "updated" if changed or removed else "unchanged"
-        details = {}
+        if issues:
+            status = "partial"
         if kind == "retailer":
             retained = sorted(s for s,r in branch_report.items() if r["status"] == "retained")
             details = {"candidateCoverage":candidate_coverage, "retainedBranches":retained}
@@ -297,38 +327,11 @@ def refresh_metadata(source, full):
             extra = ["--cache", cache] + (["--public-register-only"] if name == "branch-directory" else [])
             subprocess.run([sys.executable, str(ROOT / "scripts" / script), *extra],
                            cwd=ROOT, check=True, timeout=timeout)
+            review = Path(cache) / "catalog-review.json"
+            diagnostics = review_summary(name, json.loads(review.read_bytes())) if review.exists() else {}
         new = json.loads((ROOT / paths[0]).read_bytes())
-        diagnostics = {}
         if name == "branch-directory":
-            old_stores = {s["id"]: s for s in prior["stores"]}
-            current = {s["id"]: s for s in new["stores"]}
-            if len(current) != len(new["stores"]) or len(current) * 5 < len(old_stores) * 4:
-                raise ValueError("Invalid or incomplete branch listing")
-            # Preserve previously verified coordinates only for identical store identity and address.
-            for key, store in current.items():
-                old = old_stores.get(key, {})
-                # Some feeds drop the single space before the final house number.
-                address = store.get("address", "")
-                if (old.get("status") == store.get("status") == "physical"
-                        and all(old.get(k) == store.get(k) for k in ("name", "city", "chainId"))
-                        and address and address != old.get("address")
-                        and re.sub(r"(?<=[א-ת])(?=[0-9]+$)", " ", address) == old.get("address")):
-                    store.setdefault("reportedAddress", address)
-                    store["address"] = old["address"]
-                if store.get("status") == old.get("status") == "physical" and all(store.get(k)==old.get(k) for k in ("city","address")) and not store.get("coordinateSource") and old.get("coordinateSource"):
-                    for k in ("lat", "lon", "coordinateSource"):
-                        store[k] = old[k]
-            old_mapped = sum(bool(v.get("coordinateSource")) for v in old_stores.values())
-            mapped = [v for v in current.values() if v.get("coordinateSource") and v.get("status") == "physical"]
-            if len(mapped) * 5 < old_mapped * 4:
-                raise ValueError("Verified map coverage regressed")
-            coverage = new["coverage"]
-            coverage["mapped"] = len(mapped)
-            coverage["unmapped"] = coverage["physical"] - len(mapped)
-            coverage["mappedCities"] = len({v["city"] for v in mapped if v.get("city")})
-            coverage["mappedFeeds"] = len({v["chainId"] for v in mapped})
-            for chain, stats in coverage["byChain"].items():
-                stats["mapped"] = sum(v["chainId"] == chain for v in mapped)
+            diagnostics = review_summary(name, review_directory(prior, new))
         else:
             from refresh_assortment import preserve_listings
             labels = json.loads((ROOT / paths[1]).read_bytes())
@@ -337,11 +340,23 @@ def refresh_metadata(source, full):
                 raise ValueError("Missing or changed featured labels")
             diagnostics["catalogReview"] = preserve_listings(prior, new)
         atomic_bytes(ROOT / paths[0], (json.dumps(new, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
-        return {"source": name, "status": "updated" if any(p.read_bytes()!=b for p,b in files.items()) else "unchanged", "cadence": "weekly", **diagnostics}
+        if name == "branch-directory":
+            # Validate the candidate while the directory backup is still available.
+            # The full suite runs again against the final publication.
+            subprocess.run(["node", "--test", "tests/store-map.test.mjs"],
+                           cwd=ROOT, check=True, timeout=90)
+        status = "updated" if any(p.read_bytes()!=b for p,b in files.items()) else "unchanged"
+        return {"source": name, "status": "partial" if diagnostics.get("reviewCount") else status, "cadence": "weekly", **diagnostics}
     except (subprocess.SubprocessError, OSError, ValueError, TypeError, KeyError, IndexError) as error:
         restore_files(files)
         print(f"::warning::{name} retained ({type(error).__name__}: {error})", flush=True)
         return {"source": name, "status": "retained", "cadence": "weekly", "reason": type(error).__name__}
+
+def retry_needed(source):
+    # Retrying a known row conflict immediately repeats the same upstream requests.
+    return (source.get("status") == "retained" or
+            (source.get("status") == "partial" and not source.get("reviewCount")))
+
 
 def collection_due(previous, event, local_date):
     """One successful collection per local day; manual dispatch may explicitly override."""
@@ -353,20 +368,20 @@ def collection_due(previous, event, local_date):
         return not previous
     sources = previous.get("sources", [])
     return (previous.get("localDate") != local_date or not sources
-            or any(source.get("status") in {"retained","partial"} for source in sources))
+            or any(retry_needed(source) for source in sources))
 
 def full_collection_due(previous, today, force=False):
     # Retry a failed weekly/initial full collection on the same local day.
     return (force or today.weekday() == 6 or not previous
             or (previous.get("localDate") == today.isoformat()
                 and previous.get("fullRefresh") is True
-                and any(source.get("status") in {"retained","partial"} for source in previous.get("sources", []))))
+                and any(retry_needed(source) for source in previous.get("sources", []))))
 
 def link_range_evidence(results, previous):
     """Keep the produce snapshot that was used to build the weekly index."""
     current = {s["source"]: s for s in results}
     ranges = current["catalog-price-ranges"]
-    if ranges["status"] in {"updated", "unchanged"}:
+    if ranges["status"] in {"updated", "unchanged", "partial"}:
         ranges["produceHistory"] = current["api-produce"]["history"]
         return
     prior = {s["source"]: s for s in previous.get("sources", [])}
@@ -393,7 +408,9 @@ def main():
     full = full_collection_due(previous, today, args.full)
     # Weekly metadata precedes price refreshes, which depend on the branch and product indexes.
     results = [refresh_metadata(source, full) for source in METADATA]
-    results.extend(refresh(source, today, full) for source in SOURCES)
+    directory = json.loads((ROOT / "dist/data/branches.json").read_bytes())
+    blocked = {s["id"] for s in directory["stores"] if "retainedAsOf" in s}
+    results.extend(refresh(source, today, full, blocked) for source in SOURCES)
     link_range_evidence(results, previous)
     results.extend({"source": name, "status": "permission-review", "reason": "Direct storefront collection paused pending permission review"} for name in PAUSED_SOURCES)
     report = {"runId": args.run_id, "attemptedAt": now.isoformat(), "localDate": today.isoformat(),

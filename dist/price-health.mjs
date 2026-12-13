@@ -24,43 +24,57 @@ function validDate(day) {
     Number.isFinite(Date.parse(day)) && new Date(day).toISOString().slice(0,10)===day;
 }
 
-function sourceOk(row,report,today) {
-  const {source,status,oldestPublication,latestPublication}=row;
+function validSource(row,report) {
+  const {source,status,oldestPublication,latestPublication,reviewCount=0}=row;
+  if(!Number.isSafeInteger(reviewCount)||reviewCount<0||
+     (reviewCount>0&&status!=='partial'&&status!=='retained'))return false;
   if (paused.has(source)) return status==='permission-review';
   if (!Object.hasOwn(sources,source)) return false;
   const skipped=status==='not-due' && weekly.has(source) && !report.fullRefresh;
-  if (!skipped && status!=='updated' && status!=='unchanged') return false;
+  if (!skipped && !['updated','unchanged','partial','retained'].includes(status)) return false;
   if (source==='branch-directory'||source==='assortment-catalog') return true;
   const count=source==='catalog-price-ranges'?row.rangeRecords:row.observations;
   if (!Number.isSafeInteger(count)||count<1) return false;
   if (source!=='catalog-price-ranges' && (!Number.isSafeInteger(row.stores)||row.stores<1)) return false;
   return validDate(oldestPublication) && validDate(latestPublication) &&
-    oldestPublication<=latestPublication && latestPublication<=report.localDate &&
-    Date.parse(today)-Date.parse(latestPublication)<30*86400000;
+    oldestPublication<=latestPublication && latestPublication<=report.localDate;
 }
 
 export function priceHealth(report,now=new Date()) {
   const unavailable={state:'unavailable',issues:[],day:null};
   if (!report || !Array.isArray(report.sources) || typeof report.fullRefresh!=='boolean' ||
-      typeof report.runId!=='string'||!report.runId.trim()||!validDate(report.localDate)||
+      typeof report.runId!=='string'||!/^\d+-\d+$/.test(report.runId)||!validDate(report.localDate)||
       typeof report.attemptedAt!=='string'||!/(Z|[+-]\d\d:\d\d)$/.test(report.attemptedAt)) return unavailable;
   const attempt=new Date(report.attemptedAt);
   if (!Number.isFinite(+attempt)||attempt>now||localTime(attempt).day!==report.localDate) return unavailable;
   const today=localTime(now);
-  const seen=new Set(),issues=new Set();
+  const seen=new Set(),issues=[],warnings=[];
+  let validated=false;
   for (const row of report.sources) {
-    if (!row || typeof row.source!=='string' || !row.source) return unavailable;
-    if (seen.has(row.source)||!sourceOk(row,report,today.day)) issues.add(row.source);
-    seen.add(row.source);
+    if (!row || typeof row.source!=='string' || seen.has(row.source)||!validSource(row,report)) return unavailable;
+    const {source,status,reviewCount=0,latestPublication}=row;
+    seen.add(source);
+    if(paused.has(source))continue;
+    const expired=validDate(latestPublication) && Date.parse(today.day)-Date.parse(latestPublication)>=30*86400000;
+    if(status==='partial'||status==='retained'||expired){
+      issues.push(source);
+      warnings.push({source,status,reviewCount,latestPublication:validDate(latestPublication)?latestPublication:null});
+    }
+    // Metadata and retained snapshots alone cannot establish a successful collection.
+    const someBranches=source==='retailer-shufersal' && Array.isArray(row.retainedBranches) &&
+      row.retainedBranches.length>0 && row.retainedBranches.length<row.stores;
+    if(!weekly.has(source)&&!expired&&(status==='updated'||status==='unchanged'||
+       (status==='partial'&&(reviewCount>0||someBranches))))validated=true;
   }
-  for (const source of Object.keys(sources)) if (!seen.has(source)) issues.add(source);
+  for (const source of Object.keys(sources)) if (!seen.has(source)) return unavailable;
   // The 03:15 recovery gets its full 150-minute budget before yesterday's report is overdue.
   const days=(Date.parse(today.day)-Date.parse(report.localDate))/86400000;
   const stale=days>1 || (days===1 && today.hour>=6);
-  return {state:stale?'stale':issues.size?'partial':'ok',issues:[...issues],day:report.localDate};
+  if(!stale&&!validated)return unavailable;
+  return {state:stale?'stale':issues.length?'partial':'ok',issues,day:report.localDate,warnings};
 }
 
-export function healthCopy({state,issues,day},english) {
+export function healthCopy({state,issues,day,warnings=[]},english) {
   const date=day?.split('-').reverse().join('.');
   const summary=english?{
     unavailable:'Price update status unavailable',
@@ -73,7 +87,11 @@ export function healthCopy({state,issues,day},english) {
     partial:'עדכון מחירים חלקי. ניסיון אחרון שדווח ב־'+date,
     ok:'בדיקת עדכון מחירים ב־'+date
   };
-  const names=issues.map(key=>Object.hasOwn(sources,key)?sources[key][english?1:0]:(english?'Other source':'מקור נוסף'));
+  const names=issues.map(key=>{
+    const name=Object.hasOwn(sources,key)?sources[key][english?1:0]:(english?'Other source':'מקור נוסף');
+    const count=warnings.find(w=>w.source===key)?.reviewCount;
+    return count?name+' ('+count+(english?' under review':' בבדיקה')+')':name;
+  });
   const warning=issues.length?(english?'Check these sources. ':'נדרש בירור לגבי ')+names.join(', ')+'. ':'';
   return {summary:summary[state],detail:warning+(english?
     'Prices may be older than the report. Check the date for each price.':

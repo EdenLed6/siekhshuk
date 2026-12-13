@@ -1,11 +1,11 @@
 """Refresh the 28 starter products in the verified delivery pricebooks."""
+import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from decimal import Decimal
 import json
 from pathlib import Path
 import tempfile
-from refresh_snapshot import ROOT, endpoint, load, read_featured
+from refresh_snapshot import ROOT, agorot, endpoint, load, read_featured
 
 
 class EmptyPricebook(ValueError):
@@ -35,11 +35,11 @@ def fetch_store(store, codes, cache):
                     or code not in batch or not r["is_current"] or str(r["is_weighted"]) != "0"
                     or str(r["item_status"]) == "0" or r["item_price"] is None):
                 continue
-            agorot = Decimal(str(r["item_price"])) * 100
-            if not agorot.is_finite() or agorot <= 0 or agorot != agorot.to_integral_value():
+            amount = agorot(r["item_price"])
+            if amount is None:
                 continue
             counts[code] += 1
-            prices[code] = int(agorot)
+            prices[code] = amount
             dates.add(r["as_of"])
     if not prices:
         book = load(endpoint(f"store/{chain}/{store_id}", limit=1), cache)
@@ -57,11 +57,28 @@ def fetch_store(store, codes, cache):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--review',type=Path)
+    review = parser.parse_args().review
     codes = [p["id"] for p in read_featured()]
     path = ROOT / "dist/data/online-stores.json"
     config = json.loads(path.read_text())
     with tempfile.TemporaryDirectory() as temp, ThreadPoolExecutor(max_workers=3) as pool:
-        config["stores"] = list(pool.map(lambda s: s if s.get("pricebookScope")=="checkout-snapshot" else fetch_store(s, codes, Path(temp)), config["stores"]))
+        def collect(store):
+            if store.get("pricebookScope") == "checkout-snapshot":
+                return store, None
+            try:
+                return fetch_store(store, codes, Path(temp)), None
+            except (ValueError, ArithmeticError) as error:
+                if not review:
+                    raise
+                return store, type(error).__name__
+        results = list(pool.map(collect, config["stores"]))
+        config["stores"] = [store for store,_ in results]
+        if review:
+            failures = {"|".join(str(s[k]) for k in ("chainId","subChainId","storeId")):reason
+                        for s,reason in results if reason}
+            review.write_text(json.dumps(failures))
     with tempfile.NamedTemporaryFile("w", dir=path.parent, delete=False) as stream:
         json.dump(config, stream, ensure_ascii=False, indent=2)
         stream.write("\n")
