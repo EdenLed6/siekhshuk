@@ -159,7 +159,9 @@ async function basket(city, items, fetcher, params, snapshotOnly) {
   if (!plan) return json({error:'duplicate_product'},400);
   const {lookup}=plan;
   const codes = Array.from(lookup.keys());
-  const nearby = radiusSelection(params);
+  // Use the reviewed directory, even if a live listing supplies a different address.
+  const inScope = store => snapshotOnly || !store?.retainedAsOf;
+  const nearby = radiusSelection(params,inScope);
   if (nearby === false) return json({error:'invalid_radius'},400);
   const stores = new Map();
   const batches = [];
@@ -182,14 +184,16 @@ async function basket(city, items, fetcher, params, snapshotOnly) {
     if (!Array.isArray(directory?.stores) || directory.truncated) {
       const saved=[...branchById.values()].filter(s=>s.status==='physical' && s.address && cityKey(s.city)===cityKey(city));
       if (!snapshotOnly && !saved.length) throw Error('City directory unavailable');
-      directory={stores:[],city_code:saved.find(s=>s.cityCode)?.cityCode};
-      for (const s of saved) stores.set(s.id,{...s,prices:{},asOf:'',
+      const eligible=saved.filter(inScope);
+      directory={stores:[],city_code:eligible.find(s=>s.cityCode)?.cityCode};
+      for (const s of eligible) stores.set(s.id,{...s,prices:{},asOf:'',
         sourceUrl:base+'store/'+encodeURIComponent(s.chainId)+'/'+encodeURIComponent(s.storeId)});
     }
     cityCode = directory.city_code;
     for (const s of directory.stores) {
       if (!physicalDirectory(s,city,cityCode)) continue;
       const id = storeKey(s), known = branchById.get(id);
+      if (!inScope(known)) continue;
       const addressAgrees = known && (known.reportedAddress || known.address).trim() === s.address.trim() && cityKey(known.reportedCity || known.city) === cityKey(s.city_name);
       stores.set(id,{...(addressAgrees ? known : {}),id,name:known?.reportedName && addressAgrees ? known.name : s.store_name,chain:s.chain_name,
         city:addressAgrees ? known.city : s.city_name,address:addressAgrees ? known.address : s.address,prices:{},asOf:'',sourceUrl:base+'store/'+encodeURIComponent(s.chain)+'/'+encodeURIComponent(s.store_id)});
@@ -202,7 +206,7 @@ async function basket(city, items, fetcher, params, snapshotOnly) {
     // Recover a published branch whose raw city was absent or misspelled only after an
     // evidenced address/retailer match. Query its branch identity directly.
     for (const s of branchById.values()) {
-      if (stores.has(s.id) || s.status!=='physical' || !s.coordinateSource || cityKey(s.city)!==cityKey(city)) continue;
+      if (stores.has(s.id) || !inScope(s) || s.status!=='physical' || !s.coordinateSource || cityKey(s.city)!==cityKey(city)) continue;
       stores.set(s.id,{...s,prices:{},asOf:'',sourceUrl:base+'store/'+encodeURIComponent(s.chainId)+'/'+encodeURIComponent(s.storeId)});
       byIdentity.push(s);
     }
