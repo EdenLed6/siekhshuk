@@ -311,3 +311,20 @@ test('urban branch addresses and approximate Yellow sites retain distinct precis
   }
 });
 
+test('store cards identify the correct physical branches even near another branch of the same chain',()=>{
+  for(const [id,lat,lon,address] of [
+    ['bina:zolvebegadol|0|38',31.7649707,35.1887016,'הרב עוזיאל 111'],
+    ['cerberus:freshmarket|1|49',32.0739173,34.8640708,'דוד אבידן 8'],
+    ['cerberus:ramilevi|1|74',32.4979134,35.5045838,'מתחם טרמינל, שדרות מנחם בגין'],
+  ]){
+    const branch=branches.stores.find(s=>s.id===id);
+    const options={origin:{lat,lon},city:branch.city,radiusKm:1,reviewedLocations:true};
+    const locate=rows=>nearbyStoreMap(rows,[],options).mapped.find(s=>s.id===id);
+    const pin=locate(branches.stores);
+    assert.equal(pin?.address,address,id);
+    assert.equal(pin.verified,true);
+    assert.ok(pin.distanceKm<0.01);
+    assert.equal(locate([{...branch,address:'כתובת חדשה'}]),undefined);
+  }
+});
+
