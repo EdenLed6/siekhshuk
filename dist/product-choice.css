@@ -10,6 +10,18 @@
 .variant-row .sku-caption{font-size:10px}
 .variant-row .sku-art{inset:3px 5% 20px}
 .catalog{overflow-anchor:none}
+.estimated-range.grouped-price{margin:7px 0 10px;align-items:stretch}
+.grouped-price .sample-count{font-weight:600;color:#78471e}
+.extremes,.estimated-range strong.extremes{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 5px;font-variant-numeric:tabular-nums;color:var(--green-dark)}
+.extremes bdi{white-space:nowrap}
+.extremes small{font-size:12px;font-weight:400}
+.group-estimate{display:grid;gap:5px;padding:12px 14px;background:#edf5ef;border-radius:12px;margin-block:6px 14px;font-size:13px}
+.group-estimate strong{font-size:18px}
+.group-estimate a{color:var(--green-dark);text-decoration:underline}
+.variant-info [data-range-id]{display:grid;gap:2px}
+.product .maker-status{font-size:11px;color:#586356;line-height:1.45;margin-top:3px}
+.product-name,.product-meta{overflow-wrap:anywhere}
+@media(max-width:420px){.product .extremes{font-size:13px;column-gap:3px}}
 .pick-brand{display:flex;align-items:center;gap:2px;color:var(--green-dark);font-size:13px;min-height:42px;padding:0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .pick-brand .icon{width:14px;height:14px}
 .chosen-pack{display:block;color:var(--green-dark);overflow-wrap:anywhere;line-height:1.5}

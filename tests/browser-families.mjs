@@ -27,6 +27,14 @@ try{
     await context.route('**/*',route=>{
       const req=route.request(),url=new URL(req.url()),path=url.pathname;
       if(url.origin!==origin)return route.abort();
+      if(!live&&path==='/data/price-ranges.json'){
+        const [first,second]=familyById(id).ids;
+        return route.fulfill({json:{
+          dates:[new Date().toISOString().slice(0,10)],
+          stores:['demo|1|1','demo|1|2','demo|1|3'],onlineStoreId:'demo|1|3',onlineSourceUrl:'https://example.org/prices',
+          rows:{[first]:[950,1200,2,0,0,1,0,1],[second]:[2450,2450,1,0,0,1,2,2]}
+        }});
+      }
       if(!live&&path==='/data/assortment.json')return route.fulfill({json:{
         rows:reviewed.flatMap(g=>g[3].map(p=>p.slice(0,5))),updated:'2026-12-13'
       }});
@@ -57,6 +65,18 @@ try{
     await page.locator('#subdepartments [data-sub="dozen"]').click();
     await add(id).waitFor();
     assert.equal(await add(id).count(),1);
+    if(!live){
+      const card=page.locator('.flexible').filter({has:page.locator('[data-id="'+id+'"]')});
+      await card.locator('[data-high="2450"] + small + [data-low="950"]').waitFor();
+      assert.match(await card.innerText(),/סניפים ואונליין לפני משלוח|In store and online before delivery/);
+      await card.locator('.pick-brand').click();
+      const proofs=page.locator('.group-estimate a');
+      assert.equal(await proofs.count(),2);
+      assert.equal(await proofs.first().getAttribute('href'),'https://example.org/prices');
+      assert.equal(new URL(await proofs.last().getAttribute('href')).searchParams.get('item_code'),winner);
+      await page.keyboard.press('Escape');
+      await page.locator('#dialog').waitFor({state:'hidden'});
+    }
     await page.locator('.image-notice strong').waitFor();
     assert.equal(await page.locator('#cards .product:not(:has(.sku-caption))').count(),0);
     assert.equal(await page.locator('#cards .product:not(:has(.sku-art svg))').count(),0);
@@ -69,6 +89,10 @@ try{
     assert.equal(await page.locator('#cards .flexible').count(),0);
     assert.equal(await page.locator('#cards .product').first().locator('[data-action="add"]').getAttribute('data-id'),exact);
     assert.doesNotMatch(await page.locator('#cards').innerText(),/XL/);
+    await page.locator('#cards .product-name[data-id="'+exact+'"]').click();
+    assert.match(await page.locator('#dialog').innerText(),/יצרן מדווח|Reported manufacturer/);
+    await page.keyboard.press('Escape');
+    await page.locator('#dialog').waitFor({state:'hidden'});
     if(process.env.SHOP_SCREENSHOTS)await page.screenshot({path:'../leser-'+lang+'.png'});
     await add(exact).click();
     assert.deepEqual(await basket(),items);

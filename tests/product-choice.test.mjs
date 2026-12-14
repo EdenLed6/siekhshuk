@@ -16,6 +16,24 @@ const fixtures=Array.from(browseProducts({rows:[
   ['7290107280723','סנו ספארק נוזל לכלים','סנו ספארק','700 מיליליטר','לבית ולניקיון']
 ]}),indexItem);
 const find=q=>searchIndexed(fixtures,[],q);
+test('one 125 g blueberry card includes manual price extremes without expanding automatic substitution',()=>{
+  const pack=families.find(f=>f.id==='family:blueberries-125g');
+  const items=fixtures.filter(p=>pack.ids.includes(p.id));
+  const other={id:'11111111',name:'אוכמניות 125 גרם',size:'125 גרם'};
+  const organic={...other,id:'22222222',name:'אוכמניות אורגניות 125 גרם'};
+  const cards=groupCards([other,organic,...items],true);
+  assert.equal(cards.length,2);
+  const card=cards.find(c=>c.family);
+  assert.ok(card.choices.includes(other)&&!card.choices.includes(organic));
+  assert.ok(!card.family.ids.includes(other.id));
+  assert.equal(groupCards([other],true)[0],other);
+});
+test('exact copied names, English letters and manufacturer fields stay searchable',()=>{
+  const item=indexItem({id:'11111111',name:'11 חיתולי שחיה האגיס L',manufacturer:'The Candy Plus Sweet Factory, s.r.o',fullName:'פריגת MIX תות בננה 1 ליטר'});
+  for(const term of [item.name,item.manufacturer,item.fullName])
+    assert.equal(searchIndexed([item],[],term)[0],item);
+  assert.ok(find('18 ביצים L · מ. לסר').some(p=>p.id==='7290001201602'));
+});
 test('archived full names disambiguate exact flavors without substituting the other flavors',()=>{
   const yogurt=find('יופלה דיאט אננס').find(p=>p.id==='7290000051376');
   assert.ok(yogurt);

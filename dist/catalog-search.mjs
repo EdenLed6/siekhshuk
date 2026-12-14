@@ -4,6 +4,7 @@ import {sourceName} from './source-names.mjs';
 
 export function catalogText(text) {
   return String(text || '').toLowerCase()
+    .replace(/·/g,' ')
     .replace(/[\u0591-\u05c7]/g,'')
     .replace(/["'״׳]/g,'')
     .replace(/(^|[^א-ת])אפייה(?=$|[^א-ת])/g,'$1אפיה')
@@ -81,8 +82,8 @@ export function indexItem(product) {
   const brand=cleanBrand(product.brand),titleKey=catalogText(product.name);
   const category=department(product,titleKey);
   const alias=sourceName(product);
-  const searchTerms=alias?[...new Set([...(product.searchTerms||[]),alias])]:product.searchTerms;
-  const fields=[product.name,brand,product.size,...(searchTerms || []),...(skuInfo(product.id)?.terms||[])].filter(Boolean);
+  const searchTerms=alias||product.fullName?[...new Set([...(product.searchTerms||[]),alias,product.fullName].filter(Boolean))]:product.searchTerms;
+  const fields=[product.name,brand,product.manufacturer,product.size,...(searchTerms || []),...(skuInfo(product.id)?.terms||[])].filter(Boolean);
   const raw=fields.join(' ');
   const nameKey=nameWords(raw);
   const searchKey=catalogText(raw+' '+category);
@@ -100,7 +101,7 @@ function familyMatch(product,intent) {
 const latinSearchKeys=new WeakMap();
 function latinSearchKey(product) {
   if(!latinSearchKeys.has(product)) {
-    const fields=[product.name,product.brand,product.size,product.category].filter(Boolean);
+    const fields=[product.name,product.fullName,product.alias,product.brand,product.manufacturer,product.size,product.category].filter(Boolean);
     latinSearchKeys.set(product,catalogText(fields.map(displayName).join(' ')));
   }
   return latinSearchKeys.get(product);
@@ -108,6 +109,7 @@ function latinSearchKey(product) {
 export function searchIndexed(local,remote,query) {
   // In an egg query L denotes a grade. The general translator converts it to litres.
   const raw=nameWords(query);
+  const catalogTextRaw=catalogText(query);
   const eggs=/(?:^| )(?:ביצים|eggs?|מלסר|לסר|leser)(?: |$)/.test(raw);
   const q=eggs?raw.replace(/\beggs?\b/g,'ביצים').replace(/\bleser\b/g,'מלסר'):catalogText(sourceQuery(query));
   if(!q)return local;
@@ -121,6 +123,8 @@ export function searchIndexed(local,remote,query) {
     const p=product.searchKey?product:indexItem(product);
     if(numeric){
       if(id!==skuIdentity(q))return;
+    }else if(p.titleKey===catalogTextRaw||p.searchKey.includes(catalogTextRaw)&&[p.fullName,p.alias,p.manufacturer,p.brand].some(v=>v&&catalogText(v)===catalogTextRaw)){
+      // Exact source labels take precedence over translation and ingredient expansion.
     }else if(intent){
       if(!familyMatch(p,intent))return;
     }else if(eggs){
