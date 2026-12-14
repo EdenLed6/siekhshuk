@@ -1,5 +1,7 @@
 import {catalogText} from './catalog-search.mjs';
 import {familyForSku} from './equivalents.mjs';
+import {specificShelf,additionalShelf,unpack,remainingShelf} from './shelf-rules.mjs';
+import {corroboratedShelf} from './shelf-evidence.mjs';
 
 function department(id,he,en,subs){
   return {id,he,en,subs:subs.map(([id,he,en])=>({id,he,en}))};
@@ -7,7 +9,7 @@ function department(id,he,en,subs){
 export const departments=[
   department('dairy','חלב ומעדנים','Milk & dairy',[
     ['milk','חלב','Milk'],['yogurt','יוגורט ומעדנים','Yogurt & desserts'],['butter','חמאה ושמנת','Butter & cream'],
-    ['plant','תחליפים מהצומח','Plant-based'],['flavored','משקאות חלב','Milk drinks']]),
+    ['plant','תחליפים מהצומח','Plant-based'],['flavored','משקאות חלב','Milk drinks'],['style','מוצרים בסגנון יוגורט','Yogurt alternatives']]),
   department('eggs','ביצים','Eggs',[
     ['dozen','12 ביצים','12 eggs'],['eighteen','18 ביצים','18 eggs'],['thirty','30 ביצים','30 eggs'],['more','אריזות נוספות','Other packs']]),
   department('vegetables','ירקות','Vegetables',[
@@ -17,33 +19,38 @@ export const departments=[
     ['berries','פירות יער ותותים','Berries'],['orchard','תפוחים ואגסים','Apples & pears'],['citrus','פירות הדר','Citrus'],
     ['tropical','פירות טרופיים','Tropical fruit'],['more','פירות נוספים','More fruit']]),
   department('cheese','גבינות','Cheese',[
-    ['soft','גבינות רכות','Soft cheese'],['hard','גבינות קשות','Hard cheese'],['brined','גבינות מלוחות','Brined cheese'],['more','גבינות נוספות','More cheese']]),
+    ['soft','גבינות רכות','Soft cheese'],['hard','גבינות קשות','Hard cheese'],['brined','גבינות מלוחות','Brined cheese'],['style','תחליפי גבינה','Cheese alternatives'],['more','גבינות נוספות','More cheese']]),
   department('bakery','לחם ומאפים','Bakery',[
     ['bread','לחמים וחלות','Bread & challah'],['rolls','פיתות ולחמניות','Pitas & rolls'],['more','מאפים נוספים','More baked goods']]),
   department('meat','בשר ודגים','Meat & fish',[
-    ['meat','בשר','Meat'],['poultry','עוף והודו','Chicken & turkey'],['fish','דגים','Fish'],['deli','נקניקים ופסטרמה','Deli meats']]),
+    ['meat','בשר','Meat'],['poultry','עוף והודו','Chicken & turkey'],['fish','דגים','Fish'],['deli','נקניקים ופסטרמה','Deli meats'],['plant','תחליפי בשר','Meat alternatives']]),
   department('frozen','קפואים','Frozen',[
     ['produce','פירות וירקות','Fruit & vegetables'],['ice','גלידות וארטיקים','Ice cream & popsicles'],['more','קפואים נוספים','More frozen foods']]),
   department('pantry','מזווה','Pantry',[
     ['grains','אורז ופסטה','Rice & pasta'],['spreads','סלטים וממרחים','Salads & spreads'],['preserves','שימורים וחמוצים','Canned & pickled'],
-    ['sauces','שמנים ותיבול','Oils & seasoning'],['baking','אפייה','Baking'],['more','מוצרי מזווה נוספים','More pantry items']]),
+    ['sauces','שמנים ותיבול','Oils & seasoning'],['baking','אפייה','Baking'],['legumes','קטניות ודגנים','Pulses & grains'],
+    ['nuts','פיצוחים ופירות יבשים','Nuts & dried fruit'],['breakfast','דגני בוקר','Breakfast cereal'],['meals','מרקים וארוחות','Soup & meals'],['more','מוצרי מזווה נוספים','More pantry items']]),
   department('drinks','משקאות','Drinks',[
     ['water','מים וסודה','Water & soda water'],['juice','מיצים','Juice'],['soft','משקאות קלים','Soft drinks'],['hot','קפה ותה','Coffee & tea'],['alcohol','אלכוהול','Alcohol']]),
   department('snacks','חטיפים ומתוקים','Snacks & sweets',[
     ['salty','חטיפים מלוחים','Savory snacks'],['cookies','עוגות ועוגיות','Cakes & cookies'],['sweet','שוקולד וממתקים','Chocolate & candy'],['more','חטיפים נוספים','More snacks']]),
   department('cleaning','בית וניקיון','Household',[
-    ['clean','חומרי ניקוי','Cleaning'],['laundry','כביסה','Laundry'],['paper','מוצרי נייר','Paper goods'],['kitchen','כלי מטבח','Kitchenware'],['home','לבית','Home']]),
+    ['clean','חומרי ניקוי','Cleaning'],['laundry','כביסה','Laundry'],['paper','מוצרי נייר','Paper goods'],['kitchen','כלי מטבח','Kitchenware'],
+    ['garden','גינה ופרחים','Garden & flowers'],['linens','מגבות ומצעים','Towels & bedding'],['home','לבית','Home']]),
   department('care','טיפוח והיגיינה','Personal care',[
-    ['hair','שיער','Hair'],['teeth','היגיינת הפה','Oral care'],['bath','רחצה וגוף','Bath & body'],['beauty','איפור','Makeup'],['more','טיפוח נוסף','More personal care']]),
+    ['hair','שיער','Hair'],['teeth','היגיינת הפה','Oral care'],['bath','רחצה וגוף','Bath & body'],['beauty','איפור','Makeup'],
+    ['perfume','בשמים','Fragrances'],['shaving','גילוח והסרת שיער','Shaving & hair removal'],['hygiene','היגיינה אישית','Personal hygiene'],
+    ['health','בריאות ועזרה ראשונה','Health & first aid'],['more','טיפוח נוסף','More personal care']]),
   department('baby','תינוקות','Baby',[
     ['diapers','חיתולים ומגבונים','Diapers & wipes'],['food','מזון לתינוקות','Baby food'],['more','אביזרים','Accessories']]),
   department('pets','בעלי חיים','Pets',[
     ['dogs','כלבים','Dogs'],['cats','חתולים','Cats'],['more','מוצרים נוספים','More pet supplies']]),
   department('other','מוצרים נוספים','More products',[
-    ['clothes','ביגוד','Clothing'],['electronics','חשמל ואלקטרוניקה','Electronics'],['toys','צעצועים ופנאי','Toys & leisure'],['more','שונות','Other items']])
+    ['clothes','ביגוד ותיקים','Clothing & bags'],['electronics','חשמל ואלקטרוניקה','Electronics'],['toys','צעצועים ופנאי','Toys & leisure'],
+    ['party','אירוח וחגיגות','Party supplies'],['stationery','כלי כתיבה ויצירה','Stationery & crafts'],['more','שונות','Other items']])
 ];
 
-// These shelves are for browsing only. Match a named product, never a brand, alias or ingredient alone.
+// These shelves affect browsing only. Comparison identity is independent.
 const shelves=new Map(departments.flatMap(d=>d.subs.map(s=>[d.id+'/'+s.id,Object.freeze({id:d.id,sub:s.id})])));
 const produce=[
   ['vegetables/roots',/^(?:תפוחי? אדמה|תפוא|בטטה|בצל|גזר|שום|צנון|צנונית|סלק|שורש|לפת(?= |$)|קולורבי|כרישה)/],
@@ -115,11 +122,32 @@ function shelf(t,category,kind){
   return 'other/more';
 }
 
+function placement(title,category,kind){
+  if(kind==='weighed')return shelf(title,category,kind);
+  const unpacked=unpack(title);
+  const specific=specificShelf(unpacked);
+  if(specific)return specific;
+  const basic=shelf(title,category,kind);
+  if(basic!=='other/more')return basic;
+  const extra=additionalShelf(unpacked);
+  if(extra)return extra;
+  return title===unpacked?basic:shelf(unpacked,category,kind);
+}
+const labels=new Map(departments.map(d=>[d.id,d.he]));
+export function departmentLabel(product){
+  return labels.get(classifyProduct(product).id);
+}
 export function classifyProduct(product){
   const family=familyForSku(product.id);
   if(family){
-    if(family.he.startsWith('קורנפלור'))return shelves.get('pantry/baking');
-    return shelves.get(shelf(catalogText(family.he),product.category,product.kind));
+    return shelves.get(placement(catalogText(family.he),product.category,product.kind));
   }
-  return shelves.get(shelf(product.titleKey||catalogText(product.name),product.category,product.kind));
+  const path=placement(product.titleKey||catalogText(product.name),product.category,product.kind);
+  if(path!=='other/more'||product.review||product.kind==='weighed')return shelves.get(path);
+  const expanded=product.fullName||product.alias;
+  const expandedPath=expanded?placement(catalogText(expanded),product.category,product.kind):path;
+  const evidence=corroboratedShelf(product);
+  if(evidence&&expandedPath!=='other/more'&&evidence!==expandedPath)return shelves.get(path);
+  const fallback=!evidence&&expandedPath==='other/more'&&remainingShelf(product.titleKey||catalogText(product.name),catalogText(product.brand));
+  return shelves.get(evidence||fallback||expandedPath);
 }

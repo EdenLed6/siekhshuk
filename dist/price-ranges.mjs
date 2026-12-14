@@ -17,19 +17,66 @@ export function recentEstimateDate(date,now=new Date()) {
   return value<=today && value>=today-29*86400000;
 }
 
-export function decodePriceRange(index,id,now=new Date()) {
-  if (!index || typeof id!=='string') return null;
-  const key=id.startsWith('produce:') ? id : id.replace(/^0+(?=\d)/,'');
+function retailRange(retail,key,id,now){
+  const row=retail?.rows?.[key];
+  if(!Array.isArray(row))return null;
+  const [minAgorot,maxAgorot,branchCount,low,high,oldest,newest]=row;
+  const asOf=retail.dates[oldest],latestAsOf=retail.dates[newest];
+  if(!recentEstimateDate(asOf,now)||!recentEstimateDate(latestAsOf,now))return null;
+  return {id,channel:retail.online?'online':'physical',unit:'package',minAgorot,maxAgorot,branchCount,asOf,latestAsOf,
+    minStoreId:retail.stores[low],maxStoreId:retail.stores[high],dataMode:'snapshot',
+    sourceUrl:retail.sources[low],maxSourceUrl:retail.sources[high],retail:true,
+    scope:retail.online?'מחירוני אונליין לפני משלוח':'מחירוני סניפים שמורים'};
+}
+
+function nationalRange(index,key,id,now){
   const row=index.rows?.[key];
-  if (!Array.isArray(row)) return null;
+  if (!Array.isArray(row)||!Array.isArray(index.dates)||!Array.isArray(index.stores)) return null;
   const [minAgorot,maxAgorot,branchCount,oldest,newest,chainCount,low,high,lowCode,highCode]=row;
-  if (!recentEstimateDate(index.dates[oldest],now) || !recentEstimateDate(index.dates[newest],now)) return null;
+  if(![oldest,newest,low,high,chainCount].every(Number.isSafeInteger)||chainCount<=0||branchCount<chainCount||
+    !recentEstimateDate(index.dates[oldest],now)||!recentEstimateDate(index.dates[newest],now))return null;
   const lowStore=index.stores[low], highStore=index.stores[high];
+  if(![lowStore,highStore].every(s=>typeof s==='string'&&/^[^|]+\|[^|]+\|[^|]+$/.test(s)))return null;
   const online=lowStore===index.onlineStoreId && highStore===index.onlineStoreId;
+  if(!online&&[lowStore,highStore].includes(index.onlineStoreId))return null;
   return {id,channel:online?'online':'physical',unit:key.startsWith('produce:')?'kg':'package',minAgorot,maxAgorot,branchCount,chainCount,
     asOf:index.dates[oldest],latestAsOf:index.dates[newest],scope:online?'מחירון שופרסל אונליין לפני דמי משלוח':catalogScope,dataMode:'snapshot',
     sourceUrl:online?index.onlineSourceUrl:proof(lowStore,lowCode||key),maxSourceUrl:online?index.onlineSourceUrl:proof(highStore,highCode||key),
     minStoreId:lowStore,maxStoreId:highStore};
+}
+
+export function validRange(r,now=new Date()){
+  if(!r||!Number.isSafeInteger(r.minAgorot)||!Number.isSafeInteger(r.maxAgorot)||r.minAgorot<=0||
+    r.minAgorot>r.maxAgorot||!(r.combined||Number.isSafeInteger(r.branchCount)&&r.branchCount>0)||
+    r.asOf>r.latestAsOf||!recentEstimateDate(r.asOf,now)||!recentEstimateDate(r.latestAsOf,now))return false;
+  return [r.sourceUrl,r.maxSourceUrl].every(s=>typeof s==='string'&&s.startsWith('https://')&&URL.canParse(s));
+}
+
+export function decodePriceRange(index,id,now=new Date()){
+  if(!index||typeof id!=='string')return null;
+  const key=id.startsWith('produce:')?id:id.replace(/^0+(?=\d)/,'');
+  const candidates=[nationalRange(index,key,id,now),retailRange(index.retail,key,id,now),retailRange(index.online,key,id,now)]
+    .filter(r=>validRange(r,now));
+  const withdrawn=index.retail?.withdrawn?.[key];
+  if(!withdrawn&&candidates.length<2)return candidates[0]||null;
+  const points=[];
+  for(const r of candidates)for(const high of [false,true]){
+    const store=high?r.maxStoreId:r.minStoreId;
+    if(!r.retail&&withdrawn?.includes(store))continue;
+    const superseded=!r.retail&&r.channel==='physical'&&index.retail?.stores?.includes(store)&&
+      index.retail.dates[index.retail.stores.indexOf(store)]>r.latestAsOf&&candidates.some(x=>x.channel==='physical'&&x.retail);
+    if(!superseded)points.push({r,store,amount:high?r.maxAgorot:r.minAgorot,url:high?r.maxSourceUrl:r.sourceUrl});
+  }
+  if(!points.length)return null;
+  points.sort((a,b)=>a.amount-b.amount);
+  const low=points[0],high=points.at(-1);
+  const physical=points.find(p=>p.r.channel==='physical');
+  const channel=physical&&points.some(p=>p.r.channel==='online')?'mixed':low.r.channel;
+  return {id,unit:'package',channel,combined:true,physicalMin:physical?.amount,
+    minAgorot:low.amount,maxAgorot:high.amount,sourceUrl:low.url,maxSourceUrl:high.url,
+    lowChannel:low.r.channel,highChannel:high.r.channel,minStoreId:low.store,maxStoreId:high.store,
+    asOf:points.map(p=>p.r.asOf).sort()[0],latestAsOf:points.map(p=>p.r.latestAsOf).sort().at(-1),
+    dataMode:'snapshot',scope:channel==='mixed'?'סניפים ואונליין לפני משלוח':channel==='online'?'אונליין לפני משלוח':catalogScope};
 }
 
 export async function loadPriceRanges(fetcher=fetch) {

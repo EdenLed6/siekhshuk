@@ -53,6 +53,7 @@ async function mount(savedMode, onlineFails=false, settings={}) {
     if(url.pathname==='/api/area-services')return Response.json({city,stores:[],kiosks:[],deliveryOptions:[]});
     if(url.pathname==='/data/branches.json'||url.pathname==='/data/local-kiosks.json')return Response.json({stores:[]});
     if(url.pathname==='/data/photos.json') return Response.json({});
+    if(url.pathname==='/data/product-identities.json')return Response.json(settings.identities||{rows:{}});
     if(url.pathname==='/data/assortment.json')return Response.json({rows:settings.assortmentRows || [],preserved:settings.preserved});
     if(url.pathname==='/api/products' && settings.productSearch)return Response.json(await settings.productSearch());
     if(url.pathname==='/data/localities.json'||url.pathname.startsWith('/data/places/')) return new Response(await readFile(new URL('../dist'+url.pathname,import.meta.url)));

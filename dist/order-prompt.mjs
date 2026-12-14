@@ -20,7 +20,7 @@ export function orderPrompt(store,city,basket,getProduct) {
     const code=chosen||id;
     const p=getProduct(code)||getProduct(id)||{};
     const weighed=id.startsWith('produce:')||p.unit==='kg';
-    const name=oneLine(displayName(p.alias||p.name))||id;
+    const name=oneLine(displayName(p.alias||p.fullName||p.name))||id;
     const description=[name,oneLine(displayName(p.brand)),weighed?'':oneLine(displayName(p.size))].filter(Boolean);
     const identifyingCode=!weighed&&/^\d{8,14}$/.test(code)?ui(' · ברקוד ',' · barcode ')+code:'';
     const unit=store.prices?.[id];
