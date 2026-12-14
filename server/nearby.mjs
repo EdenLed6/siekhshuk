@@ -17,7 +17,7 @@ export function closestForLocality(city,point,limit=3) {
   return {origin,stores};
 }
 
-export function radiusSelection(params) {
+export function radiusSelection(params,includeStore) {
   const mode=params.get('searchMode') || 'radius';
   const hasPosition=params.has('lat')||params.has('lon');
   const supplied=hasPosition||params.has('radiusKm')||params.has('searchMode');
@@ -38,7 +38,8 @@ export function radiusSelection(params) {
     if(anchor)origin={...anchor,approximate:true};
   }
   if(!origin)return false;
-  return {searchMode:mode,radiusKm,origin,stores:mappedBranches(directory.stores,origin,mode,radiusKm)};
+  const candidates=includeStore?directory.stores.filter(includeStore):directory.stores;
+  return {searchMode:mode,radiusKm,origin,stores:mappedBranches(candidates,origin,mode,radiusKm)};
 }
 
 export function priceQueries(stores, codes) {

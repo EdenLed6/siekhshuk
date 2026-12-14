@@ -275,7 +275,27 @@ def online_quotes(cache,wanted,offline):
         values[code]=amount
     return {k:v for k,v in values.items() if v},date
 
-def aggregate(chains,cache,sample_limit,offline,completed=None):
+def catalog_scope():
+    """Report only exclusions from the weekly lookup set, independent of price availability."""
+    catalog=read_json(DATA/'assortment.json')
+    allowed={r[0].lstrip('0') for r in catalog['rows']}
+    allowed.update(p['id'].lstrip('0') for p in read_json(DATA/'catalog.json')['products'])
+    audit=os.environ.get('PRICE_DIAGNOSTICS')
+    if audit:
+        skipped=[]
+        for row,stamp,state in catalog.get('preserved',[]):
+            if state=='missing' and row[0].lstrip('0') not in allowed:
+                skipped.append({'code':row[0],'name':row[1],'brand':row[2],'size':row[3],
+                                'preservedAsOf':stamp,'reason':'missing_from_active_catalog'})
+        Path(audit).mkdir(parents=True,exist_ok=True)
+        dump_json(Path(audit)/'catalog-price-ranges-skipped.json',{
+            'scope':'weekly_catalog_eligibility','catalogDate':catalog['updated'],
+            'eligibleCount':len(allowed),'skippedCount':len(skipped),'rows':skipped})
+        print(f'Weekly lookup includes {len(allowed)} codes. See catalog-price-ranges-skipped.json for {len(skipped)} preserved exclusions.',flush=True)
+    return allowed
+
+
+def aggregate(chains,cache,sample_limit,offline,completed=None,*,allowed=None):
     directory=read_json(DATA/'branches.json')
     store_ids=[s['id'] for s in directory['stores'] if s['status']=='physical']
     blocked=json.loads(os.environ.get('PRICE_BLOCKED_STORES','[]'))
@@ -283,8 +303,7 @@ def aggregate(chains,cache,sample_limit,offline,completed=None):
         raise ValueError('Invalid blocked store IDs')
     blocked=set(blocked)
     store_idx={s:i for i,s in enumerate(store_ids)}
-    allowed={r[0].lstrip('0') for r in read_json(DATA/'assortment.json')['rows']}
-    allowed.update(p['id'].lstrip('0') for p in read_json(DATA/'catalog.json')['products'])
+    if allowed is None:allowed=catalog_scope()
     core=read_json(DATA/'branch-prices.json'); books=read_json(ROOT/'server/retailer-pricebooks.json')
     produce_path=ROOT/'server/produce-observations.json';produce=read_json(produce_path)['stores'] if produce_path.exists() else {}
     sample={} # code -> [min,max,count,firstDate,lastDate,chainIdxBitset,minSid,maxSid,minSourceCode,maxSourceCode]
@@ -379,6 +398,7 @@ def main():
     parser.add_argument('--offline',action='store_true')
     parser.add_argument('--sample-rows',type=int,default=0,help='Bound the number of complete price records downloaded for each uncached chain. Sourced sample sizes are recorded.')
     args=parser.parse_args();args.cache.mkdir(parents=True,exist_ok=True)
+    allowed=catalog_scope()
     if not args.offline and (args.cache/'.rate-limited').exists():raise ValueError('Export paused after HTTP 429')
     source=read_json(args.chains_json) if args.chains_json else chain_directory(args.cache)
     physical=read_json(DATA/'branches.json')['coverage']['byChain']
@@ -388,6 +408,6 @@ def main():
     chains.sort(key=lambda c:priorities.get(c['chain'],5))
     if args.sample_rows<0:parser.error('--sample-rows must be nonnegative')
     completed=None if args.offline else download_all(chains,args.cache,args.sample_rows,deadline)
-    aggregate(chains,args.cache,args.sample_rows,args.offline,completed)
+    aggregate(chains,args.cache,args.sample_rows,args.offline,completed,allowed=allowed)
 
 if __name__=='__main__':main()
