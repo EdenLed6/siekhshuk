@@ -4,6 +4,12 @@ import {additionalReviewedBranches} from './reviewed-branch-location-data.mjs';
 const yohananof='https://yochananof.co.il/branches';
 const shufersal='https://www.shufersal.co.il/feeds/rsssnifim.json';
 const addressReviews=new Map([
+  ['cerberus:ramilevi|1|74', ['בית שאן','בית שאן','','בית שאן','שדרות מנחם בגין','https://kolhasuper.com/rami-levy/beit-shean']],
+  ['cerberus:yohananof|1|12', ['רמלה','רמלה','שדרות ירושלים פינת נופי חמד','רמלה','שדרות ירושלים פינת נופי חמד','https://kolhasuper.com/yochananof/ramla']],
+  ['laib:mshuk|3|207', ['207 גבעת זאב- ירושלים','גבעז זאב','מרכז מסחרי 1','גבעת זאב','המרכז המסחרי','https://www.netunim.co.il/kesef/mechirei-mazon/yishuv/givat-zeev']],
+  ['laib:mshuk|1|41', ['41 אופקים אזור תעשיה','','','אופקים','אזור התעשייה שקד','https://myofaqim.co.il/business/mahsanei-hashuk-gt-ofakim']],
+  ['netivhesed:netivhesed|2|237', ['אושיות רחובות/ליטני 37,ברכל','רחובות','מבצע לטיני 37','רחובות','מבצע ליטני 37','https://www.d.co.il/80312506/35760/']],
+  ['netivhesed:netivhesed|9|304', ['קרית מלאכי  כרמי הנדיב שירה','','שדרות רוטשילד 13','קריית מלאכי','שדרות רוטשילד 13','https://www.netunim.co.il/kesef/mechirei-mazon/yishuv/kiryat-malakhi']],
   ['bina:maayan2000|0|61', ['ויצמן','','','טבריה','הנשיא ויצמן 65','https://branches.m2000.co.il/']],
   ['cerberus:yohananof|1|29', ['בת ים','בת ים','בת ים','בת ים','ניסנבאום 34 פינת החרושת',yohananof]],
   ['cerberus:yohananof|1|33', ['איירפורט סיטי','','','קריית שדה התעופה','שרון 1',yohananof]],
