@@ -2,11 +2,9 @@
   "runId": "49283012773-1",
   "attemptedAt": "2026-12-14T12:10:38.183541+00:00",
   "localDate": "2026-12-14",
-  "pendingWeekly": [
-    "catalog-price-ranges"
-  ],
-  "stage": "refresh",
-  "fullRefresh": false,
+  "pendingWeekly": [],
+  "stage": "weekly",
+  "fullRefresh": true,
   "sources": [
     {
       "source": "branch-directory",
@@ -178,12 +176,12 @@
     {
       "source": "catalog-price-ranges",
       "status": "retained",
-      "reason": "CalledProcessError",
+      "reason": "TimeoutExpired",
       "history": "catalog-ranges/a9595ab0d6c957e15017a2d9d7acbf969e63e304731eeb0949161216e2527dfc.json.gz",
       "rangeRecords": 38457,
       "oldestPublication": "2026-11-13",
       "latestPublication": "2026-12-07",
-      "staleAttempts": 1,
+      "staleAttempts": 2,
       "produceHistory": "physical-produce/709365ddd8c773cd5cf60badb0dc0256924ea2b40e702315e1321b50bffe3b56.json.gz"
     },
     {
