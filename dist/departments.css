@@ -16,11 +16,12 @@
 .department-tile{min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;font-weight:620;line-height:1.2;color:var(--green-dark);padding:0;overflow-wrap:anywhere;text-align:center}
 .department-tile span{width:100%;height:clamp(78px,7.3vw,105px);display:grid;place-items:center;border-radius:16px;background:#ede9d7;padding:6px;transition:background .15s}
 .department-tile svg{height:100%;width:100%;min-height:0;max-width:135px;transition:transform .18s}
-.department-tile:is([data-dept=dairy],[data-dept=frozen],[data-dept=cleaning]) span{background:#dfeef6}
+.department-tile:is([data-dept=dairy],[data-dept=frozen],[data-dept=cleaning],[data-dept=electronics]) span{background:#dfeef6}
 .department-tile:is([data-dept=eggs],[data-dept=cheese],[data-dept=snacks],[data-dept=pets]) span{background:#ffedc4}
-.department-tile:is([data-dept=fruit],[data-dept=meat],[data-dept=care]) span{background:#f8e1df}
+.department-tile:is([data-dept=fruit],[data-dept=meat],[data-dept=care],[data-dept=occasion]) span{background:#f8e1df}
 .department-tile:is([data-dept=vegetables],[data-dept=drinks],[data-dept=other]) span{background:#e3eecf}
-.department-tile:is([data-dept=baby],[data-dept=pantry]) span{background:#e8e4f5}
+.department-tile:is([data-dept=baby],[data-dept=pantry],[data-dept=leisure]) span{background:#e8e4f5}
+.department-tile[data-dept=fashion] span{background:#ffedc4}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .department-tile:hover svg{transform:translateY(-3px) scale(1.06)}
 }
