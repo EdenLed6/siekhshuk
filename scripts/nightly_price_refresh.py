@@ -28,7 +28,7 @@ SOURCES = (
 # Full-chain exports are much heavier than normal price requests; refresh weekly.
 WEEKLY = {"catalog-price-ranges"}
 # Extra time is available only when daily and weekly jobs have separate budgets.
-SPLIT_LIMITS = {"api-regional":900, "api-national":1200, "catalog-price-ranges":5400}
+SPLIT_LIMITS = {"api-regional":900, "api-national":1200, "catalog-price-ranges":7800}
 # Do not run commercial storefront collectors until documented permissions are reviewed.
 PAUSED_SOURCES = ("online-delivery-coverage", "retailer-online-local")
 METADATA = (
@@ -226,12 +226,15 @@ def run_collector(cmd, kind, cache, timeout, options):
         return subprocess.run(cmd, cwd=ROOT, check=True, timeout=timeout, **options)
     # A private temporary directory and identifier exist only for this invocation.
     env = {**options.get("env", os.environ), "PRICE_RANGE_RUN_ID":os.urandom(16).hex()}
-    for limit in (min(3600, timeout), timeout - 3600):
+    # Give slow streams one continuous window. Reserve a single short restart
+    # for the verified cache, and leave the final 20 job minutes for publication.
+    first = min(timeout, max(3600, timeout - 1200))
+    for attempt, limit in enumerate((first, timeout - first)):
         try:
             return subprocess.run(cmd, cwd=ROOT, check=True, timeout=limit,
                                   env={**env, "PRICE_RANGE_OPTIONAL_SECONDS":str(max(0, limit - 600))})
         except subprocess.TimeoutExpired:
-            if limit != 3600 or timeout <= 3600 or (Path(cache)/'.rate-limited').exists() or not any(Path(cache).glob('*.csv.gz')):
+            if attempt or first >= timeout or (Path(cache)/'.rate-limited').exists() or not any(Path(cache).glob('*.csv.gz')):
                 raise
             print("::warning::Resuming interrupted exports from this run after receipt checks", flush=True)
 

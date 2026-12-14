@@ -26,6 +26,36 @@ def response(body=BODY):
 
 
 class RangeResume(unittest.TestCase):
+    def test_header_only_price_export_retries_before_receipt(self):
+        header = BODY.splitlines(keepends=True)[0]
+        self.request.side_effect = [response(header), response(BODY)]
+        path = ranges.download(CHAIN, TABLE, self.cache)
+        self.assertEqual(gzip.decompress(path.read_bytes()), BODY)
+        self.assertEqual(self.request.call_count, 2)
+
+    def test_repeated_header_only_gzip_does_not_enter_cache(self):
+        header = gzip.compress(BODY.splitlines(keepends=True)[0])
+        streams = [response(header), response(header)]
+        for stream in streams:
+            stream.headers["Content-Encoding"] = "gzip"
+        self.request.side_effect = streams
+        with self.assertRaisesRegex(ValueError, "Empty export"):
+            ranges.download(CHAIN, TABLE, self.cache)
+        self.assertFalse(list(self.cache.glob("*.verified")))
+        self.assertFalse(list(self.cache.glob("*.csv.gz")))
+
+    def test_large_required_chains_start_early_without_changing_ties(self):
+        chains = [dict(CHAIN, stores=2), dict(chain="large", stores=90)]
+        prior = {"coverage":{"fullChainArchives":["one","large"]}}
+        with patch.object(ranges, "read_json", return_value=prior), \
+             patch.object(ranges.concurrent.futures, "ThreadPoolExecutor") as pool, \
+             patch.object(ranges.concurrent.futures, "as_completed", return_value=[]):
+            ranges.download_all(chains, self.cache, 0)
+            queue = pool.return_value.__enter__.return_value.submit.call_args_list
+        self.assertEqual(queue[0].args[1]["chain"], "large")
+        self.assertEqual(queue[0].args[2], TABLE)
+        self.assertEqual(chains[0]["chain"], "one")
+
     def test_chunked_export_restarts_without_retaining_partial_bytes(self):
         truncated = response()
         truncated.read = unittest.mock.Mock(side_effect=[BODY, IncompleteRead(b"partial")])
