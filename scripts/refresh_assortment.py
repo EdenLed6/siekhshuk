@@ -5,6 +5,7 @@ import gzip
 import hashlib
 import html
 import json
+import math
 import re
 import tempfile
 import time
@@ -34,7 +35,7 @@ def cached(url, cache):
     if not dest.exists():
         data=request(url)
         payload=json.loads(data)
-        if not isinstance(payload.get('rows'),list): raise ValueError('Missing price-product records')
+        if not isinstance(payload,dict) or not isinstance(payload.get('rows'),list): raise ValueError('Missing price-product records')
         dest.write_bytes(data)
     return json.loads(dest.read_bytes())
 def valid_gtin(code):
@@ -50,24 +51,32 @@ def clean(s):
 def product(code,name,desc,brand,qty,unit):
     code=valid_gtin(code)
     name,desc=clean(name),clean(desc)
-    if not name or not code: return None
+    if not code:return None
+    if not name:raise ValueError("Missing product name")
     if desc.startswith(name) and len(desc)>len(name)+2: name=desc
     brand=clean(brand)
     if not any(ch.isalnum() for ch in brand) or brand in {'0','לא ידוע','ללא','לא רלוונטי','ללא יצרן'}: brand=''
     qty=clean(qty)
-    if re.fullmatch(r'\d+(\.0+)?',qty): qty=str(int(float(qty)))
     unit=clean(unit)
-    size=qty+' '+unit if qty and qty!='0' and unit and unit!='0' else ''
+    size=''
     try:
-        if float(qty)>50 and unit in {'ליטר','קילוגרם','ק"ג','ק״ג'}: size=''
+        amount=float(qty)
     except ValueError:
-        size=''
+        amount=0
+    if not math.isfinite(amount) or amount<0:raise ValueError("Invalid product quantity")
+    if amount>0 and unit and unit!='0':
+        if re.fullmatch(r'\d+(\.0+)?',qty): qty=str(int(amount))
+        if amount<=50 or unit not in {'ליטר','קילוגרם','ק"ג','ק״ג'}:size=qty+' '+unit
     if not size:
         match=re.search(r'(\d+(?:[.,]\d+)?)\s*(ליטר|מ["״]ל|ק["״]ג|גרם)(?![א-ת])',name)
         if match: size=' '.join(match.groups())
     category=next((cat for cat,pat in PATTERNS if pat.search(name)), 'מוצרים נוספים')
     return [code,name,brand,size,category]
-def shufersal(xml_path):
+def record_issue(issues, source, code, reason):
+    if issues is not None:
+        issues.append({"source":source, "code":valid_gtin(code) or None, "reason":reason, "action":"omitted"})
+
+def shufersal(xml_path, issues=None):
     if xml_path: xml=xml_path.read_bytes()
     else:
         page=request(SHUF).decode()
@@ -77,24 +86,60 @@ def shufersal(xml_path):
     for item in ElementTree.fromstring(xml).findall('.//Item'):
         v=lambda key:item.findtext(key) or ''
         if v('ItemType')!='1' or v('bIsWeighted')!='0' or v('ItemStatus')=='0':continue
-        if float(v('ItemPrice') or 0)<=0:continue
-        p=product(v('ItemCode'),v('ItemName'),v('ManufactureItemDescription'),v('ManufactureName'),v('Quantity'),v('UnitQty'))
+        try:
+            amount=float(v('ItemPrice') or 0)
+            if not math.isfinite(amount):raise ValueError("Nonfinite price")
+            if amount<=0:continue
+            p=product(v('ItemCode'),v('ItemName'),v('ManufactureItemDescription'),v('ManufactureName'),v('Quantity'),v('UnitQty'))
+        except (ValueError, OverflowError):
+            record_issue(issues, "shufersal", v('ItemCode'), "invalid_source_listing")
+            continue
         if p: rows.append(p)
     return rows
-def chain_rows(chain,cache):
+def chain_rows(chain,cache,issues=None):
     offset=0
     items=[]
     while True:
         url=TABLE+'?'+urlencode(dict(chain=chain,current='true',columns='item_code,item_name,manufacturer_name,manufacturer_item_description,item_type,quantity,unit_qty,is_weighted',order='item_code',limit='1000',offset=str(offset),item_type='1',is_weighted='0'))
         data=cached(url,cache)
+        if (not isinstance(data,dict) or not isinstance(data.get('rows'),list)
+                or not isinstance(data.get('has_more'),bool)):
+            raise ValueError("Invalid price-product page")
         for row in data['rows']:
-            if str(row['item_type'])!='1' or str(row['is_weighted'])!='0':continue
-            p=product(row['item_code'],row['item_name'],row['manufacturer_item_description'],row['manufacturer_name'],row['quantity'],row['unit_qty'])
+            if not isinstance(row,dict):
+                record_issue(issues, chain, None, "invalid_source_listing")
+                continue
+            try:
+                if str(row['item_type'])!='1' or str(row['is_weighted'])!='0':continue
+                fields = [row[key] for key in ('item_code','item_name','manufacturer_item_description',
+                                               'manufacturer_name','quantity','unit_qty')]
+                if any(isinstance(value,(list,dict,bool)) for value in fields):
+                    raise ValueError("Invalid price-product field")
+                p=product(*fields)
+            except (KeyError, ValueError, OverflowError):
+                record_issue(issues, chain, row.get("item_code"), "invalid_source_listing")
+                continue
             if p:items.append(p)
         if not data['has_more']:break
         if not data['rows']:raise ValueError('Incomplete pagination')
         offset+=len(data['rows'])
     return items
+
+def source_index(rows, source, issues):
+    """Ignore exact repeats. Conflicting listings must not be picked by input order."""
+    unique, disputed = {}, set()
+    for row in rows:
+        key = row[0].lstrip("0")
+        if key in disputed:
+            continue
+        if key in unique and unique[key] != row:
+            record_issue(issues, source, row[0], "conflicting_source_listing")
+            disputed.add(key)
+            del unique[key]
+        else:
+            unique[key] = row
+    return unique
+
 def catalog_index(rows):
     index = {}
     for row in rows:
@@ -166,13 +211,21 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         cache=args.cache or Path(tmp)
         cache.mkdir(parents=True,exist_ok=True)
-        groups={'שופרסל':shufersal(args.shufersal_xml)}
+        issues=[]
+        groups={'שופרסל':shufersal(args.shufersal_xml, issues)}
         with ThreadPoolExecutor(max_workers=2) as pool:
-            for name,group in zip(['רמי לוי','ויקטורי'],pool.map(lambda chain:chain_rows(chain,cache),['ramilevi','victory'])): groups[name]=group
+            tasks=[(name, local, pool.submit(chain_rows,chain,cache,local))
+                   for name, chain, local in [('רמי לוי','ramilevi',[]), ('ויקטורי','victory',[])]]
+            for name, local, task in tasks:
+                groups[name]=task.result()
+                issues.extend(local)
     products={}
     seen=Counter()
-    for rows in groups.values():
-        for p in {r[0].lstrip('0'):r for r in rows}.values():
+    sourceCounts={}
+    for name, rows in groups.items():
+        accepted=source_index(rows,name,issues)
+        sourceCounts[name]=len(accepted)
+        for p in accepted.values():
             key=p[0].lstrip('0')
             seen[key]+=1
             if key not in products:
@@ -192,12 +245,11 @@ def main():
         if row and fields['brand']:row[2]=fields['brand']
     # Shared barcodes come first for broad branch matching. The UI pins curated staple products.
     ordered=sorted(products.values(),key=lambda r:(-seen[r[0].lstrip('0')],r[4]=='מוצרים נוספים',r[1]))
-    sourceCounts={chain:len({r[0].lstrip('0') for r in rows}) for chain,rows in groups.items()}
     data={'updated':datetime.now(timezone.utc).date().isoformat(),'sourceCounts':sourceCounts,'sources':[SHUF,TABLE],'rows':ordered}
     dest=ROOT/'dist/data/assortment.json'
     if dest.exists():
         if args.cache:
-            issues = review_listings(data)
+            issues.extend(review_listings(data))
             (args.cache/'catalog-review.json').write_text(json.dumps(issues))
         preserve_listings(json.loads(dest.read_bytes()), data)
     (ROOT/'dist/data/featured-labels.json').write_text(json.dumps(curated,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
