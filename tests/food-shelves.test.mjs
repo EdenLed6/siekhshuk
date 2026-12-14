@@ -2,6 +2,12 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {reviewedShelf} from '../dist/reviewed-shelves.mjs';
 
+test('an ambiguous dessert name uses the reviewed barcode, not the word mascarpone',()=>{
+  const frozen={id:'7290101114604',name:'טריקולד מסקרפונה 1.2 ק"ג',brand:'',size:'1.20 ליטר'};
+  assert.equal(reviewedShelf(frozen),'frozen/ice');
+  assert.equal(reviewedShelf({...frozen,size:'1.20 קילוגרם'}),'');
+});
+
 test('reviewed food assignments retire when the SKU identity changes',()=>{
   const pasta={id:'8076809523714',review:'changed',name:'ברילה צ.מ טליאטלה 50',brand:'ברילה',size:'500 גרם'};
   assert.equal(reviewedShelf(pasta),'pantry/grains');
