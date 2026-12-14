@@ -1,5 +1,6 @@
 """Save exact published observations for the core shopping list across every feed branch."""
 import argparse
+from http.client import IncompleteRead
 import datetime
 from decimal import Decimal, InvalidOperation
 import hashlib
@@ -63,7 +64,7 @@ def responses(code):
                 delay=max(3*(trial+1),retry_after(error))
                 if delay>60 or (deadline is not None and time.monotonic()+delay>=deadline):raise
                 time.sleep(delay)
-            except (ValueError,OSError):
+            except (ValueError,OSError,IncompleteRead):
                 if trial==2: raise
                 time.sleep(trial+1)
         rows.extend(page['rows'])
@@ -108,7 +109,7 @@ for index,code in enumerate(codes):
     except CollectionDeadline:
         failures[code]=paused='transport_deadline'
         continue
-    except OSError as error:
+    except (OSError,IncompleteRead) as error:
         if not review or isinstance(error,(PermissionError,FileNotFoundError)):
             raise
         if isinstance(error,urllib.error.HTTPError):

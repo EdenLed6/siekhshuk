@@ -5,6 +5,7 @@ from datetime import datetime
 from retailer_reconciliation import reconcile_items, check_branch
 from hashlib import sha256
 import argparse
+from http.client import IncompleteRead
 from zoneinfo import ZoneInfo
 import gzip
 from html.parser import HTMLParser
@@ -83,7 +84,7 @@ def safe(number, saved, today):
             raise ValueError("Branch identity awaiting review")
         sid,book=one(number,saved,audit,today)
         return sid,book,{**audit,'status':'accepted'}
-    except (OSError,ValueError,ET.ParseError,TypeError,EOFError) as error:
+    except (OSError,ValueError,ET.ParseError,TypeError,EOFError,IncompleteRead) as error:
         print('Retaining prior retailer branch',number,type(error).__name__,flush=True)
         for sid,rec in saved['stores'].items():
             if sid.rsplit('|',1)[-1]==number:

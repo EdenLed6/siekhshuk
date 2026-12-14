@@ -1,5 +1,6 @@
 """Summarize eligible shelf observations for catalog GTINs from current public chain exports."""
 import argparse
+from http.client import IncompleteRead
 import collections
 import concurrent.futures
 import csv
@@ -110,7 +111,7 @@ def download(chain,table,cache,sample_limit=0,stop=None):
             tmp.replace(file)
             dump_json(file.with_suffix('.verified'),{**metadata,'sha256':_digest(file)})
             return file
-        except (OSError,EOFError,ValueError,zlib.error) as err:
+        except (OSError,EOFError,IncompleteRead,ValueError,zlib.error) as err:
             if isinstance(err,urllib.error.HTTPError) and err.code==429:
                 stop.set()
                 (cache/'.rate-limited').touch()
@@ -354,7 +355,7 @@ def chain_directory(cache):
         try:
             with urllib.request.urlopen(AGG+'chains',timeout=20) as response:
                 return json.load(response)
-        except OSError as error:
+        except (OSError,IncompleteRead) as error:
             if isinstance(error,urllib.error.HTTPError):
                 if error.code==429:(cache/'.rate-limited').touch()
                 if error.code<500:raise

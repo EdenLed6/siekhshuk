@@ -1,4 +1,5 @@
 import gzip
+from http.client import IncompleteRead
 import io
 import json
 import os
@@ -25,6 +26,28 @@ def response(body=BODY):
 
 
 class RangeResume(unittest.TestCase):
+    def test_chunked_export_restarts_without_retaining_partial_bytes(self):
+        truncated = response()
+        truncated.read = unittest.mock.Mock(side_effect=[BODY, IncompleteRead(b"partial")])
+        self.request.side_effect = [truncated, response()]
+        path = ranges.download(CHAIN, TABLE, self.cache)
+        self.assertEqual(gzip.decompress(path.read_bytes()), BODY)
+        self.assertEqual(ranges.download(CHAIN, TABLE, self.cache), path)
+        self.assertEqual(self.request.call_count, 2)
+
+    def test_repeated_incomplete_read_never_creates_a_receipt(self):
+        self.request.side_effect = IncompleteRead(b"partial")
+        with self.assertRaises(IncompleteRead):
+            ranges.download(CHAIN, TABLE, self.cache)
+        self.assertEqual(self.request.call_count, 2)
+        self.assertFalse(list(self.cache.glob("*.verified")))
+        self.assertFalse(list(self.cache.glob("*.csv.gz")))
+
+    def test_chain_directory_retries_incomplete_read(self):
+        self.request.side_effect = [IncompleteRead(b"["),response(b"[]")]
+        self.assertEqual(ranges.chain_directory(self.cache), [])
+        self.assertEqual(self.request.call_count, 2)
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

@@ -1,5 +1,6 @@
 """Build a compact browse index from actual retailer publications, excluding weighed/private item IDs."""
 import argparse
+from http.client import IncompleteRead
 import csv
 import gzip
 import hashlib
@@ -27,7 +28,7 @@ def request(url):
         try:
             with urlopen(Request(url,headers={'User-Agent':'SiekhShuk/1.0 (grocery catalog)'}),timeout=30) as r:
                 return r.read()
-        except OSError:
+        except (OSError, IncompleteRead):
             if attempt==2: raise
             time.sleep(1+2*attempt)
 def cached(url, cache):

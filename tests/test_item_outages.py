@@ -1,4 +1,5 @@
 import io
+from http.client import IncompleteRead
 import json
 from pathlib import Path
 import runpy
@@ -65,6 +66,19 @@ class ItemOutages(unittest.TestCase):
         self.assertEqual(calls, 2)
         self.assertEqual(set(held), {"456","789"})
         self.assertEqual(stores, {"a|1|2":[0,240,0]})
+
+    def test_cut_transfer_isolated_to_one_barcode(self):
+        calls, held, stores = self.national(["123","456","789"], [
+            page("123"), *[IncompleteRead(b"broken")]*3, page("789")])
+        self.assertEqual(calls, 5)
+        self.assertEqual(held, {"456":"transport_IncompleteRead"})
+        self.assertEqual(stores, {"a|1|2":[0,240,0,2,240,0]})
+
+    def test_produce_recovers_on_complete_response(self):
+        with patch.object(produce, "pace"), patch("time.sleep"), \
+                patch.object(produce, "urlopen", side_effect=[IncompleteRead(b"broken"), io.BytesIO(b'{"rows":[]}')]) as fetch:
+            self.assertEqual(produce.pages("prices_products", {}, self.root), [])
+            self.assertEqual(fetch.call_count, 2)
 
     def test_national_persistent_outage_limits_fanout(self):
         calls, held, _ = self.national(["123","2","3","4","5","6"], [page("123")] + [failure()] * 9)
