@@ -2,10 +2,8 @@
   "runId": "49259544609-1",
   "attemptedAt": "2026-12-14T09:56:44.576432+00:00",
   "localDate": "2026-12-14",
-  "pendingWeekly": [
-    "catalog-price-ranges"
-  ],
-  "stage": "refresh",
+  "pendingWeekly": [],
+  "stage": "weekly",
   "fullRefresh": false,
   "sources": [
     {
@@ -177,6 +175,7 @@
       "rangeRecords": 38457,
       "oldestPublication": "2026-11-13",
       "latestPublication": "2026-12-07",
+      "staleAttempts": 1,
       "produceHistory": "physical-produce/709365ddd8c773cd5cf60badb0dc0256924ea2b40e702315e1321b50bffe3b56.json.gz"
     },
     {
