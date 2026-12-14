@@ -1,4 +1,6 @@
 import datetime as dt
+from http.client import IncompleteRead
+import io
 import json
 from pathlib import Path
 import sys
@@ -15,6 +17,19 @@ import refresh_retailer_pricebooks as retailer
 
 
 class CollectionIsolation(unittest.TestCase):
+    def test_truncated_catalog_retries_before_caching(self):
+        with patch.object(assortment,'urlopen',side_effect=[IncompleteRead(b'partial'),io.BytesIO(b'complete')]), \
+                patch.object(assortment.time,'sleep'):
+            self.assertEqual(assortment.request('https://example.invalid'),b'complete')
+
+    def test_interrupted_retailer_transfer_keeps_prior_branch(self):
+        sid='shufersal:shufersal|8|229'
+        data={'codes':['123'],'stores':{sid:{'prices':[0,200],'asOf':'2026-12-01'}}}
+        with patch.object(retailer,'one',side_effect=IncompleteRead(b'partial')):
+            _,book,audit=retailer.safe('229',data,dt.date(2026,12,7))
+        self.assertEqual(book,{'prices':{'123':200},'asOf':'2026-12-01'})
+        self.assertEqual(audit['reason'],'IncompleteRead')
+
     def test_disputed_branch_keeps_prices_and_skips_retailer_request(self):
         sid='shufersal:shufersal|8|229'
         data={'codes':['123'],'stores':{sid:{'prices':[0,200],'asOf':'2026-12-01'}}}

@@ -1,5 +1,6 @@
 """Build an explicit chain-and-item crosswalk for fresh produce sold per kilogram."""
 import argparse
+from http.client import IncompleteRead
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
@@ -104,7 +105,7 @@ def pages(table,params,cache,allow_network=True):
                     after=(error.headers or {}).get('Retry-After','0')
                     if not after.isdigit() or int(after)>60:raise
                     time.sleep(max(3*(attempt+1),int(after)))
-                except (OSError,ValueError):
+                except (OSError,ValueError,IncompleteRead):
                     if attempt==2:raise
                     time.sleep(1+attempt*2)
         data=json.loads(path.read_bytes())
@@ -227,7 +228,7 @@ def main():
         if rate_limited:return [],'transport_http_429'
         if consecutive>=3:return [],'transport_paused'
         try:return market(pair,args.cache),None
-        except (OSError,ValueError) as error:
+        except (OSError,ValueError,IncompleteRead) as error:
             if isinstance(error,(PermissionError,FileNotFoundError)):raise
             reason='transport_http_'+str(error.code) if isinstance(error,HTTPError) else 'transport_'+type(error).__name__
             print('Price source unavailable',pair[0],reason,flush=True)
