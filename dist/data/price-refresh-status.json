@@ -1,10 +1,12 @@
 {
-  "runId": "49283012773-1",
-  "attemptedAt": "2026-12-14T12:10:38.183541+00:00",
+  "runId": "49305493667-1",
+  "attemptedAt": "2026-12-14T14:10:34.258538+00:00",
   "localDate": "2026-12-14",
-  "pendingWeekly": [],
-  "stage": "weekly",
-  "fullRefresh": true,
+  "pendingWeekly": [
+    "catalog-price-ranges"
+  ],
+  "stage": "refresh",
+  "fullRefresh": false,
   "sources": [
     {
       "source": "branch-directory",
@@ -19,12 +21,12 @@
     },
     {
       "source": "assortment-catalog",
-      "status": "updated",
+      "status": "unchanged",
       "cadence": "weekly",
       "catalogReview": {
         "missing": 668,
         "changed": 614,
-        "added": 56,
+        "added": 0,
         "searchable": 39237
       }
     },
@@ -48,8 +50,8 @@
       "source": "api-national",
       "status": "partial",
       "history": "physical-national/76b254c8b399c5396bf7fc96085e27b7bb67e12942c7b3b82f37114701143ab1.json.gz",
-      "metadataChanged": true,
-      "changedPriceFacts": 21,
+      "metadataChanged": false,
+      "changedPriceFacts": 0,
       "removedPriceFacts": 0,
       "reviewCount": 102,
       "reviewsByReason": {
@@ -161,8 +163,8 @@
       "source": "api-produce",
       "status": "partial",
       "history": "physical-produce/60e7e71b2b6dbfc0584c4f8950891ddfd4229e82b127d4ef2576404f8bc0d3ce.json.gz",
-      "metadataChanged": true,
-      "changedPriceFacts": 8,
+      "metadataChanged": false,
+      "changedPriceFacts": 0,
       "removedPriceFacts": 0,
       "reviewCount": 27,
       "reviewsByReason": {
