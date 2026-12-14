@@ -236,6 +236,24 @@ def run_collector(cmd, kind, cache, timeout, options):
             print("::warning::Resuming interrupted exports from this run after receipt checks", flush=True)
 
 
+def check_collector_output(candidate, kind, failures):
+    """Reject broken containers before row review. Keep programming errors fatal."""
+    if not isinstance(failures, dict) or any(not isinstance(v, str) or not v for v in failures.values()):
+        raise ValueError("Invalid failed-book report")
+    if not isinstance(candidate, dict):
+        raise ValueError("Invalid price source document")
+    if kind == "ranges":
+        if not isinstance(candidate["rows"], dict) or not isinstance(candidate["coverage"], dict):
+            raise ValueError("Invalid range index or coverage")
+    elif kind in {"national", "retailer", "produce"}:
+        stores = candidate["stores"]
+        expected = list if kind == "national" else dict
+        if not isinstance(stores, dict) or any(not isinstance(v, expected) for v in stores.values()):
+            raise ValueError("Invalid branch price index")
+    elif not isinstance(candidate["stores"], list):
+        raise ValueError("Invalid pricebook list")
+
+
 def refresh(source, today, full=False, blocked_stores=frozenset()):
     name, script, rel, kind, timeout = source
     path = ROOT / rel
@@ -266,13 +284,19 @@ def refresh(source, today, full=False, blocked_stores=frozenset()):
             run_collector([sys.executable, str(ROOT / "scripts" / script), *extra], kind, cache, timeout, options)
             if kind == "retailer":
                 branch_report = json.loads(audit.read_bytes())
+                if not isinstance(branch_report, dict) or any(not isinstance(v, dict) for v in branch_report.values()):
+                    raise ValueError("Invalid retailer branch report")
             failed_books = json.loads(failures.read_bytes()) if failures.exists() else {}
         candidate = json.loads(path.read_bytes())
+        check_collector_output(candidate, kind, failed_books)
         issues = []
         if kind == "ranges":
             issues = review_ranges(prior, candidate, today)
         elif kind != "retailer":
             aliases = json.loads((ROOT / RELATED[name][0]).read_bytes()) if kind == "produce" else None
+            if kind == "produce" and (not isinstance(aliases, dict) or
+                                      any(not isinstance(v, dict) for v in aliases.values())):
+                raise ValueError("Invalid produce alias index")
             issues = review_price_rows(prior, candidate, kind, today, produce_aliases=aliases,
                                        blocked_stores=blocked_stores, failed_books=failed_books)
         details = review_summary(name, issues)

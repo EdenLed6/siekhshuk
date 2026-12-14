@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {indexItem,searchIndexed,productFacet,facetCounts} from '../dist/catalog-search.mjs';
+import {browseProducts,indexItem,searchIndexed,productFacet,facetCounts,skuIdentity} from '../dist/catalog-search.mjs';
 const load=path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url)));
 const fresh=load('dist/data/produce.json').products;
-const {rows}=load('dist/data/assortment.json');
-const all=[...fresh,...rows.map(([id,name,brand,size,category])=>({id,name,brand,size,category}))].map(indexItem);
+const assortment=load('dist/data/assortment.json');
+const all=[...fresh,...browseProducts(assortment)].map(indexItem);
 const aliases=load('server/produce-aliases.json');
 const {stores,freshness}=load('server/produce-observations.json');
 
@@ -83,5 +83,10 @@ test('Exact featured barcode retains the Osem label across source aliases and ze
   const result=(await response.json()).products;
   assert.equal(result[0]?.name,'ספגטי');assert.equal(result[0]?.brand,'אסם');assert.equal(result[0]?.id,sku);
   assert.ok(result[0].searchTerms.includes('פסטה ספגטי מס 8 אסם 500ג'));
-  assert.equal(rows.find(r=>r[0]===sku)[2],'אסם');
+  const raw=assortment.rows.find(r=>skuIdentity(r[0])===sku);
+  if(raw)assert.equal(raw[2],'אסם');
+  const shopper=searchIndexed(all,[],sku);
+  assert.equal(shopper.length,1);
+  assert.equal(shopper[0].brand,'אסם');
+  if(!raw)assert.equal(shopper[0].review,'missing');
 });

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {displayName,sourceQuery} from '../dist/english-data.mjs';
 import {indexItem,searchIndexed} from '../dist/catalog-search.mjs';
 import assortment from '../dist/data/assortment.json' with {type:'json'};
+import {browseProducts} from '../dist/catalog-search.mjs';
 
 test('pantry labels and search preserve the source barcode, size and dietary claim',()=>{
   const records=[
@@ -35,8 +36,9 @@ test('common product phrases are translated in the saved assortment',()=>{
     [/שמן חמניות/,/sunflower oil/i],
     [/איטריות/,/noodles/i],
   ];
+  const labels=new Set([...assortment.rows.map(row=>row[1]),...Array.from(browseProducts(assortment),p=>p.name)]);
   for(const [term,expected] of groups){
-    const names=assortment.rows.map(row=>row[1]).filter(name=>term.test(name));
+    const names=[...labels].filter(name=>term.test(name));
     assert.ok(names.length,term.source);
     for(const name of names)assert.match(displayName(name),expected,name);
   }

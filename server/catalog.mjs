@@ -1,5 +1,6 @@
 // Search metadata and photos use public product identifiers. Prices always come from a branch pricebook.
 import departments from './departments.json' with {type:'json'};
+import {checkoutLine} from '../dist/shopping-eligibility.mjs';
 import {sourceQuery} from '../dist/english-data.mjs';
 import {cleanBrand,indexItem,isIngredientSearch,searchIndexed} from '../dist/catalog-search.mjs';
 import produce from '../dist/data/produce.json' with {type:'json'};
@@ -25,9 +26,11 @@ function cleanCatalogText(value) {
   return String(value ?? '').replace(/\s+/g,' ').trim();
 }
 function normalizeCatalogItem(raw) {
+  if (!raw || typeof raw!=='object' || (raw.names!=null&&!Array.isArray(raw.names))) return null;
   if (String(raw.is_weighted)!=='0' || (raw.item_type!==undefined&&String(raw.item_type)!=='1')) return null;
   const id=packagedGtin(raw.item_code);
-  const names=(raw.names || [raw.item_name,raw.manufacturer_item_description]).map(cleanCatalogText).filter(Boolean);
+  const names=(raw.names || [raw.item_name,raw.manufacturer_item_description])
+    .filter(value=>typeof value==='string').map(cleanCatalogText).filter(Boolean);
   if (!id || !names.length) return null;
   const score=n=>(n.length>=11&&n.length<=75?3:0)+(/גרם|ליטר|מ"ל|מ״ל|ק"ג|ק״ג/.test(n)?3:0);
   const name=names.sort((a,b)=>score(b)-score(a))[0];
@@ -44,7 +47,7 @@ function uniqueCatalogRows(rows) {
   const byBarcode=new Map();
   for (const raw of rows) {
     const item=normalizeCatalogItem(raw);
-    if (!item) continue;
+    if (!item||checkoutLine(item)) continue;
     const key=item.id.replace(/^0+/,'');
     if (!byBarcode.has(key)) byBarcode.set(key,item);
   }
