@@ -1158,6 +1158,149 @@ labels(`
 מילקי|Milky
 `);
 
+// Match multiword expressions before individual words. In particular, pastry
+// wrappers, coffee filters and kitchen lighters also appear in the assortment.
+labels(`
+טבק לגלגול נקסט פיין|Next Fine rolling tobacco
+טבק לגלגול מרלבורו גולד|Marlboro Gold rolling tobacco
+טבק לגלגול מרלבורו רד|Marlboro Red rolling tobacco
+טבק לגלגול|Rolling tobacco
+טבק|Tobacco
+חפיסת סיגריות|Pack of cigarettes
+סיגריה אלקטרונית|E-cigarette
+תחליף לסיגריה;תחליף לסיגריות|Cigarette substitute
+סיגריה|Cigarette
+סיגריות|Cigarettes
+סיגר פרינסיפס|Principes cigar
+עלי סיגר מרוקאים|Moroccan pastry sheets
+עלי סיגר|Pastry sheets
+סיגר במילוי בשר|Meat-filled pastry roll
+סיגרים בשר;סיגרים במילוי בשר|Meat-filled pastry rolls
+סיגרים תפו"א;סיגרים במילוי תפו"א|Potato-filled pastry rolls
+נייר גילגול;נייר גלגול;נייר לגלגול;ניר לגלגול|Rolling paper
+ניר קצר לגלגול|Short rolling paper
+נייר קונוס לגלגול|Rolling paper cone
+קונוסים לגלגול|Rolling cones
+פילטר לסיגריות|Cigarette filters
+קפה פילטר|Filter coffee
+פילטר|Filter
+מצת לסיגריה;מצית לסיגריות|Cigarette lighter
+מצת קליפר;מצית קליפר|Clipper lighter
+מצת למטבח;מצית למטבח;מצת כיריים|Kitchen lighter
+מצת גז לכיריים|Gas stove lighter
+מצת;מצית|Lighter
+מצתים;מציתים|Lighters
+מאפרה|Ashtray
+מאפרת זכוכית|Glass ashtray
+פאקט;פקט|Carton
+חפיסה|Pack
+קפסולה|Capsule
+קצר|Short
+מרלבורו;מלברו|Marlboro
+מרלבורו פיוזן|Marlboro Fusion
+מרלבורו דאבל פיוזן|Marlboro Double Fusion
+מרלבורו רד|Marlboro Red
+מרלבורו סאמר ספלאש|Marlboro Summer Splash
+מרלבורו פלייבור מיקס|Marlboro Flavor Mix
+מרלבורו פיין טאץ|Marlboro Fine Touch
+מרלבורו גולד טאץ|Marlboro Gold Touch
+נקסט פיין|Next Fine
+נקסט פיין אדג|Next Fine Edge
+נקסט אדג|Next Edge
+נקסט אוריגינל;נקסט אורגינל|Next Original
+נקסט לילך|Next Lilac
+פרלמנט|Parliament
+פרלמנט נייט|Parliament Night
+פרלמנט סוהו|Parliament Soho
+פרלמנט סילבר|Parliament Silver
+וינסטון;ווינסטון|Winston
+וינסטון אקווה;ווינסטון אקווה|Winston Aqua
+וינסטון קוד;ווינסטון קוד|Winston Code
+וינסטון קומפקט;ווינסטון קומפקט|Winston Compact
+כאמל|Camel
+פאלמאל;פאל מאל|Pall Mall
+סופר סלימס|Super Slims
+טיים רד|Time Red
+ווג כחול|Vogue Blue
+ווג לילך|Vogue Lilac
+ווג מנטה|Vogue Mint
+אל אם בלו|L&M Blue
+אל אם רד|L&M Red
+אל די|LD
+קנט ארוך|Kent Long
+קנט קצר|Kent Short
+דבק ריסים|Eyelash glue
+ארדל דבק ריסים כהה|Ardell dark eyelash glue
+דבק מגע שפורפרת;דבק מגע שפופרת|Contact adhesive tube
+דבק מגע|Contact adhesive
+דבק סטיק|Glue stick
+דבק דו צדדי;סרט דבק דו צדדי|Double-sided tape
+דבק פלסטי|White glue
+דבק 3 שניות|Instant glue (3 seconds)
+רולר נייר דבק לניקוי|Adhesive cleaning roller
+רולר דבק|Adhesive roller
+סרט דבק נגד החלקה|Anti-slip tape
+נייר דבק;סרט דבק|Adhesive tape
+דבק|Glue
+מדבקות|Stickers
+דנטלייף חתול|Dentalife for cats
+דנטלייף|Dentalife
+מזון לח לחתול|Wet cat food
+מזון לח לכלב|Wet dog food
+מזון לכלבים;מזון לכלב|Dog food
+מזון לחתולים;מזון לחתול|Cat food
+חטיף לכלב;חטיף לכלבים|Dog treat
+חטיף לחתול;חטיף לחתולים|Cat treat
+חטיף בונזו|Bonzo treat
+בונזו|Bonzo
+פנסי פיסט;פנסיפיסט|Fancy Feast
+ויסקס;ויסקאס|Whiskas
+פיין קט|Fine Cat
+פיין דוג|Fine Dog
+פאוץ|Pouch
+לחתלתול|For kittens
+ברווז|Duck
+מקלות ברווז|Duck sticks
+מקלות בקר|Beef sticks
+מקלות טלה|Lamb sticks
+נר נשמה בכוס זכוכית|Memorial candle in a glass holder
+נר נשמה בכוס|Memorial candle in a cup
+נר נשמה בפחית|Memorial candle in a tin
+נר נשמה שבועי|Seven-day memorial candle
+נר נשמה|Memorial candle
+נרות נשמה|Memorial candles
+נרות שבת|Shabbat candles
+נרות חנוכה|Hanukkah candles
+נרות הבדלה|Havdalah candles
+חנוכיה;חנוכייה|Hanukkah menorah
+חנוכיה מעוצבת;חנוכייה מעוצבת|Decorative Hanukkah menorah
+שעות|hours
+ימים|days
+קשיות|Straws
+מרקיות|Soup bowls
+דקנטר יין זכוכית|Glass wine decanter
+בקבוק לחיץ לשמן|Oil squeeze bottle
+מסחטה למיץ|Juicer
+מעמד לעוגה והגשה|Cake and serving stand
+מעמד לעוגה|Cake stand
+מים מזוקקים|Distilled water
+סחלב פלנופסיס;סחלב פלנפוסיס|Phalaenopsis orchid
+עיפרון גבות;עפרון גבות;עפרון לגבות|Eyebrow pencil
+מסקרת גבות|Brow mascara
+טוש גבות ועיניים|Brow and eye pen
+ערכת צביעה לגבות;ערכת צבע לגבות|Eyebrow tint kit
+מספריים לגבות|Eyebrow scissors
+מגבונים להסרת איפור|Makeup remover wipes
+שמן שפתיים|Lip oil
+שמן לתלתלים|Curl oil
+קרם ידיים|Hand cream
+קברנה סוביניון|Cabernet Sauvignon
+מוסקטו|Moscato
+שרדונה|Chardonnay
+סוביניון בלאן|Sauvignon Blanc
+רזרב|Reserve
+`);
+
 const cityOverrides={
   'תל אביב -יפו':'Tel Aviv-Yafo','תל אביב יפו':'Tel Aviv-Yafo','תל אביב':'Tel Aviv',
   'באר שבע':'Beersheba','נהרייה':'Nahariya','נהריה':'Nahariya','אילת':'Eilat','בן עמי':'Ben Ami',
@@ -1246,6 +1389,9 @@ export function displayName(value) {
 }
 
 const aliases={
+  // Keep the phrase intact for the English index. Translating each word
+  // separately would ask for bread buns instead of filled pastries.
+  'pastry rolls':'pastry rolls',
   orange:'תפוז',oranges:'תפוז',apple:'תפוח',apples:'תפוח',lemon:'לימון',lemons:'לימון',
   banana:'בננה',bananas:'בננה',avocados:'אבוקדו',tomato:'עגבניה',tomatoes:'עגבניה',
   cucumber:'מלפפון',carrot:'גזר',onion:'בצל',pear:'אגס',potato:'תפוח אדמה',potatoes:'תפוחי אדמה',
