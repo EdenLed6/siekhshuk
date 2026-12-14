@@ -78,12 +78,20 @@ function nameWords(text) {
     .replace(/(^| )מ[. ]*לסר(?= |$)/g,'$1מלסר')
     .replace(/(^| )ביצי(?= |$)/g,'$1ביצים');
 }
+// Some feeds label packaged goods as 1 kg even when the title gives grams.
+// Leave the raw field intact for identity checks and avoid inferring a replacement.
+export function packSizeConflict(p){
+  return p.size==='1 קילוגרם'&&p.unit!=='kg'&&p.kind!=='weighed'&&
+    /(?:^|\s)[1-9]\d{0,2}\s*גרם(?:\s|$)/.test(p.name)&&
+    !/(?:[*×xX]|מארז|יחידות|יח['״])/.test(p.name);
+}
+const searchSize=p=>packSizeConflict(p)?'':p.size;
 export function indexItem(product) {
   const brand=cleanBrand(product.brand),titleKey=catalogText(product.name);
   const category=department(product,titleKey);
   const alias=sourceName(product);
   const searchTerms=alias||product.fullName?[...new Set([...(product.searchTerms||[]),alias,product.fullName].filter(Boolean))]:product.searchTerms;
-  const fields=[product.name,brand,product.manufacturer,product.size,...(searchTerms || []),...(skuInfo(product.id)?.terms||[])].filter(Boolean);
+  const fields=[product.name,brand,product.manufacturer,searchSize(product),...(searchTerms || []),...(skuInfo(product.id)?.terms||[])].filter(Boolean);
   const raw=fields.join(' ');
   const nameKey=nameWords(raw);
   const searchKey=catalogText(raw+' '+category);
@@ -94,14 +102,14 @@ function familyMatch(product,intent) {
   const title=product.titleKey || catalogText(product.name);
   if(intent.family.id==='apple' && /תפוחי? אדמה/.test(title) && !/תפוחי? עץ/.test(title))return false;
   if(!intent.family.word.test(title) && !intent.family.word.test(catalogText((product.searchTerms || []).join(' '))))return false;
-  const key=product.searchKey || catalogText([title,product.brand,product.size,product.category].join(' '));
+  const key=product.searchKey || catalogText([title,product.brand,searchSize(product),product.category].join(' '));
   return intent.rest.every(word=>key.includes(word));
 }
 // Cache lazily: a Hebrew query or a known English term never needs the Latin version of a source title.
 const latinSearchKeys=new WeakMap();
 function latinSearchKey(product) {
   if(!latinSearchKeys.has(product)) {
-    const fields=[product.name,product.fullName,product.alias,product.brand,product.manufacturer,product.size,product.category].filter(Boolean);
+    const fields=[product.name,product.fullName,product.alias,product.brand,product.manufacturer,searchSize(product),product.category].filter(Boolean);
     latinSearchKeys.set(product,catalogText(fields.map(displayName).join(' ')));
   }
   return latinSearchKeys.get(product);

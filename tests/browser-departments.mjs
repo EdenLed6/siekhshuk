@@ -11,6 +11,7 @@ const ranges={
   rows:{[berries[0]]:[1500,1500,1,0,0,1,0,0],[berries[1]]:[2500,2500,1,0,0,1,0,0]}
 };
 const rows=[
+  ['6977681740485','פטה בטעם טונה 100 גרם','','1 קילוגרם','חלב וביצים'],
   ...berries.map(id=>[id,'אוכמניות 125 גרם','','125 גרם','מוצרים נוספים']),
   [organic,'אוכמניות אורגניות 125גרם','כללי','125 גרם','מוצרים נוספים'],
   ['7290014525306','חטיף דגנים במילוי בטעם אוכמניות','','125 גרם','חטיפים ומתוקים'],
@@ -119,6 +120,14 @@ try {
       assert.equal(await variants.count(),0);
       await add(berries[0]).click();
       assert.deepEqual(await basket(),{...expected,[berries[0]]:1});
+      await page.locator('#search').fill('6977681740485');
+      await add('6977681740485').waitFor();
+      const warning=lang==='en'?'Conflicting weights':'דיווחי משקל סותרים';
+      assert.ok((await page.locator('#cards .product-meta').innerText()).includes(warning));
+      assert.equal(await page.locator('#size-filter option[value="1 קילוגרם"]').count(),0);
+      await page.locator('#cards [data-action="product"][data-id="6977681740485"]').first().click();
+      assert.ok((await page.locator('#dialog-content').innerText()).includes(warning));
+      await fits();
       assert.deepEqual(errors,[]);
       console.log('Department shopping passed',lang,width);
     } finally { await context.close(); }
