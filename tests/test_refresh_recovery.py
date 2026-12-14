@@ -18,6 +18,17 @@ ERROR = 'transport_http_500'
 
 
 class Recovery(unittest.TestCase):
+    def test_isolated_weekly_export_has_a_long_first_pass_and_bounded_resume(self):
+        budget = nightly.SPLIT_LIMITS["catalog-price-ranges"]
+        self.assertLessEqual(budget, (150 - 20) * 60)
+        with tempfile.TemporaryDirectory() as cache:
+            Path(cache, "a.csv.gz").touch()
+            with patch.object(nightly.subprocess, "run", side_effect=[subprocess.TimeoutExpired("fetch", 6600), None]) as run:
+                nightly.run_collector(["fetch"], "ranges", cache, budget, {})
+        self.assertEqual([c.kwargs["timeout"] for c in run.call_args_list], [6600, 1200])
+        self.assertEqual(sum(c.kwargs["timeout"] for c in run.call_args_list), budget)
+        self.assertEqual(run.call_args_list[0].kwargs["env"]["PRICE_RANGE_OPTIONAL_SECONDS"], "6000")
+
     def test_only_failed_barcode_restored_with_its_own_date_and_index(self):
         old = dict(codes=['2','1'], dates=[OLD], sourceUrl='https://feed',
                    stores={str(i):[1,100,0,0,120,0] for i in range(6)})
@@ -134,7 +145,7 @@ class Recovery(unittest.TestCase):
                 nightly.collect_stage(daily,today,'weekly','000-1')
             completed,pending=nightly.collect_stage(daily,today,'weekly','999-1')
             self.assertEqual(run.call_count,1)
-            self.assertEqual(run.call_args.args[0][-1],5400)
+            self.assertEqual(run.call_args.args[0][-1],7800)
             self.assertEqual(completed[-1]['produceHistory'],'verified-api-produce')
             self.assertEqual(pending,[])
             completed[2]['status']='retained'

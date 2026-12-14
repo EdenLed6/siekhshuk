@@ -89,6 +89,7 @@ def download(chain,table,cache,sample_limit=0,stop=None):
         if (cache/'.rate-limited').exists():raise ValueError('Export paused after HTTP 429')
         if stop.is_set():raise concurrent.futures.CancelledError()
         try:
+            print('Starting export',chain.get('chain',chain['dataset_id']),table,'attempt',attempt+1,flush=True)
             req=urllib.request.Request(metadata['source'],headers={'Accept-Encoding':'gzip','User-Agent':'SiekhShuk shelf index/1.0'})
             with urllib.request.urlopen(req,timeout=70) as response, tmp.open('wb') as stream:
                 if getattr(response,'status',200)!=200:raise ValueError('Incomplete HTTP export')
@@ -107,6 +108,8 @@ def download(chain,table,cache,sample_limit=0,stop=None):
                         'מוצרים':{'item_code'},'כיסוי יומי':{'sub_chain_id','store_id'}}
                 if not header or not fields.get(table,set()).issubset(header):
                     raise ValueError('Invalid export header')
+                if not check.read(65536).strip():
+                    raise ValueError('Empty export')
                 while check.read(1024*1024):pass
             tmp.replace(file)
             dump_json(file.with_suffix('.verified'),{**metadata,'sha256':_digest(file)})
@@ -117,6 +120,7 @@ def download(chain,table,cache,sample_limit=0,stop=None):
                 (cache/'.rate-limited').touch()
                 raise
             if attempt==1 or (isinstance(err,urllib.error.HTTPError) and err.code<500):raise
+            print('Retrying export',chain.get('chain',chain['dataset_id']),table,type(err).__name__,flush=True)
             time.sleep(2)
     raise RuntimeError('download failed')
 
@@ -138,7 +142,10 @@ def download_all(chains,cache,sample_limit,optional_deadline=None):
                 if stop.is_set():
                     print('Optional export budget exhausted',flush=True)
                     break
-            work=[(c,t) for c in chains if (c['chain'] in required)==mandatory
+            networks=[c for c in chains if (c['chain'] in required)==mandatory]
+            if mandatory:
+                networks.sort(key=lambda c:c['stores'] if type(c.get('stores')) is int else 0,reverse=True)
+            work=[(c,t) for c in networks
                   for t in ('מחירים','כיסוי יומי','מוצרים')]
             futures={pool.submit(download,c,t,cache,sample_limit,stop):(c,t) for c,t in work}
             for f in concurrent.futures.as_completed(futures):
