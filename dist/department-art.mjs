@@ -173,6 +173,32 @@ const illustrations={
     oval('#aa5a34',39,40,7),oval('#713722',48,43,5),oval('#ce8350',32,44,6),
     line('#ff9970',3,'M11 47Q34 54 57 47'),group('translate(32 59) scale(.62)',paw(cream))
   ],
+  electronics:[
+    line(pine,7,'M20 45V35A30 30 0 0 1 80 35V45'),line(blue,9,'M26 18Q50 -4 74 18'),
+    ...[0,1].map(side=>group(side?'translate(100 0) scale(-1 1)':'translate(0 0)',
+      shape(blue,'M28 34Q9 31 10 49Q11 65 31 61Z'),
+      shape(pine,'M24 34Q25 28 33 30L39 61Q34 69 29 64Z'),
+      line(sky,3,'M16 48Q15 41 20 40'))),
+    line(gold,4,'M44 43V51M50 37V57M56 43V51')
+  ],
+  fashion:[
+    group('rotate(-8 50 38)',shape('#cc4a38','M38 9L22 14L6 32L22 45L28 39V65H72V39L78 45L94 32L78 14L62 9Z'),
+      shape('#ff7650','M38 9L22 14L6 32L22 45L28 39V60H66V36L78 14L62 9Z'),
+      shape(cream,'M37 9Q50 34 63 9Q50 13 37 9'),line(gold,4,'M37 10Q50 34 63 10'),
+      shape(cream,'M48 31H62V42L55 46L48 42Z'),line(gold,3,'M48 33H62'))
+  ],
+  leisure:[
+    group('rotate(9 64 42)',shape(blue,'M46 15H83L89 23V60H51L46 52Z'),shape(sky,'M46 15H83V52H46Z'),
+      ...[[55,25],[74,25],[64,34],[55,43],[74,43]].map(([x,y])=>oval(blue,x,y,3.6))),
+    group('rotate(-10 32 45)',shape(red,'M12 27H49L55 34V66H18L12 60Z'),shape(gold,'M12 27H49V60H12Z'),
+      line(cream,4,'M21 52L30 34L39 52M25 45H35'))
+  ],
+  occasion:[
+    shape('#ce4949','M25 30H78V66H25Z'),shape(red,'M25 36H67V66H25Z'),
+    shape('#ff8066','M21 23H82V35H21Z'),shape(gold,'M45 23H56V66H45Z'),
+    line(gold,6,'M51 23C18 22 26 -7 51 23C75 -8 83 22 51 23'),
+    line(leaf,3,'M11 14L16 18M89 42L86 49'),oval(blue,84,9,3),oval(gold,12,51,4)
+  ],
   other:[
     group('rotate(-17 34 32)',shape('#3b93be','M20 10H42V46H20Z'),shape(sky,'M20 10H42V17H20Z')),
     group('rotate(10 69 29)',shape('#f49034','M57 12H82V44H57Z'),shape('#f0c769','M57 12H82V20H57Z')),

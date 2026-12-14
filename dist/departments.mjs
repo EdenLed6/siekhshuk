@@ -2,6 +2,7 @@ import {catalogText} from './catalog-search.mjs';
 import {familyForSku} from './equivalents.mjs';
 import {specificShelf,additionalShelf,unpack,remainingShelf} from './shelf-rules.mjs';
 import {corroboratedShelf} from './shelf-evidence.mjs';
+import {reviewedShelf} from './reviewed-shelves.mjs';
 
 function department(id,he,en,subs){
   return {id,he,en,subs:subs.map(([id,he,en])=>({id,he,en}))};
@@ -36,7 +37,7 @@ export const departments=[
     ['salty','חטיפים מלוחים','Savory snacks'],['cookies','עוגות ועוגיות','Cakes & cookies'],['sweet','שוקולד וממתקים','Chocolate & candy'],['more','חטיפים נוספים','More snacks']]),
   department('cleaning','בית וניקיון','Household',[
     ['clean','חומרי ניקוי','Cleaning'],['laundry','כביסה','Laundry'],['paper','מוצרי נייר','Paper goods'],['kitchen','כלי מטבח','Kitchenware'],
-    ['garden','גינה ופרחים','Garden & flowers'],['linens','מגבות ומצעים','Towels & bedding'],['home','לבית','Home']]),
+    ['garden','גינה ופרחים','Garden & flowers'],['linens','מגבות ומצעים','Towels & bedding'],['tools','תחזוקה וכלי עבודה','Tools & repairs'],['home','לבית','Home']]),
   department('care','טיפוח והיגיינה','Personal care',[
     ['hair','שיער','Hair'],['teeth','היגיינת הפה','Oral care'],['bath','רחצה וגוף','Bath & body'],['beauty','איפור','Makeup'],
     ['perfume','בשמים','Fragrances'],['shaving','גילוח והסרת שיער','Shaving & hair removal'],['hygiene','היגיינה אישית','Personal hygiene'],
@@ -45,9 +46,20 @@ export const departments=[
     ['diapers','חיתולים ומגבונים','Diapers & wipes'],['food','מזון לתינוקות','Baby food'],['more','אביזרים','Accessories']]),
   department('pets','בעלי חיים','Pets',[
     ['dogs','כלבים','Dogs'],['cats','חתולים','Cats'],['more','מוצרים נוספים','More pet supplies']]),
+  department('electronics','חשמל ואלקטרוניקה','Electronics',[
+    ['kitchen','מכשירי מטבח','Kitchen appliances'],['home','מכשירי חשמל לבית','Home appliances'],['climate','חימום וקירור','Heating & cooling'],
+    ['mobile','סלולר וטעינה','Phones & charging'],['screens','מסכים ושמע','TV & audio'],['computers','מחשוב וגיימינג','Computers & gaming'],['power','חשמל ותאורה','Power & lighting']]),
+  department('fashion','ביגוד ואביזרים','Clothing & accessories',[
+    ['clothing','בגדים','Clothing'],['socks','גרביים והלבשה תחתונה','Socks & underwear'],['shoes','הנעלה','Footwear'],
+    ['bags','תיקים ומזוודות','Bags & luggage'],['accessories','אביזרי לבוש','Accessories']]),
+  department('leisure','צעצועים ופנאי','Toys & leisure',[
+    ['toys','צעצועים ומשחקים','Toys & games'],['outdoor','ספורט וחוץ','Sports & outdoors'],['stationery','ציוד משרדי ולימודים','School & office'],
+    ['crafts','צביעה ויצירה','Arts & crafts'],['books','ספרים ועיתונים','Books & newspapers']]),
+  department('occasion','אירוח וחגיגות','Parties & hosting',[
+    ['table','עריכת שולחן','Tableware'],['party','מסיבות וימי הולדת','Party supplies'],['gifts','אריזות וברכות','Gift wrap & cards'],
+    ['holidays','חגים ויודאיקה','Holidays & Judaica']]),
   department('other','מוצרים נוספים','More products',[
-    ['clothes','ביגוד ותיקים','Clothing & bags'],['electronics','חשמל ואלקטרוניקה','Electronics'],['toys','צעצועים ופנאי','Toys & leisure'],
-    ['party','אירוח וחגיגות','Party supplies'],['stationery','כלי כתיבה ויצירה','Stationery & crafts'],['more','שונות','Other items']])
+    ['smoking','מוצרי עישון','Smoking supplies'],['services','שירותים, קופונים ופיקדונות','Services, coupons & deposits'],['more','ללא סיווג','Unclassified']])
 ];
 
 // These shelves affect browsing only. Comparison identity is independent.
@@ -137,17 +149,95 @@ const labels=new Map(departments.map(d=>[d.id,d.he]));
 export function departmentLabel(product){
   return labels.get(classifyProduct(product).id);
 }
-export function classifyProduct(product){
+function initialShelf(product){
   const family=familyForSku(product.id);
   if(family){
-    return shelves.get(placement(catalogText(family.he),product.category,product.kind));
+    return placement(catalogText(family.he),product.category,product.kind);
   }
-  const path=placement(product.titleKey||catalogText(product.name),product.category,product.kind);
-  if(path!=='other/more'||product.review||product.kind==='weighed')return shelves.get(path);
+  const reviewed=reviewedShelf(product);
+  if(reviewed)return reviewed;
+  const title=product.titleKey||catalogText(product.name);
+  if(product.kind!=='weighed'){
+    const type=explicitType(title,product.brand);
+    if(type)return type;
+  }
+  const path=placement(title,product.category,product.kind);
+  if(path!=='other/more'||product.review||product.kind==='weighed')return path;
   const expanded=product.fullName||product.alias;
   const expandedPath=expanded?placement(catalogText(expanded),product.category,product.kind):path;
   const evidence=corroboratedShelf(product);
-  if(evidence&&expandedPath!=='other/more'&&evidence!==expandedPath)return shelves.get(path);
+  if(evidence&&expandedPath!=='other/more'&&evidence!==expandedPath)return path;
   const fallback=!evidence&&expandedPath==='other/more'&&remainingShelf(product.titleKey||catalogText(product.name),catalogText(product.brand));
-  return shelves.get(evidence||fallback||expandedPath);
+  return evidence||fallback||expandedPath;
+}
+
+function explicitType(t,brand){
+  if(/^(?:אסם |קרקר )?קרם קרקר/.test(t))return 'snacks/salty';
+  if(/^(?:השף הלבן )?קרם קוקוס(?: |$)/.test(t)&&!/לגוף|לשיער|לחות|ידיים|רחצה/.test(t))return 'pantry/more';
+  if(/^גלטו /.test(t))return 'frozen/ice';
+  if(/^דגנים במילוי/.test(t))return 'pantry/breakfast';
+  if(/^(?:קוביס במילוי|קאפס קרם אגוזים|חטיף בטעם שוקולד|מזרק קרם אגוזים)/.test(t))return 'snacks/sweet';
+  if(/^לאגו וופל/.test(t))return 'snacks/cookies';
+  if(/^פולי קפה /.test(t))return 'drinks/hot';
+  if(/^(?:פרש הום נוזלי לתינוק|מפיץ ריח לרכב)/.test(t))return 'cleaning/clean';
+  if(/^(?:זוג|שלישיית|רביעיית) מגבות (?:מטבח|ידיים)/.test(t))return 'cleaning/linens';
+  if(/^(?:מגע הדבש רצועות שעוו|רצועות שעווה לגוף)/.test(t))return 'care/shaving';
+  if(/^נרות (?:גמבו|יום הולדת)/.test(t))return 'occasion/party';
+  if(/^סרדינים בשמן/.test(t))return 'meat/fish';
+  if(/^גריל עוף בשקית/.test(t)&&/תבליני/.test(brand))return 'pantry/sauces';
+  if(/^זרעי שעועית ירוקה/.test(t))return 'cleaning/garden';
+  if(/^שעועית ירוקה/.test(t)){
+    if(/טרי|ארוזה/.test(t))return 'vegetables/more';
+    if(/קפואה|שדה בשקית/.test(t)||/הומיפריז|סנפרוסט|הסביפרוסט|ardo|dujardin/i.test(brand))return 'frozen/produce';
+  }
+  return '';
+}
+
+function retailShelf(path,t){
+  if(path==='other/electronics'){
+    if(/מברשת חשמלית|ראש חשמלי .*אוראל בי|ראשים חשמלי סנסטיב/.test(t))return 'care/teeth';
+    if(/מכונת תספורת|פן חשמלי/.test(t))return 'care/hair';
+    if(/משאית .*צעצ/.test(t))return 'leisure/toys';
+    if(/קורקינט|הליכון/.test(t))return 'leisure/outdoor';
+    if(/מסור אנכי/.test(t))return 'cleaning/tools';
+    if(/רדיאטור|מאוורר|מפזר חום|מזגן|קמין|מצנן אוויר|פטריית חימום|קונווקטור|תנור.*(?:חימום|ספירל|אמבט|אינפרא|קוורץ|הלוגן)/.test(t))return 'electronics/climate';
+    if(/מערבל יד|סנומט|מכשיר .*קרפ|בר מים|מיני בר|מקפיא|נוטרי נינגה|slushi|מכשיר להכנת קרח|פלטה שבת/.test(t))return 'electronics/kitchen';
+    if(/קומקום|טוסטר|מיקסר|בלנדר|מיקרוגל|תנור|מעבד מזון|כירה|מקרר|פלטת שבת|מקציף|מצנם|מכונת (?:קפה|קוביות קרח)|קוצץ|גריל|מסחט|קיטשן|אופה לחם|סיר |כיריים|מטחנ/.test(t))return 'electronics/kitchen';
+    if(/מקלדת|עכבר|מחשב|ps5/.test(t))return 'electronics/computers';
+    if(/סולל|דורסל|נור[הות]|תאור[הת]|פנס |מפצל|שקע|כבל מאריך|לדים| לד |aaa|פרוזקטור|מגן ברקים|אל פסק|עששית/.test(t))return 'electronics/power';
+    if(/כבל|מטען|טלפון|טעינה|usb|אייפון|סלולרי|מגיני מסך|גלאקסי|כרטיס סים|^טל /.test(t))return 'electronics/mobile';
+    if(/טלוו?י?זיה|רמקול|אוזני|רדיו|מסך|מקרן|בידורית|סאונד/.test(t))return 'electronics/screens';
+    return 'electronics/home';
+  }
+  if(path==='other/clothes'){
+    if(/סופג|בריחת שתן|תחתוני דיסקריט|תחתונ.*(?:חד פעמי|קלאסיק בריז)|מכנסו.*(?:ספיגה|סופר נייט|אובר נייט|אקסטרה סטרונג|סופט אול נייט)/.test(t))return 'care/hygiene';
+    if(/גרבי|תחתו|בוקסר|חזיי?ה|עיקביות|עקביות|קרסוליות|בוקס לגבר/.test(t))return 'fashion/socks';
+    if(/נעל|כפכ|סנדל|מגפו|מגפיים/.test(t))return 'fashion/shoes';
+    if(/תיק |מזווד|ארנק|טרולי|שקית רוכסן/.test(t))return 'fashion/bags';
+    if(/כובע|משקפ|כפפ|צעיף|חגור|מחממי|חם צוואר|מחזיק מפתחות|מטריי|מטריו|סרט לראש|שעון יד|סיכות|צמיד/.test(t))return 'fashion/accessories';
+    return 'fashion/clothing';
+  }
+  if(path==='other/toys'||path==='other/stationery'){
+    if(/מדבקות.*(?:פצעו|הידרוקולואיד)/.test(t))return 'care/bath';
+    if(/לרהיטים|דבק (?:3 שניות|מגע|סופר גלו)/.test(t))return 'cleaning/tools';
+    if(/^סוכ דחוסות/.test(t))return 'snacks/sweet';
+    if(/צביעה|יצירה|ציור|מדבקות|צבעי |פלסטלינה|סליים|גואש/.test(t))return 'leisure/crafts';
+    if(/קורקינט|בריכה|מתנפח|כדורגל(?: |$)|כדורסל|גלגל ים|אופני|משקפת|טרמפולינה|מצופים|מחבט|משקולת/.test(t))return 'leisure/outdoor';
+    return path==='other/toys'?'leisure/toys':'leisure/stationery';
+  }
+  if(path==='other/books')return 'leisure/books';
+  if(path==='other/judaica')return 'occasion/holidays';
+  if(path==='other/party'){
+    if(/לסוכ|סוכה|סוכות|לפורים|חנוכה|פסח|ראש השנה|דגל ישראל|קריסמס|סנטה/.test(t))return 'occasion/holidays';
+    if(/אובלי|מפת |כפית|כפות| כף |סכין|מזלג|קינוחי|סכינים|קסרול|ליפתניה|לפתנית|פלייסמט|ראנר/.test(t))return 'occasion/table';
+    if(/מפה |מפית|מפיות|צלח[ות]|צלוחיות|כוס|מפות שולחן|לפתניה|מגש אירוח|חד פעמי|מקלות אכילה|קשיות|סכום/.test(t))return 'occasion/table';
+    if(/ברכה|עטיפה|מתנה|מתנות|אריזה|הזמנת|צלופן|פפיון|שקית נייר/.test(t))return 'occasion/gifts';
+    return 'occasion/party';
+  }
+  return path;
+}
+export function classifyProduct(product){
+  const path=initialShelf(product);
+  if(!path.startsWith('other/'))return shelves.get(path);
+  return shelves.get(retailShelf(path,product.titleKey||catalogText(product.name)));
 }
