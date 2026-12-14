@@ -27,13 +27,13 @@ test('every local item has a reachable bilingual department and shelf',()=>{
   }
 });
 
-test('the reviewed catalog is reachable with distinct filters for unidentified, smoking and service listings',()=>{
+test('smoking has its own department and checkout services have no shopping filter',()=>{
   const cases=[
     ['7290000074245','קרם קרקר 250 גרם','אסם תעשיות מזון בע"מ','250 גרם','snacks/salty'],
     ['7290113453739','דובי מוברק שקית 500','','500 גרם','snacks/sweet'],
     ['7638900431797','סוללות מקס אלקליין פ','','12 גרם','electronics/power'],
     ['7290116514024','עקביות בנות חמישייה','','1 יחידות','fashion/socks'],
-    ['7290000302126','אירופה פקט','דובק בע"מ','1 יחידות','other/smoking']
+    ['7290000302126','אירופה פקט','דובק בע"מ','1 יחידות','smoking/cigarettes']
   ];
   for(const [id,name,brand,size,path] of cases){
     const item=Object.freeze(indexItem({id,name,brand,size,category:'מוצרים נוספים'}));
@@ -42,8 +42,41 @@ test('the reviewed catalog is reachable with distinct filters for unidentified, 
     assert.equal(reviewedShelf({...item,review:'missing'}),'');
   }
   const other=departments.find(d=>d.id==='other');
-  assert.deepEqual(other.subs.map(s=>s.id),['smoking','services','more']);
+  assert.deepEqual(other.subs.map(s=>s.id),['more']);
+  assert.deepEqual(departments.find(d=>d.id==='smoking').subs.map(s=>s.id),['cigarettes','tobacco','accessories','alternatives']);
   assert.deepEqual(classifyProduct({id:'4067892595980',name:'אדידס יבואן רשמי',brand:'',size:'1 קילוגרם'}),{id:'other',sub:'more'});
+});
+
+test('new smoking listings take precedence over flavor words without capturing food or cleaners',()=>{
+  for(const [name,expected] of [
+    ['טבק לגלגול פיין וניל','smoking/tobacco'],['סיגריות קפסולה','smoking/cigarettes'],
+    ['נייר לגלגול 32 יח','smoking/accessories'],['סיגריה אלקטרונית','smoking/alternatives'],
+    ['עלי סיגר מרוקאים למילוי','bakery/more']
+  ]) assert.deepEqual(classifyProduct(indexItem({name,category:'מוצרים נוספים'})),
+    {id:expected.split('/')[0],sub:expected.split('/')[1]},name);
+  for(const name of ['סיגרים במילוי בשר','מקרל עישון חם','מטהר אוויר אנטי טבק','מצת כיריים','צבע לשיער טבק','נייר לגלגול סושי'])
+    assert.notEqual(classifyProduct(indexItem({name})).id,'smoking',name);
+});
+
+test('reviewed product types override misleading names only for the matched identity',()=>{
+  for(const [id,name,brand,size,path] of [
+    ['7290115190885','מרלבורו פיוזן קפסולה פקט','פיליפ מוריס','1 יחידות','smoking/cigarettes'],
+    ['7290115190656','טבק לגלגול נקסט פיין (40 גרם)','','1 קילוגרם','smoking/tobacco'],
+    ['7465603183759','סיגר פרינס. בלונד/ונילה5','LA AURORA','1 יחידות','smoking/cigarettes'],
+    ['8595657305575','פיין קט 415 גרם בקר','ראפאדוג','415 גרם','pets/cats'],
+    ['074764650573','ארדל דבק ריסים כהה .','מגיק','1 יחידות','care/beauty'],
+    ['7290118071150','רולר נייר דבק לניקוי','','1 יחידות','cleaning/clean'],
+    ['7290004256753','עלי סיגר מרוקאים לפס','שגמור בעמ','500 גרם','bakery/more'],
+    ['8532122020205','מכונת ברד וגלידה סלא','','1 יחידות','electronics/kitchen']
+  ]){
+    const p={id,name,brand,size};
+    assert.equal(reviewedShelf(p),path,id);
+    assert.equal(reviewedShelf({...p,size:'different'}),'');
+    assert.equal(reviewedShelf({...p,name:'מוצר אחר'}),'');
+    assert.equal(reviewedShelf({...p,review:'changed-again'}),'');
+    const result=classifyProduct(indexItem(p));
+    assert.equal(result.id+'/'+result.sub,path);
+  }
 });
 
 test('browse staples by title without mistaking an ingredient or a scent for the product',()=>{

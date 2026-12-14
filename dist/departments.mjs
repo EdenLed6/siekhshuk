@@ -58,8 +58,10 @@ export const departments=[
   department('occasion','אירוח וחגיגות','Parties & hosting',[
     ['table','עריכת שולחן','Tableware'],['party','מסיבות וימי הולדת','Party supplies'],['gifts','אריזות וברכות','Gift wrap & cards'],
     ['holidays','חגים ויודאיקה','Holidays & Judaica']]),
-  department('other','מוצרים נוספים','More products',[
-    ['smoking','מוצרי עישון','Smoking supplies'],['services','שירותים, קופונים ופיקדונות','Services, coupons & deposits'],['more','ללא סיווג','Unclassified']])
+  department('smoking','מוצרי עישון','Smoking supplies',[
+    ['cigarettes','סיגריות וסיגרים','Cigarettes & cigars'],['tobacco','טבק','Tobacco'],
+    ['accessories','ניירות, פילטרים ואביזרים','Papers, filters & accessories'],['alternatives','אלקטרוניות ותחליפים','E-cigarettes & alternatives']]),
+  department('other','מוצרים נוספים','More products',[['more','ללא סיווג','Unclassified']])
 ];
 
 // These shelves affect browsing only. Comparison identity is independent.
@@ -172,6 +174,11 @@ function initialShelf(product){
 }
 
 function explicitType(t,brand){
+  if(/^עלי סיגר(?: |$)/.test(t))return 'bakery/more';
+  if(/^סיגרי(?:ה|ות) אלקטרוני(?:ת|ות)(?: |$)/.test(t))return 'smoking/alternatives';
+  if(/^(?:סיגריות|חפיסת סיגריות|פאקט סיגריות)(?: |$)/.test(t))return 'smoking/cigarettes';
+  if(/^(?:פאקט )?טבק ל(?:גי?לגול|מקטרת|נרגילה)(?: |$)/.test(t))return 'smoking/tobacco';
+  if(/^(?:פילטר(?:ים)? לסיגריות|ניי?ר ל?גי?לגול(?: סיגריות)?(?:$| \d)|מצי?ת לסיגריות)/.test(t))return 'smoking/accessories';
   if(/^(?:אסם |קרקר )?קרם קרקר/.test(t))return 'snacks/salty';
   if(/^(?:השף הלבן )?קרם קוקוס(?: |$)/.test(t)&&!/לגוף|לשיער|לחות|ידיים|רחצה/.test(t))return 'pantry/more';
   if(/^גלטו /.test(t))return 'frozen/ice';

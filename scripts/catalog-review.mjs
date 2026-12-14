@@ -4,6 +4,7 @@ import {join} from 'node:path';
 import assert from 'node:assert/strict';
 import {browseProducts,indexItem,searchIndexed,skuIdentity} from '../dist/catalog-search.mjs';
 import {departments,classifyProduct} from '../dist/departments.mjs';
+import {checkoutLine} from '../dist/shopping-eligibility.mjs';
 import {familyForSku,skuInfo} from '../dist/equivalents.mjs';
 import {identityFor} from '../dist/product-identities.mjs';
 import {combinedRange,groupCards,comparablePack} from '../dist/catalog-groups.mjs';
@@ -18,8 +19,9 @@ if(!out||!/^\d{4}-\d\d-\d\d$/.test(day))throw Error('Pass output directory and Y
 const read=path=>path?JSON.parse(readFileSync(path,'utf8')):{};
 const audit=read(identityPath).audit||{},duplicates=read(duplicatePath),evidence=read(evidencePath);
 const ranges=displayRanges(), now=new Date(day+'T12:00:00Z');
-const products=Array.from(browseProducts(catalog),p=>indexItem({...p,...identityFor(p,identities)}));
-const stats={asOf:day,unique:products.length,loose:produce.products.length,other:0,unclassified:0,
+const listings=Array.from(browseProducts(catalog),p=>indexItem({...p,...identityFor(p,identities)}));
+const products=listings.filter(p=>!checkoutLine(p));
+const stats={asOf:day,unique:listings.length,shopping:products.length,hidden:listings.length-products.length,loose:produce.products.length,other:0,unclassified:0,
   names:0,manufacturers:0,both:0,flexible:0,groupedItems:0,manual:0,priced:0,physical:0,online:0,mixed:0,
   retailOnly:0,pricedLoose:0,groupRanges:0,partialFamilies:0,pricedFamilies:0,searchChecks:0};
 const prices=new Map(),groupById=new Map();
@@ -70,7 +72,15 @@ const line=row=>row.map(text).join(',');
 const money=v=>v?(v/100).toFixed(2):'';
 const chains=mask=>identities.chains.filter((_,i)=>mask&(1<<i)).join(' | ');
 const rows=[line(cols)],todo=[line(todoCols)];
-for(const p of [...products,...produce.products.map(indexItem)]){
+for(const p of [...listings,...produce.products.map(indexItem)]){
+  const reason=checkoutLine(p);
+  if(reason){
+    const excluded=Array(cols.length).fill('');
+    [excluded[0],excluded[1],excluded[4],excluded[8]]=[p.id,p.name,p.brand,p.size];
+    excluded[9]='שורות קופה';excluded[10]=reason;excluded[11]='מוסתר מהקנייה';
+    rows.push(line(excluded));
+    continue;
+  }
   const code=skuIdentity(p.id),a=audit[code]||{},info=skuInfo(p.id);
   const loose=p.kind==='weighed',family=familyForSku(p.id);
   const placement=classifyProduct(p),d=departments.find(d=>d.id===placement.id);
@@ -98,6 +108,7 @@ for(const p of [...products,...produce.products.map(indexItem)]){
   }
 }
 assert.equal(todo.length-1,products.length-stats.manufacturers);
+assert.equal(rows.length-1,listings.length+produce.products.length);
 mkdirSync(out,{recursive:true});
 for(const [file,lines] of [['catalog-review.csv',rows],['manufacturer-review.csv',todo]])
   writeFileSync(join(out,file),'\ufeff'+lines.join('\r\n')+'\r\n');

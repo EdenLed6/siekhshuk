@@ -199,6 +199,15 @@ const illustrations={
     line(gold,6,'M51 23C18 22 26 -7 51 23C75 -8 83 22 51 23'),
     line(leaf,3,'M11 14L16 18M89 42L86 49'),oval(blue,84,9,3),oval(gold,12,51,4)
   ],
+  smoking:[
+    shape('#475769','M14 12H66V62Q66 66 62 66H18Q14 66 14 62Z'),
+    shape('#7f91a1','M14 12L24 6H75L66 12Z'),
+    shape('#273949','M66 12L75 6V58L66 66Z'),
+    line(cream,2,'M15 25H65'),
+    shape(cream,'M23 40H57V56H23Z'),
+    line('#475769',2,'M29 45H51M29 51H44'),
+    group('rotate(12 79 49)',shape('#ac7948','M76 23H85V66H76Z'),shape(cream,'M76 23H85V53H76Z'))
+  ],
   other:[
     group('rotate(-17 34 32)',shape('#3b93be','M20 10H42V46H20Z'),shape(sky,'M20 10H42V17H20Z')),
     group('rotate(10 69 29)',shape('#f49034','M57 12H82V44H57Z'),shape('#f0c769','M57 12H82V20H57Z')),
