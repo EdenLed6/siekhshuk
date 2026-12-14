@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {catalogAPI} from '../server/catalog.mjs';
 import {appendFileSync} from 'node:fs';
 import {checkoutLine,inactiveBasketLine} from '../dist/shopping-eligibility.mjs';
-import {browseProducts,indexItem,skuIdentity} from '../dist/catalog-search.mjs';
+import {browseProducts,indexItem,packSizeConflict,skuIdentity} from '../dist/catalog-search.mjs';
 import {classifyProduct} from '../dist/departments.mjs';
 import {identityFor} from '../dist/product-identities.mjs';
 import {groupCards} from '../dist/catalog-groups.mjs';
@@ -62,7 +62,8 @@ test('every refresh accounts for all saved and active identities, including ever
   assert.equal(expected.size,0);
   const displayed=groupCards(goods,true).flatMap(card=>card.choices||[card]);
   assert.deepEqual(displayed.map(p=>p.id).sort(),goods.map(p=>p.id).sort());
-  const summary='Shopping catalog '+JSON.stringify({products:goods.length,unassigned,checkout:counts});
+  const packWarnings=goods.filter(packSizeConflict).length;
+  const summary='Shopping catalog '+JSON.stringify({products:goods.length,unassigned,packWarnings,checkout:counts});
   t.diagnostic(summary);
   if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary+'\n');
 });

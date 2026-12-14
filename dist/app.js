@@ -13,7 +13,7 @@ import {identityFor} from './product-identities.mjs';
 import {productImage,variantImage,replaceMissingImage} from './catalog-images.mjs';
 import {familyById,familyForSku,skuInfo} from './equivalents.mjs';
 import {combinedRange,comparablePack,groupCards,priceMatches,splitChoices} from './catalog-groups.mjs';
-import {browseProducts,facetCounts,indexItem,isIngredientSearch,productFacet,searchIndexed,skuIdentity} from './catalog-search.mjs';
+import {browseProducts,facetCounts,indexItem,isIngredientSearch,packSizeConflict,productFacet,searchIndexed,skuIdentity} from './catalog-search.mjs';
 import {onlineCosts,additionalDeliveryOptions} from './online.mjs';
 import {orderLink,orderPrompt} from './order-prompt.mjs';
 import {canonicalCity,canonicalStreet,cityNames,geoFailureMessage,locateDevice,localityAnchor,localityCenter,parseFullAddress,searchPlaces,suggestLocality,validGeoPoint} from './location.mjs';
@@ -154,13 +154,17 @@ function selectedPack(store,id){
   const p=cachedProduct(code);
   return '<small class="chosen-pack">'+(p.name===code?'':escapeHtml(productTitle(p))+' · ')+ui('ברקוד ','Barcode ')+'<bdi>'+escapeHtml(code)+'</bdi></small>';
 }
+function packLabel(product){
+  return packSizeConflict(product)?ui('דיווחי משקל סותרים. בדקו את האריזה','Conflicting weights. Check the pack'):displayName(product.size);
+}
 function detailsLine(product){
   if(product.flexible&&!familyById(product.id)?.ids.length)return ui('אין כרגע מוצר תואם מאומת','No verified matches right now');
   if(product.flexible)return ui('המחיר הנמוך בכל סניף, ללא העדפת מותג','Lowest price per store, any brand');
   const info=skuInfo(product.id);
   if(info?.warning)return ui('יש הבדל בין הדיווחים. בדקו את האריזה','Listings differ. Check the pack');
   if(info)return ui('ברקוד ','Barcode ')+product.id;
-  const parts=[...new Set([product.brand,product.manufacturer,product.size].filter(Boolean).map(displayName))];
+  const labels=[product.brand,product.manufacturer].filter(Boolean).map(displayName);
+  const parts=[...new Set([...labels,packLabel(product)].filter(Boolean))];
   if(product.previousDate)parts.unshift(ui('פרטים קודמים מיום ','Previous listing from ')+dateFmt(product.previousDate));
   return parts.join(' · ');
 }
@@ -436,7 +440,7 @@ function listProducts(){
 }
 const intentLabels={fresh:ui('פירות וירקות טריים','Fresh fruit and vegetables'),drinks:ui('מיצים ומשקאות','Juices and drinks'),other:ui('מוצרים אחרים','Other products')};
 function filterOptions(node,items,field,selected,all) {
-  const values=[...new Set(items.map(p=>p[field]).filter(Boolean))]
+  const values=[...new Set(items.map(p=>field==='size'&&packSizeConflict(p)?'':p[field]).filter(Boolean))]
     .map(value=>({value,label:displayName(value)})).sort((a,b)=>labelCollator.compare(a.label,b.label));
   if(!values.some(v=>v.value===selected))selected='';
   node.innerHTML='<option value="">'+all+'</option>'+values.map(({value,label})=>'<option value="'+escapeHtml(value)+'"'+(value===selected?' selected':'')+'>'+escapeHtml(label)+'</option>').join('');
@@ -466,7 +470,7 @@ function renderCatalog(){
     selectedBrand=filterOptions($('#brand-filter'),department,'brand',selectedBrand,ui('כל המותגים','All brands'));
     const brands=selectedBrand?department.filter(p=>p.brand===selectedBrand):department;
     selectedSize=filterOptions($('#size-filter'),brands,'size',selectedSize,ui('כל הגדלים','All sizes'));
-    filteredSearchList=selectedSize?brands.filter(p=>p.size===selectedSize):brands;
+    filteredSearchList=selectedSize?brands.filter(p=>!packSizeConflict(p)&&p.size===selectedSize):brands;
   }else filteredSearchList=department;
   $('#price-filter').value=ceiling;
   $('#price-filter').disabled=!rangeIndexReady;
@@ -676,7 +680,7 @@ function showProduct(id,open=true){
   const fields=[
     [ui('מותג','Brand'),displayName(p.brand)],
     [ui('יצרן מדווח','Reported manufacturer'),p.unit==='kg'?'':displayName(p.manufacturer)||ui('לא אומת','Unverified')],
-    [p.unit==='kg'?ui('יחידת תמחור','Pricing unit'):ui('גודל אריזה','Pack size'),displayName(p.size)],
+    [p.unit==='kg'?ui('יחידת תמחור','Pricing unit'):ui('גודל אריזה','Pack size'),packLabel(p)],
     [ui('קטגוריה','Department'),localizedDepartment(departmentLabel(p))],
     [ui('שם נוסף במחירון','Additional listing'),p.fullName&&p.fullName!==p.alias&&(p.alias||skuInfo(id))?displayName(p.fullName):''],
     [ui('שם בקטלוג','Catalog label'),p.alias||(p.fullName&&p.fullName!==p.name)||skuInfo(id)?displayName(p.name):'']

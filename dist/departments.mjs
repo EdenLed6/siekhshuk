@@ -174,6 +174,9 @@ function initialShelf(product){
 }
 
 function explicitType(t,brand){
+  if(/^סוללות(?: |$)/.test(t))return 'electronics/power';
+  if(/^מגבוני(?:ם)? (?:ל)?הסרת איפור/.test(t))return 'care/beauty';
+  if(/^צלחות נייר(?: |$)/.test(t))return 'occasion/table';
   if(/^עלי סיגר(?: |$)/.test(t))return 'bakery/more';
   if(/^סיגרי(?:ה|ות) אלקטרוני(?:ת|ות)(?: |$)/.test(t))return 'smoking/alternatives';
   if(/^(?:סיגריות|חפיסת סיגריות|פאקט סיגריות)(?: |$)/.test(t))return 'smoking/cigarettes';

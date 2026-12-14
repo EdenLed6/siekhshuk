@@ -3,6 +3,16 @@ import assert from 'node:assert/strict';
 import {displayName,sourceQuery} from '../dist/english-data.mjs';
 import {indexItem,searchIndexed} from '../dist/catalog-search.mjs';
 
+test('new pet food labels do not turn into feta cheese and preserve exact search',()=>{
+  const food='פטה בטעם טונה 100 גרם';
+  const products=[food,'גבינת פטה','סנדוויץ חטיפי ברווז 80 גרם'].map((name,i)=>indexItem({name,id:String(i)}));
+  assert.equal(displayName(food),'Tuna-flavored pet pâté 100 g');
+  assert.match(displayName('גבינת פטה'),/feta/i);
+  assert.deepEqual(searchIndexed(products,[],'dog treats').map(p=>p.id),['2']);
+  assert.deepEqual(searchIndexed(products,[],'פטה בטעם טונה').map(p=>p.id),['0']);
+  assert.equal(displayName('מוגו מוגו ארטיק ענבי'),'Mogu Mogu grape drink');
+});
+
 test('smoking labels distinguish cartons, packs, rolling tobacco and accessories',()=>{
   for(const [name,english] of [
     ['טבק לגלגול נקסט פיין (40 גרם)','Next Fine rolling tobacco (40 g)'],

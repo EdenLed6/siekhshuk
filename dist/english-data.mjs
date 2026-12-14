@@ -1379,8 +1379,69 @@ function convert(value) {
   }
   return printable.join(' ').replace(/\s+([%,.):;\]])/g,'$1').replace(/([(\[])\s+/g,'$1').replace(/(\d) \/ (\d)/g,'$1/$2').trim();
 }
+// Whole titles avoid interpreting pet pate as cheese, or a drink as an ice pop.
+// Keep truncated units unspecified and do not apply these labels to similar names.
+const exactTitles=new Map([
+  ["אגוז ברזיל 200גר בקו","Brazil nuts 200 g"],
+  ["אורז ריזוטו עגול 1ק'","Round risotto rice"],
+  ["ביסקוויט לכלבים בטעם ברווז 500 גרם","Duck-flavored dog biscuits 500 g"],
+  ["במבה מאנצ' בצל מקורמל 45*60גרם","Bamba Munch caramelized onion 45 x 60 g"],
+  ["ג'ל עוצמתי לניקוי סק","Heavy-duty cleaning gel"],
+  ["דטול מגבונים לניקוי","Dettol cleaning wipes"],
+  ["חול לחתול בריח לבנדר 5 ליטר. מתגבש","Lavender-scented clumping cat litter 5 L"],
+  ["חול לחתול בריח סבון מרסיליה מתגבש 5 ליטר","Marseille soap-scented clumping cat litter 5 L"],
+  ["חטיף לחתול בטעם ברווז","Duck-flavored cat treats"],
+  ["חימר לעיצוב שיער 150","Hair styling clay"],
+  ["חמישיית מאפין דבש גידרון","Gidron honey muffins, pack of 5"],
+  ["חסה גמביט (ק)","Gambit lettuce"],
+  ["חסה ליטל ג'אם)ק(","Little Gem lettuce"],
+  ["יופלה בטעם קיווי 3% שומן","Yoplait kiwi yogurt 3% fat"],
+  ["יין עונות סובניון בלאן 750 מ\"ל","Onot Sauvignon Blanc 750 ml"],
+  ["לחם מחמצת","Sourdough bread"],
+  ["מגבוני הסרת איפור לעור רגיש 3*30יח","Makeup remover wipes for sensitive skin, 3 x 30"],
+  ["מוגו מוגו ארטיק ענבי","Mogu Mogu grape drink"],
+  ["מסיכה לשיער עם חומצה","Hair mask with acid"],
+  ["מרק חרירה ארומה 400 גר`קפוא זן","Aroma frozen harira soup 400 g"],
+  ["מרק עגבניות ארומה 400 גר`קפוא זן","Aroma frozen tomato soup 400 g"],
+  ["סבון ידיים נטורלס חלב ודבש","Naturals milk and honey hand soap"],
+  ["סוללות GP אלקליין רב","GP alkaline batteries"],
+  ["סנדוויץ חטיפי ברווז 80 גרם","Duck sandwich dog treats 80 g"],
+  ["עוגה טעם של שוקולד 3","Chocolate-flavored cake"],
+  ["פטה בטעם טונה 100 גרם","Tuna-flavored pet pâté 100 g"],
+  ["פטה בטעם טונה וסלומון 100 גרם","Tuna and salmon pet pâté 100 g"],
+  ["פטה בטעם סלמון 100 גרם","Salmon-flavored pet pâté 100 g"],
+  ["פטה בטעם עוף 100 גרם","Chicken-flavored pet pâté 100 g"],
+  ["פטה בטעם עוף וחמוציות 100 גרם","Chicken and cranberry pet pâté 100 g"],
+  ["פרוסות גבינה לייט 9% לכריכים וטוסטים 150 גרם","Light cheese slices for sandwiches and toast 9% fat 150 g"],
+  ["צלחות אבן 7.5\" (8 יח","Stone design plates 7.5 inches, pack of 8"],
+  ["צלחות נייר 23סמ עגול","Round paper plates 23 cm"],
+  ["שוקולד ציפס מריר כשל","Dark chocolate chips"],
+  ["שוקולד תבור 60% ללא סוכר 100ג","Tavor sugar-free chocolate 60% cocoa 100 g"],
+  ["שימורים לחתול בטעם סלמון 415 גרם","Salmon-flavored canned cat food 415 g"],
+  ["שימורים לחתול בטעם עוף 415 גרם","Chicken-flavored canned cat food 415 g"],
+  ["אוכמניות 125 גרם","Blueberries 125 g"],
+  ["אפונת שלג","Snow peas"],
+  ["בלנדר עוצמתי כוס זכוכית 1.5 ליטר 1000W - שחור ENSO אנסו","ENSO black blender with 1.5 L glass jug, 1000 W"],
+  ["גרנייה מסכת טישו ויטמין סי","Garnier vitamin C sheet mask"],
+  ["חציל על האש 300 גרם","Grilled eggplant 300 g"],
+  ["כפפות לגברים - מיקס","Men's gloves, assorted"],
+  ["למברוסקו אמיליאנו אדום 75","Emiliano red Lambrusco"],
+  ["מארז 10 סרטי קישוט","Decorative ribbons, pack of 10"],
+  ["מארז סרטי קישוט ופר","Decorative ribbon set"],
+  ["נענע מהדרין א. אדמה","A. Adama Mehadrin mint"],
+  ["סרט סאטן מודפס 2 ס\"מ","Printed satin ribbon 2 cm"],
+  ["עלי בייבי 150 גר","Baby salad leaves 150 g"],
+  ["ערמונים טריים יחידה","Fresh chestnuts, per unit"],
+  ["פולי סויה 600 גר רמי","Rami soybeans 600 g"],
+  ["ציפס בחיתוך קלאסי 2.5 קג","Classic cut fries 2.5 kg"],
+  ["קוברה בקבוק מים חמים כיסוי צבעוני","Cobra hot water bottle with colorful cover"],
+  ["שטיח כניסה ציורים 45","Patterned doormat"],
+  ["שטיח סופיה 160*120 ד","Sofia rug 160 x 120"],
+  ["תנור חימום אינפרא 4","Infrared heater"],
+]);
 export function displayName(value) {
   if(!value || !hebrew.test(value))return String(value??'');
+  if(exactTitles.has(value))return exactTitles.get(value);
   if(nameCache.has(value))return nameCache.get(value);
   const label=convert(String(value).replace(/(^|\s)כ[-־ ]?(?=\d+(?:[.,]\d+)?\s*(?:גרם|ק"ג|ק״ג|מ"ל|מ״ל|ליטר)(?:\s|$))/gu,'$1approx. '));
   if(nameCache.size>18000)nameCache.clear();
