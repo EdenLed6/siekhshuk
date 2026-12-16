@@ -1,6 +1,6 @@
 {
-  "runId": "49767218394-1",
-  "attemptedAt": "2026-12-16T09:45:24.806355+00:00",
+  "runId": "49795418522-1",
+  "attemptedAt": "2026-12-16T12:22:04.666266+00:00",
   "localDate": "2026-12-16",
   "pendingWeekly": [],
   "stage": "refresh",
@@ -24,14 +24,19 @@
     },
     {
       "source": "api-regional",
-      "status": "retained",
-      "reason": "CalledProcessError",
-      "history": "physical-regional/ddfdd21b3a748230058dfa81ef07879edb38aa3158f18eada7652e23a0fc91f5.json.gz",
-      "observations": 5466,
+      "status": "partial",
+      "history": "physical-regional/1c996ac041b1a45291eaf5d6651617af537f704e7dc24679ba32d84879206ca8.json.gz",
+      "metadataChanged": true,
+      "changedPriceFacts": 5366,
+      "removedPriceFacts": 0,
+      "reviewCount": 1,
+      "reviewsByReason": {
+        "disputed_branch": 1
+      },
+      "observations": 5468,
       "stores": 235,
       "oldestPublication": "2026-12-12",
-      "latestPublication": "2026-12-15",
-      "staleAttempts": 1
+      "latestPublication": "2026-12-16"
     },
     {
       "source": "api-national",
@@ -183,7 +188,7 @@
       "reason": "Direct storefront collection paused pending permission review"
     }
   ],
-  "historyBytes": 3050433,
+  "historyBytes": 3066674,
   "historyLimitBytes": 268435456,
   "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct"
 }
