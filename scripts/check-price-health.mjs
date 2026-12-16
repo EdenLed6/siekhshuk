@@ -6,8 +6,8 @@ import {priceHealth,fetchReport,healthCopy} from '../dist/price-health.mjs';
 
 const reportUrl='https://siekhshuk.edenledom6.workers.dev/data/price-refresh-status.json';
 
-export async function checkProduction(fetcher=fetch,now) {
-  return priceHealth(await fetchReport(reportUrl,fetcher),now);
+export async function checkProduction(fetcher=fetch,now,options) {
+  return priceHealth(await fetchReport(reportUrl,fetcher),now,options);
 }
 
 export async function verifyPublished(expected,{fetcher=fetch,wait=delay,hook=''}={}) {
@@ -61,7 +61,8 @@ if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   const verify=process.argv.includes('--verify-published');
   const local=verify||process.argv.includes('--candidate');
   const expected=local&&JSON.parse(readFileSync('dist/data/price-refresh-status.json','utf8'));
-  const result=local?checkCandidate(expected,process.env.GITHUB_RUN_ID+'-'+process.env.GITHUB_RUN_ATTEMPT):await checkProduction();
+  const result=local?checkCandidate(expected,process.env.GITHUB_RUN_ID+'-'+process.env.GITHUB_RUN_ATTEMPT):
+    await checkProduction(fetch,undefined,{requireToday:process.argv.includes('--require-today')});
   if(verify){
     if(!['ok','partial'].includes(result.state))throw Error('Invalid refresh candidate');
     await verifyPublished(expected,{hook:process.env.DEPLOY_HOOK});

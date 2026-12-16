@@ -40,7 +40,7 @@ function validSource(row,report) {
     oldestPublication<=latestPublication && latestPublication<=report.localDate;
 }
 
-export function priceHealth(report,now=new Date()) {
+export function priceHealth(report,now=new Date(),{requireToday=false}={}) {
   const unavailable={state:'unavailable',issues:[],day:null};
   if (!report || !Array.isArray(report.sources) || typeof report.fullRefresh!=='boolean' ||
       typeof report.runId!=='string'||!/^\d+-\d+$/.test(report.runId)||!validDate(report.localDate)||
@@ -71,7 +71,7 @@ export function priceHealth(report,now=new Date()) {
   for (const source of Object.keys(sources)) if (!seen.has(source)) return unavailable;
   // The 03:15 recovery gets its full 150-minute budget before yesterday's report is overdue.
   const days=(Date.parse(today.day)-Date.parse(report.localDate))/86400000;
-  const stale=days>1 || (days===1 && today.hour>=6);
+  const stale=days>1 || (days===1 && (requireToday || today.hour>=6));
   if(!stale&&!validated)return unavailable;
   return {state:stale?'stale':issues.length?'partial':'ok',issues,day:report.localDate,warnings};
 }
