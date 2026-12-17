@@ -1,6 +1,6 @@
 import {cityKey} from './compare.mjs';
 import {mappedBranches} from './physical-scope.mjs';
-import {recentEstimateDate} from './price-ranges.mjs';
+import {proof,recentEstimateDate} from './price-ranges.mjs';
 import {skuIdentity} from './catalog-search.mjs';
 
 export function reportUrl(source,first,last){
@@ -27,7 +27,7 @@ export function areaPrices(area,branches,index,now=new Date()){
   const stores=new Map(selected.map(s=>[s.id,s])),prices=new Map();
   for(const store of selected){
     for(const [code,amount,date,ref] of index.stores[store.id]||[]){
-      const url=typeof ref==='number'?index.sources?.[ref]:ref;
+      const url=ref===-1?proof(store.id,code,date):typeof ref==='number'?index.sources?.[ref]:ref;
       if(!usable(amount,date,url,now))continue;
       if(!prices.has(code))prices.set(code,[]);
       prices.get(code).push({store,amount,date,url,saved:true});

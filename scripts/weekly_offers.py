@@ -1,0 +1,130 @@
+"""Bounded, exact branch evidence from the current complete weekly exports."""
+from datetime import date
+from zlib import crc32
+
+MAX_OFFERS = 100_000
+MAX_CITIES_PER_CODE = 8
+
+
+class WeeklyOffers:
+    def __init__(self, directory, assortment, regional, core, books, blocked, allowed):
+        self.eligible = {row[0].lstrip("0") for row in assortment["rows"]} & allowed
+        self.eligible.difference_update(row[0].lstrip("0") for row, _, _ in assortment.get("preserved", []))
+        self.cities = {}
+        self.known = set()
+        self.core = core
+        self.books = books
+        self.regional = {store["id"].replace("/", "|"): store["prices"] for store in regional.get("stores", [])}
+        self.choices = {}
+        for store in directory["stores"]:
+            sid = store["id"]
+            if store["status"] != "physical" or "retainedAsOf" in store or sid in blocked:
+                continue
+            self.cities[sid] = store.get("cityCode") or store.get("city") or sid
+            self.known.update(self.saved(sid))
+
+    def saved(self, sid):
+        national = self.core["stores"].get(sid, [])
+        book = self.books["stores"].get(sid, {})
+        codes = {self.core["codes"][i].lstrip("0") for i in national[::3]}
+        codes.update(self.books["codes"][i].lstrip("0") for i in book.get("prices", [])[::2])
+        codes.update(code.lstrip("0") for code in self.regional.get(sid, {}))
+        return codes
+
+    def record(self, sid, prices, stamp):
+        if sid not in self.cities:
+            return
+        city = self.cities[sid]
+        skip = self.saved(sid)
+        skip.update(code.lstrip("0") for code in self.books["stores"].get(sid, {}).get("withheld", {}))
+        for code, amount in prices.items():
+            if (type(amount) is not int or amount <= 0 or code not in self.eligible or code in skip or
+                    not code.isascii() or not code.isdigit() or len(code) > 14):
+                continue
+            # Rotate ties by barcode so a directory's first city does not monopolize coverage.
+            choice = (stamp, crc32((sid + "|" + code).encode()), sid, amount)
+            by_city = self.choices.setdefault(code, {})
+            if city in by_city:
+                if choice > by_city[city]:
+                    by_city[city] = choice
+                continue
+            if len(by_city) == MAX_CITIES_PER_CODE:
+                worst = min(by_city, key=by_city.get)
+                if choice <= by_city[worst]:
+                    continue
+                del by_city[worst]
+            by_city[city] = choice
+
+    def pack(self):
+        order = sorted(self.choices, key=lambda code: (code in self.known, code))
+        ranked = {code: sorted(self.choices[code].values(), reverse=True) for code in order}
+        selected = {}
+        remaining = MAX_OFFERS
+        for rank in range(MAX_CITIES_PER_CODE):
+            for code in order:
+                if rank < len(ranked[code]):
+                    selected.setdefault(code, []).append(ranked[code][rank])
+                    remaining -= 1
+                    if not remaining:
+                        break
+            if not remaining:
+                break
+        codes = sorted(selected)
+        stores = {}
+        for idx, code in enumerate(codes):
+            for stamp, _, sid, amount in selected[code]:
+                stores.setdefault(sid, []).extend((idx, amount, stamp))
+        return {"codes": codes, "stores": stores}
+
+
+def review_weekly_offers(candidate, issues, blocked):
+    """Keep exact rows only for accepted ranges, never for retained estimates."""
+    if "weeklyOffers" not in candidate:
+        return
+    payload = candidate["weeklyOffers"]
+    codes, stores = payload["codes"], payload["stores"]
+    if (not isinstance(codes, list) or not isinstance(stores, dict) or not codes or
+            len(codes) > MAX_OFFERS or len(set(codes)) != len(codes)):
+        raise ValueError("Invalid weekly offer index")
+    rejected = {issue["code"] for issue in issues}
+    keep = [code for code in codes if code not in rejected]
+    indexes = {code: i for i, code in enumerate(keep)}
+    physical = set(candidate["stores"]) - set(blocked) - {candidate.get("onlineStoreId")}
+    complete = set(candidate["coverage"]["fullChainArchives"])
+    dates = candidate["dates"]
+    result = {}
+    counts = [0] * len(keep)
+    total = 0
+    for sid, rows in stores.items():
+        if (sid not in physical or sid.split("|")[0] not in complete or
+                not isinstance(rows, list) or not rows or len(rows) % 3):
+            raise ValueError("Invalid weekly branch")
+        filtered = []
+        previous = -1
+        for pos in range(0, len(rows), 3):
+            idx, amount, stamp = rows[pos:pos+3]
+            if type(idx) is not int or not previous < idx < len(codes):
+                raise ValueError("Invalid weekly offer identity")
+            previous = idx
+            code = codes[idx]
+            if code in rejected:
+                continue
+            low, high, count, first, last, _, left, right = candidate["rows"][code]
+            new_index = indexes[code]
+            counts[new_index] += 1
+            total += 1
+            if (not code.isascii() or not code.isdigit() or code.startswith("0") or len(code) > 14 or
+                    type(amount) is not int or not low <= amount <= high or
+                    date.fromisoformat(stamp).isoformat() != stamp or not dates[first] <= stamp <= dates[last] or
+                    candidate["stores"][left] not in physical or candidate["stores"][right] not in physical or
+                    counts[new_index] > count or total > MAX_OFFERS):
+                raise ValueError("Weekly offer outside accepted physical range")
+            filtered.extend((new_index, amount, stamp))
+        if filtered:
+            result[sid] = filtered
+    if not all(counts):
+        raise ValueError("Unreferenced weekly barcode")
+    if keep:
+        candidate["weeklyOffers"] = {"codes": keep, "stores": result}
+    else:
+        del candidate["weeklyOffers"]

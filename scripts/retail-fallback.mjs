@@ -35,6 +35,7 @@ function projectPrices(books,allowed){
 
 export function displayRanges(){
   const data=read('../dist/data/price-ranges.json');
+  delete data.weeklyOffers;
   const books=read('../server/retailer-pricebooks.json');
   data.retail=retailFallback(books,read('../dist/data/branches.json'));
   // Only carry removals that affect a published endpoint. Never revive a withdrawn quote.

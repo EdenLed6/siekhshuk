@@ -1,7 +1,8 @@
 import {readFileSync} from 'node:fs';
 import {barcode} from '../server/basket-items.mjs';
 import {isProduce} from '../server/produce-prices.mjs';
-import {recentEstimateDate} from '../dist/price-ranges.mjs';
+import {proof,recentEstimateDate} from '../dist/price-ranges.mjs';
+import savedWeekly from '../server/weekly-data.mjs';
 
 function observationSource(id,code){
   const [chain,sub_chain_id,store_id]=id.split('|');
@@ -14,7 +15,7 @@ function validCode(code){
 }
 
 // Project only exact saved basket rows. A national range endpoint is never a fallback.
-export function localOffers({books,observations,branches,produce,now=new Date()}){
+export function localOffers({books,observations,branches,produce,weekly,now=new Date()}){
   const stores={};
   const observationCodes=observations.codes.map(code=>String(code).replace(/^0+(?=\d)/,''));
   for(const {id,status,retainedAsOf} of branches.stores){
@@ -40,6 +41,11 @@ export function localOffers({books,observations,branches,produce,now=new Date()}
       if(reserved.has(code)||(cutoff&&!(date>cutoff)))continue;
       record(code,triples[i+1],date,observationSource(id,code));
     }
+    const extra=weekly?.stores[id]||[];
+    for(let i=0;i<extra.length;i+=3){
+      const code=weekly.codes[extra[i]],date=extra[i+2];
+      if(!book?.withheld?.[code]&&!offers.has(code))record(code,extra[i+1],date,proof(id,code,date));
+    }
     const rows=[...offers.values()].filter(Boolean);
     for(const [key,quote] of Object.entries(produce?.stores?.[id]||{})){
       if(!isProduce(key)||!/^\d+$/.test(quote?.code)||!recentEstimateDate(quote.date,now)||
@@ -55,12 +61,20 @@ export function localOffers({books,observations,branches,produce,now=new Date()}
 
 export function packedOffers(){
   const read=path=>JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8'));
-  const local=localOffers({books:read('../server/retailer-pricebooks.json'),
+  const local=localOffers({weekly:savedWeekly,books:read('../server/retailer-pricebooks.json'),
     produce:read('../server/produce-observations.json'),
     observations:read('../dist/data/branch-prices.json'),branches:read('../dist/data/branches.json')});
-  // A pricebook URL may repeat thousands of times.
+  return packLocal(local);
+}
+
+export function packLocal(local){
+  // A pricebook URL may repeat thousands of times. Dated OVER links can be reconstructed.
   const sources=new Map();
-  for(const rows of Object.values(local.stores))for(const row of rows){
+  for(const [id,rows] of Object.entries(local.stores))for(const row of rows){
+    if(row[3].includes('&date=')&&row[3]===proof(id,row[0],row[2])){
+      row[3]=-1;
+      continue;
+    }
     if(!sources.has(row[3]))sources.set(row[3],sources.size);
     row[3]=sources.get(row[3]);
   }

@@ -6,6 +6,7 @@ import {checkoutLine} from '../dist/shopping-eligibility.mjs';
 import {decodePriceRange} from '../dist/price-ranges.mjs';
 import {displayRanges} from './retail-fallback.mjs';
 import {localOffers} from './local-offers.mjs';
+import weekly from '../server/weekly-data.mjs';
 
 export function priceCoverage({catalog,assortment,produce,ranges,offers,now}){
   const active=new Map();
@@ -47,20 +48,41 @@ export function priceCoverage({catalog,assortment,produce,ranges,offers,now}){
     activeBarcodes,produceItems:active.size-activeBarcodes,physicalEstimates,withoutSavedOffer,unmatchedEndpoints};
 }
 
+export function weeklyImpact(offers,weekly){
+  const baseline=new Set(),extra=new Set(),branches=new Set();
+  let addedOffers=0;
+  for(const [id,rows] of Object.entries(offers.stores)){
+    const packed=weekly.stores[id]||[],codes=new Set();
+    for(let i=0;i<packed.length;i+=3)codes.add(weekly.codes[packed[i]]);
+    for(const [code] of rows){
+      if(!codes.has(code)){baseline.add(code);continue;}
+      addedOffers++;
+      branches.add(id);
+      extra.add(code);
+    }
+  }
+  return {addedOffers,branches:branches.size,barcodes:extra.size,
+    newlyCovered:[...extra].filter(code=>!baseline.has(code)).length};
+}
+
 export function writeCoverage(report,dir,summary){
   mkdirSync(dir,{recursive:true});
   writeFileSync(join(dir,'price-coverage-gap.json'),JSON.stringify(report)+'\n');
   const message=`${report.withoutSavedOffer.length} of ${report.physicalEstimates} physical estimates lack a saved branch offer. Shelf stock is unknown. Among the remaining estimates, ${report.unmatchedEndpoints.length} physical endpoints lack a matching branch price.`;
-  console.log(message);
-  if(summary)appendFileSync(summary,'\n### Search and comparison coverage\n\n'+message+'\n');
+  const w=report.weekly;
+  const impact=w?' Weekly archives add '+w.addedOffers+' offers at '+w.branches+' branches for '+w.barcodes+
+    ' barcodes, including '+w.newlyCovered+' without another saved physical offer.':'';
+  console.log(message+impact);
+  if(summary)appendFileSync(summary,'\n### Search and comparison coverage\n\n'+message+impact+'\n');
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const read=path=>JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8'));
   const now=new Date();
-  const offers=localOffers({books:read('../server/retailer-pricebooks.json'),observations:read('../dist/data/branch-prices.json'),
+  const offers=localOffers({weekly,books:read('../server/retailer-pricebooks.json'),observations:read('../dist/data/branch-prices.json'),
     branches:read('../dist/data/branches.json'),produce:read('../server/produce-observations.json'),now});
   const report=priceCoverage({catalog:read('../dist/data/catalog.json'),assortment:read('../dist/data/assortment.json'),
     produce:read('../dist/data/produce.json'),ranges:displayRanges(),offers,now});
+  report.weekly=weeklyImpact(offers,weekly);
   writeCoverage(report,process.env.PRICE_DIAGNOSTICS,process.env.GITHUB_STEP_SUMMARY);
 }
