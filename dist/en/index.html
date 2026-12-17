@@ -69,11 +69,7 @@
       </div>
       <div class="hero-visual" aria-hidden="true"><div class="hero-disc"></div><span class="hero-spark spark-one">✳</span><span class="hero-spark spark-two">✳</span><img src="/assets/design/grocery-hero.webp" alt="" fetchpriority="high" width="920" height="613"></div>
     </section>
-    <section class="shopping-intro" aria-label="Getting started"><ol class="shopping-steps"><li>Choose your area and shopping method</li><li>Add the exact products you need</li><li>Compare the available basket prices</li></ol><p class="coverage-disclaimer">Prices are based on available published data. Not all stores or products are covered; prices and availability may differ at checkout.</p></section>
-    <details class="price-health" id="price-health" hidden>
-      <summary></summary>
-      <p><span></span> <a href="/data/price-refresh-status.json" target="_blank" rel="noopener">Source report (JSON)</a></p>
-    </details>
+    <section class="shopping-intro" aria-label="Getting started"><ol class="shopping-steps"><li>Choose your area and shopping method</li><li>Add the exact products you need</li><li>Compare the available basket prices</li></ol><p class="coverage-disclaimer">Comparisons include only products and stores with published prices. Prices and availability may differ at checkout.</p></section>
     <section id="area-guide" class="area-guide" hidden aria-label="Shopping options nearby"></section>
     <div class="workspace">
       <section class="catalog" id="catalog" aria-labelledby="catalog-title" tabindex="-1">
@@ -131,7 +127,9 @@
       <header class="workspace-title"><i data-icon="account"></i><h1 id="account-heading">My account</h1></header>
       <div id="account-panel"></div>
     </section>
-    <footer><a class="logo footer-logo" href="#top"><img alt="" src="/assets/brand.svg" width="28" height="28">ChicShuk<span class="brand-dot">.</span></a><div class="footer-links"><button id="pwa-footer-install" type="button">Install the app</button><button data-action="about">Data sources</button><button data-action="online-directory">Online grocery sites</button><a href="/en/privacy/">Privacy and storage</a><button data-action="privacy-info">Privacy settings</button><a href="/en/photo-credits/">Product photos</a><a href="/en/terms/">Terms of use</a><a href="/en/accessibility/">Accessibility statement</a></div></footer>
+    <footer><a class="logo footer-logo" href="#top"><img alt="" src="/assets/brand.svg" width="28" height="28">ChicShuk<span class="brand-dot">.</span></a><div class="footer-links"><button id="pwa-footer-install" type="button">Install the app</button><button data-action="about">Data sources</button><button data-action="online-directory">Online grocery sites</button><a href="/en/privacy/">Privacy and storage</a><button data-action="privacy-info">Privacy settings</button><a href="/en/photo-credits/">Product photos</a><a href="/en/terms/">Terms of use</a><a href="/en/accessibility/">Accessibility statement</a></div>
+      <small id="data-update" hidden>Data updated <time dir="ltr"></time></small>
+    </footer>
   </main>
   <button id="mobile-basket" class="mobile-basket" hidden><i data-icon="basket"></i><span id="mobile-count"></span><i data-icon="arrow-left"></i></button>
   <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
