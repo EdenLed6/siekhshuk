@@ -87,6 +87,10 @@
         </nav>
         <div id="product-intents" class="product-intents" role="group" aria-label="Product type" hidden></div>
         <div id="categories" class="categories" aria-label="Filter by category"></div>
+        <div class="local-filter" id="local-filter" hidden>
+          <label><input type="checkbox" id="local-only" aria-describedby="local-info"> Only products with a price in my area</label>
+          <small id="local-info"></small>
+        </div>
         <details id="product-filters" class="product-filters" hidden>
           <summary>Brand, size and price</summary>
           <div class="product-filter-fields">

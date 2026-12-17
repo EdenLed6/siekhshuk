@@ -42,10 +42,15 @@ async function mount(savedMode, onlineFails=false, settings={}) {
   Object.defineProperty(globalThis,'navigator',{configurable:true,value:{geolocation:{getCurrentPosition(ok,err){gpsRequests++;if (settings.gpsPoint) ok({coords:settings.gpsPoint});else err({code:settings.gpsError||1});}}}});
   if(settings.policyDenied)doc.permissionsPolicy={allowsFeature:()=>false};
   const calls=[];
+  const localRequests=[];
   const product=settings.product||{id:code,name:'במבה QA',brand:'QA',category:'חטיפים',size:'80 גרם'};
   const physical={id:'phys',name:'סניף ידוע',chain:'רשת פיזית',city,address:'רחוב א',prices:{[code]:500},asOf:'2026-11-24',sourceUrl:'https://example.org/'};
   globalThis.fetch=async (raw,options={})=>{
     const url = new URL(String(raw),'https://qa.example/');
+    if(url.pathname==='/data/local-offers.json'){
+      localRequests.push([url.search,options.method||'GET',options.body]);
+      return Response.json({stores:{}});
+    }
     if(url.pathname==='/data/catalog.json') return Response.json({stores:[physical],products:[product],asOf:'2026-11-24'});
     if(url.pathname==='/data/produce.json')return Response.json({products:settings.produce || []});
     if(url.pathname==='/data/price-ranges.json')return Response.json({stores:['qa|1|1','qa|1|2'],dates:['2026-11-24'],rows:{[code]:[300,500,2,0,0,1,0,1]}});
@@ -68,7 +73,7 @@ async function mount(savedMode, onlineFails=false, settings={}) {
   };
   await import('../dist/app.js?qa='+(++imports));
   await setImmediate();
-  return {get,doc,saved,calls,gpsRequests:()=>gpsRequests};
+  return {get,doc,saved,calls,localRequests,gpsRequests:()=>gpsRequests};
 }
 
 test('Saved baskets show prior names and warn about disputed packages after the larger index loads',async()=>{
@@ -123,7 +128,8 @@ test('online comparison starts before resolving the branch location',async()=>{
 
 test('סניפים, אונליין וגם וגם פונים רק לערוצים שנבחרו, עם אותו סל ואותו יישוב',async()=>{
   for (const [mode, expected] of [['physical',['/api/basket']],['online',['/api/online']],['both',['/api/basket','/api/online']]]) {
-    const {get,calls,gpsRequests}=await mount(mode);
+    const {get,calls,gpsRequests,localRequests}=await mount(mode);
+    assert.deepEqual(localRequests,mode==='online'?[]:[['','GET',undefined]]);
     assert.ok(!get('#dialog').open);
     await get('#nav-compare').emit('click');
     assert.deepEqual(calls.map(u=>u.pathname).sort(),expected);

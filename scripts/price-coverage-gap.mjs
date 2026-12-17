@@ -1,0 +1,66 @@
+import {appendFileSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {browseProducts,skuIdentity} from '../dist/catalog-search.mjs';
+import {checkoutLine} from '../dist/shopping-eligibility.mjs';
+import {decodePriceRange} from '../dist/price-ranges.mjs';
+import {displayRanges} from './retail-fallback.mjs';
+import {localOffers} from './local-offers.mjs';
+
+export function priceCoverage({catalog,assortment,produce,ranges,offers,now}){
+  const active=new Map();
+  function include(p){
+    if(p.name&&!p.review&&!checkoutLine(p)&&/^\d+$/.test(p.id))active.set(skuIdentity(p.id),String(p.id));
+  }
+  for(const p of browseProducts(assortment))include(p);
+  for(const p of catalog.products)include(p);
+  const activeBarcodes=active.size;
+  for(const p of produce?.products||[])if(p.unit==='kg'&&p.id.startsWith('produce:'))active.set(p.id,p.id);
+  const saved=new Map();
+  for(const [store,rows] of Object.entries(offers.stores)){
+    for(const [code,amount] of rows){
+      if(!saved.has(code))saved.set(code,new Map());
+      saved.get(code).set(store,amount);
+    }
+  }
+
+  const withoutSavedOffer=[],unmatchedEndpoints=[];
+  let physicalEstimates=0;
+  for(const [code,id] of active){
+    const r=decodePriceRange(ranges,id,now);
+    if(!r||r.channel==='online')continue;
+    physicalEstimates++;
+    const prices=saved.get(code);
+    if(!prices){
+      withoutSavedOffer.push(id);
+      continue;
+    }
+    // Only the extremes are identified in a national range. Other branches are unknown.
+    const endpoints=new Map();
+    if((r.lowChannel||r.channel)==='physical')endpoints.set(r.minStoreId,r.minAgorot);
+    if((r.highChannel||r.channel)==='physical')endpoints.set(r.maxStoreId,r.maxAgorot);
+    for(const [store,expected] of endpoints){
+      if(prices.get(store)!==expected)unmatchedEndpoints.push({id,store,expected,saved:prices.get(store)??null});
+    }
+  }
+  return {asOf:now.toISOString(),scope:'active barcodes and produce per kg, saved physical offers only, amounts in agorot',
+    activeBarcodes,produceItems:active.size-activeBarcodes,physicalEstimates,withoutSavedOffer,unmatchedEndpoints};
+}
+
+export function writeCoverage(report,dir,summary){
+  mkdirSync(dir,{recursive:true});
+  writeFileSync(join(dir,'price-coverage-gap.json'),JSON.stringify(report)+'\n');
+  const message=`${report.withoutSavedOffer.length} of ${report.physicalEstimates} physical estimates lack a saved branch offer. Shelf stock is unknown. Among the remaining estimates, ${report.unmatchedEndpoints.length} physical endpoints lack a matching branch price.`;
+  console.log(message);
+  if(summary)appendFileSync(summary,'\n### Search and comparison coverage\n\n'+message+'\n');
+}
+
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+  const read=path=>JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8'));
+  const now=new Date();
+  const offers=localOffers({books:read('../server/retailer-pricebooks.json'),observations:read('../dist/data/branch-prices.json'),
+    branches:read('../dist/data/branches.json'),produce:read('../server/produce-observations.json'),now});
+  const report=priceCoverage({catalog:read('../dist/data/catalog.json'),assortment:read('../dist/data/assortment.json'),
+    produce:read('../dist/data/produce.json'),ranges:displayRanges(),offers,now});
+  writeCoverage(report,process.env.PRICE_DIAGNOSTICS,process.env.GITHUB_STEP_SUMMARY);
+}
