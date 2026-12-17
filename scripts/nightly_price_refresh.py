@@ -548,6 +548,8 @@ def main():
               "historyLimitBytes": HISTORY_LIMIT,
               "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct"}
     atomic_bytes(dest, (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode())
+    if os.environ.get("PRICE_DIAGNOSTICS"):
+        subprocess.run(["node", "scripts/price-coverage-gap.mjs"], cwd=ROOT, check=True, timeout=90)
     print(json.dumps(report, ensure_ascii=False), flush=True)
 
 if __name__ == "__main__":

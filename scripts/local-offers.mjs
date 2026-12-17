@@ -1,0 +1,68 @@
+import {readFileSync} from 'node:fs';
+import {barcode} from '../server/basket-items.mjs';
+import {isProduce} from '../server/produce-prices.mjs';
+import {recentEstimateDate} from '../dist/price-ranges.mjs';
+
+function observationSource(id,code){
+  const [chain,sub_chain_id,store_id]=id.split('|');
+  const params=new URLSearchParams({chain,sub_chain_id,store_id,item_code:code,current:'true'});
+  return 'https://www.over.org.il/api/prices/table/prices_market?'+params;
+}
+
+function validCode(code){
+  return typeof code==='string'&&/^[1-9]\d{0,13}$/.test(code)&&barcode(code.padStart(14,'0'));
+}
+
+// Project only exact saved basket rows. A national range endpoint is never a fallback.
+export function localOffers({books,observations,branches,produce,now=new Date()}){
+  const stores={};
+  const observationCodes=observations.codes.map(code=>String(code).replace(/^0+(?=\d)/,''));
+  for(const {id,status,retainedAsOf} of branches.stores){
+    if(status!=='physical'||retainedAsOf||!/^[^|]+\|[^|]+\|[^|]+$/.test(id))continue;
+    const book=books.stores[id],pairs=book?.prices??[],triples=observations.stores[id]??[];
+    const offers=new Map();
+    function record(code,amount,date,source){
+      if(!validCode(code))return;
+      const eligible=Number.isSafeInteger(amount)&&amount>0&&recentEstimateDate(date,now)&&
+        typeof source==='string'&&source.startsWith('https://')&&URL.canParse(source);
+      offers.set(code,eligible&&!offers.has(code)?[code,amount,date,source]:null);
+    }
+    // As in collectPhysical, a retailer quote wins unless the SKU has a withdrawal.
+    // Reserve invalid quotes too so they cannot accidentally expose a different price.
+    for(let i=0;i<pairs.length;i+=2){
+      const code=books.codes[pairs[i]];
+      if(!book.withheld?.[code])record(code,pairs[i+1],book.asOf,book.sourceUrl);
+    }
+    const reserved=new Set(offers.keys());
+    for(let i=0;i<triples.length;i+=3){
+      const code=observationCodes[triples[i]],date=observations.dates[triples[i+2]];
+      const cutoff=book?.withheld?.[code];
+      if(reserved.has(code)||(cutoff&&!(date>cutoff)))continue;
+      record(code,triples[i+1],date,observationSource(id,code));
+    }
+    const rows=[...offers.values()].filter(Boolean);
+    for(const [key,quote] of Object.entries(produce?.stores?.[id]||{})){
+      if(!isProduce(key)||!/^\d+$/.test(quote?.code)||!recentEstimateDate(quote.date,now)||
+        !Number.isSafeInteger(quote.agorot)||quote.agorot<1)continue;
+      const source=quote.sourceUrl||observationSource(id,quote.code);
+      if(typeof source==='string'&&source.startsWith('https://')&&URL.canParse(source))
+        rows.push([key,quote.agorot,quote.date,source]);
+    }
+    if(rows.length)stores[id]=rows;
+  }
+  return {stores};
+}
+
+export function packedOffers(){
+  const read=path=>JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8'));
+  const local=localOffers({books:read('../server/retailer-pricebooks.json'),
+    produce:read('../server/produce-observations.json'),
+    observations:read('../dist/data/branch-prices.json'),branches:read('../dist/data/branches.json')});
+  // A pricebook URL may repeat thousands of times.
+  const sources=new Map();
+  for(const rows of Object.values(local.stores))for(const row of rows){
+    if(!sources.has(row[3]))sources.set(row[3],sources.size);
+    row[3]=sources.get(row[3]);
+  }
+  return JSON.stringify({...local,sources:[...sources.keys()]});
+}

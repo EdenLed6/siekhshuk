@@ -6,6 +6,7 @@ import {pathToFileURL} from 'node:url';
 import {api} from '../server/api.mjs';
 import {publicOnlineData} from '../server/public-online-data.mjs';
 import {displayRanges} from './retail-fallback.mjs';
+import {packedOffers} from './local-offers.mjs';
 import {shopShell} from '../dist/shop-routes.mjs';
 import {documentHeaders} from '../server/security-headers.mjs';
 import {isPublicAsset} from './public-assets.mjs';
@@ -36,6 +37,11 @@ export const previewServer=http.createServer(async (req,res) => {
     if(assetPath===branchModulePath){
       res.writeHead(200,{'Content-Type':types['.mjs'],'Cache-Control':'no-cache'});
       res.end(req.method==='HEAD'?null:publicBranchModule());
+      return;
+    }
+    if(assetPath==='/data/local-offers.json'){
+      res.writeHead(200,{'Content-Type':types['.json'],'Cache-Control':'no-cache'});
+      res.end(req.method==='HEAD'?null:packedOffers());
       return;
     }
     if(assetPath==='/data/price-ranges.json'){
