@@ -37,6 +37,28 @@ export function observedRange(id,rows,now=new Date()) {
     minStoreId:low.sid,maxStoreId:high.sid,dataMode:'live'};
 }
 
+async function readPage(url,fetcher,budget) {
+  for(;;){
+    const remaining=budget.deadline-Date.now();
+    if(remaining<=0)throw Error('Source timeout');
+    const signal=AbortSignal.timeout(budget.retried?remaining:Math.min(8000,remaining));
+    let response;
+    try {
+      response=await fetcher(url,{headers:{Accept:'application/json'},signal});
+      if(response.ok)return await response.json();
+    } catch(error) {
+      const transient=error instanceof TypeError || error?.name==='TimeoutError' || error?.retryable===true;
+      if(!transient || budget.retried)throw error;
+      budget.retried=true;
+      continue;
+    }
+    await response.body?.cancel();
+    if(budget.retried || response.headers.has('Retry-After') ||
+       ![408,500,502,503,504].includes(response.status))throw Error('Source unavailable');
+    budget.retried=true;
+  }
+}
+
 export async function productRangeAPI(request,fetcher=fetch) {
   if (request.method!=='GET') return json({error:'method'},405);
   const id=new URL(request.url).searchParams.get('id')||'', weighted=/^produce:[a-z][a-z0-9-]{0,50}$/.test(id);
@@ -48,14 +70,13 @@ export async function productRangeAPI(request,fetcher=fetch) {
   if (hit && Date.now()<hit.until) return json({...hit.value,id});
   try {
     const rows=[];let finished=false;
-    const signal=AbortSignal.timeout(13000);
+    // Share one retry and the original deadline across all pages of this lookup.
+    const budget={deadline:Date.now()+13000,retried:false};
     for (let page=0;page<5;page++) {
       const url=new URL(source);
       url.search=new URLSearchParams({item_code:key,current:'true',columns:fields,order:'chain,sub_chain_id,store_id',limit:'1000',offset:String(1000*page)});
-      const r=await fetcher(url,{headers:{Accept:'application/json'},signal});
-      if (!r.ok) throw Error('Source unavailable');
-      const payload=await r.json();
-      if (!Array.isArray(payload.rows)) throw Error('Malformed source response');
+      const payload=await readPage(url,fetcher,budget);
+      if (!Array.isArray(payload?.rows)||typeof payload.has_more!=='boolean') throw Error('Malformed source response');
       rows.push(...payload.rows);
       if (!payload.has_more) {finished=true;break;}
     }
