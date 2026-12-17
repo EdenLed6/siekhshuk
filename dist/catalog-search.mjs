@@ -123,6 +123,7 @@ export function searchIndexed(local,remote,query) {
   if(!q)return local;
   const numeric=/^\d{7,14}$/.test(q);
   const words=q.split(' '),intent=numeric||eggs?null:intentOf(q);
+  const englishPhrase=/[a-z]/.test(catalogTextRaw)&&catalogTextRaw.includes(' ');
   const names=nameWords(q).split(' ');
   const seen=new Set(),results=[];
   function add(product) {
@@ -131,6 +132,8 @@ export function searchIndexed(local,remote,query) {
     const p=product.searchKey?product:indexItem(product);
     if(numeric){
       if(id!==skuIdentity(q))return;
+    }else if(englishPhrase&&p.review==='missing'&&p.alias&&catalogText(displayName(p.alias)).includes(catalogTextRaw)){
+      // Match the displayed phrase before translation splits it into unrelated words.
     }else if(p.titleKey===catalogTextRaw||p.searchKey.includes(catalogTextRaw)&&[p.fullName,p.alias,p.manufacturer,p.brand].some(v=>v&&catalogText(v)===catalogTextRaw)){
       // Exact source labels take precedence over translation and ingredient expansion.
     }else if(intent){
