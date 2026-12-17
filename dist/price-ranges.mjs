@@ -1,11 +1,11 @@
 const catalogScope='סניפים פיזיים מדווחים ברחבי הארץ';
 let catalog, inFlight;
 
-function proof(store,code) {
+export function proof(store,code,date) {
   if (!store || !code) return null;
   const [chain,subChain,branch]=store.split('|');
   const url=new URL('https://www.over.org.il/api/prices/table/prices_market');
-  url.search=new URLSearchParams({chain,sub_chain_id:subChain,store_id:branch,item_code:code,current:'true'});
+  url.search=new URLSearchParams({chain,sub_chain_id:subChain,store_id:branch,item_code:code,...(date?{date}:{current:'true'})});
   return url.href;
 }
 

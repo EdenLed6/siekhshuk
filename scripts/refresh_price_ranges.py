@@ -22,6 +22,7 @@ import time
 import urllib.parse
 import urllib.error
 import urllib.request
+from weekly_offers import WeeklyOffers
 
 ROOT=Path(__file__).resolve().parents[1]
 DATA=ROOT/'dist/data'
@@ -305,6 +306,8 @@ def aggregate(chains,cache,sample_limit,offline,completed=None,*,allowed=None):
     store_idx={s:i for i,s in enumerate(store_ids)}
     if allowed is None:allowed=catalog_scope()
     core=read_json(DATA/'branch-prices.json'); books=read_json(ROOT/'server/retailer-pricebooks.json')
+    weekly=WeeklyOffers(directory,read_json(DATA/'assortment.json'),read_json(DATA/'catalog.json'),
+                        core,books,blocked,allowed)
     produce_path=ROOT/'server/produce-observations.json';produce=read_json(produce_path)['stores'] if produce_path.exists() else {}
     sample={} # code -> [min,max,count,firstDate,lastDate,chainIdxBitset,minSid,maxSid,minSourceCode,maxSourceCode]
     def add(code,amount,when,sid,chain_bit,source_code=None):
@@ -336,6 +339,8 @@ def aggregate(chains,cache,sample_limit,offline,completed=None,*,allowed=None):
                     observations[core['codes'][a[j]].lstrip('0')]=(a[j+1],core['dates'][a[j+2]])
             if source is not None and sid in source:
                 date,prices=source[sid]
+                if not partial and EARLIEST<=date<=str(TODAY) and valid_date(date)==date:
+                    weekly.record(sid,prices,date)
                 for code,amount in prices.items():
                     prev=observations.get(code)
                     if amount is None or not prev or date>prev[1]:observations[code]=(amount,date)
@@ -372,7 +377,9 @@ def aggregate(chains,cache,sample_limit,offline,completed=None,*,allowed=None):
     summary={'catalogPackages':len(allowed),'pricedPackages':sum(not k.startswith('produce:') for k in data),'pricedProduce':sum(k.startswith('produce:') for k in data),
              'branches':len(store_count),'observations':sum(r[2] for r in data.values()),'fullChainArchives':done,
              'sampledRowsByChain':sampled,'freshnessDays':30,'firstEligibleDate':EARLIEST,'physicalFeeds':len(chains),'physicalPackageRanges':physical_count,'onlineOnlyPrices':len(quotes),'generatedOn':str(TODAY)}
-    dump_json(DATA/'price-ranges.json',{'onlineStoreId':ONLINE_ID,'onlineSourceUrl':ONLINE_SOURCE,'dates':dates,'stores':store_ids,'rows':data,'coverage':summary})
+    result={'onlineStoreId':ONLINE_ID,'onlineSourceUrl':ONLINE_SOURCE,'dates':dates,'stores':store_ids,'rows':data,'coverage':summary}
+    if weekly.choices:result['weeklyOffers']=weekly.pack()
+    dump_json(DATA/'price-ranges.json',result)
     print('Index',summary,flush=True)
 
 

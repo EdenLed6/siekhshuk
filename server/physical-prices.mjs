@@ -2,6 +2,8 @@ import retailerBooks from './retailer-pricebooks.json' with {type:'json'};
 import observations from '../dist/data/branch-prices.json' with {type:'json'};
 import {priceQueries} from './nearby.mjs';
 import {runPriceTasks} from './price-pool.mjs';
+import {proof,recentEstimateDate} from '../dist/price-ranges.mjs';
+import savedWeekly from './weekly-data.mjs';
 
 const codeIndex = new Map(observations.codes.map((id,index)=>[id.replace(/^0+(?=\d)/,''),index]));
 
@@ -35,7 +37,24 @@ function savedPrice(store,code) {
   return null;
 }
 
-export async function collectPhysical(stores,batches,lookup,market,accept,fetcher,snapshotOnly=false) {
+function weeklyPrice(store,code,weekly) {
+  if (store.status!=='physical' || store.retainedAsOf) return null;
+  const rows=weekly.stores[store.id];
+  if (!rows) return null;
+  let low=0, high=rows.length/3-1;
+  while (low<=high) {
+    const mid=Math.floor((low+high)/2), offset=mid*3, key=weekly.codes[rows[offset]];
+    if (key===code) {
+      const date=rows[offset+2];
+      return recentEstimateDate(date)?{amount:rows[offset+1],date,sourceUrl:proof(store.id,code,date)}:null;
+    }
+    if (key<code) low=mid+1;
+    else high=mid-1;
+  }
+  return null;
+}
+
+export async function collectPhysical(stores,batches,lookup,market,accept,fetcher,snapshotOnly=false,weekly=savedWeekly) {
   const missing = new Map(), rejected = new Set(), observed=new Set();
   let successful=0, liveFailure=false;
   async function run(batch, retry) {
@@ -104,7 +123,7 @@ export async function collectPhysical(stores,batches,lookup,market,accept,fetche
     for (const [code,product] of lookup) {
       if (s.prices[product] || observed.has(s.id+':'+code) || rejected.has(s.id+':'+product)) continue;
       const cutoff=retailerBooks.stores[s.id]?.withheld?.[code];
-      const fallback=snapshotOnly || pending?.has(code) ? savedPrice(s,code) : null;
+      const fallback=snapshotOnly || pending?.has(code) ? savedPrice(s,code)||(!cutoff&&weeklyPrice(s,code,weekly)) : null;
       const saved=cutoff ? (fallback?.date>cutoff ? fallback : null) : retailerPrice(s,code)||fallback;
       if (!saved) {
         if (pending?.has(code)) unavailable.add(s.id);

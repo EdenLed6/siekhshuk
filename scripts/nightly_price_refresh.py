@@ -15,6 +15,7 @@ from retailer_reconciliation import audit_changes
 from directory_review import review_directory
 from price_row_review import review_price_rows
 from range_row_review import review_ranges
+from weekly_offers import review_weekly_offers
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
@@ -172,6 +173,9 @@ def summary(rows, kind=None):
             "oldestPublication": min(earliest).isoformat(), "latestPublication": max(latest).isoformat()}
 
 def archival_source_data(data, kind):
+    if kind == "ranges" and "weeklyOffers" in data:
+        # The derived comparison subset is not part of the aggregate history fingerprint.
+        return {key:value for key,value in data.items() if key != "weeklyOffers"}
     if kind != "online":
         return data
     # Archive statutory price facts, not third-party checkout contents or delivery polygons.
@@ -295,6 +299,7 @@ def refresh(source, today, full=False, blocked_stores=frozenset()):
         issues = []
         if kind == "ranges":
             issues = review_ranges(prior, candidate, today)
+            review_weekly_offers(candidate, issues, blocked_stores)
         elif kind != "retailer":
             aliases = json.loads((ROOT / RELATED[name][0]).read_bytes()) if kind == "produce" else None
             if kind == "produce" and (not isinstance(aliases, dict) or
