@@ -6,6 +6,7 @@ import {sourceName} from '../dist/source-names.mjs';
 import {displayName} from '../dist/english-data.mjs';
 import {families} from '../dist/equivalents.mjs';
 import {classifyProduct} from '../dist/departments.mjs';
+import {reviewedShelf} from '../dist/reviewed-shelves.mjs';
 import {orderPrompt} from '../dist/order-prompt.mjs';
 import assortment from '../dist/data/assortment.json' with {type:'json'};
 import reviewed from '../scripts/reviewed-equivalents.json' with {type:'json'};
@@ -63,6 +64,35 @@ test('missing products stay separate and conflicting listings never supply an al
   assert.equal(retained('7290004267049','ברמן שקית עוגיות מינ','ברמן','200 גרם').alias,'');
   assert.equal(retained('7290011695958','חומץ תפוחים נאמן 500','נאמן','750 מיליליטר').alias,'');
   assert.equal(retained('7290110568627','פסק זמן ROLL אגוזי לוז',"שולן צ'יקולטה גידה סאן.",'28 גרם','2026-12-07').alias,'');
+});
+
+test('archived descriptions complete missing titles without changing the saved pack or grouping variants',()=>{
+  const row={id:'7290116530284',name:'פינוק שמפו שמן זית 7',brand:'יוניליוור',size:'700 מיליליטר',review:'missing',previousDate:'2026-12-13'};
+  const p=indexItem(row);
+  assert.equal(p.alias,'פינוק שמפו בתוספת שמן זית 700 מ״ל');
+  for(const key of Object.keys(row))assert.equal(p[key],row[key]);
+  for(const query of ['שמן זית 700','olive oil shampoo',p.id,p.name])
+    assert.deepEqual(searchIndexed([p],[],query).map(x=>x.id),[row.id]);
+  for(const change of [{brand:''},{size:'750 מיליליטר'},{previousDate:'2026-12-07'},{review:undefined}])
+    assert.equal(sourceName({...row,...change}),'');
+  const retained=(id,name,brand,size)=>indexItem({id,name,brand,size,review:'missing',previousDate:'2026-12-07'});
+  const argan=retained('7290013268372','פוליויקס נוזל לניקוי פרקט סנו 2 ליטר','','2 ליטר');
+  const hotel=retained('7290013268839','נוזל לפרקט בניחוח מלון חלומי','סנו מפעלי ברונוס בע"מ','2000 מיליליטר');
+  assert.match(hotel.alias,/מלון חלומי/);
+  assert.deepEqual(searchIndexed([argan,hotel],[],'פרקט ארגן').map(x=>x.id),[argan.id]);
+  assert.deepEqual(groupCards([argan,hotel],true),[argan,hotel]);
+  assert.equal(retained('8696601103008','קצף גילוח CHEETAH כחול 250 מל**','','250 מיליליטר').alias,'');
+});
+
+test('a confirmed department can be corrected even when pack sizes disagree',()=>{
+  const cheese=indexItem({id:'7290114312325',name:'גבינה במקרם שמנת 5% עם צ`ילי חריף',brand:'',size:'250 גרם',
+    category:'טיפוח והיגיינה',review:'missing',previousDate:'2026-12-07'});
+  assert.deepEqual(classifyProduct(cheese),{id:'cheese',sub:'soft'});
+  assert.equal(cheese.alias,'');
+  assert.equal(cheese.size,'250 גרם');
+  assert.equal(reviewedShelf({...cheese,review:'changed'}),'');
+  assert.equal(reviewedShelf({...cheese,size:'200 גרם'}),'');
+  assert.equal(reviewedShelf({...cheese,kind:'weighed'}),'');
 });
 
 test('every currently applicable retained name resolves in Hebrew and English and keeps the barcode',()=>{
