@@ -85,6 +85,87 @@ test('חיפוש ברקוד לא ידוע מבחין בין היעדר מחיר 
   assert.equal(response.status,200);assert.equal((await response.json()).reason,'no_verified_observations');assert.equal(calls,2);
 });
 
+const lookup=id=>new Request('https://example.org/api/product-range?id='+id);
+const page=(rows,has_more=false)=>Response.json({rows,has_more});
+const liveRow=(id,branch,price)=>({...quote(branch,price,new Date().toISOString().slice(0,10)),item_code_bare:id});
+
+test('one transient failure retries only its page and caches the complete verified range',async()=>{
+  const id='9990000000029',offsets=[];
+  const response=await productRangeAPI(lookup(id),url=>{
+    offsets.push(url.searchParams.get('offset'));
+    if(offsets.length===1)return page([liveRow(id,valid[0],6)],true);
+    if(offsets.length===2)return new Response(null,{status:503});
+    return page([liveRow(id,valid[1],9)]);
+  });
+  assert.equal(response.status,200);
+  assert.deepEqual(offsets,['0','1000','1000']);
+  const data=await response.json();
+  assert.deepEqual([data.minAgorot,data.maxAgorot,data.branchCount],[600,900,2]);
+  assert.equal(data.dataMode,'live');
+  const cached=await productRangeAPI(lookup('0'+id),()=>assert.fail('unnecessary request'));
+  assert.deepEqual(await cached.json(),{...data,id:'0'+id});
+});
+
+test('a transport failure spends the only retry across all pages and cannot cache partial results',async()=>{
+  const id='9990000000036';
+  let calls=0;
+  const response=await productRangeAPI(lookup(id),()=>{
+    if(++calls===1)throw new TypeError('connection lost');
+    if(calls===2)return page([liveRow(id,valid[0],6)],true);
+    return new Response(null,{status:502});
+  });
+  assert.equal(calls,3);
+  assert.equal(response.status,503);
+  assert.equal((await response.json()).reason,'source_unavailable');
+  const next=await productRangeAPI(lookup(id),()=>page([liveRow(id,valid[1],9)]));
+  assert.equal((await next.json()).minAgorot,900);
+});
+
+test('timeout recovery uses only the time left in the original 13 second budget',async t=>{
+  let clock=0;
+  const limits=[];
+  t.mock.method(Date,'now',()=>clock);
+  t.mock.method(AbortSignal,'timeout',ms=>{
+    limits.push(ms);
+    return new AbortController().signal;
+  });
+  const result=await productRangeAPI(lookup('9990000000050'),()=>{
+    if(!clock){
+      clock=8000;
+      throw new DOMException('timeout','TimeoutError');
+    }
+    return page([]);
+  });
+  assert.equal(result.status,200);
+  assert.deepEqual(limits,[8000,5000]);
+  let calls=0;
+  const expired=await productRangeAPI(lookup('9990000000067'),()=>{
+    calls++;
+    clock+=13000;
+    return new Response(null,{status:504});
+  });
+  assert.equal(expired.status,503);
+  assert.equal(calls,1);
+});
+
+test('denials, throttling, retry-after and malformed responses stop without retry or negative caching',async()=>{
+  const id='9990000000043';
+  for(const make of [
+    ...[401,403,404,429].map(status=>()=>new Response(null,{status})),
+    ()=>new Response(null,{status:503,headers:{'Retry-After':'30'}}),
+    ()=>Response.json({rows:[liveRow(id,valid[0],9)]}),
+    ()=>Response.json({rows:[],has_more:'false'}),
+    ()=>new Response('not json')
+  ]){
+    let calls=0;
+    const response=await productRangeAPI(lookup(id),()=>{calls++;return make()});
+    assert.equal(calls,1);
+    assert.equal(response.status,503);
+  }
+  const empty=await productRangeAPI(lookup(id),()=>page([]));
+  assert.equal((await empty.json()).reason,'no_verified_observations');
+});
+
 test('דיווח אונליין מוצג בנפרד עם מחיר יחיד ואסמכתה למחירון משלוחים',async()=>{
   const index=JSON.parse(await readFile(new URL('../dist/data/price-ranges.json',import.meta.url),'utf8'));
   const id=Object.keys(index.rows).find(key=>index.stores[index.rows[key][6]]===index.onlineStoreId);
