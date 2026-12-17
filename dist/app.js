@@ -4,7 +4,7 @@ import {basketEstimate} from './estimates.mjs';
 import {progressivePrices} from './progressive-prices.mjs';
 import {guideMarkup,merchantOptions,deliveryText} from './area-guide.mjs';
 import {mappedBranches,nearestCount,radii} from './physical-scope.mjs';
-import {areaPrices,localRows,updatePrices} from './local-search.mjs';
+import {areaPrices,localRows,updatePrices,reportUrl} from './local-search.mjs';
 import {compareBasket,selectStores,validItems,distanceKm,cityKey} from './compare.mjs';
 import {icon} from './icons.mjs';
 import {renderDepartments} from './department-browser.mjs';
@@ -273,7 +273,7 @@ function quoteDetails(p){
   const items=quotes.map(({store,amount,date,url,saved})=>
     '<li><strong>'+escapeHtml(storeHeading(store))+'</strong> · <bdi>'+money(amount)+'</bdi>'+(p.unit==='kg'?ui(' לק״ג',' per kg'):'')+'<br>'+
     escapeHtml([displayCity(store.city),displayName(store.address)].filter(Boolean).join(' · '))+
-    '<br>'+escapeHtml(dateFmt(date))+' · '+sourceLink(url,saved?ui('מקור מחיר שמור','Saved price source'):ui('מקור הבדיקה','Checked price source'))+'</li>').join('');
+    '<br>'+escapeHtml(dateFmt(date))+' · '+sourceLink(reportUrl(url,date,date),saved?ui('מקור מחיר שמור','Saved price source'):ui('מקור הבדיקה','Checked price source'))+'</li>').join('');
   const list=items?'<ul>'+items+'</ul>':'';
   return '<section class="local-sources"><h3>'+ui('סניפים באזור שלך','Stores in your area')+'</h3>'+
     '<p role="status">'+(items?ui('מחיר מדווח אינו אישור מלאי.','A price report does not confirm stock.'):
@@ -337,7 +337,8 @@ function rangeProof(price,max){
   const store=localData?.byId.get(max?price.maxStoreId:price.minStoreId);
   const branch=channel==='physical'&&store?.status==='physical'&&!store.retainedAsOf?
     ' · '+escapeHtml([storeHeading(store),displayCity(store.city)].filter(Boolean).join(' · ')):'';
-  return '<div>'+sourceLink(max?price.maxSourceUrl:price.sourceUrl,label)+' · '+channelName(channel)+branch+
+  const url=reportUrl(max?price.maxSourceUrl:price.sourceUrl,price.asOf,price.latestAsOf);
+  return '<div>'+sourceLink(url,label)+' · '+channelName(channel)+branch+
     (price.unit==='kg'?'':' · <bdi>'+escapeHtml(price.id)+'</bdi>')+' · '+escapeHtml(dates)+'</div>';
 }
 function displayedFamily(choices){
@@ -367,7 +368,9 @@ function amountRange(low,high) {
 function rangeLabel(id) {
   if(products.get(id)?.review==='changed')return ui('יש לבדוק את המוצר והאריזה','Verify product and pack');
   const r=rangeFor(id);
-  const local=localBadge(nearbyQuotes(cachedProduct(id)));
+  const local=localState?.noQuote.has(skuIdentity(id))?
+    '<small>'+ui('לא התקבל מחיר באזור בבדיקה האחרונה','No local price in the last check')+'</small>':
+    localBadge(nearbyQuotes(cachedProduct(id)));
   if(!r)return local||(rangeIndexReady?(fetchedRanges.has(id)?ui('טרם פורסם אומדן','No estimate available'):ui('בודקים מחירים…','Checking prices…')):ui('טוענים אומדן…','Loading estimate…'));
   const label=r.channel==='online'?ui('מחיר אונליין לפני משלוח','Online price before delivery'):
     r.channel==='mixed'?channelName(r.channel):r.branchCount===1?

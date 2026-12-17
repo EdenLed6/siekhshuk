@@ -1,12 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {areaPrices,updatePrices,localRows} from '../dist/local-search.mjs';
+import {areaPrices,updatePrices,localRows,reportUrl} from '../dist/local-search.mjs';
 const day='2026-12-17',now=new Date(day),url='https://example.org/price';
 const store={id:'a',city:'בת ים',status:'physical',address:'1',lat:32,lon:34.8,coordinateSource:url};
 const branches=[store,{...store,id:'b',city:'יבנה',lat:31.8},{...store,id:'c',retainedAsOf:day},{...store,id:'d',status:'delivery'}];
 const row=['123',1290,day,url];
 const offers={stores:{a:[row,['234',350,'2026-10-01',url],['345',0,day,url],['456',100,day,'javascript:void(0)']],b:[['123',500,day,url]],c:[row],d:[row]}};
 const area={mode:'both',city:store.city};
+test('a dated historical quote opens the evidence for that day without guessing across a range',()=>{
+  const proof='https://www.over.org.il/api/prices/table/prices_market?chain=laib%3Avictory&sub_chain_id=1&store_id=75&item_code=4000417109101&current=true';
+  const link=new URL(reportUrl(proof,'2026-12-14','2026-12-14'));
+  assert.equal(link.searchParams.get('date'),'2026-12-14');
+  assert.equal(link.searchParams.has('current'),false);
+  assert.equal(link.searchParams.get('item_code'),'4000417109101');
+  assert.equal(reportUrl(proof,'2026-12-14','2026-12-17'),proof);
+  assert.equal(reportUrl(url,day,day),url);
+});
+
 test('weighed produce preserves the specific branch code and kg price from comparison',()=>{
   const state=areaPrices(area,branches,offers,now);
   const id='produce:apple';
@@ -41,4 +51,7 @@ test('a completed check replaces an old price only for checked barcodes and loca
   assert.deepEqual(localRows(state,{id:'123'}).map(x=>x.amount),[899]);
   updatePrices(state,['123'],{results:[],dataMode:'live'},()=>url,now);
   assert.deepEqual(localRows(state,{id:'123'}),[]);
+  assert.equal(state.noQuote.has('123'),true);
+  updatePrices(state,['123'],{results:[{store:live}],dataMode:'live'},()=>url,now);
+  assert.equal(state.noQuote.has('123'),false);
 });

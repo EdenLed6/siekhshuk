@@ -3,6 +3,16 @@ import {mappedBranches} from './physical-scope.mjs';
 import {recentEstimateDate} from './price-ranges.mjs';
 import {skuIdentity} from './catalog-search.mjs';
 
+export function reportUrl(source,first,last){
+  if(first!==last||!/^\d{4}-\d{2}-\d{2}$/.test(first)||!URL.canParse(source))return source;
+  const url=new URL(source);
+  if(url.origin!=='https://www.over.org.il'||url.pathname!=='/api/prices/table/prices_market'||
+    url.searchParams.get('current')!=='true'||url.searchParams.has('date'))return source;
+  url.searchParams.delete('current');
+  url.searchParams.set('date',first);
+  return url.href;
+}
+
 function usable(amount,date,url,now){
   return Number.isSafeInteger(amount)&&amount>0&&recentEstimateDate(date,now)&&
     typeof url==='string'&&url.startsWith('https://')&&URL.canParse(url);
@@ -23,7 +33,7 @@ export function areaPrices(area,branches,index,now=new Date()){
       prices.get(code).push({store,amount,date,url,saved:true});
     }
   }
-  return {prices,stores};
+  return {prices,stores,noQuote:new Set()};
 }
 
 export function localRows(state,p){
@@ -45,5 +55,7 @@ export function updatePrices(state,ids,data,source,now=new Date()){
     }
     if(offers.size)state.prices.set(key,[...offers.values()]);
     else state.prices.delete(key);
+    if(offers.size)state.noQuote.delete(key);
+    else if(!data.truncated&&data.dataMode==='live')state.noQuote.add(key);
   }
 }
