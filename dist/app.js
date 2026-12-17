@@ -327,7 +327,7 @@ function priceExtremes(r){
   return '<strong class="extremes"><bdi data-high="'+r.maxAgorot+'">'+money(r.maxAgorot)+'</bdi> <small>'+ui('עד','to')+'</small> <bdi data-low="'+r.minAgorot+'">'+money(r.minAgorot)+'</bdi></strong>';
 }
 function channelName(channel){
-  if(channel==='mixed')return ui('אומדן ארצי ואונליין לפני משלוח','National estimate and online before delivery');
+  if(channel==='mixed')return ui('אומדן ארצי · סניפים ואונליין לפני משלוח','National estimate · In store and online before delivery');
   return channel==='online'?ui('אונליין לפני משלוח','Online before delivery'):ui('אומדן ארצי','National estimate');
 }
 function rangeProof(price,max){
