@@ -3,6 +3,7 @@ import test from 'node:test';
 import {browseProducts,indexItem,searchIndexed} from '../dist/catalog-search.mjs';
 import {groupCards} from '../dist/catalog-groups.mjs';
 import {sourceName} from '../dist/source-names.mjs';
+import {displayName} from '../dist/english-data.mjs';
 import {families} from '../dist/equivalents.mjs';
 import {classifyProduct} from '../dist/departments.mjs';
 import {orderPrompt} from '../dist/order-prompt.mjs';
@@ -34,6 +35,45 @@ test('exact copied names, English letters and manufacturer fields stay searchabl
     assert.equal(searchIndexed([item],[],term)[0],item);
   assert.ok(find('18 ביצים L · מ. לסר').some(p=>p.id==='7290001201602'));
 });
+test('reviewed missing titles keep the original product and expire on any identity change',()=>{
+  const row={id:'7290018517246',name:'רוטב רימונים מרוכז 3',brand:'',size:'1 יחידות',review:'missing',previousDate:'2026-12-07'};
+  const p=indexItem(row);
+  assert.equal(p.alias,'רוטב רימונים מרוכז 350 גרם');
+  assert.equal(displayName(p.alias),'Concentrated pomegranate sauce 350 g');
+  for(const key of Object.keys(row))assert.equal(p[key],row[key]);
+  for(const change of [{id:'07290018517246'},{name:'רוטב רימונים'},{brand:'אחר'},{size:'700 גרם'},
+    {review:'changed'},{review:undefined},{previousDate:'2026-12-13'},{previousDate:undefined}]){
+    assert.equal(sourceName({...row,...change}),'');
+  }
+  for(const query of [p.name,p.id,p.alias,'רימונים 350','pomegranate sauce'])
+    assert.deepEqual(searchIndexed([p],[],query).map(x=>x.id),[p.id],query);
+});
+
+test('missing products stay separate and conflicting listings never supply an alias',()=>{
+  const retained=(id,name,brand,size,previousDate='2026-12-13')=>
+    indexItem({id,name,brand,size,previousDate,review:'missing'});
+  const brand="פרואיט פרודוטוס אלימנטארס אל.די.איי לוגאר דה טראבנ";
+  const apple=retained('5600289150707',"פרוט צ'יפס - תפוח ירוק",brand,'60 גרם');
+  const cinnamon=retained('5600289150714',"פרוט צ'יפס - צ'יפס תפוח עם קינמון 60 גרם",brand,'60 גרם');
+  assert.match(apple.alias,/תפוח ירוק/);
+  assert.match(cinnamon.alias,/קינמון/);
+  assert.deepEqual(groupCards([apple,cinnamon],true),[apple,cinnamon]);
+  assert.deepEqual(searchIndexed([apple,cinnamon],[],'קינמון').map(p=>p.id),[cinnamon.id]);
+  assert.equal(retained('7290011148850','פאקצוי מהדרין יבולי','','1 יחידות').alias,'');
+  assert.equal(retained('7290004267049','ברמן שקית עוגיות מינ','ברמן','200 גרם').alias,'');
+  assert.equal(retained('7290011695958','חומץ תפוחים נאמן 500','נאמן','750 מיליליטר').alias,'');
+  assert.equal(retained('7290110568627','פסק זמן ROLL אגוזי לוז',"שולן צ'יקולטה גידה סאן.",'28 גרם','2026-12-07').alias,'');
+});
+
+test('every currently applicable retained name resolves in Hebrew and English and keeps the barcode',()=>{
+  for(const p of list.filter(item=>item.review==='missing'&&item.alias)){
+    const en=displayName(p.alias);
+    assert.doesNotMatch(en,/[א-ת]/,p.id);
+    for(const q of [p.id,p.name,p.alias,en])assert.deepEqual(searchIndexed([p],[],q).map(x=>x.id),[p.id],q);
+    assert.equal(sourceName({...p,review:'changed'}),'');
+  }
+});
+
 test('archived full names disambiguate exact flavors without substituting the other flavors',()=>{
   const yogurt=find('יופלה דיאט אננס').find(p=>p.id==='7290000051376');
   assert.ok(yogurt);
