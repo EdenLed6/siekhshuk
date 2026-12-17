@@ -232,11 +232,53 @@ test('a persistent mismatch fails after the bounded checks and only one optional
   }
 });
 
-test('both storefronts load health UI and keep the report link accessible',async()=>{
+test('both storefronts show only a neutral date at the end of the footer',async()=>{
   for(const path of ['index.html','en/index.html']){
     const html=await readFile(new URL('../dist/'+path,import.meta.url),'utf8');
-    assert.match(html,/id="price-health"/);
-    assert.match(html,/href="\/data\/price-refresh-status.json"/);
+    assert.doesNotMatch(html,/id="price-health"|price-refresh-status\.json|Source report|דוח מקורות/);
+    assert.equal(html.match(/id="data-update"/g)?.length,1);
+    const footer=html.match(/<footer>([\s\S]*?)<\/footer>/)[1];
+    assert.match(footer,/<small id="data-update" hidden>[^<]+<time dir="ltr"><\/time><\/small>\s*$/);
+    assert.ok(footer.includes(path.startsWith('en/')?'Data updated':'עדכון נתונים'));
     assert.match(html,/src="\/price-health-view.mjs"/);
   }
+  const view=await readFile(new URL('../dist/price-health-view.mjs',import.meta.url),'utf8');
+  assert.match(view,/fetchReport\(['"]\/data\/price-refresh-status\.json['"]\)/);
+  assert.doesNotMatch(view,/healthCopy|dataset\.state|innerHTML/);
+});
+
+test('a fully retained branch set never advances the footer even after the report goes stale',async()=>{
+  const {latestPriceDate}=await import('../dist/price-health.mjs');
+  const r=report();
+  for(const s of r.sources.slice(0,5))s.status='retained';
+  const retailer=r.sources[4];
+  Object.assign(retailer,{status:'partial',retainedBranches:['one']});
+  const later=new Date('2026-12-17');
+  assert.equal(latestPriceDate(r,later),null);
+  Object.assign(r.sources[0],{status:'updated',latestPublication:'2026-12-09'});
+  assert.equal(latestPriceDate(r,now),'2026-12-09');
+  retailer.stores=2;
+  assert.equal(latestPriceDate(r,now),day);
+});
+
+test('footer date uses valid daily price publications even on a stale day, never the attempt date',async()=>{
+  const {latestPriceDate}=await import('../dist/price-health.mjs');
+  const r=report();
+  for(const s of r.sources.slice(0,5))s.latestPublication='2026-12-09';
+  r.sources[0].status='retained';
+  r.sources[0].latestPublication=day;
+  r.sources[1].status='partial';
+  r.sources[1].reviewCount=1;
+  r.sources[1].latestPublication='2026-12-10';
+  r.sources[7].latestPublication=day;
+  assert.equal(latestPriceDate(r,now),'2026-12-10');
+  assert.equal(latestPriceDate(r,new Date('2026-12-17')),'2026-12-10');
+  assert.equal(latestPriceDate(null,now),null);
+  assert.equal(latestPriceDate({...r,localDate:'2030-01-01'},now),null);
+  for(const s of r.sources.slice(0,5)){s.status='retained';s.reviewCount=0;}
+  assert.equal(latestPriceDate(r,new Date('2026-12-17')),null);
+  r.sources[2].status='unchanged';
+  assert.equal(latestPriceDate(r,now),'2026-12-09');
+  r.sources[2].latestPublication='2026-12-12';
+  assert.equal(latestPriceDate(r,now),null);
 });

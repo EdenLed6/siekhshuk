@@ -1,18 +1,17 @@
-import {priceHealth,healthCopy,fetchReport} from './price-health.mjs';
+import {latestPriceDate,fetchReport} from './price-health.mjs';
 
-const panel=document.querySelector('#price-health');
-const reportUrl=panel.querySelector('a').href;
+const label=document.querySelector('#data-update');
+const time=label.querySelector('time');
 let checkedAt=0;
 
 async function update() {
   if (document.hidden || Date.now()-checkedAt<60000) return;
   checkedAt=Date.now();
-  const result=priceHealth(await fetchReport(reportUrl));
-  const copy=healthCopy(result,document.documentElement.lang==='en');
-  panel.querySelector('summary').textContent=copy.summary;
-  panel.querySelector('span').textContent=copy.detail;
-  panel.dataset.state=result.state;
-  panel.hidden=false;
+  const date=latestPriceDate(await fetchReport('/data/price-refresh-status.json'));
+  label.hidden=!date;
+  if(!date)return;
+  time.dateTime=date;
+  time.textContent=date.split('-').reverse().join('.');
 }
 
 document.addEventListener('visibilitychange',update);

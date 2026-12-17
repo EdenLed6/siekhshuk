@@ -92,8 +92,11 @@ test('both storefronts explain the three shopping steps and disclose incomplete 
     const html=await page(path);
     const steps=html.match(/<ol class="shopping-steps">([\s\S]*?)<\/ol>/)?.[1]||'';
     assert.equal((steps.match(/<li>/g)||[]).length,3);
-    assert.match(html,/class="coverage-disclaimer"/);
-    assert.match(html,path.startsWith('en/')?/Not all stores or products are covered/:/לא כל החנויות והמוצרים מכוסים/);
+    const scope=html.match(/<p class="coverage-disclaimer">([^<]+)<\/p>/)?.[1];
+    assert.equal(scope,path.startsWith('en/')?
+      'Comparisons include only products and stores with published prices. Prices and availability may differ at checkout.':
+      'ההשוואה כוללת רק מוצרים וסניפים עם מחירים שפורסמו. המחירים והזמינות עשויים להשתנות בקופה.');
+    assert.doesNotMatch(html,/Not all stores or products are covered|לא כל החנויות והמוצרים מכוסים/);
   }
 });
 test('dietary descriptions translate without changing claims or numeric pack details',()=>{

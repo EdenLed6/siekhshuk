@@ -40,6 +40,13 @@ function validSource(row,report) {
     oldestPublication<=latestPublication && latestPublication<=report.localDate;
 }
 
+function hasDailyPrices({source,status,reviewCount=0,retainedBranches,stores}) {
+  const someBranches=source==='retailer-shufersal' && Array.isArray(retainedBranches) &&
+    retainedBranches.length>0 && retainedBranches.length<stores;
+  return !weekly.has(source) && (status==='updated'||status==='unchanged'||
+    (status==='partial'&&(reviewCount>0||someBranches)));
+}
+
 export function priceHealth(report,now=new Date(),{requireToday=false}={}) {
   const unavailable={state:'unavailable',issues:[],day:null};
   if (!report || !Array.isArray(report.sources) || typeof report.fullRefresh!=='boolean' ||
@@ -63,10 +70,7 @@ export function priceHealth(report,now=new Date(),{requireToday=false}={}) {
         ...(repeated?{staleAttempts:row.staleAttempts}:{})});
     }
     // Metadata and retained snapshots alone cannot establish a successful collection.
-    const someBranches=source==='retailer-shufersal' && Array.isArray(row.retainedBranches) &&
-      row.retainedBranches.length>0 && row.retainedBranches.length<row.stores;
-    if(!weekly.has(source)&&!expired&&(status==='updated'||status==='unchanged'||
-       (status==='partial'&&(reviewCount>0||someBranches))))validated=true;
+    if(!expired&&hasDailyPrices(row))validated=true;
   }
   for (const source of Object.keys(sources)) if (!seen.has(source)) return unavailable;
   // The 03:15 recovery gets its full 150-minute budget before yesterday's report is overdue.
@@ -74,6 +78,16 @@ export function priceHealth(report,now=new Date(),{requireToday=false}={}) {
   const stale=days>1 || (days===1 && (requireToday || today.hour>=6));
   if(!stale&&!validated)return unavailable;
   return {state:stale?'stale':issues.length?'partial':'ok',issues,day:report.localDate,warnings};
+}
+
+export function latestPriceDate(report,now) {
+  if(!priceHealth(report,now).day)return null;
+  let latest=null;
+  for(const row of report.sources){
+    if(!hasDailyPrices(row)||row.retainedBranches?.length>=row.stores)continue;
+    if(!latest||row.latestPublication>latest)latest=row.latestPublication;
+  }
+  return latest;
 }
 
 export function healthCopy({state,issues,day,warnings=[]},english) {

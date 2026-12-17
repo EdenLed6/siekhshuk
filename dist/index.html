@@ -69,11 +69,7 @@
       </div>
       <div class="hero-visual" aria-hidden="true"><div class="hero-disc"></div><span class="hero-spark spark-one">✳</span><span class="hero-spark spark-two">✳</span><img src="/assets/design/grocery-hero.webp" alt="" fetchpriority="high" width="920" height="613"></div>
     </section>
-    <section class="shopping-intro" aria-label="איך מתחילים"><ol class="shopping-steps"><li>בחרו אזור ואופן קנייה</li><li>הוסיפו את המוצרים המדויקים לסל</li><li>השוו את מחירי הסל הזמינים</li></ol><p class="coverage-disclaimer">המחירים מבוססים על מקורות מידע זמינים. לא כל החנויות והמוצרים מכוסים, והמחירים והזמינות עשויים להשתנות בקופה.</p></section>
-    <details class="price-health" id="price-health" hidden>
-      <summary></summary>
-      <p><span></span> <a href="/data/price-refresh-status.json" target="_blank" rel="noopener">דוח מקורות (JSON)</a></p>
-    </details>
+    <section class="shopping-intro" aria-label="איך מתחילים"><ol class="shopping-steps"><li>בחרו אזור ואופן קנייה</li><li>הוסיפו את המוצרים המדויקים לסל</li><li>השוו את מחירי הסל הזמינים</li></ol><p class="coverage-disclaimer">ההשוואה כוללת רק מוצרים וסניפים עם מחירים שפורסמו. המחירים והזמינות עשויים להשתנות בקופה.</p></section>
     <section id="area-guide" class="area-guide" hidden aria-label="אפשרויות קנייה באזור"></section>
     <div class="workspace">
       <section class="catalog" id="catalog" aria-labelledby="catalog-title" tabindex="-1">
@@ -131,7 +127,9 @@
       <header class="workspace-title"><i data-icon="account"></i><h1 id="account-heading">החשבון שלי</h1></header>
       <div id="account-panel"></div>
     </section>
-    <footer><a class="logo footer-logo" href="#top"><img alt="" src="/assets/brand.svg" width="28" height="28">שיקשוק<span class="brand-dot">.</span></a><div class="footer-links"><button id="pwa-footer-install" type="button">התקנת האפליקציה</button><button data-action="about">מקורות הנתונים</button><button data-action="online-directory">אתרי סופר באונליין</button><a href="/privacy/">פרטיות ואחסון</a><button data-action="privacy-info">הגדרות פרטיות</button><a href="/photo-credits/">צילומי מוצרים</a><a href="/terms/">תנאי שימוש</a><a href="/accessibility/">הצהרת נגישות</a></div></footer>
+    <footer><a class="logo footer-logo" href="#top"><img alt="" src="/assets/brand.svg" width="28" height="28">שיקשוק<span class="brand-dot">.</span></a><div class="footer-links"><button id="pwa-footer-install" type="button">התקנת האפליקציה</button><button data-action="about">מקורות הנתונים</button><button data-action="online-directory">אתרי סופר באונליין</button><a href="/privacy/">פרטיות ואחסון</a><button data-action="privacy-info">הגדרות פרטיות</button><a href="/photo-credits/">צילומי מוצרים</a><a href="/terms/">תנאי שימוש</a><a href="/accessibility/">הצהרת נגישות</a></div>
+      <small id="data-update" hidden>עדכון נתונים <time dir="ltr"></time></small>
+    </footer>
   </main>
   <button id="mobile-basket" class="mobile-basket" hidden><i data-icon="basket"></i><span id="mobile-count"></span><i data-icon="arrow-left"></i></button>
   <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
