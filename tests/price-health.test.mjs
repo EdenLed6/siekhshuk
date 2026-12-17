@@ -20,6 +20,27 @@ const report=()=>({
   ]
 });
 
+test('scheduled monitoring requires today in Israel even during the storefront grace period',async()=>{
+  const data=report();
+  const read=async()=>Response.json(data);
+  const strict={requireToday:true};
+  for(const [date,hour] of [['2026-12-11',22],['2026-07-11',21]]){
+    data.localDate=date;
+    data.attemptedAt=date+'T00:00:00Z';
+    for(const s of data.sources)if(s.latestPublication)s.latestPublication=s.oldestPublication=date;
+    const midnight=Date.parse(date+'T'+hour+':00:00Z');
+    assert.equal((await checkProduction(read,new Date(midnight-1),strict)).state,'ok');
+    const early=new Date(midnight+143*60000);
+    assert.equal((await checkProduction(read,early)).state,'ok');
+    assert.equal((await checkProduction(read,early,strict)).state,'stale');
+  }
+  const workflow=await readFile(new URL('../.github/workflows/price-health.yml',import.meta.url),'utf8');
+  assert.match(workflow,/cron: '17 6 \* \* \*'/);
+  assert.match(workflow,/cron: '23 10 \* \* \*'/);
+  assert.match(workflow,/if: github.event_name == 'schedule'\s+run: node scripts\/check-price-health\.mjs --require-today/);
+  assert.match(workflow,/if: github.event_name == 'workflow_dispatch'\s+run: node scripts\/check-price-health\.mjs\s*$/);
+});
+
 test('health uses Israel local days, allowing recovery until 06:00 across summer and winter',()=>{
   for(const [date,utc] of [['2026-12-11','04'],['2026-07-11','03']]){
     const r=report();

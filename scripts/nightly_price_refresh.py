@@ -408,7 +408,7 @@ def retry_needed(source):
             or (source.get("status") == "partial" and not source.get("reviewCount")))
 
 
-def collection_due(previous, event, local_date):
+def collection_due(previous, event, local_date, schedule=""):
     """One successful collection per local day; manual dispatch may explicitly override."""
     if event == "workflow_dispatch":
         return True
@@ -417,7 +417,11 @@ def collection_due(previous, event, local_date):
     if event == "push":
         return not previous
     sources = previous.get("sources", [])
-    return (previous.get("localDate") != local_date or not sources or bool(previous.get("pendingWeekly"))
+    missing = previous.get("localDate") != local_date or not sources
+    # Identify the trigger even when GitHub starts it hours late.
+    if event == "schedule" and schedule == "37 6 * * *":
+        return missing
+    return (missing or bool(previous.get("pendingWeekly"))
             or any(retry_needed(source) and source.get("source") not in WEEKLY for source in sources))
 
 

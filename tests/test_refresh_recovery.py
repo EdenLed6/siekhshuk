@@ -18,6 +18,25 @@ ERROR = 'transport_http_500'
 
 
 class Recovery(unittest.TestCase):
+    def test_morning_fallback_only_fills_a_missing_daily_report(self):
+        cron = '37 6 * * *'
+        def fallback(report):
+            return nightly.collection_due(report, 'schedule', str(DAY), cron)
+        report = dict(localDate=str(DAY), sources=[dict(source='api-national', status='retained')])
+        self.assertTrue(fallback({}))
+        self.assertTrue(fallback(dict(report, localDate=OLD)))
+        self.assertTrue(fallback(dict(report, sources=[])))
+        self.assertFalse(fallback(report))
+        self.assertFalse(fallback(dict(report, pendingWeekly=['catalog-price-ranges'])))
+        self.assertFalse(fallback(dict(report, sources=[dict(status='updated')])))
+        self.assertTrue(nightly.collection_due(report, 'schedule', str(DAY), '15 3 * * *'))
+        self.assertFalse(nightly.collection_due(report, 'push', str(DAY)))
+        self.assertTrue(nightly.collection_due(report, 'workflow_dispatch', str(DAY)))
+        workflow = (ROOT/'.github/workflows/nightly-prices.yml').read_text(encoding='utf-8')
+        self.assertIn(f"cron: '{cron}'", workflow)
+        self.assertIn('github.event.schedule', workflow)
+        self.assertIn('collection_due(previous, os.environ["EVENT"], today, os.environ["SCHEDULE"])', workflow)
+
     def test_isolated_weekly_export_has_a_long_first_pass_and_bounded_resume(self):
         budget = nightly.SPLIT_LIMITS["catalog-price-ranges"]
         self.assertLessEqual(budget, (150 - 20) * 60)
