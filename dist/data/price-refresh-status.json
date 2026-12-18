@@ -2,11 +2,9 @@
   "runId": "50380976972-1",
   "attemptedAt": "2026-12-18T10:42:45.867860+00:00",
   "localDate": "2026-12-18",
-  "pendingWeekly": [
-    "catalog-price-ranges"
-  ],
-  "stage": "refresh",
-  "fullRefresh": false,
+  "pendingWeekly": [],
+  "stage": "weekly",
+  "fullRefresh": true,
   "sources": [
     {
       "source": "branch-directory",
@@ -172,14 +170,15 @@
     },
     {
       "source": "catalog-price-ranges",
-      "status": "retained",
-      "reason": "CalledProcessError",
-      "history": "catalog-ranges/d1ccab550d28bc0df81ee63bd187a4ce3e0a90721bbd92d59e1696f6e6c14840.json.gz",
-      "rangeRecords": 38527,
+      "status": "updated",
+      "history": "catalog-ranges/78c90916a4e7de90deacc17457195f8efd5791bd9350751ea1afdafd432b55e2.json.gz",
+      "metadataChanged": true,
+      "changedPriceFacts": 38550,
+      "removedPriceFacts": 389,
+      "rangeRecords": 38550,
       "oldestPublication": "2026-12-12",
-      "latestPublication": "2026-12-14",
-      "staleAttempts": 5,
-      "produceHistory": "physical-produce/60e7e71b2b6dbfc0584c4f8950891ddfd4229e82b127d4ef2576404f8bc0d3ce.json.gz"
+      "latestPublication": "2026-12-18",
+      "produceHistory": "physical-produce/53434a453ef4b759f9b172e94cbf59778341d6388936e61ce1f9b99de2ee33df.json.gz"
     },
     {
       "source": "online-delivery-coverage",
@@ -192,7 +191,7 @@
       "reason": "Direct storefront collection paused pending permission review"
     }
   ],
-  "historyBytes": 3684936,
+  "historyBytes": 4075381,
   "historyLimitBytes": 268435456,
   "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct"
 }
