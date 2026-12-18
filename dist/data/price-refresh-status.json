@@ -2,11 +2,9 @@
   "runId": "50299199318-1",
   "attemptedAt": "2026-12-18T10:42:45.867860+00:00",
   "localDate": "2026-12-18",
-  "pendingWeekly": [
-    "catalog-price-ranges"
-  ],
-  "stage": "refresh",
-  "fullRefresh": false,
+  "pendingWeekly": [],
+  "stage": "weekly",
+  "fullRefresh": true,
   "sources": [
     {
       "source": "branch-directory",
@@ -172,13 +170,32 @@
     },
     {
       "source": "catalog-price-ranges",
-      "status": "retained",
-      "reason": "CalledProcessError",
+      "status": "partial",
       "history": "catalog-ranges/d1ccab550d28bc0df81ee63bd187a4ce3e0a90721bbd92d59e1696f6e6c14840.json.gz",
+      "aggregateRetained": true,
+      "missingRequiredChains": [
+        "bina:ktshivuk",
+        "bina:superbareket",
+        "cerberus:keshet",
+        "cerberus:ramilevi",
+        "cerberus:stop_market",
+        "cerberus:yohananof",
+        "citymarket:citymarket",
+        "laib:mshuk",
+        "laib:victory",
+        "netivhesed:netivhesed"
+      ],
+      "completedChains": [
+        "bina:citymarketkiryatgat",
+        "cerberus:yuda_ho"
+      ],
+      "metadataChanged": true,
+      "changedPriceFacts": 0,
+      "removedPriceFacts": 0,
       "rangeRecords": 38527,
       "oldestPublication": "2026-12-12",
       "latestPublication": "2026-12-14",
-      "staleAttempts": 2,
+      "staleAttempts": 3,
       "produceHistory": "physical-produce/60e7e71b2b6dbfc0584c4f8950891ddfd4229e82b127d4ef2576404f8bc0d3ce.json.gz"
     },
     {
