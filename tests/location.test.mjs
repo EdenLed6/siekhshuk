@@ -82,3 +82,56 @@ test('full address parser accepts Hebrew and English orders and rejects ambiguit
  assert.equal(parseFullAddress('תל אביב 10 רמת גן',cities),null);
  const suffix=parseFullAddress('דרך מנחם בגין 21א, פתח תקווה',cities);assert.equal(suffix?.number,'21א');
 });
+
+test('pasted addresses with postal and country suffixes retain an explicit street, number and locality',async()=>{
+  const {parseFullAddress}=await import('../dist/location.mjs');
+  const names=['תל אביב -יפו','ירושלים','רמת גן'];
+  for(const address of ['10 Marmorek, Tel Aviv, Israel','Marmorek 10 Tel Aviv-Yafo 1234567, Israel',
+    '10 Marmorek, Tel Aviv 1234567','10 Marmorek, Tel Aviv, ISRAEL']){
+    assert.deepEqual(parseFullAddress(address,names),{city:names[0],street:'Marmorek',number:'10'},address);
+  }
+  assert.equal(parseFullAddress('מרמורק 10 תל אביב, ישראל',names)?.number,'10');
+  assert.equal(parseFullAddress('קרן קיימת לישראל 10, תל אביב',names)?.street,'קרן קיימת לישראל');
+  for(const value of ['Jaffa 100, Jerusalem','Jaffa 100, Jerusalem 1234567, Israel','Jaffa 100, Jerusalem, 1234567']){
+    assert.deepEqual(parseFullAddress(value,names),{city:'ירושלים',street:'Jaffa',number:'100'});
+  }
+  assert.deepEqual(parseFullAddress('100 Jaffa, Jerusalem',names),{city:'ירושלים',street:'Jaffa',number:'100'});
+  assert.deepEqual(parseFullAddress('אגריפס 7 ירושלים',names),{city:'ירושלים',street:'אגריפס',number:'7'});
+  assert.equal(parseFullAddress('10 Marmorek Tel Aviv Israel',names)?.street,'Marmorek');
+  assert.equal(parseFullAddress('תל אביב, 10 ארץ ישראל',names)?.street,'ארץ ישראל');
+  for(const invalid of ['Marmorek Tel Aviv, Israel','10 Marmorek, Tel Aviv, USA','Jerusalem 10 Tel Aviv',
+    'Tel Aviv, 10, Jerusalem','Marmorek 10, 1234567, Israel','10 Marmorek, Tel Aviv 12']){
+    assert.equal(parseFullAddress(invalid,names),null,invalid);
+  }
+});
+
+test('English searches return the exact Hebrew branch of the street index in each city',async t=>{
+  const {parseFullAddress,cityNames,searchPlaces,canonicalStreet}=await import('../dist/location.mjs?dual-address');
+  t.mock.method(globalThis,'fetch',async path=>new Response(await readFile(new URL('../dist'+path,import.meta.url))));
+  const names=await cityNames();
+  const resolve=async value=>{
+    const parsed=parseFullAddress(value,names);
+    assert.ok(parsed,value);
+    return searchPlaces({kind:'address',city:parsed.city,query:parsed.street,number:parsed.number});
+  };
+  for(const [he,en] of [
+    ['מרמורק 10, תל אביב','10 Marmorek St., Tel Aviv, Israel'],
+    ['הארבעה 10 תל אביב','HaArba\'a Street 10 Tel Aviv-Yafo'],
+    ['החשמונאים 100, תל אביב','100 HaHashmonaim St, Tel Aviv'],
+    ['חשמונאים 100, תל אביב','Tel Aviv, Hashmonaim 100'],
+    ['יפו 100, ירושלים','Jaffa 100, Jerusalem'],
+    ['שדרות הנשיא 10, חיפה','10 HaNasi Blvd., Haifa'],
+    ["ז'בוטינסקי 139, רמת גן",'139 Jabotinsky St, Ramat Gan']
+  ]){
+    const expected=await resolve(he),actual=await resolve(en);
+    assert.ok(expected.length,he);
+    assert.deepEqual(actual.map(({label,city,lat,lon})=>[label,city,lat,lon]),
+      expected.map(({label,city,lat,lon})=>[label,city,lat,lon]),en);
+  }
+  assert.equal(await canonicalStreet('HaArbaa Street','Tel Aviv'),'הארבעה');
+  assert.deepEqual(await resolve('100 HaHashmonaim St, Ramat Gan'),[]);
+  assert.deepEqual(await resolve('99999 HaArbaa Street, Tel Aviv'),[]);
+  assert.deepEqual(await resolve('100 HaHash St, Tel Aviv'),[]);
+  const sarona=await searchPlaces({kind:'neighborhood',city:'Tel Aviv',query:'Sarona'});
+  assert.equal(sarona[0]?.label,'שרונה');
+});

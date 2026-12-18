@@ -499,6 +499,25 @@ test('precise location is used in this visit but not persisted without opt-in',a
   assert.deepEqual(JSON.parse(saved.get('sal-katan:basket:v1')),{[code]:2});
 });
 
+test('one-line address does not require a second city and switching methods clears obsolete fields',async()=>{
+  const {get}=await mount(null,false,{pageUrl:'https://qa.example/en/'});
+  const type=get('#place-type');
+  type.value='address';await type.emit('change');
+  assert.equal(get('#city').required,false);
+  assert.equal(get('#city-field').hidden,true);
+  assert.equal(get('#full-address-field').hidden,false);
+  await get('#separate-address').emit('click');
+  assert.equal(get('#city-field').hidden,false);
+  assert.equal(get('#full-address-field').hidden,true);
+  get('#place-query').value='Marmorek';get('#house-number').value='10';
+  type.value='neighborhood';await type.emit('change');
+  assert.equal(get('#place-query').value,'');
+  assert.equal(get('#house-number').value,'');
+  assert.equal(get('#place-query-label').textContent,'Neighborhood or area name');
+  type.value='pin';await type.emit('change');
+  assert.equal(get('#city').required,false);
+});
+
 test('full-address search requires a selection and editing can explicitly restore the verified address',async()=>{
   for(const [pageUrl,fullAddress,unknownAddress,expected] of [
     ['https://qa.example/','מרמורק 10, תל אביב','מרמורק 98864, תל אביב',/מרמורק 10/],
