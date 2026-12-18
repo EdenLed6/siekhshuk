@@ -64,6 +64,60 @@ class ExportRecovery(unittest.TestCase):
         }.items():
             ranges.dump_json(self.data / (name + ".json"), data)
 
+    def test_slow_streams_leave_room_for_small_chains_and_restart_prioritizes_untouched(self):
+        chains = [dict(chain=str(i), dataset_id=str(i), stores=i) for i in (73,99,12,70,4,15)]
+        self.prior["coverage"]["fullChainArchives"] = [c["chain"] for c in chains]
+        ranges.dump_json(self.file, self.prior)
+        def priority():
+            with patch.object(ranges.concurrent.futures, "ThreadPoolExecutor") as pool, \
+                 patch.object(ranges.concurrent.futures, "as_completed", return_value=[]):
+                ranges.download_all(chains, self.cache, 0, interruptions=set())
+                calls = pool.return_value.__enter__.return_value.submit.call_args_list
+                self.assertLessEqual(pool.call_args.kwargs["max_workers"], 3)
+                return [call.args[1]["stores"] for call in calls if call.args[2]=="מחירים"]
+        self.assertEqual(priority(), [99,4,12,15,70,73])
+        for i in (99,4,12):
+            (self.cache / f"{i}-מחירים.csv.part").write_bytes(b"interrupted")
+        self.assertEqual(priority()[:3], [15,70,73])
+        self.assertEqual([c["stores"] for c in chains], [73,99,12,70,4,15])
+
+    def test_interrupted_price_retries_after_first_pass_and_only_once(self):
+        calls = []
+        def respond(req, timeout):
+            url = urlparse(req.full_url)
+            table = parse_qs(url.query)["table"][0]
+            if table == "מחירים":
+                dataset = url.path.split("/")[-2]
+                calls.append(dataset)
+                if dataset == "d":
+                    raise IncompleteRead(b"cut")
+            return stream(self.body)
+        self.request.side_effect = respond
+        real_pool = ranges.concurrent.futures.ThreadPoolExecutor
+        interrupted = set()
+        with patch.object(ranges.concurrent.futures, "ThreadPoolExecutor", lambda max_workers: real_pool(1)):
+            ready = ranges.download_all(self.chains, self.cache, 0, interruptions=interrupted)
+        self.assertEqual(calls, ["d","e","d"])
+        self.assertEqual((ready, interrupted), ({"two"}, {"one"}))
+        self.assertFalse((self.persistent / "d-מחירים.csv.verified").exists())
+
+    def test_queued_recovery_never_retries_after_rate_limit(self):
+        real_pool = ranges.concurrent.futures.ThreadPoolExecutor
+        self.request.side_effect = HTTPError("https://example.invalid",429,"limit",{},None)
+        with patch.object(ranges.concurrent.futures, "ThreadPoolExecutor", lambda max_workers: real_pool(1)):
+            with self.assertRaises(ValueError):
+                ranges.download_all(self.chains, self.cache, 0, interruptions=set())
+        self.request.assert_called_once()
+
+    def test_deadline_distinguishes_queued_and_interrupted_streams(self):
+        stop = ranges.ExportStop()
+        stop.deadline = 0
+        with self.assertRaisesRegex(ranges.concurrent.futures.CancelledError, "before start"):
+            ranges.download(self.chain, "מחירים", self.cache, 0, stop)
+        with self.assertRaisesRegex(ranges.concurrent.futures.CancelledError, "during transfer"):
+            ranges._copy_export(stream(self.body), io.BytesIO(), stop)
+        self.request.assert_not_called()
+
     def test_new_job_reuses_only_same_day_verified_files_and_directory(self):
         self.request.side_effect = [stream(json.dumps({"chains":self.chains}).encode()),stream(self.body),
                                     TimeoutError(),TimeoutError()]

@@ -47,7 +47,7 @@ def _copy_export(response,stream,stop):
             return
         stream.write(block)
         received+=len(block)
-    raise concurrent.futures.CancelledError()
+    raise concurrent.futures.CancelledError(f'{stop.reason()} during transfer after {received} bytes')
 
 
 def _digest(file):
@@ -92,15 +92,23 @@ def _checkpoint(file,metadata,*,save=False):
     return True
 
 
+class RetryAfterQueue(Exception):
+    """Yield the worker to pending chains before the single permitted retry."""
+
+
 class ExportStop(threading.Event):
     deadline=None
+    defer_prices=False
+
+    def reason(self):
+        return 'Collection stopped' if super().is_set() else 'Deadline reached'
 
     def is_set(self):
         return super().is_set() or (self.deadline is not None and time.monotonic()>=self.deadline)
 
 
-def download(chain,table,cache,sample_limit=0,stop=None):
-    stop=stop or threading.Event()
+def download(chain,table,cache,sample_limit=0,stop=None,first_attempt=0):
+    stop=stop or ExportStop()
     if not re.fullmatch(r'[a-zA-Z0-9_-]+',chain['dataset_id']):raise ValueError('Invalid dataset identifier')
     metadata=_metadata(chain,table)
     file=cache/(chain['dataset_id']+'-'+table+'.csv.gz')
@@ -110,9 +118,10 @@ def download(chain,table,cache,sample_limit=0,stop=None):
         metadata['sample']=sample_limit
         if _validated(file,metadata):return file
     tmp=file.with_suffix('.part')
-    for attempt in range(2):
+    for attempt in range(first_attempt,2):
         if (cache/'.rate-limited').exists():raise ValueError('Export paused after HTTP 429')
-        if stop.is_set():raise concurrent.futures.CancelledError()
+        if stop.is_set():raise concurrent.futures.CancelledError(stop.reason()+' before start')
+        started=time.monotonic()
         try:
             print('Starting export',chain.get('chain',chain['dataset_id']),table,'attempt',attempt+1,flush=True)
             req=urllib.request.Request(metadata['source'],headers={'Accept-Encoding':'gzip','User-Agent':'SiekhShuk shelf index/1.0'})
@@ -141,14 +150,27 @@ def download(chain,table,cache,sample_limit=0,stop=None):
             _checkpoint(file,metadata,save=True)
             return file
         except (OSError,EOFError,IncompleteRead,ValueError,zlib.error) as err:
+            reason=f'HTTP {err.code}' if isinstance(err,urllib.error.HTTPError) else type(err).__name__
+            if isinstance(err,ValueError):reason+=' '+str(err)
+            print('Export failed',chain.get('chain',chain['dataset_id']),table,reason,
+                  'after',round(time.monotonic()-started),'seconds',flush=True)
             if isinstance(err,urllib.error.HTTPError) and err.code==429:
                 stop.set()
                 (cache/'.rate-limited').touch()
                 raise
             if attempt==1 or (isinstance(err,urllib.error.HTTPError) and err.code<500):raise
-            print('Retrying export',chain.get('chain',chain['dataset_id']),table,type(err).__name__,flush=True)
             time.sleep(2)
+            if stop.defer_prices and table=='מחירים' and not isinstance(err,ValueError):
+                raise RetryAfterQueue() from err
     raise RuntimeError('download failed')
+
+
+def _completed_batches(*batches):
+    # Retries run as workers free up. Snapshot their futures only after all first results.
+    for batch in batches:
+        for future in concurrent.futures.as_completed(batch):
+            yield future,batch[future]
+
 
 def download_all(chains,cache,sample_limit,optional_deadline=None,*,interruptions=None):
     # The nightly guard requires every previously complete archive. Preserve
@@ -175,19 +197,30 @@ def download_all(chains,cache,sample_limit,optional_deadline=None,*,interruption
                     print('Optional export budget exhausted',flush=True)
                     break
             networks=[c for c in chains if (c['chain'] in required)==mandatory]
+            stop.defer_prices=mandatory and interruptions is not None and not sample_limit
             if mandatory:
-                networks.sort(key=lambda c:c['stores'] if type(c.get('stores')) is int else 0,reverse=True)
+                def size(c):
+                    return c['stores'] if type(c.get('stores')) is int else 0
+                networks.sort(key=size,reverse=True)
+                if stop.defer_prices:
+                    # Start one long stream early. Let smaller networks finish alongside it.
+                    networks[1:]=sorted(networks[1:],key=size)
+                    # A private part file is only a scheduling hint, never input.
+                    networks.sort(key=lambda c:(cache/(c['dataset_id']+'-מחירים.csv.part')).is_file())
             work=[(c,t) for c in networks
                   for t in ('מחירים','כיסוי יומי','מוצרים')]
             futures={pool.submit(download,c,t,cache,sample_limit,stop):(c,t) for c,t in work}
-            for f in concurrent.futures.as_completed(futures):
-                c,t=futures[f]
+            retries={}
+            for f,(c,t) in _completed_batches(futures,retries):
                 try:
                     file=f.result()
                     print('Ready',c['chain'],t,file.stat().st_size,flush=True)
                     completed[c['chain']]+=1
+                except RetryAfterQueue:
+                    print('Retry queued behind remaining exports',c['chain'],t,flush=True)
+                    retries[pool.submit(download,c,t,cache,sample_limit,stop,1)]=(c,t)
                 except Exception as err:
-                    print('Unavailable',c['chain'],t,str(err),flush=True)
+                    print('Unavailable',c['chain'],t,type(err).__name__,str(err),flush=True)
                     if mandatory:
                         interrupted=isinstance(err,(TimeoutError,ConnectionError,IncompleteRead,EOFError,gzip.BadGzipFile,
                                                     zlib.error,urllib.error.URLError,concurrent.futures.CancelledError))
@@ -196,7 +229,7 @@ def download_all(chains,cache,sample_limit,optional_deadline=None,*,interruption
                             continue
                         # This candidate cannot pass the completeness gate.
                         stop.set()
-                        for pending in futures:pending.cancel()
+                        for pending in itertools.chain(futures,retries):pending.cancel()
                         raise ValueError(f"Missing required export {c['chain']} {t}") from err
     ready={chain for chain,count in completed.items() if count==3}
     if interruptions and not ready:raise ValueError('No complete chain exports')
