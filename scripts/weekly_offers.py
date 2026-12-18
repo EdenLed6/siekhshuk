@@ -1,6 +1,7 @@
 """Bounded, exact branch evidence from the current complete weekly exports."""
 from datetime import date
 from zlib import crc32
+from range_row_review import _decode
 
 MAX_OFFERS = 100_000
 MAX_CITIES_PER_CODE = 8
@@ -33,7 +34,8 @@ class WeeklyOffers:
 
     def record(self, sid, prices, stamp):
         if sid not in self.cities:
-            return
+            return {}
+        eligible = {}
         city = self.cities[sid]
         skip = self.saved(sid)
         skip.update(code.lstrip("0") for code in self.books["stores"].get(sid, {}).get("withheld", {}))
@@ -41,6 +43,7 @@ class WeeklyOffers:
             if (type(amount) is not int or amount <= 0 or code not in self.eligible or code in skip or
                     not code.isascii() or not code.isdigit() or len(code) > 14):
                 continue
+            eligible[code] = amount
             # Rotate ties by barcode so a directory's first city does not monopolize coverage.
             choice = (stamp, crc32((sid + "|" + code).encode()), sid, amount)
             by_city = self.choices.setdefault(code, {})
@@ -54,6 +57,7 @@ class WeeklyOffers:
                     continue
                 del by_city[worst]
             by_city[city] = choice
+        return eligible
 
     def pack(self):
         order = sorted(self.choices, key=lambda code: (code in self.known, code))
@@ -128,3 +132,37 @@ def review_weekly_offers(candidate, issues, blocked):
         candidate["weeklyOffers"] = {"codes": keep, "stores": result}
     else:
         del candidate["weeklyOffers"]
+
+
+def isolated_offers(prior, candidate, blocked, today):
+    """Validate branch evidence independently. Never expose the incomplete national candidate."""
+    complete = set(candidate["coverage"]["fullChainArchives"])
+    missing = set(prior["coverage"]["fullChainArchives"]) - complete
+    if (not complete or not missing or missing != set(candidate["interruptedChains"]) or
+            candidate["coverage"].get("sampledRowsByChain") or len(set(candidate["stores"])) != len(candidate["stores"])):
+        raise ValueError("Inconsistent interrupted exports")
+    issues = []
+    bounds = {}
+    prior_bounds = prior.get("weeklyOffers", {}).get("evidence", {}).get("rows", {})
+    for code in candidate.get("weeklyOffers", {}).get("codes", []):
+        row = candidate["rows"][code]
+        try:
+            online, first, last, left, right = _decode(candidate, row, today)
+            if online or any(sid in blocked or sid.split("|")[0] not in complete for sid in (left,right)):
+                raise ValueError("invalid_physical_scope")
+            previous = prior["rows"].get(code)
+            if previous and prior["stores"][previous[6]] != prior.get("onlineStoreId"):
+                if last < prior["dates"][previous[4]]:
+                    raise ValueError("date_regressed")
+            if code in prior_bounds and last < prior_bounds[code][3]:
+                raise ValueError("date_regressed")
+        except ValueError as exc:
+            issues.append({"code":code,"reason":str(exc),"action":"omitted"})
+            continue
+        bounds[code] = [row[0], row[1], first, last]
+    review_weekly_offers(candidate, issues, blocked)
+    if not candidate.get("weeklyOffers"):
+        raise ValueError("No verified offers from complete exports")
+    weekly = candidate["weeklyOffers"]
+    weekly["evidence"] = {"fullChainArchives":sorted(complete), "rows":bounds}
+    return weekly, issues

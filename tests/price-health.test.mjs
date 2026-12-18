@@ -20,6 +20,20 @@ const report=()=>({
   ]
 });
 
+test('partial updates distinguish isolated weekly quotes from a retained national index',async()=>{
+  const r=report(),row=r.sources.find(s=>s.source==='catalog-price-ranges');
+  Object.assign(row,{status:'partial',aggregateRetained:true,missingRequiredChains:['cerberus:yohananof'],completedChains:['other']});
+  const folder=await mkdtemp(join(tmpdir(),'weekly-warning-'));
+  try{
+    const output=join(folder,'summary');
+    assert.equal(reportResult(checkCandidate(r,r.runId,now),'Candidate',output),true);
+    const summary=await readFile(output,'utf8');
+    assert.match(summary,/national ranges retained/i);
+    assert.match(summary,/cerberus:yohananof/);
+    assert.match(summary,/1 complete chain/);
+  }finally{await rm(folder,{recursive:true,force:true});}
+});
+
 test('scheduled monitoring requires today in Israel even during the storefront grace period',async()=>{
   const data=report();
   const read=async()=>Response.json(data);

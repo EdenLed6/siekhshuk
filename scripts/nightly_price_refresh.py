@@ -15,7 +15,7 @@ from retailer_reconciliation import audit_changes
 from directory_review import review_directory
 from price_row_review import review_price_rows
 from range_row_review import review_ranges
-from weekly_offers import review_weekly_offers
+from weekly_offers import isolated_offers, review_weekly_offers
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
@@ -228,13 +228,16 @@ def run_collector(cmd, kind, cache, timeout, options):
         options["env"] = {**os.environ, "PRICE_NATIONAL_SECONDS": str(timeout - 60)}
     if kind != "ranges":
         return subprocess.run(cmd, cwd=ROOT, check=True, timeout=timeout, **options)
-    # A private temporary directory and identifier exist only for this invocation.
+    # Each invocation uses a private working directory. Only verified inputs may be shared.
     env = {**options.get("env", os.environ), "PRICE_RANGE_RUN_ID":os.urandom(16).hex()}
     # Give slow streams one continuous window. Reserve a single short restart
     # for the verified cache, and leave the final 20 job minutes for publication.
     first = min(timeout, max(3600, timeout - 1200))
     for attempt, limit in enumerate((first, timeout - first)):
         try:
+            (Path(cache)/"weekly-candidate.json").unlink(missing_ok=True)
+            if attempt or first >= timeout:
+                env["PRICE_RANGE_FINAL_SECONDS"] = str(max(0, limit - 600))
             return subprocess.run(cmd, cwd=ROOT, check=True, timeout=limit,
                                   env={**env, "PRICE_RANGE_OPTIONAL_SECONDS":str(max(0, limit - 600))})
         except subprocess.TimeoutExpired:
@@ -289,14 +292,29 @@ def refresh(source, today, full=False, blocked_stores=frozenset()):
             if blocked_stores and kind in {"retailer", "ranges"}:
                 options["env"] = {**os.environ, "PRICE_BLOCKED_STORES": json.dumps(sorted(blocked_stores))}
             run_collector([sys.executable, str(ROOT / "scripts" / script), *extra], kind, cache, timeout, options)
+            staged = Path(cache) / "weekly-candidate.json"
+            interrupted = kind == "ranges" and staged.is_file()
+            candidate = json.loads((staged if interrupted else path).read_bytes())
             if kind == "retailer":
                 branch_report = json.loads(audit.read_bytes())
                 if not isinstance(branch_report, dict) or any(not isinstance(v, dict) for v in branch_report.values()):
                     raise ValueError("Invalid retailer branch report")
             failed_books = json.loads(failures.read_bytes()) if failures.exists() else {}
-        candidate = json.loads(path.read_bytes())
         check_collector_output(candidate, kind, failed_books)
         issues = []
+        if interrupted:
+            if path.read_bytes() != files[path]:
+                raise ValueError("Unexpected aggregate write during interrupted exports")
+            weekly, issues = isolated_offers(prior, candidate, blocked_stores, today)
+            # Only the verified subset changes. National totals, dates and history stay pinned.
+            payload = {**prior, "weeklyOffers":weekly}
+            atomic_bytes(path, (json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
+            missing = candidate["interruptedChains"]
+            print("::warning::National ranges retained. Interrupted exports: " + ", ".join(missing), flush=True)
+            return {"source":name, "status":"partial", "history":baseline, "aggregateRetained":True,
+                    "missingRequiredChains":missing, "completedChains":weekly["evidence"]["fullChainArchives"],
+                    "metadataChanged":files[path] != path.read_bytes(), "changedPriceFacts":0, "removedPriceFacts":0,
+                    **review_summary(name, issues), **summary(old, kind)}
         if kind == "ranges":
             issues = review_ranges(prior, candidate, today)
             review_weekly_offers(candidate, issues, blocked_stores)
@@ -408,7 +426,7 @@ def refresh_metadata(source, full):
 
 def retry_needed(source):
     # Retrying a known row conflict immediately repeats the same upstream requests.
-    return (source.get("status") == "retained" or bool(source.get("transportFailures"))
+    return (source.get("status") == "retained" or bool(source.get("aggregateRetained")) or bool(source.get("transportFailures"))
             or any(key.startswith("transport_") for key in source.get("reviewsByReason", {}))
             or (source.get("status") == "partial" and not source.get("reviewCount")))
 
@@ -466,7 +484,7 @@ def link_range_evidence(results, previous):
     """Keep the produce snapshot that was used to build the weekly index."""
     current = {s["source"]: s for s in results}
     ranges = current["catalog-price-ranges"]
-    if ranges["status"] in {"updated", "unchanged", "partial"}:
+    if ranges["status"] in {"updated", "unchanged", "partial"} and not ranges.get("aggregateRetained"):
         ranges["produceHistory"] = current["api-produce"]["history"]
         return
     prior = {s["source"]: s for s in previous.get("sources", [])}
@@ -477,10 +495,17 @@ def link_range_evidence(results, previous):
     ranges["produceHistory"] = old.get("produceHistory") or prior["api-produce"]["history"]
 
 
-def collect_stage(previous, today, stage, run_id, force=False, recovery=False):
+def collect_stage(previous, today, stage, run_id, force=False, recovery=False, resume_weekly=False):
     prior = {row["source"]:row for row in previous.get("sources", [])}
     same_day = previous.get("localDate") == today.isoformat()
-    if stage == "weekly":
+    if resume_weekly:
+        ranges = prior.get("catalog-price-ranges", {})
+        interrupted = (ranges.get("status") == "retained" or ranges.get("aggregateRetained")
+                       or "catalog-price-ranges" in previous.get("pendingWeekly", []))
+        if stage != "refresh" or force or not same_day or not interrupted:
+            raise ValueError("Resume requires today's interrupted weekly update and no full refresh")
+        weekly = WEEKLY.copy()
+    elif stage == "weekly":
         if previous.get("runId") != run_id or not same_day or not previous.get("pendingWeekly"):
             raise ValueError("Weekly stage needs this run's published daily report")
         weekly = set(previous["pendingWeekly"]) & WEEKLY
@@ -510,7 +535,7 @@ def collect_stage(previous, today, stage, run_id, force=False, recovery=False):
             collect = name in weekly
         else:
             reuse = recovery and same_day and old and not retry_needed(old) and "branch-directory" not in weekly
-            collect = stage != "weekly" and not reuse
+            collect = stage != "weekly" and not reuse and not resume_weekly
         if collect:
             if previous and stage != "all" and name in SPLIT_LIMITS:
                 source = (*source[:-1], SPLIT_LIMITS[name])
@@ -533,6 +558,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--stage", choices=("refresh", "weekly", "all"), default="all")
+    parser.add_argument("--resume-weekly", action="store_true", help="Retry only interrupted weekly exports from today's published report")
     parser.add_argument("--full", action="store_true", help="Include weekly directory, assortment, delivery and range rebuild")
     parser.add_argument("--recovery", action="store_true", help="Skip redundant nightly collection when a successful report already exists")
     args = parser.parse_args()
@@ -543,10 +569,10 @@ def main():
     if args.recovery and args.stage != "weekly" and not collection_due(previous, "schedule", today.isoformat()):
         print("A successful local-day refresh already exists; no duplicate collection.")
         return
-    results, pending = collect_stage(previous, today, args.stage, args.run_id, args.full, args.recovery)
+    results, pending = collect_stage(previous, today, args.stage, args.run_id, args.full, args.recovery, args.resume_weekly)
     full = not pending and all(row["status"] != "not-due" for row in results)
     results.extend({"source": name, "status": "permission-review", "reason": "Direct storefront collection paused pending permission review"} for name in PAUSED_SOURCES)
-    report = {"runId": args.run_id, "attemptedAt": previous["attemptedAt"] if args.stage == "weekly" else now.isoformat(),
+    report = {"runId": args.run_id, "attemptedAt": previous["attemptedAt"] if args.stage == "weekly" or args.resume_weekly else now.isoformat(),
               "localDate": today.isoformat(), "pendingWeekly":pending, "stage":args.stage,
               "fullRefresh": full, "sources": results,
               "historyBytes": sum(p.stat().st_size for p in HISTORY_ROOT.rglob("*.json.gz")),

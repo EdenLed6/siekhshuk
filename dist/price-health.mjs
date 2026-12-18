@@ -67,6 +67,9 @@ export function priceHealth(report,now=new Date(),{requireToday=false}={}) {
     if(status==='partial'||status==='retained'||expired||repeated){
       issues.push(source);
       warnings.push({source,status,reviewCount,latestPublication:validDate(latestPublication)?latestPublication:null,
+        ...(row.aggregateRetained?{aggregateRetained:true,missingRequiredChains:row.missingRequiredChains,
+          completeCount:row.completedChains?.length||0}:{}),
+        ...(status==='retained'&&typeof row.reason==='string'?{reason:row.reason}:{}),
         ...(repeated?{staleAttempts:row.staleAttempts}:{})});
     }
     // Metadata and retained snapshots alone cannot establish a successful collection.

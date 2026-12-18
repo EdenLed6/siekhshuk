@@ -44,11 +44,22 @@ export function checkCandidate(report,runId,now) {
 export function reportResult(result,title,summaryPath=process.env.GITHUB_STEP_SUMMARY) {
   const {summary,detail}=healthCopy(result,true);
   const lines=[title,summary,detail];
+  if(result.state==='partial')lines.unshift('## Partial price update');
   for(const row of result.warnings||[]){
     const parts=[row.source,row.status];
     if(row.reviewCount)parts.push(row.reviewCount+' under review');
+    if(row.reason&&/^[\w-]{1,80}$/.test(row.reason))parts.push(row.reason);
+    if(row.aggregateRetained){
+      const missing=(Array.isArray(row.missingRequiredChains)?row.missingRequiredChains:[])
+        .filter(s=>/^[\w:.-]+$/.test(s));
+      parts.push('national ranges retained',row.completeCount+' complete chain exports',
+        'interrupted exports '+missing.join(', '));
+    }
     if(row.latestPublication)parts.push('latest publication '+row.latestPublication);
     lines.push('- '+parts.join(' | '));
+    if(row.aggregateRetained||row.status==='retained'){
+      console.log('::warning title=Partial price update::'+parts.join(' | '));
+    }
   }
   if(summaryPath)appendFileSync(summaryPath,lines.join('\n\n')+'\n\n');
   const success=result.state==='ok'||result.state==='partial';
@@ -69,5 +80,8 @@ if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
     const message='Production matches the validated report for run '+expected.runId;
     console.log(message);
     if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,message+'\n');
-  }else if(!reportResult(result,local?'Refresh candidate':'Published report'))process.exitCode=1;
+  }else{
+    if(local&&process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,'partial='+(result.state==='partial')+'\n');
+    if(!reportResult(result,local?'Refresh candidate':'Published report'))process.exitCode=1;
+  }
 }

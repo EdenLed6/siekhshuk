@@ -136,6 +136,25 @@ class Recovery(unittest.TestCase):
         self.assertIn('--stage',workflow)
         self.assertIn('github.job',workflow)
 
+    def test_explicit_weekly_resume_reuses_only_todays_published_stage(self):
+        previous = json.loads((ROOT/'dist/data/price-refresh-status.json').read_bytes())
+        today = dt.date.fromisoformat(previous['localDate'])
+        ranges = next(r for r in previous['sources'] if r['source']=='catalog-price-ranges')
+        ranges.update(status='retained')
+        with patch.object(nightly, 'refresh') as run, patch.object(nightly, 'refresh_metadata') as meta:
+            rows,pending = nightly.collect_stage(previous,today,'refresh','222-1',resume_weekly=True)
+            self.assertEqual(pending,['catalog-price-ranges'])
+            self.assertEqual(next(r for r in rows if r['source']=='catalog-price-ranges'),ranges)
+            run.assert_not_called()
+            meta.assert_not_called()
+            for date,force in [(today+dt.timedelta(days=1),False),(today,True)]:
+                with self.assertRaises(ValueError):
+                    nightly.collect_stage(previous,date,'refresh','222-1',force=force,resume_weekly=True)
+            ranges.update(status='updated',aggregateRetained=False)
+            previous['pendingWeekly']=[]
+            with self.assertRaises(ValueError):
+                nightly.collect_stage(previous,today,'refresh','222-1',resume_weekly=True)
+
     def test_stages_do_not_recollect_successes_or_relabel_range_evidence(self):
         report=json.loads((ROOT/'dist/data/price-refresh-status.json').read_bytes())
         today=dt.date.fromisoformat(report['localDate'])
