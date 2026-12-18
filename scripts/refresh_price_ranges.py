@@ -99,6 +99,24 @@ class RetryAfterQueue(Exception):
 class ExportStop(threading.Event):
     deadline=None
     defer_prices=False
+    interval=0
+
+    def __init__(self):
+        super().__init__()
+        self.start_lock=threading.Lock()
+        self.next_start=None
+
+    def before_request(self):
+        # One budget across workers, including retries. Cache hits never take a slot.
+        with self.start_lock:
+            now=time.monotonic()
+            if self.next_start is not None and self.next_start>now and not self.is_set():
+                if self.deadline is not None and self.next_start>=self.deadline:
+                    raise concurrent.futures.CancelledError('Deadline before start of next slot')
+                self.wait(self.next_start-now)
+            if self.is_set():
+                raise concurrent.futures.CancelledError(self.reason()+' before start')
+            self.next_start=time.monotonic()+self.interval
 
     def reason(self):
         return 'Collection stopped' if super().is_set() else 'Deadline reached'
@@ -119,8 +137,9 @@ def download(chain,table,cache,sample_limit=0,stop=None,first_attempt=0):
         if _validated(file,metadata):return file
     tmp=file.with_suffix('.part')
     for attempt in range(first_attempt,2):
-        if (cache/'.rate-limited').exists():raise ValueError('Export paused after HTTP 429')
-        if stop.is_set():raise concurrent.futures.CancelledError(stop.reason()+' before start')
+        stop.before_request()
+        if (cache/'.rate-limited').exists():
+            raise concurrent.futures.CancelledError('Export paused after HTTP 429')
         started=time.monotonic()
         try:
             print('Starting export',chain.get('chain',chain['dataset_id']),table,'attempt',attempt+1,flush=True)
@@ -184,6 +203,9 @@ def download_all(chains,cache,sample_limit,optional_deadline=None,*,interruption
         interruptions.update(missing)
     if (cache/'.rate-limited').exists():raise ValueError('Export paused after HTTP 429')
     stop=ExportStop()
+    if interruptions is not None and optional_deadline is not None:
+        # At most four new export starts per minute in the weekly job.
+        stop.interval=16
     # Reserve parsing time on the last attempt even if a mandatory download stalls.
     deadline=os.environ.get('PRICE_RANGE_FINAL_SECONDS')
     if deadline:stop.deadline=time.monotonic()+int(deadline)

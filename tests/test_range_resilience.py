@@ -109,6 +109,41 @@ class ExportRecovery(unittest.TestCase):
                 ranges.download_all(self.chains, self.cache, 0, interruptions=set())
         self.request.assert_called_once()
 
+    def test_limit_stops_network_but_checks_verified_chains_still_waiting(self):
+        real_pool = ranges.concurrent.futures.ThreadPoolExecutor
+        self.request.side_effect = [stream(self.body) for _ in range(3)]
+        for table in ("מחירים","כיסוי יומי","מוצרים"):
+            ranges.download(self.chains[1], table, self.cache)
+        self.request.reset_mock()
+        self.request.side_effect = HTTPError("https://example.invalid",429,"limit",{},None)
+        interrupted = set()
+        with patch.object(ranges.concurrent.futures, "ThreadPoolExecutor", lambda max_workers: real_pool(1)):
+            ready = ranges.download_all(self.chains, self.retry, 0, interruptions=interrupted)
+        self.request.assert_called_once()
+        self.assertTrue((self.retry/".rate-limited").is_file())
+        self.assertEqual((ready,interrupted), ({"two"},{"one"}))
+        self.assertEqual(len(list(self.retry.glob("*.csv.verified"))), 3)
+
+    def test_weekly_requests_share_one_start_interval_and_honor_deadline(self):
+        now = [100.0]
+        def wait(seconds):
+            now[0] += seconds
+            return False
+        stop = ranges.ExportStop()
+        stop.interval = 16
+        self.request.side_effect = [stream(self.body),stream(self.body)]
+        with patch.object(ranges.time, "monotonic", lambda:now[0]), patch.object(stop,"wait",side_effect=wait):
+            ranges.download(self.chain, "מחירים", self.cache, 0, stop)
+            ranges.download(self.chain, "מחירים", self.cache, 0, stop)
+            self.assertEqual(now[0],100)
+            ranges.download(self.chain, "מוצרים", self.cache, 0, stop)
+            self.assertEqual(now[0],116)
+            stop.deadline = 120
+            with self.assertRaises(ranges.concurrent.futures.CancelledError):
+                ranges.download(self.chain, "כיסוי יומי", self.cache, 0, stop)
+            self.assertLessEqual(now[0],120)
+        self.assertEqual(self.request.call_count,2)
+
     def test_deadline_distinguishes_queued_and_interrupted_streams(self):
         stop = ranges.ExportStop()
         stop.deadline = 0
