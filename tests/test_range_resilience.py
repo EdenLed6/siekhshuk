@@ -1,0 +1,197 @@
+import datetime
+import gzip
+from http.client import IncompleteRead
+import io
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from urllib.error import HTTPError
+from urllib.parse import parse_qs, urlparse
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import refresh_price_ranges as ranges
+import nightly_price_refresh as nightly
+
+
+def stream(data):
+    result = io.BytesIO(data)
+    result.headers = {"Content-Type": "text/csv", "Content-Length": str(len(data))}
+    return result
+
+
+class ExportRecovery(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.persistent = self.root / "persistent"
+        self.cache = self.root / "first"
+        self.cache.mkdir()
+        self.retry = self.root / "second"
+        self.retry.mkdir()
+        self.enterContext(patch.dict(os.environ, PRICE_RANGE_CACHE=str(self.persistent),
+                                    PRICE_RANGE_RUN_ID="first", PRICE_DIAGNOSTICS=""))
+        self.request = self.enterContext(patch.object(ranges.urllib.request, "urlopen"))
+        self.enterContext(patch.object(ranges.time, "sleep"))
+        self.chain = {"chain": "one", "dataset_id": "d"}
+        self.chains = [self.chain, {"chain": "two", "dataset_id": "e"}]
+        self.stamp = str(ranges.TODAY)
+        self.older = str(ranges.TODAY - datetime.timedelta(days=1))
+        self.body = b"item_code,sub_chain_id,store_id,item_price,item_status\n123,1,2,3.10,1\n"
+        self.data = self.root / "dist/data"
+        self.data.mkdir(parents=True)
+        (self.root / "server").mkdir()
+        self.enterContext(patch.object(ranges, "DATA", self.data))
+        self.enterContext(patch.object(ranges, "ROOT", self.root))
+        self.enterContext(patch.object(nightly, "ROOT", self.root))
+        self.enterContext(patch.object(nightly, "HISTORY_ROOT", self.root / "history"))
+        self.file = self.data / "price-ranges.json"
+        self.prior = {"coverage":{"fullChainArchives":["one","two"],"observations":200},
+                      "stores":["one|1|2","two|1|2"],"dates":[self.older],
+                      "rows":{str(k):[100,100,2,0,0,2,0,1] for k in range(123,223)}}
+        ranges.dump_json(self.file, self.prior)
+        self.stores = [{"id":sid,"status":"physical"} for sid in self.prior["stores"]]
+        for name,data in {
+            "branches":{"stores":self.stores,"coverage":{"byChain":{c["chain"]:{"physical":1} for c in self.chains}}},
+            "assortment":{"rows":[["123"],["124"]]},
+            "catalog":{"products":[]},
+            "branch-prices":{"codes":[],"stores":{}},
+            "../../server/retailer-pricebooks":{"codes":[],"stores":{}}
+        }.items():
+            ranges.dump_json(self.data / (name + ".json"), data)
+
+    def test_new_job_reuses_only_same_day_verified_files_and_directory(self):
+        self.request.side_effect = [stream(json.dumps({"chains":self.chains}).encode()),stream(self.body),
+                                    TimeoutError(),TimeoutError()]
+        ranges.chain_directory(self.cache)
+        ranges.download(self.chain,"מחירים",self.cache)
+        os.environ["PRICE_RANGE_RUN_ID"]="second"
+        self.assertEqual(ranges.chain_directory(self.retry),{"chains":self.chains})
+        path = ranges.download(self.chain,"מחירים",self.retry)
+        self.assertEqual(gzip.decompress(path.read_bytes()),self.body)
+        self.assertEqual(self.request.call_count,4)
+        self.request.side_effect=[stream(self.body)]
+        (self.persistent/"d-מחירים.csv.gz").write_bytes(gzip.compress(self.body+b"tampered"))
+        other=self.root/"other"
+        other.mkdir()
+        self.assertEqual(gzip.decompress(ranges.download(self.chain,"מחירים",other).read_bytes()),self.body)
+        self.assertEqual(self.request.call_count,5)
+        with patch.object(ranges,"TODAY",ranges.TODAY+datetime.timedelta(days=1)):
+            self.request.side_effect=TimeoutError()
+            with self.assertRaises(TimeoutError):
+                ranges.download(self.chain,"מחירים",other)
+            with self.assertRaises(TimeoutError):
+                ranges.chain_directory(other)
+
+    def test_complete_retry_fetches_only_the_missing_table_and_replaces_partial_evidence(self):
+        self.prior["rows"]={"123":self.prior["rows"]["123"]}
+        self.prior["coverage"]["observations"]=2
+        ranges.dump_json(self.file,self.prior)
+        calls=[]
+        def respond(req,timeout):
+            if isinstance(req,str):
+                return stream(json.dumps({"chains":self.chains}).encode())
+            url=urlparse(req.full_url)
+            key=url.path.split("/")[-2],parse_qs(url.query)["table"][0]
+            calls.append(key)
+            if key==("e","מחירים") and os.environ["PRICE_RANGE_RUN_ID"]=="first":
+                raise IncompleteRead(b"stopped")
+            return stream({"מחירים": self.body,
+                           "מוצרים": b"item_code,item_type,is_weighted\n123,1,0\n",
+                           "כיסוי יומי": f"sub_chain_id,store_id,price_file,snapshot_date\n1,2,file,{self.stamp}\n".encode()}[key[1]])
+        self.request.side_effect=respond
+        def execute(cmd,kind,cache,*args):
+            with patch.object(sys,"argv",["refresh_price_ranges.py","--cache",cache]), \
+                 patch.object(ranges,"online_quotes",return_value=({},None)):
+                ranges.main()
+        source=next(s for s in nightly.SOURCES if s[3]=="ranges")
+        with patch.object(nightly,"run_collector",side_effect=execute):
+            self.assertEqual(nightly.refresh(source,ranges.TODAY,full=True)["status"],"partial")
+            self.assertEqual(len(list(self.persistent.glob("*.csv.verified"))),5)
+            self.assertFalse(list(self.persistent.glob("*.part")))
+            os.environ["PRICE_RANGE_RUN_ID"]="retry"
+            calls.clear()
+            self.assertEqual(nightly.refresh(source,ranges.TODAY,full=True)["status"],"updated")
+        self.assertEqual(calls,[("e","מחירים")])
+        result=ranges.read_json(self.file)
+        self.assertEqual(result["rows"]["123"][:3],[310,310,2])
+        self.assertNotIn("evidence",result["weeklyOffers"])
+        self.assertEqual(set(result["weeklyOffers"]["stores"]),set(self.prior["stores"]))
+
+    def test_fresh_chain_directory_supersedes_same_day_copy(self):
+        current={"chains":[dict(self.chain,dataset_id="different")]}
+        self.request.side_effect=[stream(json.dumps({"chains":self.chains}).encode()),
+                                  stream(json.dumps(current).encode())]
+        ranges.chain_directory(self.cache)
+        self.assertEqual(ranges.chain_directory(self.retry),current)
+
+    def test_invalid_interrupted_and_rate_limited_responses_never_checkpoint(self):
+        for error in [IncompleteRead(b"bad"),ValueError("bad CSV")]:
+            self.request.side_effect=error
+            with self.assertRaises(type(error)):
+                ranges.download(self.chain,"מחירים",self.cache)
+        self.request.side_effect=HTTPError("https://example.invalid",429,"limit",{},None)
+        self.request.reset_mock()
+        with self.assertRaises(HTTPError):
+            ranges.download(self.chain,"מחירים",self.cache)
+        self.request.assert_called_once()
+        self.assertFalse(list(self.persistent.glob("*")))
+
+    def partial(self, error=None, old=False):
+        def download(chain,table,*args):
+            if chain["chain"]=="two" and table=="מחירים":
+                raise error or IncompleteRead(b"interrupted")
+            return Path(__file__)
+        def collect(cmd,kind,cache,*args):
+            with patch.object(sys,"argv",["refresh_price_ranges.py","--cache",cache]), \
+                 patch.object(ranges,"chain_directory",return_value={"chains":self.chains}), \
+                 patch.object(ranges,"download",side_effect=download), \
+                 patch.object(ranges,"archived_chain",return_value=({"one|1|2":(
+                     self.older if old else self.stamp,{"123":310,"124":None})},False,2)):
+                ranges.main()
+        with patch.object(nightly,"run_collector",side_effect=collect):
+            return nightly.refresh(next(s for s in nightly.SOURCES if s[3]=="ranges"),ranges.TODAY,full=True)
+
+    def test_incomplete_required_export_retains_aggregate_and_adds_only_exact_healthy_rows(self):
+        report=self.partial()
+        self.assertEqual(report["status"],"partial")
+        self.assertTrue(report["aggregateRetained"])
+        self.assertTrue(nightly.retry_needed(report))
+        self.assertEqual(report["missingRequiredChains"],["two"])
+        self.assertEqual(report["completedChains"],["one"])
+        result=ranges.read_json(self.file)
+        weekly=result.pop("weeklyOffers")
+        self.assertEqual(result,self.prior)
+        self.assertEqual(weekly["codes"],["123"])
+        self.assertEqual(weekly["stores"],{"one|1|2":[0,310,self.stamp]})
+        self.assertEqual(weekly["evidence"],{"fullChainArchives":["one"],"rows":{"123":[310,310,self.stamp,self.stamp]}})
+        rows=[report,{"source":"api-produce","history":"fresh"}]
+        nightly.link_range_evidence(rows,{"sources":[dict(report,produceHistory="original")]})
+        self.assertEqual(report["produceHistory"],"original")
+
+    def test_absent_or_corrupt_archive_isolated_without_weakening_the_full_gate(self):
+        with patch.object(ranges,'download',return_value=Path(__file__)):
+            with self.assertRaisesRegex(ValueError,'Missing required networks'):
+                ranges.download_all(self.chains[:1],self.cache,0)
+            interrupted=set()
+            ready=ranges.download_all(self.chains[:1],self.cache,0,interruptions=interrupted)
+            self.assertEqual(ready,{'one'})
+            self.assertEqual(interrupted,{'two'})
+        report=self.partial(gzip.BadGzipFile('corrupt archive'))
+        self.assertEqual(report['status'],'partial')
+        self.assertEqual(report['missingRequiredChains'],['two'])
+        self.assertEqual(ranges.read_json(self.file)['rows'],self.prior['rows'])
+
+    def test_shape_error_is_not_a_transport_failure(self):
+        self.assertEqual(self.partial(ValueError("Invalid export header"))["status"],"retained")
+        self.assertEqual(ranges.read_json(self.file),self.prior)
+
+    def test_regressed_day_does_not_publish_weekly_row(self):
+        self.prior["dates"]=[self.stamp]
+        ranges.dump_json(self.file,self.prior)
+        self.assertEqual(self.partial(old=True)["status"],"retained")
+        self.assertEqual(ranges.read_json(self.file),self.prior)

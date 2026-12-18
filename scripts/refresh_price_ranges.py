@@ -16,6 +16,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import threading
 import tempfile
 import time
@@ -69,6 +70,28 @@ def _validated(file,metadata):
         return False
 
 
+def _checkpoint(file,metadata,*,save=False):
+    """Share only verified same-day inputs across trusted jobs. Never persist a stream."""
+    directory=os.environ.get('PRICE_RANGE_CACHE')
+    if not directory or 'sample' in metadata:return False
+    stored=Path(directory)/file.name
+    if stored==file:raise ValueError('Shared cache must be separate from temporary price files')
+    identity={k:v for k,v in metadata.items() if k!='run'}
+    receipt=stored.with_suffix('.verified')
+    if stored.is_symlink() or receipt.is_symlink():raise ValueError('Unsafe receipt path')
+    if save:
+        stored.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(file,stored)
+        dump_json(receipt,{**identity,'sha256':_digest(file)})
+        return True
+    if not _validated(stored,identity):return False
+    shutil.copyfile(stored,file)
+    digest=_digest(file)
+    if read_json(receipt)!={**identity,'sha256':digest}:raise ValueError('Export changed during recovery')
+    dump_json(file.with_suffix('.verified'),{**metadata,'sha256':digest})
+    return True
+
+
 class ExportStop(threading.Event):
     deadline=None
 
@@ -78,9 +101,10 @@ class ExportStop(threading.Event):
 
 def download(chain,table,cache,sample_limit=0,stop=None):
     stop=stop or threading.Event()
+    if not re.fullmatch(r'[a-zA-Z0-9_-]+',chain['dataset_id']):raise ValueError('Invalid dataset identifier')
     metadata=_metadata(chain,table)
     file=cache/(chain['dataset_id']+'-'+table+'.csv.gz')
-    if _validated(file,metadata):return file
+    if _validated(file,metadata) or _checkpoint(file,metadata):return file
     if sample_limit and table=='מחירים':
         file=cache/(chain['dataset_id']+'-מחירים.'+str(sample_limit)+'.sample.csv.gz')
         metadata['sample']=sample_limit
@@ -114,6 +138,7 @@ def download(chain,table,cache,sample_limit=0,stop=None):
                 while check.read(1024*1024):pass
             tmp.replace(file)
             dump_json(file.with_suffix('.verified'),{**metadata,'sha256':_digest(file)})
+            _checkpoint(file,metadata,save=True)
             return file
         except (OSError,EOFError,IncompleteRead,ValueError,zlib.error) as err:
             if isinstance(err,urllib.error.HTTPError) and err.code==429:
@@ -125,20 +150,26 @@ def download(chain,table,cache,sample_limit=0,stop=None):
             time.sleep(2)
     raise RuntimeError('download failed')
 
-def download_all(chains,cache,sample_limit,optional_deadline=None):
+def download_all(chains,cache,sample_limit,optional_deadline=None,*,interruptions=None):
     # The nightly guard requires every previously complete archive. Preserve
     # aggregation order for tie-breaking, and limit concurrent export requests.
     prior=DATA/'price-ranges.json'
     required=set(read_json(prior)['coverage']['fullChainArchives']) if prior.is_file() else set()
     if sample_limit:required=set()
     missing=required-{c['chain'] for c in chains}
-    if missing:raise ValueError('Missing required networks: '+', '.join(sorted(missing)))
+    if missing:
+        if interruptions is None:raise ValueError('Missing required networks: '+', '.join(sorted(missing)))
+        interruptions.update(missing)
     if (cache/'.rate-limited').exists():raise ValueError('Export paused after HTTP 429')
     stop=ExportStop()
+    # Reserve parsing time on the last attempt even if a mandatory download stalls.
+    deadline=os.environ.get('PRICE_RANGE_FINAL_SECONDS')
+    if deadline:stop.deadline=time.monotonic()+int(deadline)
     completed=collections.Counter()
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         for mandatory in (True,False):
             if not mandatory:
+                if interruptions:break
                 stop.deadline=optional_deadline
                 if stop.is_set():
                     print('Optional export budget exhausted',flush=True)
@@ -158,11 +189,18 @@ def download_all(chains,cache,sample_limit,optional_deadline=None):
                 except Exception as err:
                     print('Unavailable',c['chain'],t,str(err),flush=True)
                     if mandatory:
+                        interrupted=isinstance(err,(TimeoutError,ConnectionError,IncompleteRead,EOFError,gzip.BadGzipFile,
+                                                    zlib.error,urllib.error.URLError,concurrent.futures.CancelledError))
+                        if interruptions is not None and interrupted:
+                            interruptions.add(c['chain'])
+                            continue
                         # This candidate cannot pass the completeness gate.
                         stop.set()
                         for pending in futures:pending.cancel()
                         raise ValueError(f"Missing required export {c['chain']} {t}") from err
-    return {chain for chain,count in completed.items() if count==3}
+    ready={chain for chain,count in completed.items() if count==3}
+    if interruptions and not ready:raise ValueError('No complete chain exports')
+    return ready
 
 def parse_cents(value):
     s=str(value or '')
@@ -296,7 +334,7 @@ def catalog_scope():
     return allowed
 
 
-def aggregate(chains,cache,sample_limit,offline,completed=None,*,allowed=None):
+def aggregate(chains,cache,sample_limit,offline,completed=None,*,allowed=None,interruptions=None):
     directory=read_json(DATA/'branches.json')
     store_ids=[s['id'] for s in directory['stores'] if s['status']=='physical']
     blocked=json.loads(os.environ.get('PRICE_BLOCKED_STORES','[]'))
@@ -321,6 +359,7 @@ def aggregate(chains,cache,sample_limit,offline,completed=None,*,allowed=None):
         entry[2]+=1;entry[3]=min(entry[3],when);entry[4]=max(entry[4],when);entry[5]|=chain_bit
     done=[];sampled={};store_count=set()
     for i,chain in enumerate(chains):
+        if interruptions and chain['chain'] not in completed:continue
         branches={tuple(s.split('|')[1:]):s for s in store_ids if s.split('|')[0]==chain['chain']}
         # A failed optional export may leave old files in a caller-supplied cache.
         result=None
@@ -330,6 +369,13 @@ def aggregate(chains,cache,sample_limit,offline,completed=None,*,allowed=None):
         if partial:sampled[chain['chain']]=observed
         elif source is not None:done.append(chain['chain'])
         for sid in branches.values():
+            if source is not None and not partial and sid in source:
+                date,prices=source[sid]
+                if EARLIEST<=date<=str(TODAY) and valid_date(date)==date:
+                    exact=weekly.record(sid,prices,date)
+                    if interruptions:
+                        for code,amount in exact.items():add(code,amount,date,sid,1<<i)
+            if interruptions:continue
             observations={}
             # Dated product fallback for branches without a complete available chain archive.
             # A complete archive, when available, supersedes older national observations.
@@ -339,8 +385,6 @@ def aggregate(chains,cache,sample_limit,offline,completed=None,*,allowed=None):
                     observations[core['codes'][a[j]].lstrip('0')]=(a[j+1],core['dates'][a[j+2]])
             if source is not None and sid in source:
                 date,prices=source[sid]
-                if not partial and EARLIEST<=date<=str(TODAY) and valid_date(date)==date:
-                    weekly.record(sid,prices,date)
                 for code,amount in prices.items():
                     prev=observations.get(code)
                     if amount is None or not prev or date>prev[1]:observations[code]=(amount,date)
@@ -364,7 +408,7 @@ def aggregate(chains,cache,sample_limit,offline,completed=None,*,allowed=None):
                 if valid_date(o.get('date')) and o['date']>=EARLIEST and o.get('sourceUrl') and o.get('code') and isinstance(o.get('agorot'),int) and o['agorot']>0:
                     add(code,o['agorot'],o['date'],sid,1<<i,str(o['code']));store_count.add(sid)
     physical_count=sum(not k.startswith('produce:') for k in sample)
-    quotes,online_date=online_quotes(cache,allowed-set(sample),offline)
+    quotes,online_date=({},'') if interruptions else online_quotes(cache,allowed-set(sample),offline)
     if not online_date or not EARLIEST<=online_date<=str(TODAY):quotes={}
     if quotes:
         store_idx[ONLINE_ID]=len(store_ids);store_ids.append(ONLINE_ID)
@@ -379,20 +423,35 @@ def aggregate(chains,cache,sample_limit,offline,completed=None,*,allowed=None):
              'sampledRowsByChain':sampled,'freshnessDays':30,'firstEligibleDate':EARLIEST,'physicalFeeds':len(chains),'physicalPackageRanges':physical_count,'onlineOnlyPrices':len(quotes),'generatedOn':str(TODAY)}
     result={'onlineStoreId':ONLINE_ID,'onlineSourceUrl':ONLINE_SOURCE,'dates':dates,'stores':store_ids,'rows':data,'coverage':summary}
     if weekly.choices:result['weeklyOffers']=weekly.pack()
-    dump_json(DATA/'price-ranges.json',result)
+    if interruptions:
+        result['interruptedChains']=sorted(interruptions)
+        dump_json(cache/'weekly-candidate.json',result)
+    else:
+        dump_json(DATA/'price-ranges.json',result)
     print('Index',summary,flush=True)
 
 
 def chain_directory(cache):
+    file=cache/'directory.json'
+    metadata={'date':str(TODAY),'source':AGG+'chains'}
     for attempt in range(2):
         try:
             with urllib.request.urlopen(AGG+'chains',timeout=20) as response:
-                return json.load(response)
+                if getattr(response,'status',200)!=200:raise ValueError('Incomplete chain directory')
+                data=json.load(response)
+            if isinstance(data,dict) and data.get('chains') and os.environ.get('PRICE_RANGE_CACHE'):
+                dump_json(file,data)
+                _checkpoint(file,metadata,save=True)
+            return data
         except (OSError,IncompleteRead) as error:
             if isinstance(error,urllib.error.HTTPError):
                 if error.code==429:(cache/'.rate-limited').touch()
                 if error.code<500:raise
-            if attempt:raise
+            if attempt:
+                if _checkpoint(file,metadata):
+                    print('Resuming with verified same-day chain directory',flush=True)
+                    return read_json(file)
+                raise
             time.sleep(2)
 
 
@@ -414,7 +473,10 @@ def main():
     priorities={'cerberus:ramilevi':0,'laib:victory':1,'shufersal:shufersal':2,'carrefour:carrefour':3,'cerberus:tivtaam':4}
     chains.sort(key=lambda c:priorities.get(c['chain'],5))
     if args.sample_rows<0:parser.error('--sample-rows must be nonnegative')
-    completed=None if args.offline else download_all(chains,args.cache,args.sample_rows,deadline)
-    aggregate(chains,args.cache,args.sample_rows,args.offline,completed,allowed=allowed)
+    if len({c['chain'] for c in chains})!=len(chains) or len({c['dataset_id'] for c in chains})!=len(chains):
+        raise ValueError('Ambiguous chain exports')
+    interrupted=set() if os.environ.get('PRICE_RANGE_RUN_ID') and not args.sample_rows else None
+    completed=None if args.offline else download_all(chains,args.cache,args.sample_rows,deadline,interruptions=interrupted)
+    aggregate(chains,args.cache,args.sample_rows,args.offline,completed,allowed=allowed,interruptions=interrupted)
 
 if __name__=='__main__':main()

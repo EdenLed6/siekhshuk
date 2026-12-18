@@ -9,6 +9,11 @@ test('automation uses immutable actions and keeps credentials out of checked out
   for(const name of readdirSync(root).filter(x=>/\.ya?ml$/.test(x))){
     const file=read(name);
     for(const [,action] of file.matchAll(/^\s*(?:- )?uses: (\S+)/gm)){
+      if(action.startsWith('actions/cache/')){
+        assert.equal(name,'nightly-prices.yml');
+        assert.match(action,/^actions\/cache\/(restore|save)@0057852bfaa89a56745cba8c7296529d2fc39830$/);
+        continue;
+      }
       assert.match(action,/^actions\/[\w-]+@[a-f0-9]{40}$/,name);
     }
     const steps=file.split(/\n      - /);
@@ -21,6 +26,24 @@ test('automation uses immutable actions and keeps credentials out of checked out
       assert.match(file,/npm audit --audit-level=high/);
     }
   }
+});
+
+test('only weekly main jobs share bounded verified exports, including after collector failure',()=>{
+  const file=read('nightly-prices.yml');
+  const steps=file.split(/\n      - /);
+  const cacheSteps=steps.filter(step=>step.includes('uses: actions/cache/'));
+  assert.equal(cacheSteps.length,2);
+  for(const step of cacheSteps){
+    assert.match(step,/github.job == 'weekly'/);
+    assert.match(step,/github.ref == 'refs\/heads\/main'/);
+    assert.match(step,/steps.due.outputs.cache_day/);
+    assert.match(step,/runner.temp }}\/verified-exports/);
+    assert.doesNotMatch(step,/secrets\.|github.token|GH_TOKEN|price-diagnostics|verified-prices/);
+  }
+  assert.match(cacheSteps[1],/always\(\).*steps.cache_budget.outputs.save == 'true'/);
+  assert.match(file,/--resume-weekly/);
+  assert.match(file,/PRICE_RANGE_CACHE: .*verified-exports/);
+  assert.match(file,/512 \* 1024 \* 1024/);
 });
 
 test('only the two bounded price pushes receive the explicit repository token',()=>{

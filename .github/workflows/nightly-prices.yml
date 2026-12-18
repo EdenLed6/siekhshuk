@@ -18,6 +18,10 @@ on:
         description: Include weekly directory and full catalog sources
         type: boolean
         default: false
+      resume_weekly:
+        description: Retry today's interrupted weekly exports only (leave full unchecked)
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -61,6 +65,7 @@ jobs:
           due = os.environ["STAGE"] == "weekly" or collection_due(previous, os.environ["EVENT"], today, os.environ["SCHEDULE"])
           with open(os.environ["GITHUB_OUTPUT"],"a") as out:
               print("collect="+str(due).lower(),file=out)
+              print("cache_day="+datetime.datetime.now(datetime.timezone.utc).date().isoformat(),file=out)
           PY
       - name: Install source parser dependencies
         if: steps.due.outputs.collect == 'true'
@@ -68,19 +73,48 @@ jobs:
       - name: Verify refresh and row isolation safeguards
         if: steps.due.outputs.collect == 'true'
         run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: Restore verified public exports from today
+        if: github.job == 'weekly' && github.ref == 'refs/heads/main' && steps.due.outputs.collect == 'true'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ runner.temp }}/verified-exports
+          key: weekly-v1-${{ steps.due.outputs.cache_day }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: weekly-v1-${{ steps.due.outputs.cache_day }}-
       - name: Refresh verified sources and archive prior prices
         id: collect
         if: steps.due.outputs.collect == 'true'
         env:
           PRICE_DIAGNOSTICS: ${{ runner.temp }}/price-diagnostics
+          PRICE_RANGE_CACHE: ${{ runner.temp }}/verified-exports
           FULL: ${{ inputs.full }}
+          RESUME_WEEKLY: ${{ inputs.resume_weekly }}
           STAGE: ${{ github.job }}
         run: |
           args=()
           if [ "$FULL" = "true" ]; then args+=(--full); fi
+          if [ "$STAGE" = "refresh" ] && [ "$RESUME_WEEKLY" = "true" ]; then args+=(--resume-weekly); fi
           if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then args+=(--recovery); fi
           python scripts/nightly_price_refresh.py --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --stage "$STAGE" "${args[@]}"
           python -c 'import json; print("weekly=" + str(bool(json.load(open("dist/data/price-refresh-status.json")).get("pendingWeekly"))).lower())' >> "$GITHUB_OUTPUT"
+      - name: Bound export cache size before saving
+        id: cache_budget
+        if: always() && github.job == 'weekly' && github.ref == 'refs/heads/main' && steps.collect.outcome != 'skipped'
+        run: |
+          directory="$RUNNER_TEMP/verified-exports"
+          if [ -d "$directory" ]; then
+            bytes=$(du -sb "$directory" | cut -f1)
+            if (( bytes <= 512 * 1024 * 1024 )); then
+              echo "save=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "::warning::Weekly cache exceeds 512 MiB. Continuing without a new checkpoint."
+            fi
+          fi
+      - name: Save verified public exports even when another chain failed
+        if: always() && github.job == 'weekly' && github.ref == 'refs/heads/main' && steps.cache_budget.outputs.save == 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ runner.temp }}/verified-exports
+          key: weekly-v1-${{ steps.due.outputs.cache_day }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Preserve barcode decisions and date regressions even when validation fails
         if: always() && steps.due.outputs.collect == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -94,6 +128,7 @@ jobs:
       - if: steps.due.outputs.collect == 'true'
         run: npm test
       - name: Require a fresh report with validated prices and summarize isolated records
+        id: health
         if: steps.due.outputs.collect == 'true'
         run: node scripts/check-price-health.mjs --candidate
       - name: Install pinned browser QA tooling (CI only)
@@ -175,6 +210,9 @@ jobs:
         env:
           DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
         run: node scripts/check-price-health.mjs --verify-published
+      - name: Partial update published. Check retained prices and interrupted sources
+        if: steps.due.outputs.collect == 'true' && steps.health.outputs.partial == 'true'
+        run: echo "::warning title=Partial price update::Verified changes are live. See the job summary for incomplete sources."
       - name: Pin the verified daily publication for weekly work
         id: revision
         if: steps.due.outputs.collect == 'true'

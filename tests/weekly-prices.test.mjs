@@ -43,6 +43,24 @@ test('weekly rows resolve identically in the packed local search and saved baske
   }
 });
 
+test('complete branch exports can extend coverage without borrowing an interrupted national range',()=>{
+  const data=fixture(),{ranges}=data;
+  ranges.stores=[];ranges.rows={};ranges.coverage.fullChainArchives=['missing'];
+  const evidence=ranges.weeklyOffers.evidence={fullChainArchives:['test:chain'],rows:{[code]:[700,900,day,day]}};
+  assert.deepEqual(weeklyIndex(data).stores[id],[0,800,day]);
+  evidence.fullChainArchives=['missing'];
+  assert.deepEqual(weeklyIndex(data).stores,{});
+  evidence.fullChainArchives=['test:chain'];
+  data.branches.stores[0].retainedAsOf=day;
+  assert.deepEqual(weeklyIndex(data).stores,{});
+  delete data.branches.stores[0].retainedAsOf;
+  ranges.rows[code]=[800,800,1,0,0,1,0,0];ranges.stores=[id];
+  delete evidence.rows[code];
+  assert.deepEqual(weeklyIndex(data).stores,{});
+  evidence.rows[code]=[900,950,day,day];
+  assert.deepEqual(weeklyIndex(data).stores,{});
+});
+
 test('no weekly substitution after withdrawal, directory change, stale date, incomplete export or conflicting evidence',()=>{
   for(const change of [
     d=>d.books.stores[id]={withheld:{[code]:day}},
