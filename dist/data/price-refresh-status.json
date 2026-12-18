@@ -1,8 +1,10 @@
 {
-  "runId": "50200389760-1",
-  "attemptedAt": "2026-12-18T01:21:41.448733+00:00",
+  "runId": "50255860610-1",
+  "attemptedAt": "2026-12-18T08:21:01.223069+00:00",
   "localDate": "2026-12-18",
-  "pendingWeekly": [],
+  "pendingWeekly": [
+    "catalog-price-ranges"
+  ],
   "stage": "refresh",
   "fullRefresh": false,
   "sources": [
@@ -10,163 +12,163 @@
       "source": "branch-directory",
       "status": "partial",
       "cadence": "weekly",
-      "reviewCount": 12,
+      "reviewCount": 10,
       "reviewsByReason": {
-        "reviewed_name_changed": 9,
-        "reviewed_address_changed": 2,
-        "missing_reviewed_branch": 1
+        "reviewed_name_changed": 3,
+        "reviewed_address_changed": 4,
+        "missing_reviewed_branch": 3
       }
     },
     {
       "source": "assortment-catalog",
-      "status": "not-due",
-      "cadence": "weekly"
+      "status": "updated",
+      "cadence": "weekly",
+      "catalogReview": {
+        "missing": 982,
+        "changed": 891,
+        "added": 338,
+        "searchable": 39575
+      }
     },
     {
       "source": "api-regional",
-      "status": "partial",
+      "status": "retained",
+      "reason": "TimeoutExpired",
       "history": "physical-regional/6646d17413959ef1dc4925381f05c382a35dee56d4f0dc246ac734b0be7a2720.json.gz",
-      "metadataChanged": true,
-      "changedPriceFacts": 5285,
-      "removedPriceFacts": 1,
-      "reviewCount": 1,
-      "reviewsByReason": {
-        "disputed_branch": 1
-      },
       "observations": 5468,
       "stores": 235,
       "oldestPublication": "2026-12-12",
-      "latestPublication": "2026-12-17"
+      "latestPublication": "2026-12-17",
+      "staleAttempts": 1
     },
     {
       "source": "api-national",
       "status": "partial",
-      "history": "physical-national/24355c177b47819b717fc4e8bdf679c96e4579583094b7ff547fa40e0a191917.json.gz",
+      "history": "physical-national/add8a4054e21079ea6b62a3b601f01d34ddc4ba858b5deaca9da09ff54d50676.json.gz",
       "metadataChanged": true,
-      "changedPriceFacts": 25556,
-      "removedPriceFacts": 14,
-      "reviewCount": 102,
+      "changedPriceFacts": 26414,
+      "removedPriceFacts": 13,
+      "reviewCount": 126,
       "reviewsByReason": {
-        "disputed_branch": 102
+        "disputed_branch": 126
       },
-      "observations": 26769,
+      "observations": 26771,
       "stores": 1238,
       "oldestPublication": "2026-12-04",
-      "latestPublication": "2026-12-17"
+      "latestPublication": "2026-12-18"
     },
     {
       "source": "retailer-shufersal",
-      "status": "unchanged",
-      "history": "physical-shufersal/5b6ee6c0eff6ce8c156a3840f6234450b69616f189d5fc2ef713428f01fc94b1.json.gz",
+      "status": "updated",
+      "history": "physical-shufersal/e9a1506db9fb46c745d2ca70d2e01242ef5bd776bf07714aa92cced65cb0fc6f.json.gz",
       "metadataChanged": true,
-      "changedPriceFacts": 0,
-      "removedPriceFacts": 0,
+      "changedPriceFacts": 52089,
+      "removedPriceFacts": 231,
       "candidateCoverage": {
         "barcodes": {
           "previous": 9138,
-          "candidate": 9138,
-          "missing": 0,
-          "added": 0
+          "candidate": 9125,
+          "missing": 27,
+          "added": 14
         },
         "observations": {
           "previous": 52229,
-          "candidate": 52229,
-          "missing": 0,
-          "added": 0
+          "candidate": 52089,
+          "missing": 231,
+          "added": 91
         },
         "branches": [
           {
             "id": "shufersal:shufersal|2|114",
             "previous": 7490,
-            "candidate": 7490,
-            "missing": 0,
-            "added": 0
+            "candidate": 7466,
+            "missing": 49,
+            "added": 25
           },
           {
             "id": "shufersal:shufersal|2|118",
             "previous": 7893,
-            "candidate": 7893,
-            "missing": 0,
-            "added": 0
+            "candidate": 7878,
+            "missing": 32,
+            "added": 17
           },
           {
             "id": "shufersal:shufersal|2|159",
             "previous": 6853,
-            "candidate": 6853,
-            "missing": 0,
-            "added": 0
+            "candidate": 6847,
+            "missing": 7,
+            "added": 1
           },
           {
             "id": "shufersal:shufersal|2|226",
             "previous": 6095,
-            "candidate": 6095,
-            "missing": 0,
-            "added": 0
+            "candidate": 6062,
+            "missing": 44,
+            "added": 11
           },
           {
             "id": "shufersal:shufersal|2|229",
             "previous": 7714,
-            "candidate": 7714,
-            "missing": 0,
-            "added": 0
+            "candidate": 7688,
+            "missing": 42,
+            "added": 16
           },
           {
             "id": "shufersal:shufersal|2|248",
             "previous": 6918,
-            "candidate": 6918,
-            "missing": 0,
-            "added": 0
+            "candidate": 6895,
+            "missing": 38,
+            "added": 15
           },
           {
             "id": "shufersal:shufersal|2|92",
             "previous": 6164,
-            "candidate": 6164,
-            "missing": 0,
+            "candidate": 6157,
+            "missing": 7,
             "added": 0
           },
           {
             "id": "shufersal:shufersal|7|380",
             "previous": 3102,
-            "candidate": 3102,
-            "missing": 0,
-            "added": 0
+            "candidate": 3096,
+            "missing": 12,
+            "added": 6
           }
         ]
       },
       "retainedBranches": [],
-      "observations": 52229,
+      "observations": 52089,
       "stores": 8,
-      "oldestPublication": "2026-12-17",
-      "latestPublication": "2026-12-17",
-      "staleAttempts": 1
+      "oldestPublication": "2026-12-18",
+      "latestPublication": "2026-12-18"
     },
     {
       "source": "api-online",
       "status": "updated",
-      "history": "online-pricebooks/1a22549047b44d4e08d954818570c5573a7a0bf15b991c40da5cfb04a30ac1cd.json.gz",
+      "history": "online-pricebooks/811785c776073138e1c3bd3f18da3929c30e2017f9ff61ed9369ed042aafde5b.json.gz",
       "metadataChanged": true,
       "changedPriceFacts": 888,
       "removedPriceFacts": 0,
       "observations": 909,
       "stores": 39,
       "oldestPublication": "2026-11-24",
-      "latestPublication": "2026-12-17"
+      "latestPublication": "2026-12-18"
     },
     {
       "source": "api-produce",
       "status": "partial",
-      "history": "physical-produce/f84d837e9f26a7ce81f18ad5594e853a0ac2e388292afecb2fbeba2bb73666e2.json.gz",
+      "history": "physical-produce/53434a453ef4b759f9b172e94cbf59778341d6388936e61ce1f9b99de2ee33df.json.gz",
       "metadataChanged": true,
-      "changedPriceFacts": 8877,
-      "removedPriceFacts": 179,
-      "reviewCount": 27,
+      "changedPriceFacts": 9285,
+      "removedPriceFacts": 14,
+      "reviewCount": 42,
       "reviewsByReason": {
-        "disputed_branch": 27
+        "disputed_branch": 42
       },
-      "observations": 9236,
-      "stores": 1005,
+      "observations": 9392,
+      "stores": 994,
       "oldestPublication": "2026-12-09",
-      "latestPublication": "2026-12-17"
+      "latestPublication": "2026-12-18"
     },
     {
       "source": "catalog-price-ranges",
@@ -189,7 +191,7 @@
       "reason": "Direct storefront collection paused pending permission review"
     }
   ],
-  "historyBytes": 3383322,
+  "historyBytes": 3684936,
   "historyLimitBytes": 268435456,
   "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct"
 }

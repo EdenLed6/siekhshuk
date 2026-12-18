@@ -114,7 +114,7 @@
       "verifiedAt": "2026-11-24",
       "addressConfirmationRequired": true,
       "standardFeeAgorot": 3590,
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 420,
         "7290100687109": 460,
@@ -130,12 +130,12 @@
         "7290000060903": 800,
         "7290110115203": 830,
         "7290000497112": 838,
-        "7290000170077": 890,
         "7290000042503": 890,
+        "7290000170077": 890,
         "7290000211312": 900,
         "7290000075204": 1000,
         "7290000076133": 1190,
-        "7290010328253": 1310,
+        "7290010328253": 1390,
         "7290003643004": 1510,
         "7290005201882": 1690,
         "7290112494351": 2190,
@@ -192,11 +192,11 @@
       "verifiedAt": "2026-11-24",
       "addressConfirmationRequired": true,
       "fulfillmentSourceUrl": "https://img.rami-levy.co.il/public/maintenance/pdf/9e8e1c4e-2a8c-4098-8c5a-f96ecf15a14e.pdf",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290000060880": 360,
         "7290000408316": 380,
-        "7290017888729": 390,
+        "7290017888729": 400,
         "7290000060903": 400,
         "7290000066134": 440,
         "7290000066318": 440,
@@ -208,8 +208,8 @@
         "7290000064758": 760,
         "7290000345260": 800,
         "7290000497112": 820,
-        "7290018500361": 830,
         "7290110115203": 830,
+        "7290018500361": 830,
         "7290105964564": 880,
         "7290000211312": 900,
         "7290000075204": 910,
@@ -506,7 +506,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -1063,7 +1063,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -1366,7 +1366,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -1631,7 +1631,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -2010,7 +2010,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -2670,7 +2670,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -2884,7 +2884,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -3242,7 +3242,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -3557,7 +3557,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -4129,7 +4129,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -4485,7 +4485,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -4746,7 +4746,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -7078,7 +7078,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -7297,7 +7297,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -7678,7 +7678,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -7877,7 +7877,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -8244,7 +8244,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -8518,7 +8518,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -8921,7 +8921,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -9312,7 +9312,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -9646,7 +9646,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -10316,7 +10316,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -12464,7 +12464,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -13016,7 +13016,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -13302,7 +13302,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -13704,7 +13704,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -14350,7 +14350,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -14566,7 +14566,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -15098,7 +15098,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -15401,7 +15401,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "verifiedAt": "2026-11-24",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 550,
         "7290000048185": 587,
@@ -15452,7 +15452,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "deliveryNote": "היישוב משויך למוקד הליקוט בבחירת המשלוח באתר הרשת. חלון משלוח, כתובת ועלויות נקבעים בקופה.",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 390,
         "7290000408316": 450,
@@ -15502,7 +15502,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "deliveryNote": "היישוב משויך למוקד הליקוט בבחירת המשלוח באתר הרשת. חלון משלוח, כתובת ועלויות נקבעים בקופה.",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 390,
         "7290000408316": 450,
@@ -15552,7 +15552,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "deliveryNote": "היישוב משויך למוקד הליקוט בבחירת המשלוח באתר הרשת. חלון משלוח, כתובת ועלויות נקבעים בקופה.",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 450,
         "7290000408316": 460,
@@ -15605,7 +15605,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "deliveryNote": "היישוב משויך למוקד הליקוט בבחירת המשלוח באתר הרשת. חלון משלוח, כתובת ועלויות נקבעים בקופה.",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 450,
         "7290000408316": 460,
@@ -15660,7 +15660,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "deliveryNote": "היישוב משויך למוקד הליקוט בבחירת המשלוח באתר הרשת. חלון משלוח, כתובת ועלויות נקבעים בקופה.",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290017888729": 450,
         "7290000408316": 460,
@@ -15713,7 +15713,7 @@
       "deliveryFeeAgorot": null,
       "addressConfirmationRequired": true,
       "deliveryNote": "היישוב משויך למוקד הליקוט בבחירת המשלוח באתר הרשת. חלון משלוח, כתובת ועלויות נקבעים בקופה.",
-      "asOf": "2026-12-17",
+      "asOf": "2026-12-18",
       "prices": {
         "7290000408316": 360,
         "7290000066134": 410,
