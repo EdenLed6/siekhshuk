@@ -141,7 +141,8 @@ function streetMatches(name,needle,words) {
 
 export function matchPlaces(index,{kind,city,query,number=''}) {
   const english=/[a-z]/i.test(query);
-  const stripStreet=value=>value.replace(/\b(?:street|st\.?|road|rd\.?|avenue|ave\.?|boulevard|blvd\.?)$/i,'').trim();
+  const stripStreet=value=>value.trim().replace(/^(?:rehov|rechov|street|sderot|derech|derekh|road)\s+/i,'')
+    .replace(/\s+(?:street|st\.?|road|rd\.?|avenue|ave\.?|boulevard|blvd\.?)$/i,'').trim();
   const stripHebrewStreet=value=>String(value).replace(/^(?:רחוב|רח['׳’]|שדרות|שד['׳’])\s+/u,'').trim();
   const term=english?stripStreet(query):query;
   const strippedTerm=english?term:stripHebrewStreet(term);
@@ -150,8 +151,11 @@ export function matchPlaces(index,{kind,city,query,number=''}) {
   const rankName=name=>{
     const native=Math.max(streetMatches(name,needle,words),english?0:streetMatches(stripHebrewStreet(name),placeKey(strippedTerm),nameWords(strippedTerm)));
     if(native || !english)return native;
-    const translated=displayName(name);
-    return Math.max(streetMatches(translated,needle,words),streetMatches(stripStreet(translated),needle,words));
+    const translated=displayName(name),base=stripStreet(translated);
+    // A definite article is often omitted, as in Hashmonaim / HaHashmonaim.
+    const withoutArticle=base.replace(/^Ha(?=[A-Z])/,'');
+    return Math.max(streetMatches(translated,needle,words),streetMatches(base,needle,words),
+      withoutArticle!==base&&placeKey(withoutArticle)===needle?2:0);
   };
   const house=houseKey(number);
   if (!needle || (kind==='address' && !house)) return [];
@@ -184,7 +188,12 @@ export function matchPlaces(index,{kind,city,query,number=''}) {
 export function parseFullAddress(value,names){
   const raw=String(value??'').normalize('NFKC').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu,'').trim();
   if(!raw||raw.length>180||!Array.isArray(names))return null;
-  const tokens=raw.split(/[\s,]+/u).filter(Boolean);
+  const tokens=[],commas=new Set();
+  for(const part of raw.split(/[,،]+/u)){
+    if(!part.trim())continue;
+    if(tokens.length)commas.add(tokens.length);
+    tokens.push(...part.trim().split(/\s+/u));
+  }
   if(tokens.length<3)return null;
   const cities=new Map();
   for(const name of names){
@@ -192,9 +201,9 @@ export function parseFullAddress(value,names){
     const key=localityKey(name);
     if(key&&!cities.has(key))cities.set(key,canonicalCity(name));
   }
-  const candidates=new Map();
+  const candidates=new Map(),delimited=new Map();
   const house=/^\d{1,5}(?:[א-תa-zA-Z]|[/-]\d{1,3})?$/u;
-  function add(city,parts){
+  function add(city,parts,explicit){
     if(parts.length<2)return;
     const variants=[];
     if(house.test(parts.at(-1)))variants.push([parts.slice(0,-1).join(' '),parts.at(-1)]);
@@ -203,15 +212,26 @@ export function parseFullAddress(value,names){
       if(street.length>100||!/[א-תa-z]/iu.test(street))continue;
       const key=JSON.stringify([localityKey(city),placeKey(street),houseKey(number)]);
       candidates.set(key,{city,street,number});
+      if(explicit)delimited.set(key,{city,street,number});
     }
   }
-  for(let i=1;i<tokens.length-1;i++){
-    const prefix=cities.get(localityKey(tokens.slice(0,i).join(' ')));
-    if(prefix)add(prefix,tokens.slice(i));
-    const suffix=cities.get(localityKey(tokens.slice(i).join(' ')));
-    if(suffix)add(suffix,tokens.slice(0,i));
+  // Remove map-app suffixes without truncating a street such as Land of Israel.
+  const postal=/^\d{7}$/;
+  if(/^(?:israel|ישראל)$/iu.test(tokens.at(-1))){
+    const followsCity=tokens.some((_,i)=>i>=2&&cities.has(localityKey(tokens.slice(i,-1).join(' '))));
+    if(commas.has(tokens.length-1)||postal.test(tokens.at(-2))||house.test(tokens.at(-2))||followsCity)tokens.pop();
   }
-  return candidates.size===1?[...candidates.values()][0]:null;
+  if(postal.test(tokens.at(-1)))tokens.pop();
+  // The last split is needed when the city is a single word after the street.
+  for(let i=1;i<tokens.length;i++){
+    const prefix=cities.get(localityKey(tokens.slice(0,i).join(' ')));
+    if(prefix)add(prefix,tokens.slice(i),commas.has(i));
+    const suffix=cities.get(localityKey(tokens.slice(i).join(' ')));
+    if(suffix)add(suffix,tokens.slice(0,i),commas.has(i));
+  }
+  // A comma distinguishes a street named after a city, such as Jaffa 100, Jerusalem.
+  const matches=delimited.size?delimited:candidates;
+  return matches.size===1?[...matches.values()][0]:null;
 }
 
 export async function searchPlaces({kind,city,query,number=''}) {

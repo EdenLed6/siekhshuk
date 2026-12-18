@@ -4,7 +4,47 @@ a.store-directions .icon{flex:none;width:18px;height:18px}
 a.store-directions:hover{text-decoration:underline}
 a.store-directions:focus-visible{outline:3px solid #194d39;outline-offset:2px}
 .loc-method select,.pin-entry input{padding:9px;border:1px solid var(--line);border-radius:9px;background:white}
-.loc-method select{min-height:44px;flex:1}.loc-method .gps-choice{width:auto;flex:1;white-space:nowrap;margin:0}
+#city-form :is(input:not([type=checkbox],[type=radio]),select){font-size:16px;min-height:44px}
+#city-form [hidden]{display:none!important}
+#city-form .location-section{border:0;margin-top:16px;padding-top:0;grid-template-columns:minmax(0,1fr)}
+.dialog-header .dialog-language{font-size:14px;font-weight:600;color:var(--green);min-height:44px;display:grid;align-items:center}
+#city-form .location-section+button{margin-top:12px}
+#location-editor:has(#place-type option[value="city"]:checked) #city-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#location-editor{border:1px solid #cfddcc;background:#f5f8f0;border-radius:16px;padding:14px;color:var(--ink)}
+#location-editor .field-title{display:block;color:var(--green-dark)}
+.loc-method{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.loc-select{position:relative;min-width:0}
+.loc-select svg{width:18px;height:18px;inset-inline-start:10px;top:13px;position:absolute;pointer-events:none;color:var(--green)}
+.loc-select #place-type{width:100%;padding-inline-start:33px;font-weight:600;color:var(--green-dark);border-color:#92b197}
+.loc-method .gps-choice{white-space:nowrap;margin:0;background:white;gap:5px;padding:0 12px}
+.loc-method .gps-choice svg{width:18px;height:18px}
+#location-editor .dialog-field{margin-block:12px 0}
+#city-form .secondary.wide{margin-top:8px;min-height:44px}
+#city-form #separate-address{font-weight:600;font-size:14px;min-height:44px;text-decoration:underline;text-underline-offset:3px;color:var(--green-dark)}
+#location-editor .hint{margin-block:8px 0;line-height:1.45}
+#city-form .scope-row{display:flex;align-items:end;flex-wrap:wrap;gap:8px}
+#city-form .physical-scope{flex:1 1 175px;min-width:0}
+#city-form .radius-controls{display:grid;gap:5px;flex:1 0 82px;margin:0;font-size:14px;font-weight:600}
+#city-form .scope-row select{width:100%;min-width:0;border-radius:10px;border:1px solid var(--line);background:white;color:var(--ink);padding:8px}
+#city-form #physical-scope-field label{font-size:14px}
+#city-form .hint,#area-error{margin-block:6px 0;line-height:1.45}
+#city-form #location-privacy{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px;color:var(--ink)}
+#location-privacy input{accent-color:var(--green);width:18px;height:18px;flex:none}
+.location-disclosure{font-size:12px;line-height:1.45;color:var(--muted);margin-top:10px}
+.location-disclosure a{color:var(--green-dark);text-underline-offset:2px}
+#city-form :is(select,button,input):focus-visible{outline:3px solid #af7214;outline-offset:2px}
+#city-form .place-match{background:white;border-color:#9ab399}
+#city-form .place-match:hover,#city-form .gps-choice:hover{background:#e5efdc}
+#city-form #place-results:not(:empty){margin-top:10px}
+@media(max-width:480px){
+  #dialog-content:has(#city-form){padding:16px}
+  #location-editor{padding:10px}
+  #city-form .loc-method .gps-choice{padding-inline:8px}
+  #city-form .loc-select #place-type{padding-inline-start:8px}
+  #city-form .loc-select svg{display:none}
+  #city-form .mode-option{font-size:13px}
+  #city-form .mode-option:has(input:checked){font-weight:700}
+}
 .place-search-fields .dialog-field{flex:3;min-width:130px}.place-search-fields #house-field{flex:1;min-width:65px}
 #detail-fields,#pin-fields,#radius-settings,#pick-confirm,#delivery-scope{margin-top:10px}
 #point-map{height:218px;border:1px solid var(--line);border-radius:13px;background:#e9eee5;direction:ltr}

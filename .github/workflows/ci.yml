@@ -34,6 +34,8 @@ jobs:
           npx --no-install playwright install --with-deps chromium
       - name: Test real browser navigation and comparison
         run: node tests/browser-shopping-flow.mjs
+      - name: Test shopping areas and bilingual address lookup on mobile and desktop
+        run: node tests/browser-locations.mjs
       - name: Test department shopping and exact barcode selection
         run: node tests/browser-departments.mjs
       - name: Check checkout exclusions and legacy baskets without retailer requests

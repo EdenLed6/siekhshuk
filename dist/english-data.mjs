@@ -1342,6 +1342,20 @@ const streetAliases={
   'המלך ג׳ורג׳':'King George','המלך ג׳ורג':'King George','שדרות רוטשילד':'Rothschild Boulevard',
   'צ׳לנוב':'Chelnov','שינקין':'Sheinkin','אחד העם':'Ahad HaAm','דרך מנחם בגין':'Menachem Begin Road',
   'מנחם בגין':'Menachem Begin','הנשיא':'HaNasi','שביל הרקפות':'Shvil HaRakafot','הגפן':'HaGefen',
+  'החשמונאים':'HaHashmonaim','הארבעה':'HaArbaa','המסגר':'HaMasger','השלום':'HaShalom','יצחק שדה':'Yitzhak Sadeh',
+  'אליעזר קפלן':'Eliezer Kaplan','קפלן אליעזר':'Kaplan Eliezer','קרליבך':'Carlebach','לינקולן':'Lincoln',
+  'דובנוב':'Dubnov','הרכבת':'HaRakevet','דוד המלך':'King David','הרברט סמואל':'Herbert Samuel',
+  'יפו':'Jaffa','יפת':'Yefet','דרך יפו':'Jaffa Road','שדרות הנשיא':'HaNasi Boulevard',
+  'שדרות ירושלים':'Jerusalem Boulevard','שרונה':'Sarona','נווה צדק':'Neve Tzedek','רמת אביב':'Ramat Aviv',
+  'מונטיפיורי':'Montefiore','כרם התימנים':'Kerem HaTeimanim','יפו העתיקה':'Old Jaffa',
+  'ז׳בוטינסקי':'Jabotinsky','זאב ז׳בוטינסקי':'Zeev Jabotinsky','ההגנה':'HaHagana','סוקולוב':'Sokolov',
+  'טרומפלדור':'Trumpeldor','רש״י':'Rashi','יהודה הלוי':'Yehuda HaLevi','ששת הימים':'Sheshet HaYamim',
+  'הגליל':'HaGalil','צה״ל':'Tzahal','הרב קוק':'HaRav Kook','קרן קיימת לישראל':'Keren Kayemet LeIsrael',
+  'הפלמ״ח':'HaPalmach','כצנלסון':'Katznelson','רמב״ם':'Rambam','ההסתדרות':'HaHistadrut',
+  'רבי עקיבא':'Rabbi Akiva','בר כוכבא':'Bar Kochba','שלמה המלך':'King Solomon','הבנים':'HaBanim',
+  'אוסישקין':'Ussishkin','יפה נוף':'Yefe Nof','אברבנאל':'Abarbanel','הרב עוזיאל':'HaRav Uziel',
+  'בורוכוב':'Borochov','נורדאו':'Nordau','פינסקר':'Pinsker','טשרניחובסקי':'Tchernichovsky',
+  'הגולן':'HaGolan','אצ״ל':'Etzel','הציונות':'HaZionut','בלפור':'Balfour','הנביאים':'HaNeviim',
 };
 labels(Object.entries(streetAliases).map(([he,en])=>he+'|'+en).join('\n'),{search:false});
 const nameCache=new Map();
