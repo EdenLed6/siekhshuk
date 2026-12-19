@@ -118,6 +118,23 @@ class PublicPriceFiles(unittest.TestCase):
 
 
 class NetworkBounds(unittest.TestCase):
+    def test_single_timeout_retry_and_no_retry_on_rate_limit(self):
+        from urllib.error import URLError
+        url=BASE+'/api/getbranches?edi='+EDI
+        error=URLError(TimeoutError())
+        response=io.BytesIO(b'[]')
+        response.status=200
+        response.geturl=lambda:url
+        with patch.object(laib._opener,'open',side_effect=[error,response]) as op:
+            self.assertEqual(laib._read(url),b'[]')
+            self.assertEqual(op.call_count,2)
+        with patch.object(laib._opener,'open',side_effect=error) as op:
+            with self.assertRaises(URLError):laib._read(url)
+            self.assertEqual(op.call_count,2)
+        with patch.object(laib._opener,'open',side_effect=HTTPError(url,429,'pause',{},None)) as op:
+            with self.assertRaises(HTTPError):laib._read(url)
+            self.assertEqual(op.call_count,1)
+
     def test_public_only_no_redirect_and_response_size_limit(self):
         self.assertIsNone(laib._NoRedirect().redirect_request(None, None, 302, '', {}, 'https://other.example/'))
         with patch.object(laib, '_opener') as client:

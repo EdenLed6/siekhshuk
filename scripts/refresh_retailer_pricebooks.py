@@ -2,7 +2,7 @@
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
-from retailer_reconciliation import reconcile_items, check_branch
+from retailer_reconciliation import canonical, reconcile_items, check_branch
 from hashlib import sha256
 import argparse
 from http.client import HTTPException
@@ -69,8 +69,12 @@ def one(number, saved, audit, today):
     return identity,checked_book(identity,root,prior,previous,audit,stamp,today,url,file)
 
 
-def checked_book(identity,root,prior,previous,audit,stamp,today,url,file):
+def checked_book(identity,root,prior,previous,audit,stamp,today,url,file,internal=None):
     prices,held,details=reconcile_items(root,prior,previous.get('reviewBaseline',{}))
+    if internal:
+        for code in internal:
+            details['rejected'][code]=['unconfirmed_package_identity']
+            if code in prior:details['missing'][code]=details['rejected'][code]
     audit.update(details,asOf=stamp)
     reasons=Counter(v[0] if len(v)==1 else 'multiple_reasons' for v in details['missing'].values())
     print('Retailer full-file diagnostics',json.dumps({'branch':identity,'file':file,'rawRows':details['rawRows'],
@@ -113,7 +117,18 @@ def direct_book(sid,publication,saved,audit,today):
                 for key,value in zip(('ChainID','SubChainID','StoreID'),match.groups()[:3]))):
         raise ValueError('Retailer XML identity mismatch')
     audit.update(file=file,sha256=sha256(payload).hexdigest())
-    return checked_book(sid,root,unpack(saved,previous),previous,audit,today.isoformat(),today,url,file)
+    # Apply the same packaged-product identity check as archived_chain before
+    # joining across retailers. Local codes can also have a valid check digit.
+    items=root.find('Items')
+    internal={canonical(row.findtext('ItemCode')) for row in items
+              if row.findtext('ItemType')!='1' or row.findtext('bIsWeighted')!='0'}
+    internal.discard(None)
+    audit['sourceRows']=len(items)
+    audit['unconfirmedPackageCodes']=len(internal)
+    verified=ET.Element('Items')
+    verified.extend(row for row in items if row.tag=='Item' and row.findtext('ItemType')=='1'
+                    and canonical(row.findtext('ItemCode')) not in internal)
+    return checked_book(sid,verified,unpack(saved,previous),previous,audit,today.isoformat(),today,url,file,internal)
 
 
 def publications(today,ids):
@@ -154,6 +169,11 @@ def direct_batch(ids,saved,today,blocked,retry):
     return results
 
 
+def publisher_batch(groups,saved,today,blocked,retry):
+    # Chains sharing the same public directory also share one request queue.
+    return [row for ids in groups for row in direct_batch(ids,saved,today,blocked,retry)]
+
+
 def safe(number, saved, today, retry=frozenset()):
     audit={}
     try:
@@ -191,10 +211,11 @@ def main(today=None):
     retry=set(args.retry_branches)
     blocked=set(json.loads(os.environ.get('PRICE_BLOCKED_STORES','[]')))
     with ThreadPoolExecutor(max_workers=4) as pool:
-        direct=[]
+        by_host={}
         for chain in PUBLISHERS:
             ids={s for s in STORES if s.startswith(chain+'|')}
-            if ids:direct.append(pool.submit(direct_batch,ids,saved,today,blocked,retry))
+            if ids:by_host.setdefault(chain.split(':')[0],[]).append(ids)
+        direct=[pool.submit(publisher_batch,groups,saved,today,blocked,retry) for groups in by_host.values()]
         results=list(pool.map(lambda n:safe(n,saved,today,retry),[s for s in STORES if s.isdigit()]))
         for batch in direct:results.extend(batch.result())
     rows={sid:book for sid,book,_ in results if book is not None}

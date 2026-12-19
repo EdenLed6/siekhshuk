@@ -57,6 +57,18 @@ class Direct(unittest.TestCase):
             with self.assertRaises(ValueError):
                 feed.direct_book(V,item,EMPTY,{},TODAY)
 
+    def test_internal_codes_cannot_impersonate_public_packages_even_with_a_valid_check_digit(self):
+        name,url,data=publication()
+        raw=gzip.decompress(data)
+        for replacement in [b'<ItemType>0</ItemType>',b'']:
+            changed=raw.replace(b'<ItemType>1</ItemType>',replacement)
+            with self.assertRaises(ValueError):
+                feed.direct_book(V,(name,url,gzip.compress(changed)),EMPTY,{},TODAY)
+            extra=changed[changed.index(b'<Item>'):changed.index(b'</Items>')]
+            mixed=raw.replace(b'</Items>',extra+b'</Items>')
+            with self.assertRaises(ValueError):
+                feed.direct_book(V,(name,url,gzip.compress(mixed)),EMPTY,{},TODAY)
+
     def test_failed_verified_peer_does_not_block_success_or_revive_old_price(self):
         saved={'codes':[CODE],'stores':{V:{'asOf':'2026-12-12','prices':[0,250]}}}
         with patch.object(feed,'publications',return_value={V:publication(sub='002'),M:publication(M)}):
@@ -75,6 +87,12 @@ class Direct(unittest.TestCase):
         self.assertEqual(results[V]['status'],'reused')
         self.assertEqual(results[M]['status'],'retained')
         self.assertEqual(results[R]['status'],'accepted')
+
+    def test_shared_publisher_uses_one_queue_and_separate_branch_results(self):
+        with patch.object(feed,'publications',side_effect=[OSError('listing failed'),{M:publication(M)}]) as fetch:
+            results=feed.publisher_batch([{V},{M}],EMPTY,TODAY,set(),set())
+        self.assertEqual([c.args[1] for c in fetch.call_args_list],[{V},{M}])
+        self.assertEqual([(sid,audit['status']) for sid,_,audit in results],[(V,'skipped'),(M,'accepted')])
 
     def test_retry_failed_publications_when_other_reviews_present(self):
         self.assertTrue(nightly.retry_needed({'source':'retailer-shufersal','status':'partial',

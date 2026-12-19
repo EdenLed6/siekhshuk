@@ -26,6 +26,15 @@ _opener = build_opener(_NoRedirect())
 
 
 def _read(url):
+    try:
+        return _download(url)
+    except OSError as error:
+        if isinstance(error, HTTPError) or not isinstance(getattr(error,'reason',error),TimeoutError):
+            raise
+        return _download(url)
+
+
+def _download(url):
     if not url.startswith(BASE + '/'):
         raise ValueError('Unexpected LAIB source')
     with _opener.open(url, timeout=15) as response:
@@ -91,7 +100,8 @@ def publications(today, ids):
         branches = _listing(edi, 'branches')
         files = _listing(edi, 'files')
     except ERRORS as error:
-        print('::warning::LAIB listing unavailable', edi, type(error).__name__, flush=True)
+        print('::warning::LAIB listing unavailable', edi, type(error).__name__,
+              type(getattr(error,'reason',error)).__name__,getattr(error,'code',''),flush=True)
         return {}
     result = {}
     for sid in wanted:
