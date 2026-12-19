@@ -3,8 +3,17 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {closestForLocality,radiusSelection} from '../server/nearby.mjs';
 import {api} from '../server/api.mjs';
+import {reviewedBranches} from '../dist/reviewed-store-locations.mjs';
 
 const directory=JSON.parse(await readFile(new URL('../dist/data/branches.json',import.meta.url))).stores;
+// Independently include exactly the two reviewed retailer pins when still applicable.
+const comparisonDirectory=directory.map(s=>{
+  if(s.coordinateSource||s.retainedAsOf||!['shufersal:shufersal|8|269','shufersal:shufersal|8|211'].includes(s.id))return s;
+  const pin=reviewedBranches.get(s.id);
+  if(s.name!==pin.sourceName||s.address!==pin.sourceAddress||s.city!==pin.city||s.cityCode!==pin.cityCode||
+    [s.chainId,s.subChainId,s.storeId].join('|')!==s.id)return s;
+  return {...s,lat:pin.lat,lon:pin.lon,coordinateSource:pin.coordinateSource};
+});
 const cases=[
   ['נתיב העשרה',31.57215,34.53960,true],['גן הדרום',31.80433,34.70085,true],
   ['בן עמי',33.00556,35.12358,true],['חיפה',32.80375,35.00928,false],
@@ -23,7 +32,7 @@ for(const [city,lat,lon,rural] of cases){
     assert.match(origin.source,/data.gov.il/);
     assert.ok(Math.abs(origin.lat-lat)<.00001&&Math.abs(origin.lon-lon)<.00001);
     assert.equal(origin.rural,rural);
-    const eligible=directory.filter(s=>s.status==='physical'&&s.coordinateSource&&Number.isFinite(s.lat)&&Number.isFinite(s.lon))
+    const eligible=comparisonDirectory.filter(s=>s.status==='physical'&&s.coordinateSource&&Number.isFinite(s.lat)&&Number.isFinite(s.lon))
       .map(s=>({...s,km:km(origin,s)})).sort((a,b)=>a.km-b.km||a.id.localeCompare(b.id));
     assert.deepEqual(stores.map(s=>s.id),eligible.slice(0,12).map(s=>s.id));
     for(const radiusKm of [1,5,10,20,30,50]){
