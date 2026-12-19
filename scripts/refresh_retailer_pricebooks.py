@@ -21,8 +21,10 @@ from xml.etree import ElementTree as ET
 ROOT=Path(__file__).resolve().parents[1]
 DIRECTORY='https://prices.shufersal.co.il/FileObject/UpdateCategory?catID=2&storeId='
 # Coverage in the country's north, centre and south, including the reported same-address case.
-STORES=['229','380','114','159','248','118','226','92']
-VALID_BRANCHES={s['id'] for s in json.loads((ROOT/'dist/data/branches.json').read_text())['stores'] if s['status']=='physical'}
+EXPANSION={'269':'shufersal:shufersal|8|269'}
+STORES=['229','380','114','159','248','118','226','92',*EXPANSION]
+VALID_BRANCHES={s['id'] for s in json.loads((ROOT/'dist/data/branches.json').read_text())['stores']
+                if s['status']=='physical' and not s.get('retainedAsOf')}
 CACHE=Path(tempfile.gettempdir())/'sal-shufersal-full-files'
 
 
@@ -51,6 +53,7 @@ def one(number, saved, audit, today):
     if root.findtext('ChainID')!='7290027600007' or str(int(root.findtext('StoreID')))!=number or int(root.findtext('SubChainID'))!=int(m[1]):
         raise ValueError('Source branch mismatch')
     identity='shufersal:shufersal|'+str(int(m[1]))+'|'+number
+    if number in EXPANSION and identity!=EXPANSION[number]:raise ValueError('Unexpected expansion subchain')
     if identity not in VALID_BRANCHES:raise ValueError('Retailer ID does not match the current independent branch directory')
     previous=saved['stores'].get(identity,{})
     if not previous and any(sid.rsplit('|',1)[-1]==number for sid in saved['stores']):
@@ -79,16 +82,20 @@ def safe(number, saved, today):
     audit={}
     try:
         blocked = json.loads(os.environ.get("PRICE_BLOCKED_STORES", "[]"))
-        if any(sid in saved["stores"] and sid.rsplit("|",1)[-1] == number for sid in blocked):
+        if (number in EXPANSION and (EXPANSION[number] not in VALID_BRANCHES or EXPANSION[number] in blocked)
+                or any(sid in saved["stores"] and sid.rsplit("|",1)[-1] == number for sid in blocked)):
             audit["review"] = "disputed_branch"
             raise ValueError("Branch identity awaiting review")
         sid,book=one(number,saved,audit,today)
         return sid,book,{**audit,'status':'accepted'}
     except (OSError,ValueError,ET.ParseError,TypeError,EOFError,IncompleteRead) as error:
-        print('Retaining prior retailer branch',number,type(error).__name__,flush=True)
         for sid,rec in saved['stores'].items():
             if sid.rsplit('|',1)[-1]==number:
+                print('Retaining prior retailer branch',number,type(error).__name__,flush=True)
                 return sid,{**rec,'prices':unpack(saved,rec)},{**audit,'status':'retained','reason':type(error).__name__}
+        if number in EXPANSION:
+            print('::warning::New branch skipped',number,type(error).__name__,flush=True)
+            return EXPANSION[number],None,{**audit,'status':'skipped','reason':type(error).__name__}
         raise
 
 
@@ -102,10 +109,12 @@ def main(today=None):
     saved=json.loads(output.read_text()) if output.is_file() else {'codes':[],'stores':{}}
     with ThreadPoolExecutor(max_workers=3) as pool:
         results=list(pool.map(lambda n:safe(n,saved,today),STORES))
-    rows={sid:book for sid,book,_ in results}
+    rows={sid:book for sid,book,_ in results if book is not None}
     audit={sid:report for sid,_,report in results}
     args.audit.write_text(json.dumps(audit,sort_keys=True))
-    if len(rows)!=len(STORES) or all(a['status']=='retained' for a in audit.values()):
+    skipped={sid for sid,r in audit.items() if r['status']=='skipped'}
+    if (len(audit)!=len(STORES) or set(rows)!=audit.keys()-skipped or saved['stores'].keys()-rows.keys()
+            or not any(a['status']=='accepted' for a in audit.values())):
         raise ValueError('No complete retailer update')
     codes=sorted({c for row in rows.values() for c in row['prices']});indices={c:i for i,c in enumerate(codes)}
     for row in rows.values():

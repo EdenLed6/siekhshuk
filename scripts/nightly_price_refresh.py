@@ -312,6 +312,11 @@ def refresh(source, today, full=False, blocked_stores=frozenset()):
                 branch_report = json.loads(audit.read_bytes())
                 if not isinstance(branch_report, dict) or any(not isinstance(v, dict) for v in branch_report.values()):
                     raise ValueError("Invalid retailer branch report")
+                skipped = sorted(sid for sid, entry in branch_report.items() if entry.get("status") == "skipped")
+                for sid in skipped:
+                    if sid in prior["stores"] or sid in candidate["stores"]:
+                        raise ValueError("Only an absent first publication may be skipped")
+                    del branch_report[sid]
             failed_books = json.loads(failures.read_bytes()) if failures.exists() else {}
         check_collector_output(candidate, kind, failed_books)
         issues = []
@@ -394,6 +399,10 @@ def refresh(source, today, full=False, blocked_stores=frozenset()):
         if kind == "retailer":
             retained = sorted(s for s,r in branch_report.items() if r["status"] == "retained")
             details = {"candidateCoverage":candidate_coverage, "retainedBranches":retained}
+            if skipped:
+                details.update(skippedBranches=skipped,reviewCount=len(skipped),
+                               reviewsByReason={"first_publication_unavailable":len(skipped)})
+                status = "partial"
             if retained:
                 status = "partial"
                 print("::warning::Retained prior files for " + ", ".join(retained), flush=True)
