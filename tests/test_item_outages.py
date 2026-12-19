@@ -93,6 +93,14 @@ class ItemOutages(unittest.TestCase):
         self.assertEqual(calls, 10)
         self.assertEqual(len(held), 5)
 
+    def test_short_503_pause_does_not_skip_all_subsequent_barcodes(self):
+        error=failure(503)
+        error.headers["Retry-After"]="12"
+        calls, held, stores = self.national(["123","456","789"], [error,error,error,page("456"),page("789")])
+        self.assertEqual(calls,5)
+        self.assertEqual(held,{"123":"transport_http_503"})
+        self.assertEqual(stores, {"a|1|2":[1,240,0,2,240,0]})
+
     def test_national_long_retry_after_does_not_replay_early(self):
         error=failure(503)
         error.headers["Retry-After"]="900"

@@ -120,7 +120,12 @@ for index,code in enumerate(codes):
         if isinstance(error,urllib.error.HTTPError):
             if error.code not in {429,500,502,503,504}:raise
             reason='transport_http_'+str(error.code)
-            if error.code==429 or retry_after(error):paused=reason
+            delay=retry_after(error)
+            if error.code==429 or delay>60 or (deadline is not None and time.monotonic()+delay>=deadline):
+                paused=reason
+            elif delay:
+                # Honor the server's requested pause before a different barcode.
+                next_request=max(next_request,time.monotonic()+delay)
         else:
             reason='transport_'+type(error).__name__
         failures[code]=reason

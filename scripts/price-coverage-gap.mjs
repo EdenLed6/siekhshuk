@@ -26,6 +26,9 @@ export function priceCoverage({catalog,assortment,produce,ranges,offers,now}){
   }
 
   const withoutSavedOffer=[],unmatchedEndpoints=[];
+  const counters=()=>({total:0,matched:0,missing:0,conflicting:0});
+  const physicalEndpoints={...counters(),affectedItems:0,byChain:{}};
+  const chains=new Map();
   let physicalEstimates=0;
   for(const [code,id] of active){
     const r=decodePriceRange(ranges,id,now);
@@ -40,12 +43,24 @@ export function priceCoverage({catalog,assortment,produce,ranges,offers,now}){
     const endpoints=new Map();
     if((r.lowChannel||r.channel)==='physical')endpoints.set(r.minStoreId,r.minAgorot);
     if((r.highChannel||r.channel)==='physical')endpoints.set(r.maxStoreId,r.maxAgorot);
+    let affected=false;
     for(const [store,expected] of endpoints){
-      if(prices.get(store)!==expected)unmatchedEndpoints.push({id,store,expected,saved:prices.get(store)??null});
+      const chain=store.split('|')[0],amount=prices.get(store);
+      const outcome=amount===expected?'matched':prices.has(store)?'conflicting':'missing';
+      if(!chains.has(chain))chains.set(chain,counters());
+      for(const stats of [physicalEndpoints,chains.get(chain)]){
+        stats.total++;
+        stats[outcome]++;
+      }
+      if(outcome==='matched')continue;
+      unmatchedEndpoints.push({id,store,expected,saved:amount??null});
+      affected=true;
     }
+    if(affected)physicalEndpoints.affectedItems++;
   }
+  physicalEndpoints.byChain=Object.fromEntries(chains);
   return {asOf:now.toISOString(),scope:'active barcodes and produce per kg, saved physical offers only, amounts in agorot',
-    activeBarcodes,produceItems:active.size-activeBarcodes,physicalEstimates,withoutSavedOffer,unmatchedEndpoints};
+    activeBarcodes,produceItems:active.size-activeBarcodes,physicalEstimates,physicalEndpoints,withoutSavedOffer,unmatchedEndpoints};
 }
 
 export function weeklyImpact(offers,weekly){
@@ -68,7 +83,8 @@ export function weeklyImpact(offers,weekly){
 export function writeCoverage(report,dir,summary){
   mkdirSync(dir,{recursive:true});
   writeFileSync(join(dir,'price-coverage-gap.json'),JSON.stringify(report)+'\n');
-  const message=`${report.withoutSavedOffer.length} of ${report.physicalEstimates} physical estimates lack a saved branch offer. Shelf stock is unknown. Among the remaining estimates, ${report.unmatchedEndpoints.length} physical endpoints lack a matching branch price.`;
+  const e=report.physicalEndpoints;
+  const message=`${report.withoutSavedOffer.length} of ${report.physicalEstimates} physical estimates lack a saved branch offer. Shelf stock is unknown. Among the remaining estimates, ${e.matched} of ${e.total} physical endpoints match the exact branch and amount. Gaps include ${e.missing} missing offers and ${e.conflicting} different amounts across ${e.affectedItems} items.`;
   const w=report.weekly;
   const impact=w?' Weekly archives add '+w.addedOffers+' offers at '+w.branches+' branches for '+w.barcodes+
     ' barcodes, including '+w.newlyCovered+' without another saved physical offer.':'';
