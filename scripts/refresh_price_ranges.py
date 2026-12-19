@@ -24,7 +24,7 @@ import urllib.parse
 import urllib.error
 import urllib.request
 from weekly_offers import WeeklyOffers
-from chain_evidence import audit_chain
+from chain_evidence import audit_chain, pending_directory
 
 ROOT=Path(__file__).resolve().parents[1]
 DATA=ROOT/'dist/data'
@@ -484,7 +484,7 @@ def aggregate(chains,cache,sample_limit,offline,completed=None,*,allowed=None,in
              'branches':len(store_count),'observations':sum(r[2] for r in data.values()),'fullChainArchives':done,
              'sampledRowsByChain':sampled,'freshnessDays':30,'firstEligibleDate':EARLIEST,'physicalFeeds':len(chains),'physicalPackageRanges':physical_count,'onlineOnlyPrices':len(quotes),'generatedOn':str(TODAY)}
     result={'onlineStoreId':ONLINE_ID,'onlineSourceUrl':ONLINE_SOURCE,'dates':dates,'stores':store_ids,'rows':data,'coverage':summary}
-    if weekly.choices:result['weeklyOffers']=weekly.pack()
+    if weekly.choices:result['weeklyOffers']=weekly.pack(result)
     if withdrawals:result['withdrawals']=withdrawals
     if interruptions:
         result['interruptedChains']=sorted(interruptions)
@@ -509,7 +509,7 @@ def chain_directory(cache):
     metadata={'date':str(TODAY),'source':AGG+'chains'}
     for attempt in range(2):
         try:
-            with urllib.request.urlopen(AGG+'chains',timeout=20) as response:
+            with urllib.request.urlopen(AGG+'chains',timeout=90 if attempt else 20) as response:
                 if getattr(response,'status',200)!=200:raise ValueError('Incomplete chain directory')
                 data=json.load(response)
             if isinstance(data,dict) and data.get('chains') and os.environ.get('PRICE_RANGE_CACHE'):
@@ -517,15 +517,26 @@ def chain_directory(cache):
                 _checkpoint(file,metadata,save=True)
             return data
         except (OSError,IncompleteRead) as error:
+            pause=0 if attempt else 2
             if isinstance(error,urllib.error.HTTPError):
                 if error.code==429:(cache/'.rate-limited').touch()
                 if error.code<500:raise
+                after=(error.headers or {}).get("Retry-After","0")
+                if not re.fullmatch(r"[0-9]{1,3}",after) or int(after)>60:raise
+                pause=max(pause,int(after))
+            if pause:
+                time.sleep(pause)
             if attempt:
                 if _checkpoint(file,metadata):
                     print('Resuming with verified same-day chain directory',flush=True)
                     return read_json(file)
+                report=DATA/'price-refresh-status.json'
+                if report.is_file():
+                    daily=pending_directory(read_json(report),str(TODAY))
+                    if daily:
+                        print('Using public chain identifiers verified in this run’s daily stage',flush=True)
+                        return daily
                 raise
-            time.sleep(2)
 
 
 def main():

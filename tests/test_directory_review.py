@@ -18,6 +18,36 @@ HADERA = 'shufersal:shufersal|8|297'
 
 
 class DirectoryReview(unittest.TestCase):
+    def test_reviewed_changes_still_require_exact_current_branch_evidence(self):
+        from directory_review import review_directory
+        reviewed = {
+            YIFAT: ("name", "מתחם יפעת - אבשלום א"),
+            "cerberus:paz_bo|1|413": ("name", "פז גולני מצפה טורעאן"),
+            "cerberus:paz_bo|1|414": ("name", "נוף הגליל - שאדי חאמ"),
+            "shufersal:shufersal|8|129": ("address", "רח' המלאכה 32"),
+            "shufersal:shufersal|8|211": ("address", "א.ת חוצות כרמיאל"),
+            "shufersal:shufersal|8|269": ("address", "הרב מסעודאשר20א"),
+        }
+        directory = json.loads((ROOT/'dist/data/branches.json').read_bytes())
+        by_id = {s['id']:s for s in directory['stores']}
+        prior = {'asOf':directory['asOf'], 'stores':[dict(by_id[k], retainedAsOf=directory['asOf']) for k in reviewed]}
+        rows = copy.deepcopy(prior['stores'])
+        for row in rows:
+            field, value = reviewed[row['id']]
+            row[field] = value
+            row.pop('retainedAsOf')
+        raw = next(row for row in rows if row['storeId']=='129')
+        raw.update(lat=32.284788,lon=34.860205,coordinateSource='https://data.gov.il/he/datasets/moital/iron-branches/f7d9c47e-3414-4524-a187-a0f0e057b08a')
+        fresh = {'stores':rows}
+        self.assertEqual(review_directory(prior, fresh), [])
+        self.assertFalse(any('retainedAsOf' in s for s in fresh['stores']))
+        for field, value in [('name','סניף אחר'),('city','עיר אחרת'),('address','כתובת אחרת')]:
+            changed = copy.deepcopy(fresh)
+            changed['stores'][0][field] = value
+            issues = review_directory(prior, changed)
+            self.assertEqual(issues,[dict(store=YIFAT,reason='reviewed_'+field+'_changed',action='retained')])
+            self.assertIn('retainedAsOf',changed['stores'][0])
+
     def test_valid_rows_survive_ambiguous_pin_duplicate_and_bad_coordinate(self):
         source = next(s for s in nightly.METADATA if s[0]=='branch-directory')
         rel = source[2][0]
@@ -26,7 +56,7 @@ class DirectoryReview(unittest.TestCase):
         verified_date = previous.get('retainedAsOf',original['asOf'])
         incoming = copy.deepcopy(original)
         indexed = {s['id']:s for s in incoming['stores']}
-        indexed[YIFAT]['name'] = 'מתחם יפעת - אבשלום א'
+        indexed[YIFAT]['name'] = 'מתחם יפעת -טלי קציר'
         indexed[HADERA]['address'] = 'ארבע אגודות1'
         example = dict(indexed[YIFAT], id='cerberus:paz_bo|1|998877',storeId='998877',name='בדיקה')
         bad = dict(example,id='cerberus:paz_bo|1|998878',storeId='998878',lat=999,lon=34)
@@ -54,7 +84,7 @@ class DirectoryReview(unittest.TestCase):
                 self.assertEqual(report['reviewCount'],3)
                 result=json.loads(path.read_bytes())
                 stores={s['id']:s for s in result['stores']}
-                self.assertEqual(stores[YIFAT]['name'],'מתחם יפעת -טלי קציר')
+                self.assertEqual(stores[YIFAT]['name'],'מתחם יפעת - אבשלום א')
                 self.assertEqual(stores[YIFAT]['retainedAsOf'],verified_date)
                 self.assertEqual(stores[HADERA]['reportedAddress'],'ארבע אגודות1')
                 self.assertIn(example['id'],stores)

@@ -15,6 +15,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import refresh_price_ranges as ranges
 import nightly_price_refresh as nightly
+import chain_evidence as evidence
 
 
 def stream(data):
@@ -24,6 +25,55 @@ def stream(data):
 
 
 class ExportRecovery(unittest.TestCase):
+    def test_directory_respects_retry_after_or_stops_if_too_long(self):
+        self.request.side_effect=[HTTPError("https://example.invalid",503,"busy",{"Retry-After":"5"},None),
+                                  stream(json.dumps({"chains":self.chains}).encode())]
+        self.assertEqual(ranges.chain_directory(self.cache)["chains"], self.chains)
+        ranges.time.sleep.assert_called_once_with(5)
+        self.request.reset_mock()
+        self.request.side_effect=HTTPError("https://example.invalid",503,"busy",{"Retry-After":"900"},None)
+        with self.assertRaises(HTTPError):
+            ranges.chain_directory(self.retry)
+        self.assertEqual(self.request.call_count,1)
+
+    def test_directory_timeout_reuses_only_verified_metadata_from_this_collection(self):
+        with patch.dict(os.environ, PRICE_DIAGNOSTICS=str(self.cache), GITHUB_RUN_ID="77", GITHUB_RUN_ATTEMPT="1"):
+            rows = [dict(c, stores=2, source_url="https://unneeded.example", prices=[1]) for c in self.chains]
+            evidence.save_directory(rows, self.stamp)
+            report = {"runId":"77-1", "pendingWeekly":["catalog-price-ranges"], "stage":"refresh"}
+            evidence.link_directory(report)
+            self.assertNotIn("prices", json.dumps(report["weeklyDirectory"]["chains"]))
+            path = self.data / "price-refresh-status.json"
+            ranges.dump_json(path, report)
+            self.request.side_effect = TimeoutError()
+            self.assertEqual(ranges.chain_directory(self.retry), {"chains":[dict(c,stores=2) for c in self.chains]})
+            self.assertEqual([call.kwargs["timeout"] for call in self.request.call_args_list], [20,90])
+            for change in (dict(runId="78-1"),dict(pendingWeekly=[]),dict(stage="weekly")):
+                ranges.dump_json(path, dict(report, **change))
+                with self.assertRaises(TimeoutError):
+                    ranges.chain_directory(self.retry)
+            ranges.dump_json(path, report)
+            with patch.object(ranges,"TODAY",ranges.TODAY+datetime.timedelta(days=1)):
+                with self.assertRaises(TimeoutError):
+                    ranges.chain_directory(self.retry)
+            self.request.side_effect = HTTPError("https://example.invalid",429,"limited",{},None)
+            with self.assertRaises(HTTPError):
+                ranges.chain_directory(self.retry)
+            report["weeklyDirectory"]["chains"][0]["dataset_id"]="other"
+            ranges.dump_json(path,report)
+            self.request.side_effect = TimeoutError()
+            with self.assertRaises(TimeoutError):
+                ranges.chain_directory(self.retry)
+
+    def test_ambiguous_or_invalid_directory_is_not_shared(self):
+        with patch.dict(os.environ, PRICE_DIAGNOSTICS=str(self.cache), GITHUB_RUN_ID="77", GITHUB_RUN_ATTEMPT="1"):
+            for extra in (self.chain, dict(chain="one",dataset_id="z"), dict(chain="z",dataset_id="d"),
+                          dict(chain="z",dataset_id="../prices"), {}):
+                evidence.save_directory([dict(self.chain,stores=2),dict(extra,stores=4)], self.stamp)
+                report={"runId":"77-1", "pendingWeekly":["catalog-price-ranges"], "stage":"refresh"}
+                evidence.link_directory(report)
+                self.assertNotIn("weeklyDirectory",report)
+
     def test_a_second_partial_export_does_not_undo_a_branch_withdrawal(self):
         prior={"withdrawals":{"a":{"123":self.stamp,"124":self.stamp}}}
         candidate={"withdrawals":{"a":{"123":self.older,"125":self.stamp}}}

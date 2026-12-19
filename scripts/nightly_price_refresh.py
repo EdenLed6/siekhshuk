@@ -13,6 +13,7 @@ import tempfile
 from zoneinfo import ZoneInfo
 from retailer_reconciliation import audit_changes
 from directory_review import review_directory
+from chain_evidence import link_directory
 from price_row_review import review_price_rows
 from range_row_review import review_ranges
 from weekly_offers import isolated_offers, review_weekly_offers
@@ -603,6 +604,7 @@ def main():
               "historyBytes": sum(p.stat().st_size for p in HISTORY_ROOT.rglob("*.json.gz")),
               "historyLimitBytes": HISTORY_LIMIT,
               "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct"}
+    link_directory(report)
     atomic_bytes(dest, (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode())
     if os.environ.get("PRICE_DIAGNOSTICS"):
         subprocess.run(["node", "scripts/price-coverage-gap.mjs"], cwd=ROOT, check=True, timeout=90)

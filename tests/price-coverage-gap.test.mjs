@@ -26,6 +26,10 @@ test('coverage distinguishes missing offers, missing endpoints and different amo
   assert.deepEqual(input,before);
   assert.equal(result.activeBarcodes,7);
   assert.equal(result.physicalEstimates,5);
+  assert.deepEqual(result.physicalEndpoints,{
+    total:5,matched:2,missing:2,conflicting:1,affectedItems:3,
+    byChain:{chain:{total:5,matched:2,missing:2,conflicting:1}}
+  });
   assert.deepEqual(result.withoutSavedOffer,['10']);
   assert.deepEqual(result.unmatchedEndpoints,[
     {id:'2',store,expected:500,saved:null},
@@ -50,6 +54,7 @@ test('mixed estimates need physical coverage even if both displayed extremes are
   input.ranges.retail={withdrawn:{2:[store]}};
   const result=priceCoverage(input);
   assert.equal(result.physicalEstimates,4);
+  assert.equal(result.physicalEndpoints.total,4);
   assert.deepEqual(result.withoutSavedOffer,['10']);
   assert.deepEqual(result.unmatchedEndpoints.map(row=>row.id),['5','6']);
 });
@@ -61,6 +66,7 @@ test('refresh diagnostics contain gaps and a summary without changing the job re
   writeCoverage(result,dir,summary);
   assert.deepEqual(JSON.parse(readFileSync(join(dir,'price-coverage-gap.json'),'utf8')),result);
   assert.match(readFileSync(summary,'utf8'),/1 of 5.*stock/);
+  assert.match(readFileSync(summary,'utf8'),/2 of 5.*2 missing.*1 different.*3 items/);
 });
 
 test('both refresh stages run the audit before uploading diagnostics and preparing a commit',()=>{

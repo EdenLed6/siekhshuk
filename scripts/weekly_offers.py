@@ -33,6 +33,7 @@ class WeeklyOffers:
         self.choices = {}
         self.cells = {}
         self.mapped = {}
+        self.extremes = {}
         for store in directory["stores"]:
             sid = store["id"]
             if store["status"] != "physical" or "retainedAsOf" in store or sid in blocked:
@@ -44,6 +45,7 @@ class WeeklyOffers:
                     and 29 < lat < 34 and 34 < lon < 36):
                 self.cells[sid] = (self.cities[sid], int(lat * 50), int(lon * 50))
             self.known.update(self.saved(sid))
+        self.store_order = {sid: i for i, sid in enumerate(self.cities)}
 
     def saved(self, sid):
         national = self.core["stores"].get(sid, [])
@@ -67,12 +69,21 @@ class WeeklyOffers:
             eligible[code] = amount
             # Rotate ties by barcode so a directory's first city does not monopolize coverage.
             choice = (stamp, crc32((sid + "|" + code).encode()), sid, amount)
+            # Keep actual observations before city pruning. Range ties use directory order.
+            if code not in self.extremes:
+                self.extremes[code] = [choice, choice]
+            else:
+                low, high = self.extremes[code]
+                if amount < low[3] or (amount == low[3] and self.store_order[sid] < self.store_order[low[2]]):
+                    self.extremes[code][0] = choice
+                if amount > high[3] or (amount == high[3] and self.store_order[sid] < self.store_order[high[2]]):
+                    self.extremes[code][1] = choice
             _retain_best(self.choices.setdefault(code, {}), city, choice)
             if sid in self.cells:
                 _retain_best(self.mapped.setdefault(code, {}), self.cells[sid], choice)
         return eligible
 
-    def _rank(self, code):
+    def _rank(self, code, candidate):
         cities = sorted(self.choices[code].values(), reverse=True)
         first = cities[:CITY_ROUNDS]
         # Protect the first city rounds. Additional cells compete with remaining cities.
@@ -81,11 +92,20 @@ class WeeklyOffers:
         for cell, choice in self.mapped.get(code, {}).items():
             if cell[0] in areas and cell != areas[cell[0]]:
                 extra.append(choice)
-        return (first + sorted(extra, reverse=True))[:MAX_PER_CODE]
+        # A range can prioritize an observed quote, never supply a missing one.
+        row = candidate["rows"].get(code) if candidate else None
+        if row:
+            for side, choice in enumerate(self.extremes[code]):
+                stamp, _, sid, amount = choice
+                if (amount == row[side] and sid == candidate["stores"][row[6+side]]
+                        and candidate["dates"][row[3]] <= stamp <= candidate["dates"][row[4]]
+                        and choice not in first):
+                    first.append(choice)
+        return (first + [q for q in sorted(extra, reverse=True) if q not in first])[:MAX_PER_CODE]
 
-    def pack(self):
+    def pack(self, candidate=None):
         order = sorted(self.choices, key=lambda code: (code in self.known, code))
-        ranked = {code: self._rank(code) for code in order}
+        ranked = {code: self._rank(code, candidate) for code in order}
         selected = {}
         remaining = MAX_OFFERS
         for rank in range(MAX_PER_CODE):
