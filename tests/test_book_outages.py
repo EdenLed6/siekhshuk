@@ -17,6 +17,17 @@ def failure(code=500):
 
 
 class BookOutages(unittest.TestCase):
+    def test_regional_retry_after_also_applies_to_the_next_city(self):
+        busy = failure(503)
+        busy.headers["Retry-After"] = "5"
+        with patch.object(regional, "_rate_limited", False), patch.object(regional, "_next_request", 0), \
+                patch.object(regional, "_consecutive_failures", 0), patch("time.monotonic",return_value=100), \
+                patch.object(regional,"urlopen",side_effect=[busy,io.BytesIO(b'{"rows":[]}')]), patch("time.sleep") as delay:
+            with self.assertRaises(HTTPError):
+                regional.fetch_json("https://example.invalid/one")
+            self.assertEqual(regional.fetch_json("https://example.invalid/two"), {"rows":[]})
+            delay.assert_called_once_with(5)
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

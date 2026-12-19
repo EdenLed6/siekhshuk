@@ -81,6 +81,12 @@ def fetch_json(url):
                 _rate_limited = True
             else:
                 _consecutive_failures += 1
+                if isinstance(error, HTTPError) and error.code == 503:
+                    pause = (error.headers or {}).get("Retry-After","0")
+                    if not re.fullmatch(r"[0-9]{1,3}",pause) or int(pause)>60:
+                        _rate_limited = True
+                    else:
+                        _next_request = max(_next_request,time.monotonic()+int(pause))
             if not isinstance(error, TRANSPORT_ERRORS):
                 raise URLError(error) from error
             raise

@@ -25,6 +25,17 @@ def stream(data):
 
 
 class ExportRecovery(unittest.TestCase):
+    def test_directory_respects_retry_after_or_stops_if_too_long(self):
+        self.request.side_effect=[HTTPError("https://example.invalid",503,"busy",{"Retry-After":"5"},None),
+                                  stream(json.dumps({"chains":self.chains}).encode())]
+        self.assertEqual(ranges.chain_directory(self.cache)["chains"], self.chains)
+        ranges.time.sleep.assert_called_once_with(5)
+        self.request.reset_mock()
+        self.request.side_effect=HTTPError("https://example.invalid",503,"busy",{"Retry-After":"900"},None)
+        with self.assertRaises(HTTPError):
+            ranges.chain_directory(self.retry)
+        self.assertEqual(self.request.call_count,1)
+
     def test_directory_timeout_reuses_only_verified_metadata_from_this_collection(self):
         with patch.dict(os.environ, PRICE_DIAGNOSTICS=str(self.cache), GITHUB_RUN_ID="77", GITHUB_RUN_ATTEMPT="1"):
             rows = [dict(c, stores=2, source_url="https://unneeded.example", prices=[1]) for c in self.chains]

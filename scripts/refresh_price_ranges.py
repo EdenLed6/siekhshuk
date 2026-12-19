@@ -517,9 +517,15 @@ def chain_directory(cache):
                 _checkpoint(file,metadata,save=True)
             return data
         except (OSError,IncompleteRead) as error:
+            pause=0 if attempt else 2
             if isinstance(error,urllib.error.HTTPError):
                 if error.code==429:(cache/'.rate-limited').touch()
                 if error.code<500:raise
+                after=(error.headers or {}).get("Retry-After","0")
+                if not re.fullmatch(r"[0-9]{1,3}",after) or int(after)>60:raise
+                pause=max(pause,int(after))
+            if pause:
+                time.sleep(pause)
             if attempt:
                 if _checkpoint(file,metadata):
                     print('Resuming with verified same-day chain directory',flush=True)
@@ -531,7 +537,6 @@ def chain_directory(cache):
                         print('Using public chain identifiers verified in this run’s daily stage',flush=True)
                         return daily
                 raise
-            time.sleep(2)
 
 
 def main():
