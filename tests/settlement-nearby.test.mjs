@@ -7,7 +7,7 @@ import {reviewedBranches} from '../dist/reviewed-store-locations.mjs';
 
 const directory=JSON.parse(await readFile(new URL('../dist/data/branches.json',import.meta.url))).stores;
 // Independently include exactly the reviewed comparison pins when still applicable.
-const verifiedIds=['shufersal:shufersal|8|269','shufersal:shufersal|8|211','cerberus:ramilevi|1|1'];
+const verifiedIds=['shufersal:shufersal|8|269','shufersal:shufersal|8|211','cerberus:ramilevi|1|1','cerberus:ramilevi|1|11'];
 const comparisonDirectory=directory.map(s=>{
   if(s.coordinateSource||s.retainedAsOf||!verifiedIds.includes(s.id))return s;
   const pin=reviewedBranches.get(s.id);

@@ -4,6 +4,7 @@ from html.parser import HTMLParser
 from http.client import HTTPException
 import json
 import re
+from time import monotonic
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import HTTPCookieProcessor, HTTPRedirectHandler, Request, build_opener
@@ -91,6 +92,7 @@ def select(data, today, ids):
 def publications(today, ids):
     if not ids:
         return {}
+    deadline = monotonic() + 240
     opener = build_opener(PublicRedirect(), HTTPCookieProcessor())
     form = token(read(opener, '/login'))
     page = read(opener, '/login/user', {'username':'RamiLevi', 'password':'', 'r':'', 'csrftoken':form})
@@ -99,6 +101,9 @@ def publications(today, ids):
     files = select(json.loads(raw), today, ids)
     result = {}
     for sid, name in sorted(files.items()):
+        if monotonic() >= deadline:
+            print('::warning::Public price request budget exhausted', flush=True)
+            break
         try:
             payload = read(opener, '/file/d/' + name, limit=8*1024*1024)
             if not payload.startswith(b'\x1f\x8b\x08'):

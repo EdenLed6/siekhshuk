@@ -6,12 +6,15 @@ import io
 import json
 from pathlib import Path
 import re
+from time import monotonic
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, build_opener
 import zlib
 
 BASE = 'https://laibcatalog.co.il/webapi'
 EDI = {'laib:victory': '7290696200003', 'laib:mshuk': '7290661400001'}
+EXTRA = {'laib:victory|1|83','laib:victory|1|76','laib:victory|1|92',
+         'laib:mshuk|1|76','laib:mshuk|1|40','laib:mshuk|2|35'}
 LIMIT = 4 * 1024 * 1024
 XML_LIMIT = 32 * 1024 * 1024
 ERRORS = (OSError, ValueError, HTTPException, EOFError, zlib.error)
@@ -89,8 +92,10 @@ def _latest(sid, name, branches, files, today):
 def publications(today, ids):
     """Return exact store IDs mapped to (filename, public URL, gzip bytes), without prior-day reuse."""
     chains = {sid.split('|', 1)[0] for sid in ids}
-    if len(chains) != 1 or len(ids) > 3 or not chains <= EDI.keys():
+    if len(chains) != 1 or len(ids - EXTRA) > 3 or not chains <= EDI.keys():
         return {}
+    # Two sequential directories share the 360-second collector with other feeds.
+    deadline = monotonic() + 105
     edi = EDI[chains.pop()]
     directory = _directory()
     wanted = sorted(directory.keys() & ids)
@@ -105,6 +110,9 @@ def publications(today, ids):
         return {}
     result = {}
     for sid in wanted:
+        if monotonic() >= deadline:
+            print('::warning::LAIB branch request budget exhausted', edi, flush=True)
+            break
         try:
             filename = _latest(sid, directory[sid], branches, files, today)
             url = f'{BASE}/{edi}/{filename}'

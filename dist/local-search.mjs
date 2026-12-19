@@ -1,4 +1,5 @@
-import {cityKey} from './compare.mjs';
+import {cityKey,compareBasket} from './compare.mjs';
+import {familyById} from './equivalents.mjs';
 import {mappedBranches} from './physical-scope.mjs';
 import {proof,recentEstimateDate} from './price-ranges.mjs';
 import {skuIdentity} from './catalog-search.mjs';
@@ -43,6 +44,29 @@ export function areaPrices(area,branches,index,now=new Date()){
 
 export function localRows(state,p){
   return !state||p.review==='changed'?[]:state.prices.get(skuIdentity(p.id))||[];
+}
+
+// A pending estimate is independent of the live result, including its ranking.
+export function pendingEstimate(state,scope,product,now=new Date()){
+  if(!state||state.pending)return;
+  const branches=new Map();
+  for(const id of Object.keys(scope)){
+    for(const sku of familyById(id)?.ids||[id]){
+      const item=product(sku);
+      if(item.review)continue;
+      for(const quote of localRows(state,item)){
+        const {store,amount,date,url,saved}=quote;
+        if(!saved||state.checked.get(skuIdentity(sku))?.has(store.id)||!usable(amount,date,url,now))continue;
+        if(!branches.has(store.id))branches.set(store.id,{...store,prices:{},evidence:{}});
+        const branch=branches.get(store.id);
+        const previous=branch.evidence[id];
+        if(previous&&(previous.amount<amount||previous.amount===amount&&previous.sku<=sku))continue;
+        branch.prices[id]=amount;
+        branch.evidence[id]={amount,date,url,sku};
+      }
+    }
+  }
+  return compareBasket([...branches.values()],scope)[0];
 }
 
 // The comparison has already validated these exact offers. Never borrow a family member's quote.

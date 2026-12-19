@@ -24,6 +24,15 @@ def publication(sid=V,sub='001',day='20261213',status='',amount='2.30',edi=None)
     return f'PriceFull{chain}-001-001-{day}-121500.gz','https://example.org/file',gzip.compress(xml.encode())
 
 class Direct(unittest.TestCase):
+    def test_expansion_is_bounded_and_has_distinct_full_ids(self):
+        self.assertEqual(len(feed.DIRECT),len(set(feed.DIRECT)))
+        self.assertLessEqual(len(feed.DIRECT),33)
+        self.assertFalse(set(feed.DIRECT)-set(feed.STORES))
+        for sid in ('cerberus:ramilevi|1|22','cerberus:ramilevi|1|12','cerberus:ramilevi|1|203',
+                    'laib:victory|1|83','laib:victory|1|76','laib:victory|1|92',
+                    'laib:mshuk|1|76','laib:mshuk|1|40','laib:mshuk|2|35'):
+            self.assertIn(sid,feed.DIRECT)
+
     def test_late_publications_only_recover_failed_books(self):
         schedule='47 5,12 * * *'
         old={'source':'retailer-shufersal','status':'partial','retainedBranches':[V],'retryBranches':[V]}

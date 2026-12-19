@@ -4,7 +4,7 @@ import {basketEstimate} from './estimates.mjs';
 import {progressivePrices} from './progressive-prices.mjs';
 import {guideMarkup,merchantOptions,deliveryText} from './area-guide.mjs';
 import {nearestCount,radii} from './physical-scope.mjs';
-import {areaPrices,localRows,updatePrices,reportUrl} from './local-search.mjs';
+import {areaPrices,localRows,updatePrices,reportUrl,pendingEstimate} from './local-search.mjs';
 import {compareBasket,validItems,distanceKm,cityKey} from './compare.mjs';
 import {icon} from './icons.mjs';
 import {renderDepartments} from './department-browser.mjs';
@@ -1692,11 +1692,32 @@ function channelSlot(channel){
   return '<section class="channel-result" id="'+channel+'-results" aria-labelledby="'+channel+'-heading">'+channelHeading(channel)+'<p class="comparison-note" role="status">'+ui('משווים מחירים באזור…','Comparing prices in your area…')+'</p></section>';
 }
 let physicalDirectoryPromise;
+function pendingBranchMarkup(scope){
+  if(localArea!==areaIdentity())return '';
+  const row=pendingEstimate(localState,scope,cachedProduct);
+  if(!row)return '';
+  const {store,matched,complete,totalAgorot}=row;
+  const count=Object.keys(scope).length;
+  const label=complete?ui('אומדן שמור לסל','Saved basket estimate'):
+    ui('אומדן שמור לחלק מהסל','Partial saved estimate')+' ('+matched+'/'+count+')';
+  const place=[storeHeading(store),displayName(store.address),displayCity(store.city)].filter(Boolean).join(' · ');
+  const dates=[...new Set(Object.values(store.evidence).map(q=>q.date))].sort();
+  const lines=Object.entries(store.evidence).map(([id,{sku,url,amount,date}])=>
+    '<li>'+escapeHtml(productTitle(cachedProduct(sku)))+' · <bdi>'+scope[id]+' × '+money(amount)+'</bdi> · '+
+    sourceLink(reportUrl(url,date,date),dateFmt(date))+'</li>').join('');
+  return '<div class="comparison-note"><strong>'+label+' · <bdi>'+money(totalAgorot)+'</bdi></strong><br>'+
+    escapeHtml(place)+' · '+escapeHtml(dateFmt(dates[0]))+(dates.length>1?' / '+escapeHtml(dateFmt(dates.at(-1))):'')+
+    '<br>'+ui('המחיר אינו אישור למלאי.','Prices do not confirm stock.')+'</div>'+
+    comparisonDisclosure(ui('מחירים ומקורות','Prices and sources'),'<ul>'+lines+'</ul>');
+}
 async function fetchChannel(channel,epoch,scope,city,extended=false){
   const physicalCodes=channel==='physical'?Object.keys(scope).flatMap(id=>familyById(id)?.ids||[id]):[];
   function applyLocal(data){
+    // This response was current on arrival. If loading the index overlaps
+    // another comparison, still invalidate old quotes in the original area.
+    const checkedArea=areaIdentity();
     const apply=()=>{
-      if(!current()||!localState)return;
+      if(!localState||checkedArea!==localArea)return;
       updatePrices(localState,physicalCodes,data,priceRecordUrl);
       renderCatalog();
     };
@@ -1714,7 +1735,7 @@ async function fetchChannel(channel,epoch,scope,city,extended=false){
   const nearby=channel==='physical'&&point;
   const nearest=nearby&&area.physicalScope==='nearest';
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),Math.min(180000,30000+Object.keys(scope).length*1800));
-  let offerRetry=false,showingSaved=false;
+  let offerRetry=false,showingSaved=false,pending=true;
   const panel=$('#'+channel+'-results'),current=()=>epoch===compareEpoch,radiusKm=area.radiusKm;
   async function request(snapshot=false,signal=controller.signal){
     const path=channel==='online'?'/api/online':'/api/basket';
@@ -1761,8 +1782,13 @@ async function fetchChannel(channel,epoch,scope,city,extended=false){
   }
   try {
     if(channel==='physical'){
-      panel.innerHTML=channelHeading(channel)+'<p class="comparison-note price-refreshing" role="status">'+
+      const heading=channelHeading(channel)+'<p class="comparison-note price-refreshing" role="status">'+
         ui('בודקים את המחירים בסניפים…','Checking branch prices…')+'</p>';
+      panel.innerHTML=heading;
+      const preview=()=>{
+        if(pending&&current()&&!extended&&localState)panel.innerHTML=heading+pendingBranchMarkup(scope);
+      };
+      (localLoad||Promise.resolve()).then(preview);
     }
     const result=extended||channel==='physical'?{data:await request()}:await progressivePrices({
       live:()=>request(),snapshot:signal=>request(true,signal),current,preview:data=>display(data,true)
@@ -1793,6 +1819,7 @@ async function fetchChannel(channel,epoch,scope,city,extended=false){
         '<button class="secondary" data-action="compare">'+ui('ניסיון נוסף','Try again')+'</button></div>';
     }
   }finally{
+    pending=false;
     clearTimeout(timer);
     if(offerRetry&&epoch===compareEpoch){
       panel.querySelector('[data-action="compare"]')?.remove();

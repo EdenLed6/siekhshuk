@@ -111,6 +111,27 @@ class PublicPriceFiles(unittest.TestCase):
         self.assertEqual(laib.publications(TODAY,{V,SECOND}),{})
         self.assertEqual(len(self.downloads),1)
 
+    def test_reviewed_expansion_shares_one_listing_and_keeps_identity_guards(self):
+        ids={V,SECOND}
+        for number in (35,76,83,92):
+            sid='laib:victory|1|'+str(number)
+            ids.add(sid)
+            self.names.append(dict(number=number,name='Store '+str(number)))
+            self.directory[sid]='Store '+str(number)
+        self.files=[publication(n) for n in (1,2,35,76,83,92)]
+        self.assertEqual(set(laib.publications(TODAY,ids)),ids)
+        self.assertEqual(self.fetch.call_count,8)
+        self.names[-1]['name']='Wrong'
+        missing='laib:victory|1|92'
+        self.assertEqual(set(laib.publications(TODAY,ids)),ids-{missing})
+        self.assertEqual(laib.publications(TODAY,ids|{'laib:victory|1|3'}),{})
+
+    def test_does_not_discard_an_accepted_file_when_network_budget_runs_out(self):
+        self.files.append(publication(2))
+        with patch.object(laib,'monotonic',side_effect=[0,1,180]):
+            self.assertEqual(set(laib.publications(TODAY,{V,SECOND})),{V})
+        self.assertEqual(len(self.downloads),1)
+
     def test_no_request_for_unrecognized_or_mixed_stores(self):
         for ids in [set(), {M, V}, {'laib:other|1|1'}, {'laib:victory|1|999'}]:
             self.assertFalse(laib.publications(TODAY, ids))
