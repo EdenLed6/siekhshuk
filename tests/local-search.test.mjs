@@ -41,11 +41,14 @@ test('radius, nearest and explicit city select distinct stores, excluding disput
   assert.deepEqual(pick('city'),['a']);
   assert.deepEqual(pick('nearest'),['b','a']);
 });
-test('a completed check replaces an old price only for checked barcodes and local stores',()=>{
+test('partial and failed checks clear only the requested prices, including after changing areas',()=>{
   const state=areaPrices(area,branches,offers,now);
-  const data={results:[],truncated:true};
+  const data={results:[],truncated:true,dataMode:'live'};
   updatePrices(state,['123'],data,()=>url,now);
-  assert.equal(localRows(state,{id:'123'}).length,1);
+  assert.equal(localRows(state,{id:'123'}).length,0);
+  assert.equal(state.noQuote.has('123'),false);
+  assert.equal(areaPrices(area,branches,offers,now).prices.has('123'),false);
+  assert.equal(areaPrices({...area,city:'יבנה'},branches,offers,now).prices.has('123'),true);
   const live={...store,prices:{'123':899},priceDates:{'123':day}};
   updatePrices(state,['123'],{results:[{store:live},{store:{...live,id:'b'}}],dataMode:'live'},()=>url,now);
   assert.deepEqual(localRows(state,{id:'123'}).map(x=>x.amount),[899]);
@@ -54,4 +57,6 @@ test('a completed check replaces an old price only for checked barcodes and loca
   assert.equal(state.noQuote.has('123'),true);
   updatePrices(state,['123'],{results:[{store:live}],dataMode:'live'},()=>url,now);
   assert.equal(state.noQuote.has('123'),false);
+  updatePrices(state,['123'],{results:[{store:{...live,dataMode:'snapshot'}}],dataMode:'snapshot'},()=>url,now);
+  assert.equal(state.prices.has('123'),false);
 });

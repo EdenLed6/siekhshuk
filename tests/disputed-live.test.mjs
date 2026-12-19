@@ -105,14 +105,16 @@ test('a missing live quote cannot restore a disputed branch through retailer fal
   assert.deepEqual(stores.map(s=>[s.id,s.prices[sku]]),[[valid.id,500]]);
 });
 
-test('previous verified price and date survive in saved comparison',async t=>{
-  const [blocked]=fixtures(t);
+test('saved comparison hides disputed branches and preserves a valid peer and date',async t=>{
+  const [blocked,valid]=fixtures(t);
   saved.stores[blocked.id]=[0,425,0];
-  t.after(()=>{delete saved.stores[blocked.id];});
+  saved.stores[valid.id]=[0,550,0];
+  t.after(()=>{delete saved.stores[blocked.id];delete saved.stores[valid.id];});
   const sku=saved.codes[0];
   const stores=await compare([],{city},sku,{'X-Price-Mode':'snapshot'});
   assert.equal(stores.length,1);
-  assert.equal(stores[0].prices[sku],425);
+  assert.equal(stores[0].id,valid.id);
+  assert.equal(stores[0].prices[sku],550);
   assert.equal(stores[0].priceDates[sku],saved.dates[0]);
   assert.equal(stores[0].dataMode,'snapshot');
 });
@@ -128,14 +130,13 @@ test('a disputed city code cannot suppress a valid peer when the directory is of
   assert.deepEqual((await result.json()).results.map(r=>r.store.id),[valid.id]);
 });
 
-test('live lookup falls back to saved values only for undisputed branches during an outage',async t=>{
+test('live lookup cannot restore even undisputed saved values during an outage',async t=>{
   const [blocked,valid]=fixtures(t),sku=saved.codes[0];
   saved.stores[blocked.id]=[0,425,0];
   saved.stores[valid.id]=[0,550,0];
   t.after(()=>{delete saved.stores[blocked.id];delete saved.stores[valid.id];});
   const params=new URLSearchParams({city,items:JSON.stringify({[sku]:1})});
   const result=await api(new Request('https://example.invalid/api/basket?'+params),async()=>Response.json({},{status:503}));
-  assert.equal(result.status,200);
-  const {results}=await result.json();
-  assert.deepEqual(results.map(r=>[r.store.id,r.store.prices[sku],r.store.dataMode]),[[valid.id,550,'snapshot']]);
+  assert.equal(result.status,503);
+  assert.deepEqual(await result.json(),{error:'source_unavailable'});
 });

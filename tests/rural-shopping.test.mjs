@@ -31,7 +31,13 @@ test('an incomplete estimated basket never treats missing prices as free, and sa
 test('a fresh produce estimate is not a physical quote if the branch lacks its own observation',async(t)=>{
   t.mock.timers.enable({apis:['Date'],now:new Date(data.freshness.through+'T12:00:00Z')});
   const city='נתיב העשרה', items={'produce:orange':2}, scope={city,lat:31.573,lon:34.54,searchMode:'radius',radiusKm:30,items};
-  const r=await api(new Request('https://qa.test/api/basket',{method:'POST',body:JSON.stringify(scope)}),async()=>new Response(null,{status:503}));
+  const req=headers=>new Request('https://qa.test/api/basket',{method:'POST',body:JSON.stringify(scope),headers});
+  const live=await api(req(),async()=>new Response(null,{status:503}));
+  assert.equal(live.status,200);
+  const failed=await live.json();
+  assert.deepEqual(failed.results,[]);
+  assert.equal(failed.truncated,true);
+  const r=await api(req({'X-Price-Mode':'snapshot'}),assert.fail);
   assert.equal(r.status,200);
   const {results}=await r.json();assert.ok(results.length>0);
   for(const row of results){

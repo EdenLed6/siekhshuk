@@ -7,17 +7,33 @@ import branchPrices from '../dist/data/branch-prices.json' with {type:'json'};
 import {publicOnlineData} from './public-online-data.mjs';
 import {shopShell} from '../dist/shop-routes.mjs';
 import {documentHeaders} from './security-headers.mjs';
+import {priceHealth} from '../dist/price-health.mjs';
+import report from '../dist/data/price-refresh-status.json' with {type:'json'};
 
 const directories = new Map([['/data/price-ranges.json',ranges],['/data/branches.json',branches],['/data/branch-prices.json',branchPrices]]);
+
+function assetBytes(data) {
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(data);
+  // Allocate once. Iterating a large string with Uint8Array.from materializes every character.
+  const binary = atob(data);
+  const bytes = new Uint8Array(binary.length);
+  for (let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+  return bytes;
+}
 
 export default {
   async fetch(request,env) {
     const url = new URL(request.url);
+    const path = url.pathname.replace(/\/+$/, '');
+    const snapshot=path==='/data/local-offers.json'||path==='/data/branch-prices.json'||
+      (path==='/api/basket'&&request.headers.get('X-Price-Mode')==='snapshot');
+    if(snapshot && !['ok','partial'].includes(priceHealth(report).state)){
+      return Response.json({error:'source_unavailable'},{status:503,headers:{'Cache-Control':'no-store'}});
+    }
     if (url.pathname.startsWith('/api/')) return (await savedBasketsAPI(request,env)) ?? api(request);
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response(null, {status:405,headers:{Allow:'GET, HEAD'}});
     }
-    const path = url.pathname.replace(/\/+$/, '');
     const publicData=publicOnlineData(path,request.method);
     if(publicData)return publicData;
     if (directories.has(path)) {
@@ -37,7 +53,7 @@ export default {
       'Cache-Control':path.startsWith('/assets/') ? 'private, max-age=3600' : 'private, no-cache'
     };
     if (request.method === 'HEAD') return new Response(null,{headers});
-    const bytes = Uint8Array.from(atob(data), char=>char.charCodeAt(0));
+    const bytes = assetBytes(data);
     const body = zipped ? new Response(bytes).body.pipeThrough(new DecompressionStream('gzip')) : bytes;
     return new Response(body,{headers});
   }

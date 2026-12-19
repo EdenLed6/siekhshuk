@@ -24,6 +24,12 @@ def stream(data):
 
 
 class ExportRecovery(unittest.TestCase):
+    def test_a_second_partial_export_does_not_undo_a_branch_withdrawal(self):
+        prior={"withdrawals":{"a":{"123":self.stamp,"124":self.stamp}}}
+        candidate={"withdrawals":{"a":{"123":self.older,"125":self.stamp}}}
+        result=nightly.branch_withdrawals(prior,candidate,ranges.TODAY)
+        self.assertEqual(result,{"a":dict.fromkeys(("123","124","125"),self.stamp)})
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -152,6 +158,14 @@ class ExportRecovery(unittest.TestCase):
         with self.assertRaisesRegex(ranges.concurrent.futures.CancelledError, "during transfer"):
             ranges._copy_export(stream(self.body), io.BytesIO(), stop)
         self.request.assert_not_called()
+
+    def test_full_export_revokes_only_missing_or_inactive_older_core_offers(self):
+        core={"codes":["0123","234","345","456"],"dates":[self.older,self.stamp],
+              "stores":{"a":[0,100,0,1,200,0,2,300,0,3,400,1]}}
+        prices={"234":None,"345":700}
+        self.assertEqual(ranges.withdrawn_core(core,"a",prices,self.older),
+                         {"123":self.older,"234":self.older})
+        self.assertEqual(ranges.withdrawn_core(core,"b",prices,self.older),{})
 
     def test_new_job_reuses_only_same_day_verified_files_and_directory(self):
         self.request.side_effect = [stream(json.dumps({"chains":self.chains}).encode()),stream(self.body),

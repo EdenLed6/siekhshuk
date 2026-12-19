@@ -6,7 +6,7 @@ export const isProduce = id => Object.hasOwn(aliases,id);
 const bare = id => String(id).replace(/^0+(?=\d)/,'');
 const physicalId = row => [row.chain,row.sub_chain_id,row.store_id].join('|');
 
-export async function collectProduce(stores, ids, market, fetcher, accept,snapshotOnly=false) {
+export async function collectProduce(stores, ids, market, fetcher, accept,snapshotOnly=false,{online=false}={}) {
   if (!ids.length || !stores.size) return {failed:false};
   const groups=new Map(), offersByProduct=new Map();
   let failures=0;
@@ -68,7 +68,7 @@ export async function collectProduce(stores, ids, market, fetcher, accept,snapsh
         }
         continue;
       }
-      if(store.prices[id])continue;
+      if(store.prices[id]||(!snapshotOnly&&!online)||store.retainedAsOf)continue;
       const saved=observations.stores[store.id]?.[id];
       if(!saved || !recentEstimateDate(saved.date) || !Number.isSafeInteger(saved.agorot) || saved.agorot<1)continue;
       store.prices[id]=saved.agorot;

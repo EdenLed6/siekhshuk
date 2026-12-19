@@ -25,15 +25,16 @@ const productFields = 'chain,sub_chain_id,store_id,item_code_bare,item_price,is_
 const cache = new Map();
 const ttl = 5 * 60 * 1000;
 
-async function upstream(path, query, fetcher) {
+async function upstream(path, query, fetcher,cacheable=true) {
   const url = new URL(path, base);
   url.search = new URLSearchParams(query);
   const key = url.href;
-  const hit = cache.get(key);
+  const hit = cacheable && cache.get(key);
   if (hit && hit.until > Date.now()) return hit.value;
   const response = await fetcher(url, {headers: {Accept: 'application/json'}, signal: AbortSignal.timeout(18000)});
   if (!response.ok) throw Object.assign(Error('Source unavailable'),{status:response.status});
   const value = await response.json();
+  if (!cacheable) return value;
   if (cache.size >= 64) cache.delete(cache.keys().next().value);
   cache.set(key, {value, until:Date.now() + ttl});
   return value;
@@ -119,18 +120,31 @@ function storeKey(row) {
   return [row.chain,row.sub_chain_id,row.store_id].join('|');
 }
 
-async function marketChunk(filters, codes, fetcher) {
+async function marketChunk(filters, codes, fetcher,cacheable=true) {
   const rows = [];
   for (let page = 0; page < 8; page++) {
     const result = await upstream('table/prices_market',{
       ...filters,item_code:codes.join(','),columns:productFields,current:'true',
       order:'chain,store_id,item_code_bare',limit:'1000',offset:String(page*1000)
-    },fetcher);
+    },fetcher,cacheable);
     if (!Array.isArray(result.rows)) throw Error('Invalid price response');
     rows.push(...result.rows);
     if (!result.has_more) return rows;
   }
   throw Error('Incomplete price response');
+}
+
+// Read every page afresh. A current withdrawal supersedes earlier rows for this exact branch and code.
+async function physicalMarket(filters,codes,fetcher) {
+  const rows=await marketChunk(filters,codes,fetcher,false);
+  const key=row=>storeKey(row)+'|'+bare(row.item_code_bare);
+  const withdrawn=new Map();
+  for (const row of rows) {
+    if (String(row.item_status ?? '').trim()!=='0' || ![true,'true',1,'1'].includes(row.is_current)) continue;
+    const id=key(row);
+    if (row.as_of>(withdrawn.get(id)||'')) withdrawn.set(id,row.as_of);
+  }
+  return withdrawn.size ? rows.filter(row=>!withdrawn.has(key(row)) || row.as_of>withdrawn.get(key(row))) : rows;
 }
 
 function acceptPrice(store, id, row, rejected, cityCode=null) {
@@ -160,7 +174,7 @@ async function basket(city, items, fetcher, params, snapshotOnly) {
   const {lookup}=plan;
   const codes = Array.from(lookup.keys());
   // Use the reviewed directory, even if a live listing supplies a different address.
-  const inScope = store => snapshotOnly || !store?.retainedAsOf;
+  const inScope = store => !store?.retainedAsOf;
   const nearby = radiusSelection(params,inScope);
   if (nearby === false) return json({error:'invalid_radius'},400);
   const stores = new Map();
@@ -219,8 +233,8 @@ async function basket(city, items, fetcher, params, snapshotOnly) {
     }
   }
   const [prices,produceState]=await Promise.all([
-    collectPhysical(stores,batches,lookup,marketChunk,(s,id,row,rejected)=>acceptPrice(s,id,row,rejected,cityCode),fetcher,snapshotOnly),
-    collectProduce(stores,weighed,marketChunk,fetcher,acceptPrice,snapshotOnly)
+    collectPhysical(stores,batches,lookup,physicalMarket,(s,id,row,rejected)=>acceptPrice(s,id,row,rejected,cityCode),fetcher,snapshotOnly),
+    collectProduce(stores,weighed,physicalMarket,fetcher,acceptPrice,snapshotOnly)
   ]);
   plan.selectPrices(stores.values());
   if(weighed.length || plan.hasFamilies) {
@@ -326,7 +340,7 @@ export async function onlineBasket(city,items,fetcher,config=onlineConfig,point=
       store.priceModes=Object.fromEntries(Object.keys(store.prices).map(id=>[id,'snapshot']));
       store.priceDates=Object.fromEntries(Object.keys(store.prices).map(id=>[id,store.asOf]));
     }
-    await collectProduce(identified,weighed,marketChunk,fetcher,acceptPrice,snapshotOnly);
+    await collectProduce(identified,weighed,marketChunk,fetcher,acceptPrice,snapshotOnly,{online:true});
     resultingMode(stores);
   }
   const includedCheckouts = new Set();

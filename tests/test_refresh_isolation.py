@@ -31,6 +31,25 @@ class RefreshIsolation(unittest.TestCase):
         for key,value in self.prior.items():
             self.files[key].write_bytes(json.dumps(value).encode())
 
+    def test_failed_barcode_remains_for_history_only_until_new_success(self):
+        source=self.sources["national"]
+        path=self.files["national"]
+        previous=dict(self.prior["national"],stores={"a":[0,500,0,1,300,0]})
+        path.write_bytes(json.dumps(previous).encode())
+        def collect(cmd,kind,cache,*args):
+            data=dict(previous,stores={"a":[1,450,0]})
+            path.write_bytes(json.dumps(data).encode())
+            (Path(cache)/"failed-books.json").write_text('{"123":"transport_timeout"}')
+        with patch.object(nightly,"run_collector",collect):
+            report=nightly.refresh(source,self.day)
+        self.assertEqual(report["status"],"partial")
+        data=json.loads(path.read_bytes())
+        self.assertEqual(data["unverified"],{"a":["123"]})
+        self.assertEqual(data["stores"]["a"],[1,450,0,0,500,0])
+        with patch.object(nightly,"run_collector",lambda *args:path.write_bytes(json.dumps(previous).encode())):
+            self.assertEqual(nightly.refresh(source,self.day)["status"],"updated")
+        self.assertNotIn("unverified",json.loads(path.read_bytes()))
+
     def test_bad_national_structure_does_not_block_next_daily_source(self):
         def collect(cmd,kind,*args):
             if kind == "national":
