@@ -106,8 +106,18 @@ class ExportStop(threading.Event):
         super().__init__()
         self.start_lock=threading.Lock()
         self.next_start=None
+        self.gateway_lock=threading.Lock()
+        self.gateway_failures=set()
 
-    def before_request(self):
+    def gateway_result(self, dataset, failed):
+        with self.gateway_lock:
+            if failed:
+                self.gateway_failures.add(dataset)
+            else:
+                self.gateway_failures.clear()
+            return self.defer_prices and len(self.gateway_failures)>=3
+
+    def before_request(self, dataset):
         # One budget across workers, including retries. Cache hits never take a slot.
         with self.start_lock:
             now=time.monotonic()
@@ -117,6 +127,10 @@ class ExportStop(threading.Event):
                 self.wait(self.next_start-now)
             if self.is_set():
                 raise concurrent.futures.CancelledError(self.reason()+' before start')
+            # Preserve a first request per chain and all cached files, even under a shared outage.
+            with self.gateway_lock:
+                if self.defer_prices and len(self.gateway_failures)>=3 and dataset in self.gateway_failures:
+                    raise concurrent.futures.CancelledError('Repeated gateway failures across chains')
             self.next_start=time.monotonic()+self.interval
 
     def reason(self):
@@ -138,7 +152,7 @@ def download(chain,table,cache,sample_limit=0,stop=None,first_attempt=0):
         if _validated(file,metadata):return file
     tmp=file.with_suffix('.part')
     for attempt in range(first_attempt,2):
-        stop.before_request()
+        stop.before_request(chain['dataset_id'])
         if (cache/'.rate-limited').exists():
             raise concurrent.futures.CancelledError('Export paused after HTTP 429')
         started=time.monotonic()
@@ -166,6 +180,7 @@ def download(chain,table,cache,sample_limit=0,stop=None,first_attempt=0):
                     raise ValueError('Empty export')
                 while check.read(1024*1024):pass
             tmp.replace(file)
+            stop.gateway_result(chain['dataset_id'],False)
             dump_json(file.with_suffix('.verified'),{**metadata,'sha256':_digest(file)})
             _checkpoint(file,metadata,save=True)
             return file
@@ -174,6 +189,9 @@ def download(chain,table,cache,sample_limit=0,stop=None,first_attempt=0):
             if isinstance(err,ValueError):reason+=' '+str(err)
             print('Export failed',chain.get('chain',chain['dataset_id']),table,reason,
                   'after',round(time.monotonic()-started),'seconds',flush=True)
+            if isinstance(err,urllib.error.HTTPError) and err.code==502:
+                if stop.gateway_result(chain['dataset_id'],True):
+                    raise
             if isinstance(err,urllib.error.HTTPError) and err.code==429:
                 stop.set()
                 (cache/'.rate-limited').touch()

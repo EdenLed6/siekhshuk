@@ -25,6 +25,44 @@ def stream(data):
 
 
 class ExportRecovery(unittest.TestCase):
+    def test_all_gateway_errors_do_not_replay_the_same_39_failed_tables(self):
+        chains=[dict(chain=f"chain{i}",dataset_id=f"d{i}") for i in range(13)]
+        self.prior["coverage"]["fullChainArchives"]=[c["chain"] for c in chains]
+        ranges.dump_json(self.file,self.prior)
+        self.request.side_effect=HTTPError("https://example.invalid",502,"gateway",{},None)
+        real_pool=ranges.concurrent.futures.ThreadPoolExecutor
+        interrupted=set()
+        with patch.object(ranges.concurrent.futures,"ThreadPoolExecutor",lambda max_workers:real_pool(1)):
+            with self.assertRaisesRegex(ValueError,"No complete chain exports"):
+                ranges.download_all(chains,self.cache,0,interruptions=interrupted)
+        self.assertEqual(interrupted,set(self.prior["coverage"]["fullChainArchives"]))
+        self.assertLessEqual(self.request.call_count,21)
+        self.assertFalse(list(self.cache.glob("*.verified")))
+
+    def test_gateway_outage_limits_repeats_but_checks_each_chain_and_keeps_recovery(self):
+        chains=[dict(chain=f"shop{i}",dataset_id=f"d{i}") for i in range(13)]
+        self.prior["coverage"]["fullChainArchives"]=[c["chain"] for c in chains]
+        ranges.dump_json(self.file,self.prior)
+        requests=[]
+        def respond(req,timeout):
+            dataset=urlparse(req.full_url).path.split("/")[-2]
+            requests.append(dataset)
+            if dataset=="d11":
+                return stream(self.body)
+            raise HTTPError(req.full_url,502,"gateway",{},None)
+        self.request.side_effect=respond
+        real_pool=ranges.concurrent.futures.ThreadPoolExecutor
+        interrupted=set()
+        with patch.object(ranges.concurrent.futures,"ThreadPoolExecutor",lambda max_workers:real_pool(1)):
+            ready=ranges.download_all(chains,self.cache,0,interruptions=interrupted)
+        self.assertEqual(ready,{"shop11"})
+        self.assertEqual(interrupted,set(self.prior["coverage"]["fullChainArchives"])-ready)
+        self.assertEqual(set(requests),{c["dataset_id"] for c in chains})
+        self.assertLess(len(requests),39)
+        self.assertEqual(requests.count("d10"),1)
+        self.assertEqual(requests.count("d11"),3)
+        self.assertGreater(requests.count("d12"),1)
+
     def test_directory_respects_retry_after_or_stops_if_too_long(self):
         self.request.side_effect=[HTTPError("https://example.invalid",503,"busy",{"Retry-After":"5"},None),
                                   stream(json.dumps({"chains":self.chains}).encode())]
