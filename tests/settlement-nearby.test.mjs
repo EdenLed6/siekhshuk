@@ -6,9 +6,10 @@ import {api} from '../server/api.mjs';
 import {reviewedBranches} from '../dist/reviewed-store-locations.mjs';
 
 const directory=JSON.parse(await readFile(new URL('../dist/data/branches.json',import.meta.url))).stores;
-// Independently include exactly the two reviewed retailer pins when still applicable.
+// Independently include exactly the reviewed comparison pins when still applicable.
+const verifiedIds=['shufersal:shufersal|8|269','shufersal:shufersal|8|211','cerberus:ramilevi|1|1'];
 const comparisonDirectory=directory.map(s=>{
-  if(s.coordinateSource||s.retainedAsOf||!['shufersal:shufersal|8|269','shufersal:shufersal|8|211'].includes(s.id))return s;
+  if(s.coordinateSource||s.retainedAsOf||!verifiedIds.includes(s.id))return s;
   const pin=reviewedBranches.get(s.id);
   if(s.name!==pin.sourceName||s.address!==pin.sourceAddress||s.city!==pin.city||s.cityCode!==pin.cityCode||
     [s.chainId,s.subChainId,s.storeId].join('|')!==s.id)return s;
