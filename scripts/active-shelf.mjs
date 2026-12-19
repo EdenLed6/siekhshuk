@@ -27,6 +27,8 @@ export function activeShelf({report,branches,books,observations,produce,weekly,w
     const kept=[];
     for(let i=0;i<rows.length;i+=3){
       const code=bare(observations.codes[rows[i]]),day=observations.dates[rows[i+2]];
+      // An older secondary quote cannot fill a gap in a newer complete pricebook.
+      if(books.stores[id]?.file&&day<=books.stores[id].asOf)continue;
       if(excluded.has(code)||withdrawals[id]?.[code]>=day||books.stores[id]?.withheld?.[code]>=day)continue;
       kept.push(rows[i],rows[i+1],rows[i+2]);
     }
@@ -37,6 +39,7 @@ export function activeShelf({report,branches,books,observations,produce,weekly,w
     const kept=[];
     for(let i=0;i<rows.length;i+=3){
       const code=bare(weekly.codes[rows[i]]);
+      if(books.stores[id]?.file&&rows[i+2]<=books.stores[id].asOf)continue;
       // The daily lookup covers every branch for these codes, including negative results.
       if(nationalCodes.has(code)||books.stores[id]?.withheld?.[code]||withdrawals[id]?.[code]>=rows[i+2])continue;
       kept.push(rows[i],rows[i+1],rows[i+2]);

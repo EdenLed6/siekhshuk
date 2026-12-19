@@ -7,6 +7,9 @@ on:
       timezone: 'Asia/Jerusalem'
     - cron: '37 6 * * *'
       timezone: 'Asia/Jerusalem'
+    # Only retry missing direct pricebooks after morning and noon publications.
+    - cron: '47 5,12 * * *'
+      timezone: 'Asia/Jerusalem'
   # A narrow push trigger bootstraps the first collection when this workflow is published.
   # The bot only commits data/history, never this file, so this cannot loop.
   push:
@@ -88,6 +91,7 @@ jobs:
           PRICE_RANGE_CACHE: ${{ runner.temp }}/verified-exports
           FULL: ${{ inputs.full }}
           RESUME_WEEKLY: ${{ inputs.resume_weekly }}
+          PRICE_SCHEDULE: ${{ github.event.schedule }}
           STAGE: ${{ github.job }}
         run: |
           args=()

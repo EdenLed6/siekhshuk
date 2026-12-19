@@ -1,4 +1,5 @@
 import {appendFileSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {browseProducts,skuIdentity} from '../dist/catalog-search.mjs';
@@ -6,6 +7,8 @@ import {checkoutLine} from '../dist/shopping-eligibility.mjs';
 import {decodePriceRange} from '../dist/price-ranges.mjs';
 import {displayRanges} from './retail-fallback.mjs';
 import {localOffers} from './local-offers.mjs';
+import {activeShelf} from './active-shelf.mjs';
+import {weeklyIndex} from './weekly-index.mjs';
 import weekly,{shelf} from '../server/weekly-data.mjs';
 
 export function priceCoverage({catalog,assortment,produce,ranges,offers,now}){
@@ -80,6 +83,38 @@ export function weeklyImpact(offers,weekly){
     newlyCovered:[...extra].filter(code=>!baseline.has(code)).length};
 }
 
+// Each refresh stage checks out its own starting revision. Project it at the same
+// time as the candidate so expired or previously held prices are not counted.
+function committedJson(path){
+  return JSON.parse(execFileSync('git',['show','HEAD:'+path],{cwd:new URL('../',import.meta.url),
+    encoding:'utf8',maxBuffer:64*1024*1024,timeout:5000}));
+}
+export function baselineOffers(now,read=committedJson){
+  const ranges=read('dist/data/price-ranges.json');
+  const inputs={branches:read('dist/data/branches.json'),books:read('server/retailer-pricebooks.json'),
+    observations:read('dist/data/branch-prices.json'),produce:read('server/produce-observations.json')};
+  const weekly=weeklyIndex({...inputs,ranges,assortment:read('dist/data/assortment.json'),now});
+  const previous=activeShelf({...inputs,weekly,withdrawals:ranges.withdrawals,report:read('dist/data/price-refresh-status.json')});
+  return localOffers({...previous,branches:inputs.branches,now});
+}
+
+export function coverageChange(previous,current){
+  const chains=new Map(),total={before:0,after:0};
+  for(const [side,offers] of [['before',previous],['after',current]]){
+    for(const [id,rows] of Object.entries(offers.stores)){
+      const chain=id.split('|')[0];
+      if(!chains.has(chain))chains.set(chain,{before:0,after:0});
+      chains.get(chain)[side]+=rows.length;
+      total[side]+=rows.length;
+    }
+  }
+  for(const record of [total,...chains.values()]){
+    const {before,after}=record;
+    record.alert=before>0&&(after===0||(before-after>=100&&after*5<=before*4));
+  }
+  return {total,chains:Object.fromEntries(chains)};
+}
+
 export function writeCoverage(report,dir,summary){
   mkdirSync(dir,{recursive:true});
   writeFileSync(join(dir,'price-coverage-gap.json'),JSON.stringify(report)+'\n');
@@ -90,6 +125,18 @@ export function writeCoverage(report,dir,summary){
     ' barcodes, including '+w.newlyCovered+' without another saved physical offer.':'';
   console.log(message+impact);
   if(summary)appendFileSync(summary,'\n### Search and comparison coverage\n\n'+message+impact+'\n');
+  if(report.savedQuotes){
+    const {total,chains}=report.savedQuotes;
+    const lines=['\n### Active physical quotes compared with checkout\n'];
+    for(const [name,row] of [['National',total],...Object.entries(chains)]){
+      if(!row.alert&&row!==total)continue;
+      const label=/^[\w:.-]{1,80}$/.test(name)?name:'Unknown chain';
+      const text=label+': '+row.before+' to '+row.after;
+      if(row.alert)console.log('::warning title=Physical quote coverage drop::'+text);
+      lines.push('- '+text+(row.alert?' (coverage loss)':''));
+    }
+    if(summary)appendFileSync(summary,lines.join('\n')+'\n');
+  }
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
@@ -99,5 +146,14 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const report=priceCoverage({catalog:read('../dist/data/catalog.json'),assortment:read('../dist/data/assortment.json'),
     produce:read('../dist/data/produce.json'),ranges:displayRanges(),offers,now});
   report.weekly=weeklyImpact(offers,weekly);
+  if(process.env.GITHUB_ACTIONS==='true'){
+    try{
+      report.savedQuotes=coverageChange(baselineOffers(now),offers);
+    }catch(error){
+      report.savedQuotes=null;
+      console.error(error);
+      console.log('::warning title=Physical quote baseline unavailable::Could not compare with the starting revision.');
+    }
+  }
   writeCoverage(report,process.env.PRICE_DIAGNOSTICS,process.env.GITHUB_STEP_SUMMARY);
 }

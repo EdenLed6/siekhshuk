@@ -277,7 +277,7 @@ def branch_withdrawals(prior, candidate, today):
     return merged
 
 
-def refresh(source, today, full=False, blocked_stores=frozenset()):
+def refresh(source, today, full=False, blocked_stores=frozenset(), *, retry_branches=()):
     name, script, rel, kind, timeout = source
     path = ROOT / rel
     files = {p: p.read_bytes() for p in [path, *(ROOT / rel for rel in RELATED.get(name, ()))]}
@@ -301,6 +301,8 @@ def refresh(source, today, full=False, blocked_stores=frozenset()):
             if kind == "retailer":
                 audit = Path(audit_root or cache) / "retailer-branches.json"
                 extra = ["--audit", str(audit)]
+                if retry_branches:
+                    extra.extend(["--retry-branches", *sorted(retry_branches)])
             options = {}
             if blocked_stores and kind in {"retailer", "ranges"}:
                 options["env"] = {**os.environ, "PRICE_BLOCKED_STORES": json.dumps(sorted(blocked_stores))}
@@ -312,6 +314,15 @@ def refresh(source, today, full=False, blocked_stores=frozenset()):
                 branch_report = json.loads(audit.read_bytes())
                 if not isinstance(branch_report, dict) or any(not isinstance(v, dict) for v in branch_report.values()):
                     raise ValueError("Invalid retailer branch report")
+                for sid, entry in branch_report.items():
+                    if entry.get("status") != "reused":
+                        continue
+                    original = prior["stores"][sid]
+                    updated = candidate["stores"][sid]
+                    if (not retry_branches or sid in retry_branches or sid in blocked_stores
+                            or original["asOf"] != today.isoformat() or
+                            {**original,"prices":None} != {**updated,"prices":None}):
+                        raise ValueError("Cannot reuse a failed or changed publication")
                 skipped = sorted(sid for sid, entry in branch_report.items() if entry.get("status") == "skipped")
                 for sid in skipped:
                     if sid in prior["stores"] or sid in candidate["stores"]:
@@ -399,6 +410,8 @@ def refresh(source, today, full=False, blocked_stores=frozenset()):
         if kind == "retailer":
             retained = sorted(s for s,r in branch_report.items() if r["status"] == "retained")
             details = {"candidateCoverage":candidate_coverage, "retainedBranches":retained}
+            details["verifiedBranches"] = sorted(s for s,r in branch_report.items() if r["status"] in ("accepted","reused"))
+            details["retryBranches"] = sorted(s for s in retained+skipped if s not in blocked_stores)
             if skipped:
                 details.update(skippedBranches=skipped,reviewCount=len(skipped),
                                reviewsByReason={"first_publication_unavailable":len(skipped)})
@@ -462,8 +475,32 @@ def refresh_metadata(source, full):
 def retry_needed(source):
     # Retrying a known row conflict immediately repeats the same upstream requests.
     return (source.get("status") == "retained" or bool(source.get("aggregateRetained")) or bool(source.get("transportFailures"))
+            or (source.get("source")=="retailer-shufersal" and
+                bool(source.get("retryBranches",source.get("retainedBranches") or source.get("skippedBranches"))))
             or any(key.startswith("transport_") for key in source.get("reviewsByReason", {}))
             or (source.get("status") == "partial" and not source.get("reviewCount")))
+
+
+BOOK_RECOVERY = "47 5,12 * * *"
+
+
+def recover_pricebooks(previous,today):
+    if not collection_due(previous,"schedule",str(today),BOOK_RECOVERY):
+        raise ValueError("No eligible same-day retailer recovery")
+    directory = json.loads((ROOT / "dist/data/branches.json").read_bytes())
+    blocked = {s["id"] for s in directory["stores"] if "retainedAsOf" in s}
+    source = next(s for s in SOURCES if s[3]=="retailer")
+    results = []
+    for row in previous["sources"]:
+        if row["source"] in PAUSED_SOURCES:
+            continue
+        if row["source"] == source[0]:
+            failed = set(row.get("retryBranches",[])) | set(row.get("retainedBranches",[]))
+            refreshed = refresh(source,today,blocked_stores=blocked,retry_branches=failed)
+            track_freshness(refreshed,row,today)
+            row = refreshed
+        results.append(row)
+    return results,[]
 
 
 def collection_due(previous, event, local_date, schedule=""):
@@ -476,6 +513,9 @@ def collection_due(previous, event, local_date, schedule=""):
         return not previous
     sources = previous.get("sources", [])
     missing = previous.get("localDate") != local_date or not sources
+    if event=="schedule" and schedule==BOOK_RECOVERY:
+        return not missing and not previous.get("pendingWeekly") and any(
+            row.get("source")=="retailer-shufersal" and retry_needed(row) for row in sources)
     # Identify the trigger even when GitHub starts it hours late.
     if event == "schedule" and schedule == "37 6 * * *":
         return missing
@@ -574,7 +614,11 @@ def collect_stage(previous, today, stage, run_id, force=False, recovery=False, r
         if collect:
             if previous and stage != "all" and name in SPLIT_LIMITS:
                 source = (*source[:-1], SPLIT_LIMITS[name])
-            row = refresh(source, today, name in WEEKLY, blocked)
+            options = {}
+            if (name=="retailer-shufersal" and recovery and same_day and old.get("status")=="partial"
+                    and old.get("retryBranches") and "branch-directory" not in weekly):
+                options["retry_branches"] = set(old["retryBranches"]) | set(old.get("retainedBranches",[]))
+            row = refresh(source, today, name in WEEKLY, blocked, **options)
             track_freshness(row, old, today)
         elif name in WEEKLY and (not old or (not same_day and not retry_needed(old))):
             row = refresh(source, today, False, blocked)
@@ -601,10 +645,15 @@ def main():
     today = now.astimezone(ZoneInfo("Asia/Jerusalem")).date()
     dest = ROOT / "dist/data/price-refresh-status.json"
     previous = json.loads(dest.read_text()) if dest.exists() else {}
-    if args.recovery and args.stage != "weekly" and not collection_due(previous, "schedule", today.isoformat()):
+    schedule = os.environ.get("PRICE_SCHEDULE","")
+    if args.recovery and args.stage != "weekly" and not collection_due(previous, "schedule", today.isoformat(),schedule):
         print("A successful local-day refresh already exists; no duplicate collection.")
         return
-    results, pending = collect_stage(previous, today, args.stage, args.run_id, args.full, args.recovery, args.resume_weekly)
+    direct = args.recovery and args.stage=="refresh" and schedule==BOOK_RECOVERY
+    if direct:
+        results,pending = recover_pricebooks(previous,today)
+    else:
+        results, pending = collect_stage(previous, today, args.stage, args.run_id, args.full, args.recovery, args.resume_weekly)
     full = not pending and all(row["status"] != "not-due" for row in results)
     results.extend({"source": name, "status": "permission-review", "reason": "Direct storefront collection paused pending permission review"} for name in PAUSED_SOURCES)
     report = {"runId": args.run_id, "attemptedAt": previous["attemptedAt"] if args.stage == "weekly" or args.resume_weekly else now.isoformat(),
@@ -613,6 +662,9 @@ def main():
               "historyBytes": sum(p.stat().st_size for p in HISTORY_ROOT.rglob("*.json.gz")),
               "historyLimitBytes": HISTORY_LIMIT,
               "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct"}
+    if direct:
+        report.update(attemptedAt=previous["attemptedAt"],fullRefresh=previous["fullRefresh"],
+                      verification="direct-retailer-only",verifiedAt=now.isoformat())
     link_directory(report)
     atomic_bytes(dest, (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode())
     if os.environ.get("PRICE_DIAGNOSTICS"):

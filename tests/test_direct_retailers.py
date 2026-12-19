@@ -1,0 +1,83 @@
+import datetime as dt
+import gzip
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
+import refresh_retailer_pricebooks as feed
+import nightly_price_refresh as nightly
+
+TODAY=dt.date(2026,12,13)
+V='laib:victory|1|1'
+M='laib:mshuk|1|1'
+R='cerberus:ramilevi|1|1'
+CODE='7290000060880'
+EMPTY={'stores':{},'codes':[]}
+
+def publication(sid=V,sub='001',day='20261213',status='',amount='2.30',edi=None):
+    chain={V:'7290696200003',M:'7290661400001',R:'7290058140886'}[sid]
+    xml=f"""<Root><ChainID>{edi or chain}</ChainID><SubChainID>{sub}</SubChainID><StoreID>001</StoreID>
+    <Items><Item><ItemCode>{CODE}</ItemCode><ItemType>1</ItemType><ItemPrice>{amount}</ItemPrice>
+    <ItemStatus>{status}</ItemStatus><bIsWeighted>0</bIsWeighted></Item></Items></Root>"""
+    return f'PriceFull{chain}-001-001-{day}-121500.gz','https://example.org/file',gzip.compress(xml.encode())
+
+class Direct(unittest.TestCase):
+    def test_late_publications_only_recover_failed_books(self):
+        schedule='47 5,12 * * *'
+        old={'source':'retailer-shufersal','status':'partial','retainedBranches':[V],'retryBranches':[V]}
+        report={'localDate':str(TODAY),'sources':[old,{'source':'api-national','status':'retained'},
+                {'source':'catalog-price-ranges','status':'retained'}]}
+        self.assertTrue(nightly.collection_due(report,'schedule',str(TODAY),schedule))
+        self.assertFalse(nightly.collection_due(dict(report,pendingWeekly=['catalog-price-ranges']),'schedule',str(TODAY),schedule))
+        self.assertFalse(nightly.collection_due(report,'schedule','2026-12-14',schedule))
+        with patch.object(nightly,'refresh',return_value={'status':'updated','source':old['source']}) as refresh:
+            rows,pending=nightly.recover_pricebooks(report,TODAY)
+        self.assertEqual(refresh.call_count,1)
+        self.assertEqual(refresh.call_args.kwargs['retry_branches'],{V})
+        self.assertFalse(pending)
+        self.assertEqual(rows[1:],report['sources'][1:])
+        self.assertFalse(nightly.collection_due(dict(report,sources=rows),'schedule',str(TODAY),schedule))
+        self.assertIn("cron: '"+schedule+"'",(nightly.ROOT/'.github/workflows/nightly-prices.yml').read_text())
+
+    def setUp(self):
+        self.enterContext(patch.object(feed,'VALID_BRANCHES',{V,M,R}))
+
+    def test_same_number_three_retailers_independent(self):
+        for sid in (V,M,R):
+            row=feed.direct_book(sid,publication(sid),EMPTY,{},TODAY)
+            self.assertEqual(row['prices'],{CODE:230})
+            self.assertEqual(row['asOf'],TODAY.isoformat())
+
+    def test_reject_identity_timestamp_and_invalid_prices(self):
+        for item in (publication(M),publication(edi='7290661400001'),publication(sub='002'),
+                     publication(day='20261212'),publication(day='20261214'),publication(status='0'),
+                     publication(amount='2.345'),publication(amount='0')):
+            with self.assertRaises(ValueError):
+                feed.direct_book(V,item,EMPTY,{},TODAY)
+
+    def test_failed_verified_peer_does_not_block_success_or_revive_old_price(self):
+        saved={'codes':[CODE],'stores':{V:{'asOf':'2026-12-12','prices':[0,250]}}}
+        with patch.object(feed,'publications',return_value={V:publication(sub='002'),M:publication(M)}):
+            result={sid:(book,info) for sid,book,info in feed.direct_batch({V,M,R},saved,TODAY,{R},set())}
+        self.assertEqual(result[V][1]['status'],'retained')
+        self.assertEqual(result[M][0]['prices'][CODE],230)
+        self.assertEqual(result[R][1]['status'],'skipped')
+        self.assertIsNone(result[R][0])
+
+    def test_retry_carries_only_same_day_success_without_requesting_it_again(self):
+        saved={'codes':[CODE],'stores':{V:{'asOf':'2026-12-13','prices':[0,250]},
+            M:{'asOf':'2026-12-12','prices':[0,200]}}}
+        with patch.object(feed,'publications',return_value={R:publication(R)}) as fetch:
+            results={sid:info for sid,book,info in feed.direct_batch({V,M,R},saved,TODAY,set(),{R})}
+        self.assertEqual(fetch.call_args.args[1],{R,M})
+        self.assertEqual(results[V]['status'],'reused')
+        self.assertEqual(results[M]['status'],'retained')
+        self.assertEqual(results[R]['status'],'accepted')
+
+    def test_retry_failed_publications_when_other_reviews_present(self):
+        self.assertTrue(nightly.retry_needed({'source':'retailer-shufersal','status':'partial',
+            'reviewCount':2,'retainedBranches':[M],'skippedBranches':[V]}))
+        self.assertTrue(nightly.retry_needed({'source':'retailer-shufersal','status':'partial',
+            'reviewCount':1,'skippedBranches':[V]}))

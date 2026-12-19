@@ -1,5 +1,9 @@
 # ChicShuk release notes
 
+## Direct branch pricebooks
+
+Official files now cover nine selected Rami Levy, Victory and Machsanei Hashuk locations. Saved prices have a date and a source. They do not confirm stock. Missing pricebooks can be retried separately. Daily and weekly runs report large national and chain-level coverage losses.
+
 ## Shop by department
 
 Browse departments and subcategories, then filter by brand, pack size or the lowest estimated in-store price. The price filter uses saved nationwide estimates per pack or kg and hides products without a matching estimate. Classification uses product titles and supplier categories. Unclassified items are available under More products.

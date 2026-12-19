@@ -2,6 +2,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {activeShelf} from '../scripts/active-shelf.mjs';
 
+test('a new direct full file cannot be filled from older daily or weekly quotes after a delisting',()=>{
+  const input=sample();
+  input.books.stores.a={file:'PriceFull7290696200003-001-001-20261211-050000.gz',asOf:'2026-12-11',prices:[0,120]};
+  const current=activeShelf(input);
+  assert.deepEqual(current.observations.stores.a,[1,500,1]);
+  assert.equal(current.weekly.stores.a,undefined);
+  assert.deepEqual(current.books.stores.a.prices,[0,120]);
+});
+
 function sample(){
   const report={sources:['api-national','retailer-shufersal','api-produce','catalog-price-ranges'].map(source=>({source,status:'updated'}))};
   const branches={stores:['a','b','c'].map(id=>({id,status:'physical'}))};
