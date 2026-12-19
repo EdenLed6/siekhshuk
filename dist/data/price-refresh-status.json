@@ -51,23 +51,23 @@
     },
     {
       "source": "retailer-shufersal",
-      "status": "unchanged",
-      "history": "physical-shufersal/394beba735754119df4e53041b3d2a0578440a476b88b65a4a0de00778e3bcc5.json.gz",
+      "status": "updated",
+      "history": "physical-shufersal/81d86658a41cebd27f3783d7ea1488758076eb2b3d58a09b37b6d732e0b8666c.json.gz",
       "metadataChanged": true,
-      "changedPriceFacts": 0,
+      "changedPriceFacts": 8467,
       "removedPriceFacts": 0,
       "candidateCoverage": {
         "barcodes": {
           "previous": 9100,
-          "candidate": 9100,
+          "candidate": 9282,
           "missing": 0,
-          "added": 0
+          "added": 182
         },
         "observations": {
           "previous": 52075,
-          "candidate": 52075,
+          "candidate": 60542,
           "missing": 0,
-          "added": 0
+          "added": 8467
         },
         "branches": [
           {
@@ -125,14 +125,23 @@
             "candidate": 3093,
             "missing": 0,
             "added": 0
+          },
+          {
+            "id": "shufersal:shufersal|8|269",
+            "previous": 0,
+            "candidate": 8467,
+            "missing": 0,
+            "added": 8467
           }
         ]
       },
       "retainedBranches": [],
-      "observations": 52075,
-      "stores": 8,
+      "observations": 60542,
+      "stores": 9,
       "oldestPublication": "2026-12-19",
-      "latestPublication": "2026-12-19"
+      "latestPublication": "2026-12-19",
+      "verifiedAt": "2026-12-19T19:44:21.214284+00:00",
+      "verification": "direct-retailer-only"
     },
     {
       "source": "api-online",
@@ -178,7 +187,7 @@
       "reason": "Direct storefront collection paused pending permission review"
     }
   ],
-  "historyBytes": 4385121,
+  "historyBytes": 4660756,
   "historyLimitBytes": 268435456,
   "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct"
 }
