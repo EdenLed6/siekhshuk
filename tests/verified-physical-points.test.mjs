@@ -4,18 +4,22 @@ import {mappedBranches} from '../dist/physical-scope.mjs';
 import {reviewedBranches} from '../dist/reviewed-store-locations.mjs';
 import {areaPrices} from '../dist/local-search.mjs';
 
-for(const [storeId,cityCode] of [['269',7900],['211',1139]]){
-  const id='shufersal:shufersal|8|'+storeId;
+const shufersal='https://www.shufersal.co.il/feeds/rsssnifim.json';
+for(const [id,cityCode,source] of [
+  ['shufersal:shufersal|8|269',7900,shufersal],['shufersal:shufersal|8|211',1139,shufersal],
+  ['cerberus:ramilevi|1|1',3000,'https://www.govmap.gov.il/?c=219947%2C628573&z=18']
+]){
+  const [chainId,subChainId,storeId]=id.split('|');
   const pin=reviewedBranches.get(id);
-  const branch={id,storeId,cityCode,city:pin.city,status:'physical',chainId:'shufersal:shufersal',
-    subChainId:'8',name:pin.sourceName,address:pin.sourceAddress};
+  const branch={id,storeId,cityCode,city:pin.city,status:'physical',chainId,
+    subChainId,name:pin.sourceName,address:pin.sourceAddress};
   const area={position:pin,physicalScope:'radius',radiusKm:1};
-  test('exact map pin also locates Shufersal '+storeId+' for comparisons',()=>{
+  test('exact map pin also locates '+id+' for comparisons',()=>{
     for(const mode of ['radius','nearest']){
       const [found]=mappedBranches([branch],pin,mode,1);
       assert.equal(found?.id,id);
       assert.equal(found.address,pin.address);
-      assert.equal(found.coordinateSource,'https://www.shufersal.co.il/feeds/rsssnifim.json');
+      assert.equal(found.coordinateSource,source);
       assert.equal(found.distanceKm,0);
     }
     assert.equal(branch.lat,undefined);

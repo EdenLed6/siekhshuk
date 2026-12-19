@@ -79,7 +79,7 @@ def audit_changes(old, new, candidate, audit):
         before = {c:v for (s,c),v in old.items() if s == sid}
         after = {c:v for (s,c),v in new.items() if s == sid}
         entry = audit[sid]
-        if entry['status'] == 'retained':
+        if entry['status'] in ('retained','reused'):
             if not before or before != after:
                 raise ValueError('Retained branch changed')
             continue
