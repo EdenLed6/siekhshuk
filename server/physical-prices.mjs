@@ -55,7 +55,7 @@ function weeklyPrice(store,code,weekly) {
 }
 
 export async function collectPhysical(stores,batches,lookup,market,accept,fetcher,snapshotOnly=false,weekly=savedWeekly) {
-  const missing = new Map(), rejected = new Set(), observed=new Set();
+  const missing = new Map(), rejected = new Set();
   let successful=0, liveFailure=false;
   async function run(batch, retry) {
     const ids=new Set(targetIds(stores,batch));
@@ -68,7 +68,7 @@ export async function collectPhysical(stores,batches,lookup,market,accept,fetche
         if (lookup.has(code) && batch.codes.includes(code)) {
           const cutoff=retailerBooks.stores[id]?.withheld?.[code];
           if (cutoff && !(row.as_of>cutoff)) continue;
-          observed.add(id+':'+code);accept(stores.get(id),lookup.get(code),row,rejected);
+          accept(stores.get(id),lookup.get(code),row,rejected);
         }
       }
       successful++;
@@ -115,20 +115,15 @@ export async function collectPhysical(stores,batches,lookup,market,accept,fetche
     }
     await runPriceTasks(retries.slice(0,9),3,batch=>run(batch,true));
   }
-  const unavailable=new Set();
-  for (const s of stores.values()) {
-    const pending=missing.get(s.id);
-    // Original branch-specific retailer files also cover products absent from the aggregate.
-    // A rejected observation is never replaced with another price for that item.
+  // A missing or failed live lookup cannot establish current availability.
+  const unavailable=[...missing.values()].filter(codes=>codes.size).length;
+  if (snapshotOnly) for (const s of stores.values()) {
+    if (s.retainedAsOf) continue;
     for (const [code,product] of lookup) {
-      if (s.prices[product] || observed.has(s.id+':'+code) || rejected.has(s.id+':'+product)) continue;
+      if (s.prices[product]) continue;
       const cutoff=retailerBooks.stores[s.id]?.withheld?.[code];
-      const fallback=snapshotOnly || pending?.has(code) ? savedPrice(s,code)||(!cutoff&&weeklyPrice(s,code,weekly)) : null;
-      const saved=cutoff ? (fallback?.date>cutoff ? fallback : null) : retailerPrice(s,code)||fallback;
-      if (!saved) {
-        if (pending?.has(code)) unavailable.add(s.id);
-        continue;
-      }
+      const saved=cutoff ? savedPrice(s,code) : retailerPrice(s,code)||savedPrice(s,code)||weeklyPrice(s,code,weekly);
+      if (!saved || !recentEstimateDate(saved.date) || (cutoff && !(saved.date>cutoff))) continue;
       s.prices[product]=saved.amount;
       (s.priceDates??={})[product]=saved.date;
       (s.priceModes??={})[product]='snapshot';
@@ -148,5 +143,5 @@ export async function collectPhysical(stores,batches,lookup,market,accept,fetche
   }
   const dataMode=savedStores ? (liveStores?'mixed':'snapshot') : 'live';
   // The UI can still compare verified partial prices while explicitly marking coverage incomplete.
-  return {dataMode,unavailable:unavailable.size,known:savedStores+liveStores,sourceDown:liveFailure && !successful && !savedStores};
+  return {dataMode,unavailable,known:savedStores+liveStores,sourceDown:liveFailure && !successful && !savedStores};
 }

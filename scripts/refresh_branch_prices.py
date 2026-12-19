@@ -73,15 +73,18 @@ def responses(code):
 
 
 def batch(code):
-    prices={};invalid=set()
+    prices={};invalid=set();withdrawn={}
     for row in responses(code):
         key='|'.join(str(row[k]) for k in ('chain','sub_chain_id','store_id'))
         if key not in branches or str(row['item_code_bare']).lstrip('0')!=code.lstrip('0'):continue
-        if row['is_current'] is not True or str(row['is_weighted'])!='0' or str(row['item_status'])=='0':continue
+        if row['is_current'] is not True or str(row['is_weighted'])!='0':continue
         b=branches[key]
         if b['cityCode'] and row.get('city_code') and str(b['cityCode'])!=str(row['city_code']):continue
         date=row['as_of']
         if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',str(date)):continue
+        if str(row['item_status']).strip()=='0':
+            withdrawn[key]=max(withdrawn.get(key,''),date)
+            continue
         try:cost=Decimal(str(row['item_price']))*100
         except InvalidOperation:continue
         if not cost.is_finite() or cost<=0 or cost!=int(cost):continue
@@ -89,6 +92,8 @@ def batch(code):
         if key in prices and prices[key][0]!=amount: invalid.add(key)
         if key not in prices or date<prices[key][1]: prices[key]=(amount,date)
     for k in invalid:prices.pop(k,None)
+    for key,stamp in withdrawn.items():
+        if key in prices and prices[key][1]<=stamp:del prices[key]
     return code,prices
 
 

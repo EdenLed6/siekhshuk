@@ -24,6 +24,7 @@ import urllib.parse
 import urllib.error
 import urllib.request
 from weekly_offers import WeeklyOffers
+from chain_evidence import audit_chain
 
 ROOT=Path(__file__).resolve().parents[1]
 DATA=ROOT/'dist/data'
@@ -317,6 +318,7 @@ def archived_chain(chain,cache,allowed,stores,sample_limit=0,online_download=Fal
         if r.get('price_file') and date and date>dates.get(pair,''):dates[pair]=date
     branch_prices={}
     foundRows=0
+    zero_status_rows=0
     observed=0
     for r in (sampled_rows(files[2],sample_limit) if partial else rows(files[2])):
         observed+=1
@@ -326,10 +328,12 @@ def archived_chain(chain,cache,allowed,stores,sample_limit=0,online_download=Fal
         pair=r['sub_chain_id'],r['store_id']
         if pair not in dates or pair not in stores:continue
         foundRows+=1
+        if str(r['item_status']).strip()=='0':zero_status_rows+=1
         per=branch_prices.setdefault(pair,{})
         price=parse_cents(r['item_price']) if str(r['item_status']).strip()!='0' else None
         if code in per and per[code]!=price:price=None
         per[code]=price
+    if not partial:audit_chain(chain['chain'],stores,dates,branch_prices,zero_status_rows,EARLIEST,str(TODAY))
     if not foundRows and products and stores:print('No qualifying shelf rows',chain['chain'],flush=True)
     if not observed:return None
     return ({stores[p]:(dates[p],v) for p,v in branch_prices.items()},partial,observed)
@@ -412,7 +416,7 @@ def aggregate(chains,cache,sample_limit,offline,completed=None,*,allowed=None,in
         if amount<entry[0] or (amount==entry[0] and store<entry[6]):entry[0],entry[6],entry[8]=amount,store,source_code
         if amount>entry[1] or (amount==entry[1] and store<entry[7]):entry[1],entry[7],entry[9]=amount,store,source_code
         entry[2]+=1;entry[3]=min(entry[3],when);entry[4]=max(entry[4],when);entry[5]|=chain_bit
-    done=[];sampled={};store_count=set()
+    done=[];sampled={};store_count=set();withdrawals={}
     for i,chain in enumerate(chains):
         if interruptions and chain['chain'] not in completed:continue
         branches={tuple(s.split('|')[1:]):s for s in store_ids if s.split('|')[0]==chain['chain']}
@@ -428,6 +432,9 @@ def aggregate(chains,cache,sample_limit,offline,completed=None,*,allowed=None,in
                 date,prices=source[sid]
                 if EARLIEST<=date<=str(TODAY) and valid_date(date)==date:
                     exact=weekly.record(sid,prices,date)
+                    # Check the full branch export before ranking or truncating local offers.
+                    withdrawn=withdrawn_core(core,sid,prices,date)
+                    if withdrawn:withdrawals[sid]=withdrawn
                     if interruptions:
                         for code,amount in exact.items():add(code,amount,date,sid,1<<i)
             if interruptions:continue
@@ -478,12 +485,23 @@ def aggregate(chains,cache,sample_limit,offline,completed=None,*,allowed=None,in
              'sampledRowsByChain':sampled,'freshnessDays':30,'firstEligibleDate':EARLIEST,'physicalFeeds':len(chains),'physicalPackageRanges':physical_count,'onlineOnlyPrices':len(quotes),'generatedOn':str(TODAY)}
     result={'onlineStoreId':ONLINE_ID,'onlineSourceUrl':ONLINE_SOURCE,'dates':dates,'stores':store_ids,'rows':data,'coverage':summary}
     if weekly.choices:result['weeklyOffers']=weekly.pack()
+    if withdrawals:result['withdrawals']=withdrawals
     if interruptions:
         result['interruptedChains']=sorted(interruptions)
         dump_json(cache/'weekly-candidate.json',result)
     else:
         dump_json(DATA/'price-ranges.json',result)
     print('Index',summary,flush=True)
+
+
+def withdrawn_core(core,sid,prices,stamp):
+    packed=core['stores'].get(sid,[])
+    result={}
+    for i in range(0,len(packed),3):
+        code=core['codes'][packed[i]].lstrip('0')
+        if not prices.get(code) and stamp>=core['dates'][packed[i+2]]:
+            result[code]=stamp
+    return result
 
 
 def chain_directory(cache):

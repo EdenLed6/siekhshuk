@@ -32,12 +32,14 @@ test('weekly rows resolve identically in the packed local search and saved baske
       new Map([[code,'0'+code]]),market,()=>{},undefined,snapshot,weekly);
     return store;
   }
-  for(const s of [await compare(true),await compare(false,async()=>{throw Error('offline')})]){
-    assert.equal(s.prices['0'+code],quote.amount);
-    assert.equal(s.priceSourceUrls['0'+code],quote.url);
-    assert.equal(s.priceDates['0'+code],day);
-    assert.equal(s.dataMode,'snapshot');
-  }
+  const s=await compare(true);
+  assert.equal(s.prices['0'+code],quote.amount);
+  assert.equal(s.priceSourceUrls['0'+code],quote.url);
+  assert.equal(s.priceDates['0'+code],day);
+  assert.equal(s.dataMode,'snapshot');
+  const failed=await compare(false,async()=>{throw Error('offline')});
+  assert.deepEqual(failed.prices,{});
+  assert.equal(failed.priceModes,undefined);
   for(const rows of [[],[{chain:'test:chain',sub_chain_id:'1',store_id:'123',item_code_bare:code}]]){
     assert.deepEqual((await compare(false,async()=>rows)).prices,{});
   }

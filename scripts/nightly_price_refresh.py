@@ -264,6 +264,18 @@ def check_collector_output(candidate, kind, failures):
         raise ValueError("Invalid pricebook list")
 
 
+def branch_withdrawals(prior, candidate, today):
+    cutoff = str(today - dt.timedelta(days=30))
+    merged = {}
+    for data in (prior, candidate):
+        for sid, codes in data.get("withdrawals", {}).items():
+            for code, stamp in codes.items():
+                if stamp >= cutoff:
+                    store = merged.setdefault(sid, {})
+                    store[code] = max(stamp, store.get(code, ""))
+    return merged
+
+
 def refresh(source, today, full=False, blocked_stores=frozenset()):
     name, script, rel, kind, timeout = source
     path = ROOT / rel
@@ -308,6 +320,9 @@ def refresh(source, today, full=False, blocked_stores=frozenset()):
             weekly, issues = isolated_offers(prior, candidate, blocked_stores, today)
             # Only the verified subset changes. National totals, dates and history stay pinned.
             payload = {**prior, "weeklyOffers":weekly}
+            payload.pop("withdrawals", None)
+            if withdrawals := branch_withdrawals(prior, candidate, today):
+                payload["withdrawals"] = withdrawals
             atomic_bytes(path, (json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
             missing = candidate["interruptedChains"]
             print("::warning::National ranges retained. Interrupted exports: " + ", ".join(missing), flush=True)
@@ -316,6 +331,8 @@ def refresh(source, today, full=False, blocked_stores=frozenset()):
                     "metadataChanged":files[path] != path.read_bytes(), "changedPriceFacts":0, "removedPriceFacts":0,
                     **review_summary(name, issues), **summary(old, kind)}
         if kind == "ranges":
+            if withdrawals := branch_withdrawals(prior, candidate, today):
+                candidate["withdrawals"] = withdrawals
             issues = review_ranges(prior, candidate, today)
             review_weekly_offers(candidate, issues, blocked_stores)
         elif kind != "retailer":
@@ -326,11 +343,19 @@ def refresh(source, today, full=False, blocked_stores=frozenset()):
             issues = review_price_rows(prior, candidate, kind, today, produce_aliases=aliases,
                                        blocked_stores=blocked_stores, failed_books=failed_books)
         details = review_summary(name, issues)
+        if kind in ("national", "produce"):
+            # Recovered rows remain in the archive, never in the active shopping projection.
+            held = {}
+            for issue in issues:
+                if issue["action"] == "retained" and issue.get("code"):
+                    held.setdefault(issue["store"], []).append(issue["code"])
+            if held:
+                candidate["unverified"] = held
         if failed_books:
             missing = Counter(reason for reason in failed_books.values() if reason.startswith("transport_"))
             if missing:
                 details["transportFailures"] = dict(missing)
-        if issues:
+        if issues or (kind == "ranges" and candidate.get("withdrawals")):
             atomic_bytes(path, (json.dumps(candidate, ensure_ascii=False, separators=(",", ":")) + "\n").encode())
         new = observations(candidate, kind, today)
         if kind == "retailer":

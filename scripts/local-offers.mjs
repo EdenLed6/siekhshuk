@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {barcode} from '../server/basket-items.mjs';
 import {isProduce} from '../server/produce-prices.mjs';
 import {proof,recentEstimateDate} from '../dist/price-ranges.mjs';
-import savedWeekly from '../server/weekly-data.mjs';
+import {shelf} from '../server/weekly-data.mjs';
 
 function observationSource(id,code){
   const [chain,sub_chain_id,store_id]=id.split('|');
@@ -61,9 +61,7 @@ export function localOffers({books,observations,branches,produce,weekly,now=new 
 
 export function packedOffers(){
   const read=path=>JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8'));
-  const local=localOffers({weekly:savedWeekly,books:read('../server/retailer-pricebooks.json'),
-    produce:read('../server/produce-observations.json'),
-    observations:read('../dist/data/branch-prices.json'),branches:read('../dist/data/branches.json')});
+  const local=localOffers({...shelf,branches:read('../dist/data/branches.json')});
   return packLocal(local);
 }
 

@@ -61,6 +61,14 @@ class ItemOutages(unittest.TestCase):
         self.assertEqual(held, {"456":"transport_http_500"})
         self.assertEqual(stores, {"a|1|2":[0,240,0,2,240,0]})
 
+    def test_inactive_row_on_second_page_overrules_older_or_same_day_price(self):
+        inactive = json.loads(page("123").getvalue())["rows"][0]
+        inactive.update(item_status=0, item_code_bare="0123")
+        second = io.BytesIO(json.dumps(dict(rows=[inactive],has_more=False)).encode())
+        _, held, stores = self.national(["123","456"], [page("123",True),second,page("456")])
+        self.assertEqual(held,{})
+        self.assertEqual(stores,{"a|1|2":[1,240,0]})
+
     def test_national_rate_limit_stops_all_later_calls(self):
         calls, held, stores = self.national(["123","456","789"], [page("123"), failure(429)])
         self.assertEqual(calls, 2)

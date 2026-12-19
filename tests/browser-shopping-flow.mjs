@@ -39,18 +39,20 @@ try {
       const comparisons=[];
       const feed=Promise.withResolvers();
       let expectedQuantity=2;
-      let pendingFeed=true;
+      let pendingFeed=true,physicalOutage=false;
       let retryOffered=false, extendedRequests=0;
       await context.route('**/api/**',async route=>{
         const request=route.request(), url=new URL(request.url()), path=url.pathname, method=request.method();
         if(path==='/api/basket'||path==='/api/online'){
           const items=method==='POST'?request.postDataJSON().items:JSON.parse(url.searchParams.get('items'));
           if(request.headers()['x-price-mode']==='snapshot'){
+            assert.equal(path,'/api/online','physical checks must not issue a fallback request');
             assert.deepEqual(items,{[code]:expectedQuantity});
             const store={...(path==='/api/online'?online:physical),dataMode:'snapshot',prices:{[code]:325}};
             return route.fulfill({json:{results:[{store}],dataMode:'snapshot',asOf:store.asOf,totalStores:1}});
           }
           if(pendingFeed)await feed.promise;
+          if(physicalOutage&&path==='/api/basket')return route.fulfill({status:503,json:{error:'source_unavailable'}});
           comparisons.push(items);
         }
         let payload;
@@ -127,8 +129,10 @@ try {
       assert.equal(await page.locator('#basket-count').textContent(),'2');
       await page.locator('#basket [data-action="compare"]').click();
       await checkView('comparison');
-      for(const channel of ['physical','online']){
-        const panel=page.locator('#'+channel+'-results');
+      await page.locator('#physical-results .price-refreshing').waitFor({timeout:5000});
+      assert.equal(await page.locator('#physical-results .result').count(),0);
+      {
+        const panel=page.locator('#online-results');
         await panel.locator('.price-refreshing').waitFor({timeout:5000});
         const result=panel.locator('.result').first();
         assert.match(await result.innerText(),/6[.,]50/);
@@ -171,6 +175,16 @@ try {
       await page.goBack();
       await checkView('basket');
       assert.equal(await page.locator('#basket-count').textContent(),'2');
+      physicalOutage=true;
+      await page.locator('#basket [data-action="compare"]').click();
+      await page.locator('#physical-results .compare-empty button').waitFor();
+      assert.equal(await page.locator('#physical-results .result').count(),0);
+      assert.match(await page.locator('#physical-results').innerText(),lang==='he'?/לא הצלחנו לאמת/:/Could not verify/);
+      physicalOutage=false;
+      await page.locator('#physical-results .compare-empty button').click();
+      await page.locator('#physical-results .result').first().waitFor();
+      await page.goBack();
+      await checkView('basket');
       await page.reload();
       await checkView('basket');
       assert.equal(await page.locator('#basket-count').textContent(),'2');

@@ -9,7 +9,7 @@ import {branchModulePath,publicBranchModule} from './public-branch-module.mjs';
 import {auditEquivalents} from './equivalence-audit.mjs';
 import {displayRanges} from './retail-fallback.mjs';
 import {packedOffers} from './local-offers.mjs';
-import weekly from '../server/weekly-data.mjs';
+import weekly,{shelf} from '../server/weekly-data.mjs';
 
 execFileSync(process.execPath,['scripts/photo-credits.mjs'],{stdio:'inherit'});
 const root = resolve('dist');
@@ -49,6 +49,10 @@ await build({
   plugins:[{
     name:'public-files',
     setup(builder) {
+      for(const [name,data] of [['branch-prices',shelf.observations],['retailer-pricebooks',shelf.books],
+        ['produce-observations',shelf.produce]]){
+        builder.onLoad({filter:new RegExp('[\\\\/]'+name+'\\.json$')},()=>({contents:JSON.stringify(data),loader:'json'}));
+      }
       builder.onLoad({filter:/[\\/]weekly-data\.mjs$/},()=>({contents:'export default '+JSON.stringify(weekly),loader:'js'}));
       builder.onLoad({filter:/[\\/]price-ranges\.json$/},()=>({contents:JSON.stringify(displayRanges()),loader:'json'}));
       builder.onLoad({filter:/[\\/]equivalence-data\.mjs$/},()=>({contents:equivalences,loader:'js'}));

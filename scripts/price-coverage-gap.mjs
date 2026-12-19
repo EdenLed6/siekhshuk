@@ -6,7 +6,7 @@ import {checkoutLine} from '../dist/shopping-eligibility.mjs';
 import {decodePriceRange} from '../dist/price-ranges.mjs';
 import {displayRanges} from './retail-fallback.mjs';
 import {localOffers} from './local-offers.mjs';
-import weekly from '../server/weekly-data.mjs';
+import weekly,{shelf} from '../server/weekly-data.mjs';
 
 export function priceCoverage({catalog,assortment,produce,ranges,offers,now}){
   const active=new Map();
@@ -79,8 +79,7 @@ export function writeCoverage(report,dir,summary){
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const read=path=>JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8'));
   const now=new Date();
-  const offers=localOffers({weekly,books:read('../server/retailer-pricebooks.json'),observations:read('../dist/data/branch-prices.json'),
-    branches:read('../dist/data/branches.json'),produce:read('../server/produce-observations.json'),now});
+  const offers=localOffers({...shelf,branches:read('../dist/data/branches.json'),now});
   const report=priceCoverage({catalog:read('../dist/data/catalog.json'),assortment:read('../dist/data/assortment.json'),
     produce:read('../dist/data/produce.json'),ranges:displayRanges(),offers,now});
   report.weekly=weeklyImpact(offers,weekly);

@@ -3,8 +3,22 @@ from datetime import date
 from zlib import crc32
 from range_row_review import _decode
 
-MAX_OFFERS = 100_000
-MAX_CITIES_PER_CODE = 8
+MAX_OFFERS = 250_000
+MAX_PER_CODE = 8
+CITY_ROUNDS = 4
+
+
+def _retain_best(choices, key, choice):
+    if key in choices:
+        if choice > choices[key]:
+            choices[key] = choice
+        return
+    if len(choices) == MAX_PER_CODE:
+        worst = min(choices, key=choices.get)
+        if choice <= choices[worst]:
+            return
+        del choices[worst]
+    choices[key] = choice
 
 
 class WeeklyOffers:
@@ -17,11 +31,18 @@ class WeeklyOffers:
         self.books = books
         self.regional = {store["id"].replace("/", "|"): store["prices"] for store in regional.get("stores", [])}
         self.choices = {}
+        self.cells = {}
+        self.mapped = {}
         for store in directory["stores"]:
             sid = store["id"]
             if store["status"] != "physical" or "retainedAsOf" in store or sid in blocked:
                 continue
             self.cities[sid] = store.get("cityCode") or store.get("city") or sid
+            lat, lon = store.get("lat"), store.get("lon")
+            # Roughly 2 km cells affect priority only. The offer always belongs to the exact branch.
+            if (store.get("coordinateSource") and type(lat) in (float, int) and type(lon) in (float, int)
+                    and 29 < lat < 34 and 34 < lon < 36):
+                self.cells[sid] = (self.cities[sid], int(lat * 50), int(lon * 50))
             self.known.update(self.saved(sid))
 
     def saved(self, sid):
@@ -46,25 +67,28 @@ class WeeklyOffers:
             eligible[code] = amount
             # Rotate ties by barcode so a directory's first city does not monopolize coverage.
             choice = (stamp, crc32((sid + "|" + code).encode()), sid, amount)
-            by_city = self.choices.setdefault(code, {})
-            if city in by_city:
-                if choice > by_city[city]:
-                    by_city[city] = choice
-                continue
-            if len(by_city) == MAX_CITIES_PER_CODE:
-                worst = min(by_city, key=by_city.get)
-                if choice <= by_city[worst]:
-                    continue
-                del by_city[worst]
-            by_city[city] = choice
+            _retain_best(self.choices.setdefault(code, {}), city, choice)
+            if sid in self.cells:
+                _retain_best(self.mapped.setdefault(code, {}), self.cells[sid], choice)
         return eligible
+
+    def _rank(self, code):
+        cities = sorted(self.choices[code].values(), reverse=True)
+        first = cities[:CITY_ROUNDS]
+        # Protect the first city rounds. Additional cells compete with remaining cities.
+        areas = {self.cities[sid]: self.cells[sid] for _, _, sid, _ in first if sid in self.cells}
+        extra = cities[CITY_ROUNDS:]
+        for cell, choice in self.mapped.get(code, {}).items():
+            if cell[0] in areas and cell != areas[cell[0]]:
+                extra.append(choice)
+        return (first + sorted(extra, reverse=True))[:MAX_PER_CODE]
 
     def pack(self):
         order = sorted(self.choices, key=lambda code: (code in self.known, code))
-        ranked = {code: sorted(self.choices[code].values(), reverse=True) for code in order}
+        ranked = {code: self._rank(code) for code in order}
         selected = {}
         remaining = MAX_OFFERS
-        for rank in range(MAX_CITIES_PER_CODE):
+        for rank in range(MAX_PER_CODE):
             for code in order:
                 if rank < len(ranked[code]):
                     selected.setdefault(code, []).append(ranked[code][rank])
