@@ -14,6 +14,15 @@ function fixture(){
     observations:{codes:['0'+code],stores:{[id]:[0,899,0]},dates:['2026-12-16']}};
 }
 
+test('a post-midnight verified pricebook is included in the built index on its Israeli day',()=>{
+  const data=fixture();
+  data.books.stores[id].asOf='2026-12-17';
+  data.now=new Date('2026-12-16T21:59:59Z');
+  assert.deepEqual(localOffers(data).stores,{});
+  data.now=new Date('2026-12-16T22:00:01Z');
+  assert.deepEqual(localOffers(data).stores[id],[[code,799,'2026-12-17',url]]);
+});
+
 test('local offers select the same source as a saved comparison and honor withdrawals',()=>{
   const data=fixture(), book=data.books.stores[id];
   assert.deepEqual(localOffers(data).stores[id],[[code,799,book.asOf,url]]);

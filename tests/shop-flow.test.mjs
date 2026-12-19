@@ -49,14 +49,15 @@ async function mount(savedMode, onlineFails=false, settings={}) {
     const url = new URL(String(raw),'https://qa.example/');
     if(url.pathname==='/data/local-offers.json'){
       localRequests.push([url.search,options.method||'GET',options.body]);
-      return Response.json({stores:{}});
+      return Response.json(await (settings.localOffers||{stores:{}}));
     }
     if(url.pathname==='/data/catalog.json') return Response.json({stores:[physical],products:[product],asOf:'2026-11-24'});
     if(url.pathname==='/data/produce.json')return Response.json({products:settings.produce || []});
     if(url.pathname==='/data/price-ranges.json')return Response.json({stores:['qa|1|1','qa|1|2'],dates:['2026-11-24'],rows:{[code]:[300,500,2,0,0,1,0,1]}});
     if(url.pathname==='/api/product-range')return Response.json({id:url.searchParams.get('id'),range:null});
     if(url.pathname==='/api/area-services')return Response.json({city,stores:[],kiosks:[],deliveryOptions:[]});
-    if(url.pathname==='/data/branches.json'||url.pathname==='/data/local-kiosks.json')return Response.json({stores:[]});
+    if(url.pathname==='/data/branches.json')return Response.json({stores:settings.branches||[]});
+    if(url.pathname==='/data/local-kiosks.json')return Response.json({stores:[]});
     if(url.pathname==='/data/photos.json') return Response.json({});
     if(url.pathname==='/data/product-identities.json')return Response.json(settings.identities||{rows:{}});
     if(url.pathname==='/data/assortment.json')return Response.json({rows:settings.assortmentRows || [],preserved:settings.preserved});
@@ -64,6 +65,7 @@ async function mount(savedMode, onlineFails=false, settings={}) {
     if(url.pathname==='/data/localities.json'||url.pathname.startsWith('/data/places/')) return new Response(await readFile(new URL('../dist'+url.pathname,import.meta.url)));
     if(options.body)url.searchParams.set('posted',String(options.body));
     calls.push(url);
+    if(url.pathname==='/api/basket'&&settings.branchRequest)return settings.branchRequest();
     if(url.pathname==='/api/online' && onlineFails) return Response.json({error:'upstream'},{status:503});
     const online = {...physical,id:'on',city,channel:'online',name:'ספק אונליין',chain:'רשת מקוונת',
       prices:{[code]:310},minimumAgorot:null,deliveryFeeAgorot:null};
@@ -115,6 +117,56 @@ test('בהפעלה ראשונה נדרשים אופן קנייה ויישוב. G
   assert.equal(get('#dialog').open,false);
   assert.deepEqual(JSON.parse(saved.get(savedKey)),{city,mode:'both'});
   assert.doesNotMatch(html,/כרטיס אשראי|מועדון/);
+});
+
+test('a pending branch check shows a dated local estimate without a second request and clears it on failure',async()=>{
+  const sid='qa|1|1',day=new Date().toISOString().slice(0,10);
+  const started=Promise.withResolvers(),wait=Promise.withResolvers();
+  const {get,calls}=await mount('physical',false,{
+    branches:[{id:sid,city,status:'physical',name:'חנות סמוכה',address:'רחוב א'}],
+    localOffers:{stores:{[sid]:[[code,325,day,'https://example.org/verified']]}},
+    branchRequest(){started.resolve();return wait.promise;}
+  });
+  const panel=get('#physical-results');
+  const comparison=get('#nav-compare').emit('click');
+  await started.promise;
+  await setImmediate();
+  const pending=panel.innerHTML;
+  wait.resolve(new Response('',{status:503}));
+  await comparison;
+  assert.equal(calls.length,1);
+  assert.match(pending,/אומדן שמור/);
+  assert.match(pending,/6[.,]50/);
+  assert.match(pending,/https:\/\/example.org\/verified/);
+  assert.match(pending,/חנות סמוכה/);
+  assert.doesNotMatch(pending,/ranked-physical/);
+  assert.match(panel.innerHTML,/לא הצלחנו לאמת/);
+  assert.doesNotMatch(panel.innerHTML,/6[.,]50|אומדן שמור/);
+});
+
+test('an outage before the saved index loads cannot revive that quote in a subsequent comparison',async()=>{
+  const sid='qa|1|1',day=new Date().toISOString().slice(0,10);
+  const index=Promise.withResolvers(),started=Promise.withResolvers(),wait=Promise.withResolvers();
+  let first=true;
+  const {get}=await mount('physical',false,{
+    branches:[{id:sid,city,status:'physical',name:'חנות סמוכה',address:'רחוב א'}],
+    localOffers:index.promise,
+    branchRequest(){
+      if(first){first=false;return new Response('',{status:503});}
+      started.resolve();return wait.promise;
+    }
+  });
+  const panel=get('#physical-results');
+  await get('#nav-compare').emit('click');
+  const comparison=get('#nav-compare').emit('click');
+  await started.promise;
+  index.resolve({stores:{[sid]:[[code,325,day,'https://example.org/verified']]}});
+  await setImmediate();
+  const pending=panel.innerHTML;
+  wait.resolve(Response.json({dataMode:'live',results:[]}));
+  await comparison;
+  assert.doesNotMatch(pending,/אומדן שמור|6[.,]50/);
+  assert.doesNotMatch(panel.innerHTML,/אומדן שמור|6[.,]50/);
 });
 
 test('online comparison starts before resolving the branch location',async()=>{

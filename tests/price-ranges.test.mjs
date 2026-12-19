@@ -181,6 +181,20 @@ test('דיווח אונליין מוצג בנפרד עם מחיר יחיד וא�
   assert.notEqual(physical.maxStoreId,index.onlineStoreId);
 });
 
+test('publication days roll over at Israeli midnight in winter and summer',()=>{
+  for(const [midnight,day,old,tomorrow] of [
+    ['2026-12-19T22:00:00Z','2026-12-20','2026-11-20','2026-12-21'],
+    ['2026-07-04T21:00:00Z','2026-07-05','2026-06-05','2026-07-06']
+  ]){
+    const after=new Date(midnight),before=new Date(+after-1);
+    assert.equal(recentEstimateDate(day,before),false);
+    assert.equal(recentEstimateDate(old,before),true);
+    assert.equal(recentEstimateDate(day,after),true);
+    assert.equal(recentEstimateDate(old,after),false);
+    assert.equal(recentEstimateDate(tomorrow,after),false);
+  }
+});
+
 test('חלון 30 הימים חי וקבוע כולל היום, ופרסום עתידי או ישן אינו אומדן',()=>{
   assert.equal(recentEstimateDate('2026-10-26',now),true);
   assert.equal(recentEstimateDate('2026-10-25',now),false);

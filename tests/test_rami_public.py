@@ -44,6 +44,15 @@ class RamiPublicTests(unittest.TestCase):
                 self.assertEqual(feed.select(directory(FILE, newer), DAY, {SID}), {})
         self.assertEqual(feed.select(directory(FILE), date(2026, 1, 3), {SID}), {})
 
+    def test_budget_keeps_verified_responses_and_never_reads_remaining_files(self):
+        first=FILE.replace('-034-','-001-')
+        with patch.object(feed,'monotonic',side_effect=[0,1,300]),patch.object(feed,'read',side_effect=[
+                b'<meta name="csrftoken" content="start">',b'<meta name="csrftoken" content="next">',
+                json.dumps(directory(first,FILE)).encode(),BOOK]) as read:
+            result=feed.publications(DAY,{SID,'cerberus:ramilevi|1|1'})
+        self.assertEqual(set(result),{'cerberus:ramilevi|1|1'})
+        self.assertEqual(read.call_count,4)
+
     def test_bad_directory_fails_closed(self):
         for invalid in [{}, dict(directory(FILE), iTotalDisplayRecords=2), directory('../' + FILE),
                         directory(FILE.replace('121500','250000')), directory(FILE + '?key=bad'),

@@ -3,6 +3,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from retailer_reconciliation import canonical, reconcile_items, check_branch
+from laib_public import EXTRA as LAIB_EXPANSION
 from hashlib import sha256
 import argparse
 from http.client import HTTPException
@@ -25,9 +26,10 @@ DIRECTORY='https://prices.shufersal.co.il/FileObject/UpdateCategory?catID=2&stor
 # Coverage in the country's north, centre and south, including the reported same-address case.
 EXPANSION={'269':'shufersal:shufersal|8|269'}
 PUBLISHERS={'laib:victory':'7290696200003','laib:mshuk':'7290661400001','cerberus:ramilevi':'7290058140886'}
+RAMI_STORES=(1,11,12,14,16,22,24,25,29,34,37,44,55,57,71,203,713,714,718,731)
 DIRECT=['laib:victory|1|1','laib:victory|1|35','laib:victory|1|75',
-        'laib:mshuk|1|1','laib:mshuk|3|203','laib:mshuk|3|262',
-        'cerberus:ramilevi|1|1','cerberus:ramilevi|1|34','cerberus:ramilevi|1|57']
+        'laib:mshuk|1|1','laib:mshuk|3|203','laib:mshuk|3|262',*sorted(LAIB_EXPANSION),
+        *(f'cerberus:ramilevi|1|{store}' for store in RAMI_STORES)]
 STORES=['229','380','114','159','248','118','226','92',*EXPANSION,*DIRECT]
 VALID_BRANCHES={s['id'] for s in json.loads((ROOT/'dist/data/branches.json').read_text())['stores']
                 if s['status']=='physical' and not s.get('retainedAsOf')}

@@ -1,3 +1,5 @@
+import {localTime} from './price-health.mjs';
+
 const catalogScope='סניפים פיזיים מדווחים ברחבי הארץ';
 let catalog, inFlight;
 
@@ -9,12 +11,19 @@ export function proof(store,code,date) {
   return url.href;
 }
 
+// Pricebooks use Israeli calendar dates. Share one conversion across a full index scan.
+let lastMinute,publicationDay;
 export function recentEstimateDate(date,now=new Date()) {
   if (typeof date!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
   const value=Date.parse(date+'T00:00:00Z');
   if (!Number.isFinite(value) || new Date(value).toISOString().slice(0,10)!==date) return false;
-  const today=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate());
-  return value<=today && value>=today-29*86400000;
+  const minute=Math.floor(now.getTime()/60000);
+  if(!Number.isFinite(minute))return false;
+  if(minute!==lastMinute){
+    publicationDay=Date.parse(localTime(now).day+'T00:00:00Z');
+    lastMinute=minute;
+  }
+  return value<=publicationDay && value>=publicationDay-29*86400000;
 }
 
 function retailRange(retail,key,id,now){

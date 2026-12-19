@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {chromium} from 'playwright';
 import {displayName as englishName} from '../dist/english-data.mjs';
@@ -10,6 +11,8 @@ import {displayName as englishName} from '../dist/english-data.mjs';
 const origin='http://127.0.0.1:3417';
 const server=spawn(process.execPath,['scripts/preview.mjs','--port','3417'],{stdio:'inherit'});
 const code='7290000066318';
+const branch=JSON.parse(readFileSync(new URL('../dist/data/branches.json',import.meta.url),'utf8'))
+  .stores.find(s=>s.city==='פתח תקווה'&&s.status==='physical'&&!s.retainedAsOf&&s.address);
 const physical={lat:32.091798,lon:34.859482,id:'cerberus:paz_bo|1|147',chainId:'cerberus:paz_bo',name:'שם בדיקה',chain:'פז קמעונאות ואנרגיה בע"מ',address:'רחוב בדיקה 1',city:'פתח תקווה',prices:{[code]:500},asOf:'2026-11-24'};
 const online={id:'rami-checkout|online|1197',chain:'רמי לוי',name:'רמי לוי באינטרנט',channel:'online',orderUrl:'https://www.rami-levy.co.il/he/online/market',prices:{[code]:400},asOf:'2026-11-24',minimumAgorot:null,deliveryFeeAgorot:null};
 let browser;
@@ -41,6 +44,9 @@ try {
       let expectedQuantity=2;
       let pendingFeed=true,physicalOutage=false;
       let retryOffered=false, extendedRequests=0;
+      await context.route('**/data/local-offers.json',route=>route.fulfill({json:{
+        stores:{[branch.id]:[[code,425,new Date().toISOString().slice(0,10),'https://example.org/branch-price']]}
+      }}));
       await context.route('**/api/**',async route=>{
         const request=route.request(), url=new URL(request.url()), path=url.pathname, method=request.method();
         if(path==='/api/basket'||path==='/api/online'){
@@ -131,6 +137,11 @@ try {
       await checkView('comparison');
       await page.locator('#physical-results .price-refreshing').waitFor({timeout:5000});
       assert.equal(await page.locator('#physical-results .result').count(),0);
+      const pendingEstimate=page.locator('#physical-results .comparison-note strong');
+      await pendingEstimate.waitFor();
+      assert.match(await pendingEstimate.innerText(),lang==='he'?/אומדן שמור לסל/:/Saved basket estimate/);
+      assert.match(await pendingEstimate.innerText(),/8[.,]50/);
+      assert.equal(await page.locator('#physical-results a[href="https://example.org/branch-price"]').count(),1);
       {
         const panel=page.locator('#online-results');
         await panel.locator('.price-refreshing').waitFor({timeout:5000});
@@ -145,6 +156,7 @@ try {
       feed.resolve();
       await page.waitForFunction(()=>!document.querySelector('.price-refreshing'));
       await page.locator('#physical-results .result').first().waitFor();
+      assert.equal(await page.locator('#physical-results a[href="https://example.org/branch-price"]').count(),0);
       await page.locator('#online-results .result').first().waitFor();
       const retry=page.locator('#online-results .comparison-note button');
       await retry.click();

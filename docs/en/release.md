@@ -1,5 +1,9 @@
 # ChicShuk release notes
 
+## Estimates while checking nearby prices
+
+While a branch comparison is in progress, a saved estimate can show prices from one location, with dates, sources and partial basket counts. The direct pricebook list includes 23 more branches. Afula now uses its verified map point in distance searches.
+
 ## Direct branch pricebooks
 
 Official files now cover nine selected Rami Levy, Victory and Machsanei Hashuk locations. Saved prices have a date and a source. They do not confirm stock. Missing pricebooks can be retried separately. Daily and weekly runs report large national and chain-level coverage losses.
