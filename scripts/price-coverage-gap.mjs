@@ -10,6 +10,7 @@ import {localOffers} from './local-offers.mjs';
 import {activeShelf} from './active-shelf.mjs';
 import {weeklyIndex} from './weekly-index.mjs';
 import weekly,{shelf} from '../server/weekly-data.mjs';
+import {reportRecovery} from './source-recovery.mjs';
 
 export function priceCoverage({catalog,assortment,produce,ranges,offers,now}){
   const active=new Map();
@@ -156,4 +157,5 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
     }
   }
   writeCoverage(report,process.env.PRICE_DIAGNOSTICS,process.env.GITHUB_STEP_SUMMARY);
+  reportRecovery(process.env.PRICE_DIAGNOSTICS,process.env.GITHUB_STEP_SUMMARY,report.withoutSavedOffer,read);
 }

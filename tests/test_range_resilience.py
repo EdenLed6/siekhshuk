@@ -25,6 +25,128 @@ def stream(data):
 
 
 class ExportRecovery(unittest.TestCase):
+    def test_verified_recovery_reads_only_complete_same_day_receipts_without_network(self):
+        body=json.dumps({'chains':self.chains}).encode()
+        self.request.side_effect=[stream(body)]+[stream(self.body) for _ in range(6)]
+        ranges.chain_directory(self.cache)
+        for chain in self.chains:
+            for table in ('מחירים','מוצרים','כיסוי יומי'):
+                ranges.download(chain,table,self.cache)
+        (self.persistent/'e-מחירים.csv.gz').write_bytes(b'corrupt')
+        self.request.reset_mock()
+        self.request.side_effect=AssertionError('Verification must be offline')
+        with patch.dict(os.environ,PRICE_RANGE_VERIFIED_ONLY='1',PRICE_RANGE_RUN_ID='recovery'):
+            self.assertEqual(ranges.chain_directory(self.retry)['chains'],self.chains)
+            interrupted=set()
+            ready=ranges.download_all(self.chains,self.retry,0,interruptions=interrupted)
+            self.assertEqual((ready,interrupted),({'one'},{'two'}))
+            with patch.object(ranges,'TODAY',ranges.TODAY+datetime.timedelta(days=1)):
+                with self.assertRaises(ValueError):
+                    ranges.chain_directory(self.retry)
+        self.request.assert_not_called()
+
+    def test_check_other_nearly_complete_chains_before_retrying_the_last_file(self):
+        self.request.side_effect = [stream(self.body) for _ in range(4)]
+        for chain in self.chains:
+            for table in ("מחירים", "כיסוי יומי"):
+                ranges.download(chain,table,self.cache)
+        calls=[]
+        def probe(req,timeout):
+            calls.append(urlparse(req.full_url).path.split('/')[-2])
+            if calls[-1]=="d":raise HTTPError(req.full_url,503,"busy",{},None)
+            return stream(self.body)
+        self.request.side_effect=probe
+        real_pool=ranges.concurrent.futures.ThreadPoolExecutor
+        with patch.object(ranges.concurrent.futures,"ThreadPoolExecutor",lambda max_workers:real_pool(1)):
+            ready=ranges.download_all(self.chains,self.retry,0,interruptions=set())
+        self.assertEqual(ready,{"two"})
+        self.assertEqual(calls,["d","e","d"])
+
+    def test_unwritable_progress_report_does_not_invalidate_complete_exports(self):
+        self.request.side_effect = [stream(self.body) for _ in range(6)]
+        with patch.dict(os.environ, PRICE_DIAGNOSTICS=str(self.file)):
+            self.assertEqual(ranges.download_all(self.chains, self.cache, 0, interruptions=set()), {"one","two"})
+        self.assertEqual(ranges.read_json(self.file),self.prior)
+
+    def test_export_503_and_mixed_gateway_outages_limit_replays(self):
+        chains = [dict(chain=f"chain{i}",dataset_id=f"d{i}") for i in range(13)]
+        required = [c["chain"] for c in chains]
+        self.prior["coverage"]["fullChainArchives"] = required
+        ranges.dump_json(self.file, self.prior)
+        real_pool = ranges.concurrent.futures.ThreadPoolExecutor
+        for mixed in (False, True):
+            probes = []
+            def unavailable(req, timeout):
+                probes.append(urlparse(req.full_url).path.split("/")[-2])
+                status = 502 if mixed and len(probes) % 2 == 0 else 503
+                raise HTTPError(req.full_url, status, "busy", {}, None)
+            self.request.side_effect = unavailable
+            interrupted = set()
+            with self.subTest(mixed=mixed), patch.object(
+                    ranges.concurrent.futures,"ThreadPoolExecutor",lambda max_workers:real_pool(1)):
+                with self.assertRaisesRegex(ValueError,"No complete chain exports"):
+                    ranges.download_all(chains, self.cache, 0, interruptions=interrupted)
+                self.assertEqual(interrupted, set(required))
+                self.assertEqual(set(probes), {c["dataset_id"] for c in chains})
+                self.assertLessEqual(len(probes), 21)
+                self.assertFalse(list(self.cache.glob("*.verified")))
+
+    def test_export_503_retry_after_pauses_network_but_keeps_verified_chains(self):
+        self.request.side_effect = [stream(self.body) for _ in range(3)]
+        for table in ("מחירים", "כיסוי יומי", "מוצרים"):
+            ranges.download(self.chains[1], table, self.cache)
+        self.request.reset_mock()
+        self.request.side_effect = HTTPError("https://example.invalid",503,"busy",{"Retry-After":"900"},None)
+        interrupted = set()
+        real_pool = ranges.concurrent.futures.ThreadPoolExecutor
+        with patch.object(ranges.concurrent.futures,"ThreadPoolExecutor",lambda max_workers:real_pool(1)):
+            ready = ranges.download_all(self.chains, self.retry, 0, interruptions=interrupted)
+        self.request.assert_called_once()
+        self.assertEqual((ready,interrupted), ({"two"},{"one"}))
+        self.assertEqual(len(list(self.retry.glob("*.csv.verified"))), 3)
+
+    def test_two_verified_receipts_prioritize_only_the_missing_table(self):
+        self.request.side_effect = [stream(self.body) for _ in range(4)]
+        for chain in self.chains:
+            for table in ("מחירים", "כיסוי יומי"):
+                ranges.download(chain, table, self.cache)
+        # The larger chain has the same number of files but no usable receipts.
+        (self.persistent/"d-מחירים.csv.gz").write_bytes(gzip.compress(self.body+b"tampered"))
+        receipt = self.persistent/"d-כיסוי יומי.csv.verified"
+        ranges.dump_json(receipt, {**ranges.read_json(receipt),"date":self.older})
+        calls = []
+        def available(req, timeout):
+            url = urlparse(req.full_url)
+            calls.append((url.path.split("/")[-2],parse_qs(url.query)["table"][0]))
+            return stream(self.body)
+        self.request.side_effect = available
+        chains = [dict(self.chains[0],stores=100),dict(self.chains[1],stores=1)]
+        real_pool = ranges.concurrent.futures.ThreadPoolExecutor
+        with patch.object(ranges.concurrent.futures,"ThreadPoolExecutor",lambda max_workers:real_pool(1)):
+            ready = ranges.download_all(chains, self.retry, 0, interruptions=set())
+        self.assertEqual(ready, {"one","two"})
+        self.assertEqual(calls[0], ("e","מוצרים"))
+        self.assertCountEqual(calls[1:], [("d",table) for table in ("מחירים","כיסוי יומי","מוצרים")])
+
+    def test_zero_complete_exports_still_report_missing_tables_and_absent_chain(self):
+        self.request.side_effect = [stream(self.body),stream(self.body)]
+        for table in ("מחירים", "כיסוי יומי"):
+            ranges.download(self.chain, table, self.cache)
+        self.request.side_effect = HTTPError("https://example.invalid",503,"busy",{},None)
+        interrupted = set()
+        with patch.dict(os.environ, PRICE_DIAGNOSTICS=str(self.root)):
+            with self.assertRaisesRegex(ValueError,"No complete chain exports"):
+                ranges.download_all(self.chains[:1], self.retry, 0, interruptions=interrupted)
+        self.assertEqual(interrupted, {"one","two"})
+        self.assertEqual(ranges.read_json(self.file), self.prior)
+        report = ranges.read_json(self.root/"weekly-exports.json")["chains"]
+        self.assertEqual(set(report), {"one","two"})
+        self.assertCountEqual(report["one"]["ready"], ["מחירים","כיסוי יומי"])
+        self.assertEqual(report["one"]["missing"], ["מוצרים"])
+        self.assertIn("503", str(report["one"]["errors"]["מוצרים"]))
+        self.assertEqual(report["two"]["ready"], [])
+        self.assertCountEqual(report["two"]["missing"], ["מחירים","כיסוי יומי","מוצרים"])
+
     def test_all_gateway_errors_do_not_replay_the_same_39_failed_tables(self):
         chains=[dict(chain=f"chain{i}",dataset_id=f"d{i}") for i in range(13)]
         self.prior["coverage"]["fullChainArchives"]=[c["chain"] for c in chains]

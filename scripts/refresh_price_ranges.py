@@ -33,6 +33,7 @@ APPEND='https://www.over.org.il/api/append/'
 TODAY=datetime.datetime.now(datetime.timezone.utc).date()
 EARLIEST=(TODAY-datetime.timedelta(days=29)).isoformat()
 LOCAL_RUN=os.urandom(16).hex()
+TABLES=('מחירים','כיסוי יומי','מוצרים')
 def dump_json(path,value):
     temp=path.with_suffix('.tmp');temp.write_text(json.dumps(value,ensure_ascii=False,separators=(',',':'))+'\n');temp.replace(path)
 def read_json(file):return json.loads(file.read_text())
@@ -108,6 +109,7 @@ class ExportStop(threading.Event):
         self.next_start=None
         self.gateway_lock=threading.Lock()
         self.gateway_failures=set()
+        self.priority=set()
 
     def gateway_result(self, dataset, failed):
         with self.gateway_lock:
@@ -146,6 +148,8 @@ def download(chain,table,cache,sample_limit=0,stop=None,first_attempt=0):
     metadata=_metadata(chain,table)
     file=cache/(chain['dataset_id']+'-'+table+'.csv.gz')
     if _validated(file,metadata) or _checkpoint(file,metadata):return file
+    if os.environ.get('PRICE_RANGE_VERIFIED_ONLY')=='1':
+        raise concurrent.futures.CancelledError('No matching verified checkpoint')
     if sample_limit and table=='מחירים':
         file=cache/(chain['dataset_id']+'-מחירים.'+str(sample_limit)+'.sample.csv.gz')
         metadata['sample']=sample_limit
@@ -189,16 +193,16 @@ def download(chain,table,cache,sample_limit=0,stop=None,first_attempt=0):
             if isinstance(err,ValueError):reason+=' '+str(err)
             print('Export failed',chain.get('chain',chain['dataset_id']),table,reason,
                   'after',round(time.monotonic()-started),'seconds',flush=True)
-            if isinstance(err,urllib.error.HTTPError) and err.code==502:
-                if stop.gateway_result(chain['dataset_id'],True):
+            if isinstance(err,urllib.error.HTTPError):
+                if err.code==429 or (err.headers or {}).get('Retry-After'):
+                    stop.set()
+                    (cache/'.rate-limited').touch()
                     raise
-            if isinstance(err,urllib.error.HTTPError) and err.code==429:
-                stop.set()
-                (cache/'.rate-limited').touch()
-                raise
+                if err.code in (502,503) and stop.gateway_result(chain['dataset_id'],True):
+                    raise
             if attempt==1 or (isinstance(err,urllib.error.HTTPError) and err.code<500):raise
             time.sleep(2)
-            if stop.defer_prices and table=='מחירים' and not isinstance(err,ValueError):
+            if stop.defer_prices and (table=='מחירים' or chain['dataset_id'] in stop.priority) and not isinstance(err,ValueError):
                 raise RetryAfterQueue() from err
     raise RuntimeError('download failed')
 
@@ -210,6 +214,45 @@ def _completed_batches(*batches):
             yield future,batch[future]
 
 
+def recovery_priority(chain, cache):
+    # Scheduling only. The downloader still validates every receipt at use time.
+    dataset=chain['dataset_id']
+    if not re.fullmatch(r'[a-zA-Z0-9_-]+',dataset):return False
+    directory=os.environ.get('PRICE_RANGE_CACHE')
+    verified=0
+    for table in TABLES:
+        file=cache/(dataset+'-'+table+'.csv.gz')
+        meta=_metadata(chain,table)
+        if _validated(file,meta):
+            verified+=1
+        elif directory:
+            stored=Path(directory)/file.name
+            if not stored.is_symlink() and not stored.with_suffix('.verified').is_symlink():
+                verified+=int(_validated(stored,{k:v for k,v in meta.items() if k!='run'}))
+        if verified==2:return True
+    return False
+
+
+def export_report(required, absent):
+    chains={name:{'ready':[], 'missing':list(TABLES),
+                  'errors':{t:'not_in_directory' for t in TABLES} if name in absent else {}}
+            for name in sorted(required)}
+    directory=os.environ.get('PRICE_DIAGNOSTICS')
+    warned=False
+    def save():
+        nonlocal warned
+        if directory:
+            path=Path(directory)/'weekly-exports.json'
+            try:
+                path.parent.mkdir(exist_ok=True,parents=True)
+                path.write_text(json.dumps({'date':str(TODAY),'chains':chains}),encoding='utf8')
+            except OSError as error:
+                if not warned:print('::warning::Export diagnostics unavailable',type(error).__name__,flush=True)
+                warned=True
+    save()
+    return chains,save
+
+
 def download_all(chains,cache,sample_limit,optional_deadline=None,*,interruptions=None):
     # The nightly guard requires every previously complete archive. Preserve
     # aggregation order for tie-breaking, and limit concurrent export requests.
@@ -217,6 +260,7 @@ def download_all(chains,cache,sample_limit,optional_deadline=None,*,interruption
     required=set(read_json(prior)['coverage']['fullChainArchives']) if prior.is_file() else set()
     if sample_limit:required=set()
     missing=required-{c['chain'] for c in chains}
+    progress,save_progress=export_report(required,missing)
     if missing:
         if interruptions is None:raise ValueError('Missing required networks: '+', '.join(sorted(missing)))
         interruptions.update(missing)
@@ -248,8 +292,9 @@ def download_all(chains,cache,sample_limit,optional_deadline=None,*,interruption
                     networks[1:]=sorted(networks[1:],key=size)
                     # A private part file is only a scheduling hint, never input.
                     networks.sort(key=lambda c:(cache/(c['dataset_id']+'-מחירים.csv.part')).is_file())
-            work=[(c,t) for c in networks
-                  for t in ('מחירים','כיסוי יומי','מוצרים')]
+                    stop.priority={c['dataset_id'] for c in networks if recovery_priority(c,cache)}
+                    networks.sort(key=lambda c:c['dataset_id'] not in stop.priority)
+            work=[(c,t) for c in networks for t in TABLES]
             futures={pool.submit(download,c,t,cache,sample_limit,stop):(c,t) for c,t in work}
             retries={}
             for f,(c,t) in _completed_batches(futures,retries):
@@ -257,12 +302,19 @@ def download_all(chains,cache,sample_limit,optional_deadline=None,*,interruption
                     file=f.result()
                     print('Ready',c['chain'],t,file.stat().st_size,flush=True)
                     completed[c['chain']]+=1
+                    if mandatory:
+                        progress[c['chain']]['ready'].append(t)
+                        progress[c['chain']]['missing'].remove(t)
                 except RetryAfterQueue:
                     print('Retry queued behind remaining exports',c['chain'],t,flush=True)
                     retries[pool.submit(download,c,t,cache,sample_limit,stop,1)]=(c,t)
                 except Exception as err:
                     print('Unavailable',c['chain'],t,type(err).__name__,str(err),flush=True)
                     if mandatory:
+                        reason=type(err).__name__
+                        if isinstance(err,urllib.error.HTTPError):reason='HTTP '+str(err.code)
+                        elif isinstance(err,concurrent.futures.CancelledError):reason=str(err)
+                        progress[c['chain']]['errors'][t]=reason
                         interrupted=isinstance(err,(TimeoutError,ConnectionError,IncompleteRead,EOFError,gzip.BadGzipFile,
                                                     zlib.error,urllib.error.URLError,concurrent.futures.CancelledError))
                         if interruptions is not None and interrupted:
@@ -272,6 +324,8 @@ def download_all(chains,cache,sample_limit,optional_deadline=None,*,interruption
                         stop.set()
                         for pending in itertools.chain(futures,retries):pending.cancel()
                         raise ValueError(f"Missing required export {c['chain']} {t}") from err
+                finally:
+                    if mandatory:save_progress()
     ready={chain for chain,count in completed.items() if count==3}
     if interruptions and not ready:raise ValueError('No complete chain exports')
     return ready
@@ -525,6 +579,10 @@ def withdrawn_core(core,sid,prices,stamp):
 def chain_directory(cache):
     file=cache/'directory.json'
     metadata={'date':str(TODAY),'source':AGG+'chains'}
+    if os.environ.get('PRICE_RANGE_VERIFIED_ONLY')=='1':
+        if not _checkpoint(file,metadata):
+            raise ValueError('Missing verified same-day directory')
+        return read_json(file)
     for attempt in range(2):
         try:
             with urllib.request.urlopen(AGG+'chains',timeout=90 if attempt else 20) as response:
@@ -566,6 +624,9 @@ def main():
     parser.add_argument('--offline',action='store_true')
     parser.add_argument('--sample-rows',type=int,default=0,help='Bound the number of complete price records downloaded for each uncached chain. Sourced sample sizes are recorded.')
     args=parser.parse_args();args.cache.mkdir(parents=True,exist_ok=True)
+    verified_only=os.environ.get('PRICE_RANGE_VERIFIED_ONLY')=='1'
+    if verified_only and (args.offline or args.chains_json or args.sample_rows or not os.environ.get('PRICE_RANGE_RUN_ID')):
+        parser.error('Receipt recovery requires the nightly collector and its verified directory')
     allowed=catalog_scope()
     if not args.offline and (args.cache/'.rate-limited').exists():raise ValueError('Export paused after HTTP 429')
     source=read_json(args.chains_json) if args.chains_json else chain_directory(args.cache)
@@ -579,6 +640,9 @@ def main():
         raise ValueError('Ambiguous chain exports')
     interrupted=set() if os.environ.get('PRICE_RANGE_RUN_ID') and not args.sample_rows else None
     completed=None if args.offline else download_all(chains,args.cache,args.sample_rows,deadline,interruptions=interrupted)
-    aggregate(chains,args.cache,args.sample_rows,args.offline,completed,allowed=allowed,interruptions=interrupted)
+    # A complete national rebuild also needs the online feed. This mode is for branch recovery.
+    if verified_only and not interrupted:
+        raise ValueError('Use a full refresh for the complete national index')
+    aggregate(chains,args.cache,args.sample_rows,args.offline or verified_only,completed,allowed=allowed,interruptions=interrupted)
 
 if __name__=='__main__':main()

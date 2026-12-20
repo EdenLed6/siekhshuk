@@ -2,6 +2,9 @@
 from datetime import datetime
 from http.client import HTTPException
 from html import unescape
+import json
+import os
+from pathlib import Path
 import re
 from urllib.request import urlopen
 
@@ -27,6 +30,10 @@ def directory(day):
 
 def validate_file(sid, name, url, day):
     prefix = f'PriceFull{EDI}-{number(sid)}-'
+    _validate_name(prefix, name, url, day)
+
+
+def _validate_name(prefix, name, url, day):
     if (url != directory(day) or
             not re.fullmatch(prefix + day.strftime('%Y%m%d') + r'[0-9]{4}\.xml\.gz', name)):
         raise ValueError('Unexpected City Market branch or day')
@@ -35,6 +42,10 @@ def validate_file(sid, name, url, day):
 
 def select(html, day, sid=SID):
     prefix = f'PriceFull{EDI}-{number(sid)}-'
+    return _select(html, day, prefix, BRANCHES[sid])
+
+
+def _select(html, day, prefix, label):
     candidates = set()
     for row in re.findall(r'<tr\b[^>]*>(.*?)</tr>', html, re.S):
         cells = re.findall(r'<td\b[^>]*>(.*?)</td>', row, re.S)
@@ -42,11 +53,11 @@ def select(html, day, sid=SID):
         if len(fields) < 3 or not fields[2].startswith(prefix):
             continue
         name = fields[2] + '.xml.gz'
-        validate_file(sid, name, directory(day), day)
+        _validate_name(prefix, name, directory(day), day)
         stamp = datetime.strptime(fields[2][len(prefix):], '%Y%m%d%H%M')
         paths = re.findall(r'href="(/downloadFile/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})"', cells[-1])
         if (len(fields) != 7 or fields[0] != stamp.strftime('%d-%m-%Y %H:%M')
-                or fields[1] != BRANCHES[sid] or fields[3:5] != ['Prices', 'מלא'] or len(paths) != 1):
+                or fields[1] != label or fields[3:5] != ['Prices', 'מלא'] or len(paths) != 1):
             raise ValueError('Ambiguous City Market listing')
         candidates.add((name, paths[0]))
     if not candidates:
@@ -55,6 +66,33 @@ def select(html, day, sid=SID):
     if sum(name == latest[0] for name, path in candidates) != 1:
         raise ValueError('Multiple latest City Market publications')
     return latest
+
+
+def _discover(day, listing):
+    root = os.environ.get('PRICE_DIAGNOSTICS')
+    if not root:
+        return
+    try:
+        chain = 'citymarket:citymarket'
+        path = Path(__file__).resolve().parents[1] / 'dist/data/branches.json'
+        blocked = set(json.loads(os.environ.get('PRICE_BLOCKED_STORES', '[]')))
+        stores = [s for s in json.loads(path.read_bytes())['stores'] if s['id'].startswith(chain+'|')]
+        # The filename has no subchain. Require a unique directory number and exact label.
+        numbers = [s['id'].rsplit('|', 1)[-1] for s in stores]
+        files = {}
+        for store, key in zip(stores, numbers):
+            sid, label = store['id'], store.get('name')
+            if (not label or numbers.count(key) != 1 or sid != f'{chain}|1|{key}' or sid in blocked
+                    or store['status'] != 'physical' or 'retainedAsOf' in store or label != BRANCHES.get(sid, label)):
+                continue
+            try:
+                files[sid] = _select(listing, day, f'PriceFull{EDI}-{key.zfill(3)}-', label)[0]
+            except ValueError:
+                continue
+        (Path(root)/'discovery-citymarket.json').write_text(
+            json.dumps(dict(chain=chain, date=str(day), files=files), sort_keys=True), encoding='utf8')
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        print('::warning::City Market discovery unavailable', type(exc).__name__, flush=True)
 
 
 def download(url, limit):
@@ -73,6 +111,7 @@ def publications(day, ids):
     url = directory(day)
     html, _ = download(url, 2_000_000)
     listing = html.decode('utf8')
+    _discover(day, listing)
     results = {}
     for sid in BRANCHES:
         if sid not in ids:
