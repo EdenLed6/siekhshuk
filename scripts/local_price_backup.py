@@ -24,7 +24,7 @@ BOOKS = 'server/retailer-pricebooks.json'
 BRANCHES = 'dist/data/branches.json'
 ARCHIVE = re.compile(r'price-history/physical-shufersal/[0-9a-f]{64}\.json\.gz')
 PINNED = ('local_price_backup','local_book_guard','nightly_price_refresh','refresh_retailer_pricebooks',
-          'rami_public','laib_public','retailer_reconciliation','chain_evidence','directory_review',
+          'rami_public','laib_public','city_public','retailer_reconciliation','chain_evidence','directory_review',
           'price_row_review','range_row_review','weekly_offers')
 SCRIPTS = Path(__file__).resolve().parent
 
