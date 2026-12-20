@@ -1,5 +1,5 @@
 {
-  "runId": "50613350692-1",
+  "runId": "50646431571-1",
   "attemptedAt": "2026-12-20T06:17:06.999436+00:00",
   "localDate": "2026-12-20",
   "pendingWeekly": [],
@@ -58,8 +58,8 @@
       "source": "retailer-shufersal",
       "status": "partial",
       "history": "physical-shufersal/7f3f50f8fb390d8bd4d09d2d5c2a64b7477ad59cd99b46a6ecb2cda99c2e996a.json.gz",
-      "metadataChanged": true,
-      "changedPriceFacts": 7154,
+      "metadataChanged": false,
+      "changedPriceFacts": 0,
       "removedPriceFacts": 0,
       "candidateCoverage": {
         "barcodes": {
@@ -400,7 +400,7 @@
       "stores": 37,
       "oldestPublication": "2026-12-19",
       "latestPublication": "2026-12-20",
-      "staleAttempts": 9
+      "staleAttempts": 10
     },
     {
       "source": "api-online",
@@ -458,5 +458,5 @@
   "historyLimitBytes": 268435456,
   "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct",
   "verification": "direct-retailer-only",
-  "verifiedAt": "2026-12-20T10:32:55.771731+00:00"
+  "verifiedAt": "2026-12-20T15:52:07.224392+00:00"
 }
