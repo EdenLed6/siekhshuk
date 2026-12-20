@@ -75,7 +75,10 @@ class Direct(unittest.TestCase):
 
     def test_expansion_is_bounded_and_has_distinct_full_ids(self):
         self.assertEqual(len(feed.DIRECT),len(set(feed.DIRECT)))
-        self.assertLessEqual(len(feed.DIRECT),33)
+        city={s for s in feed.DIRECT if s.startswith('citymarket:')}
+        self.assertEqual(city,{f'citymarket:citymarket|1|{s}' for s in (1,29,31)})
+        self.assertEqual(len(feed.DIRECT)-len(city),32)
+        self.assertEqual(len(feed.DIRECT),35)
         self.assertFalse(set(feed.DIRECT)-set(feed.STORES))
         for sid in ('cerberus:ramilevi|1|22','cerberus:ramilevi|1|12','cerberus:ramilevi|1|203',
                     'laib:victory|1|83','laib:victory|1|76','laib:victory|1|92',

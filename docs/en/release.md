@@ -1,5 +1,11 @@
 # ChicShuk release notes
 
+## More City Market pricebooks and faster local search
+
+Added 25 Shenkar in Holon and 25 Daniel in Tel Aviv. The three branches share one listing. Each pricebook passes independent identity and coverage checks. A request to back off pauses the remaining downloads from this provider.
+
+The browser requests a shared barcode dictionary with prices grouped by branch, date and source. Each shared link is checked once per group. Older clients retain the original response. Both formats share the same freshness check.
+
 ## City Market Ein Ganim pricebook
 
 The existing direct publication budget now includes 65 Ein Ganim, Petah Tikva. The listing, date, attachment and XML chain, subchain and store IDs must agree. If the latest publication is ambiguous or fails validation, previous prices remain available only as history. A branch price does not establish stock availability.

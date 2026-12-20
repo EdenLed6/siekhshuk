@@ -14,9 +14,13 @@ export function reportUrl(source,first,last){
   return url.href;
 }
 
-function usable(amount,date,url,now){
-  return Number.isSafeInteger(amount)&&amount>0&&recentEstimateDate(date,now)&&
+function currentSource(date,url,now){
+  return recentEstimateDate(date,now)&&
     typeof url==='string'&&url.startsWith('https://')&&URL.canParse(url);
+}
+
+function usable(amount,date,url,now){
+  return Number.isSafeInteger(amount)&&amount>0&&currentSource(date,url,now);
 }
 
 // A view change must not reimport a saved quote superseded by a local check.
@@ -31,12 +35,27 @@ export function areaPrices(area,branches,index,now=new Date()){
     physical.filter(s=>area.city&&s.address&&cityKey(s.city)===cityKey(area.city));
   const stores=new Map(selected.map(s=>[s.id,s])),prices=new Map();
   for(const store of selected){
-    for(const [code,amount,date,ref] of index.stores[store.id]||[]){
-      if(checked.get(code)?.has(store.id))continue;
-      const url=ref===-1?proof(store.id,code,date):typeof ref==='number'?index.sources?.[ref]:ref;
-      if(!usable(amount,date,url,now))continue;
+    function add(code,amount,date,url){
+      if(checked.get(code)?.has(store.id))return;
       if(!prices.has(code))prices.set(code,[]);
       prices.get(code).push({store,amount,date,url,saved:true});
+    }
+    const rows=index.stores[store.id]||[];
+    if(Array.isArray(index.codes)){
+      for(const [date,ref,ids,amounts] of rows){
+        if(!Array.isArray(ids)||!Array.isArray(amounts)||ids.length!==amounts.length)continue;
+        const source=Number.isInteger(ref)?index.sources?.[ref]:null;
+        if(ref!==-1&&!currentSource(date,source,now))continue;
+        for(let i=0;i<ids.length;i++){
+          const code=index.codes[ids[i]],amount=amounts[i];
+          if(!Number.isInteger(ids[i])||typeof code!=='string'||!code||!Number.isSafeInteger(amount)||amount<=0)continue;
+          const url=ref===-1?proof(store.id,code,date):source;
+          if(ref!==-1||usable(amount,date,url,now))add(code,amount,date,url);
+        }
+      }
+    }else for(const [code,amount,date,ref] of rows){
+      const url=ref===-1?proof(store.id,code,date):typeof ref==='number'?index.sources?.[ref]:ref;
+      if(usable(amount,date,url,now))add(code,amount,date,url);
     }
   }
   return {prices,stores,checked,noQuote:new Set()};
