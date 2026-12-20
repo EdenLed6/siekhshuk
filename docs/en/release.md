@@ -1,5 +1,9 @@
 # ChicShuk release notes
 
+## Local pricebook recovery
+
+An optional Windows task checks for outstanding same-day pricebooks after the hosted refresh. New data must preserve existing verified branches and pass pull request checks before publication. Concurrent main updates stop publication.
+
 ## Same-day pricebook recovery
 
 Two additional daily checks target missing pricebooks. If a retry stops unexpectedly, the previous verified subset is checked against the restored data and branch exclusions before it can remain visible.
