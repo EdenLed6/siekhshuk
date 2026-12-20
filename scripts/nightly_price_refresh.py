@@ -290,6 +290,8 @@ def refresh(source, today, full=False, blocked_stores=frozenset(), *, retry_bran
     candidate_coverage = None
     branch_report = {}
     audit_root = os.environ.get("PRICE_DIAGNOSTICS")
+    if kind == "retailer" and not audit_root:
+        audit_root = os.environ.get("PRICE_BOOK_AUDIT")
     if audit_root:
         Path(audit_root).mkdir(parents=True, exist_ok=True)
     try:
