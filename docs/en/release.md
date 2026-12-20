@@ -1,5 +1,9 @@
 # ChicShuk release notes
 
+## Same-day pricebook recovery
+
+Two additional daily checks target missing pricebooks. If a retry stops unexpectedly, the previous verified subset is checked against the restored data and branch exclusions before it can remain visible.
+
 ## Estimates while checking nearby prices
 
 While a branch comparison is in progress, a saved estimate can show prices from one location, with dates, sources and partial basket counts. The direct pricebook list includes 23 more branches. Afula now uses its verified map point in distance searches.

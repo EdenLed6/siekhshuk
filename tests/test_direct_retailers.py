@@ -24,6 +24,55 @@ def publication(sid=V,sub='001',day='20261213',status='',amount='2.30',edi=None)
     return f'PriceFull{chain}-001-001-{day}-121500.gz','https://example.org/file',gzip.compress(xml.encode())
 
 class Direct(unittest.TestCase):
+    def test_direct_routes_never_start_weekly_or_national_collectors(self):
+        import os
+        import json
+        import tempfile
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        today=str(datetime.now(ZoneInfo('Asia/Jerusalem')).date())
+        with tempfile.TemporaryDirectory() as tmp, patch.object(nightly,'ROOT',Path(tmp)):
+            path=Path(tmp)/'dist/data/price-refresh-status.json'
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps({'localDate':today,'sources':[
+                {'source':'retailer-shufersal','status':'partial','retryBranches':[M]}]}))
+            for arg,schedule in [('--books-only',''),('--recovery','23 7,14 * * *'),('--recovery','47 5,12 * * *')]:
+                with patch.dict(os.environ,PRICE_SCHEDULE=schedule),patch.object(sys,'argv',
+                    ['nightly','--stage','refresh','--run-id','1-1',arg]),patch.object(
+                    nightly,'recover_pricebooks',side_effect=InterruptedError) as direct,patch.object(nightly,'collect_stage') as daily:
+                    with self.assertRaises(InterruptedError):nightly.main()
+                    direct.assert_called_once()
+                    daily.assert_not_called()
+            for arg in ('--resume-weekly','--full'):
+                with patch.object(sys,'argv',['nightly','--stage','refresh','--run-id','1-1','--books-only',arg]),patch('sys.stderr'):
+                    with self.assertRaises(SystemExit):nightly.main()
+
+    def test_second_window_is_direct_only_and_requires_todays_incomplete_report(self):
+        schedule='23 7,14 * * *'
+        old={'source':'retailer-shufersal','status':'partial','retryBranches':[M]}
+        report={'localDate':str(TODAY),'sources':[old,{'source':'api-regional','status':'retained'}]}
+        def due(data):
+            return nightly.collection_due(data,'schedule',str(TODAY),schedule)
+        self.assertFalse(due({}))
+        self.assertFalse(due(dict(report,localDate='2026-12-12')))
+        self.assertFalse(due(dict(report,pendingWeekly=['catalog-price-ranges'])))
+        self.assertTrue(due(report))
+        self.assertFalse(due(dict(report,sources=[report['sources'][1]])))
+        self.assertIn(schedule,nightly.BOOK_SCHEDULES)
+        workflow=(nightly.ROOT/'.github/workflows/nightly-prices.yml').read_text()
+        self.assertIn("cron: '"+schedule+"'",workflow)
+        self.assertIn('--books-only',workflow)
+
+    def test_shared_host_pauses_across_chains_after_throttling(self):
+        from urllib.error import HTTPError
+        import laib_public as laib
+        for status,headers in [(429,{}),(503,{'Retry-After':'60'})]:
+            with patch.object(laib,'_directory',return_value={V:'A',M:'B'}), patch.object(
+                    laib,'_listing',side_effect=HTTPError(laib.BASE,status,'busy',headers,None)) as listing:
+                rows=feed.publisher_batch([{V},{M}],EMPTY,TODAY,set(),set())
+            self.assertEqual([a['status'] for _,_,a in rows],['skipped','skipped'])
+            listing.assert_called_once()
+
     def test_expansion_is_bounded_and_has_distinct_full_ids(self):
         self.assertEqual(len(feed.DIRECT),len(set(feed.DIRECT)))
         self.assertLessEqual(len(feed.DIRECT),33)

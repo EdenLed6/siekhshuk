@@ -139,6 +139,23 @@ class PublicPriceFiles(unittest.TestCase):
 
 
 class NetworkBounds(unittest.TestCase):
+    def test_slow_connections_get_one_longer_retry_but_not_http_failures(self):
+        from urllib.error import URLError
+        url=BASE+'/api/getfiles?edi='+EDI
+        for error in (TimeoutError(),URLError(TimeoutError())):
+            response=io.BytesIO(b'[]')
+            response.status=200
+            response.geturl=lambda:url
+            with patch.object(laib._opener,'open',side_effect=[error,response]) as op:
+                self.assertEqual(laib._read(url),b'[]')
+                waits=[call.kwargs['timeout'] for call in op.call_args_list]
+                self.assertEqual(len(waits),2)
+                self.assertGreater(waits[1],waits[0])
+                self.assertLessEqual(sum(waits),45)
+        with patch.object(laib._opener,'open',side_effect=HTTPError(url,503,'busy',{'Retry-After':'40'},None)) as op:
+            with self.assertRaises(HTTPError):laib._read(url)
+            op.assert_called_once()
+
     def test_single_timeout_retry_and_no_retry_on_rate_limit(self):
         from urllib.error import URLError
         url=BASE+'/api/getbranches?edi='+EDI

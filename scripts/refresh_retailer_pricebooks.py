@@ -17,6 +17,7 @@ import os
 from pathlib import Path
 import re
 import tempfile
+from threading import Event
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 from xml.etree import ElementTree as ET
@@ -133,22 +134,23 @@ def direct_book(sid,publication,saved,audit,today):
     return checked_book(sid,verified,unpack(saved,previous),previous,audit,today.isoformat(),today,url,file,internal)
 
 
-def publications(today,ids):
+def publications(today,ids,*,pause=None):
     if not ids:return {}
     if next(iter(ids)).startswith('laib:'):
         from laib_public import publications as fetch
-    else:
-        from rami_public import publications as fetch
+        return fetch(today,ids,pause=pause)
+    from rami_public import publications as fetch
     return fetch(today,ids)
 
 
-def direct_batch(ids,saved,today,blocked,retry):
+def direct_batch(ids,saved,today,blocked,retry,*,pause=None):
     allowed=(ids & VALID_BRANCHES)-blocked
     reused={sid for sid in allowed-retry if retry and saved['stores'].get(sid,{}).get('asOf')==today.isoformat()}
     try:
-        files=publications(today,allowed-reused) if allowed-reused else {}
+        files=publications(today,allowed-reused,pause=pause) if allowed-reused else {}
     except (OSError,ValueError,HTTPException) as error:
-        print('::warning::Public directory unavailable',sorted(ids),type(error).__name__,flush=True)
+        print('::warning::Public directory unavailable',sorted(allowed-reused),type(error).__name__,
+              type(getattr(error,'reason',error)).__name__,getattr(error,'code',''),flush=True)
         files={}
     results=[]
     for sid in sorted(ids):
@@ -173,7 +175,8 @@ def direct_batch(ids,saved,today,blocked,retry):
 
 def publisher_batch(groups,saved,today,blocked,retry):
     # Chains sharing the same public directory also share one request queue.
-    return [row for ids in groups for row in direct_batch(ids,saved,today,blocked,retry)]
+    pause=Event()
+    return [row for ids in groups for row in direct_batch(ids,saved,today,blocked,retry,pause=pause)]
 
 
 def safe(number, saved, today, retry=frozenset()):

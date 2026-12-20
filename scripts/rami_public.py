@@ -89,16 +89,27 @@ def select(data, today, ids):
             if name and stamp.date() == today and number not in ambiguous}
 
 
+def _directory_read(opener,path,*args,**kwargs):
+    try:
+        return read(opener,path,*args,**kwargs)
+    except OSError as exc:
+        if isinstance(exc,HTTPError) or not isinstance(getattr(exc,'reason',exc),TimeoutError):
+            raise
+        return read(opener,path,*args,**kwargs)
+
+
 def publications(today, ids):
     if not ids:
         return {}
     deadline = monotonic() + 240
     opener = build_opener(PublicRedirect(), HTTPCookieProcessor())
-    form = token(read(opener, '/login'))
+    form = token(_directory_read(opener, '/login'))
     page = read(opener, '/login/user', {'username':'RamiLevi', 'password':'', 'r':'', 'csrftoken':form})
-    raw = read(opener, '/file/json/dir', {'csrftoken':token(page), 'iDisplayLength':10000,
+    raw = _directory_read(opener, '/file/json/dir', {'csrftoken':token(page), 'iDisplayLength':10000,
                'iDisplayStart':0, 'sSearch':'PriceFull', 'cd':'/'}, limit=8*1024*1024)
     files = select(json.loads(raw), today, ids)
+    if ids-files.keys():
+        print('::warning::No eligible current Rami Levy PriceFull for',sorted(ids-files.keys()),flush=True)
     result = {}
     for sid, name in sorted(files.items()):
         if monotonic() >= deadline:
