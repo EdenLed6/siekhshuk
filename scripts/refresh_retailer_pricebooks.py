@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from retailer_reconciliation import canonical, reconcile_items, check_branch
 from laib_public import EXTRA as LAIB_EXPANSION
+import city_public
 from hashlib import sha256
 import argparse
 from http.client import HTTPException
@@ -26,9 +27,10 @@ ROOT=Path(__file__).resolve().parents[1]
 DIRECTORY='https://prices.shufersal.co.il/FileObject/UpdateCategory?catID=2&storeId='
 # Coverage in the country's north, centre and south, including the reported same-address case.
 EXPANSION={'269':'shufersal:shufersal|8|269'}
-PUBLISHERS={'laib:victory':'7290696200003','laib:mshuk':'7290661400001','cerberus:ramilevi':'7290058140886'}
+PUBLISHERS={'laib:victory':'7290696200003','laib:mshuk':'7290661400001','cerberus:ramilevi':'7290058140886',
+            'citymarket:citymarket':city_public.EDI}
 RAMI_STORES=(1,11,12,14,16,22,24,25,29,34,37,44,55,57,71,203,713,714,718,731)
-DIRECT=['laib:victory|1|1','laib:victory|1|35','laib:victory|1|75',
+DIRECT=[city_public.SID,'laib:victory|1|1','laib:victory|1|35','laib:victory|1|75',
         'laib:mshuk|1|1','laib:mshuk|3|203','laib:mshuk|3|262',*sorted(LAIB_EXPANSION),
         *(f'cerberus:ramilevi|1|{store}' for store in RAMI_STORES)]
 STORES=['229','380','114','159','248','118','226','92',*EXPANSION,*DIRECT]
@@ -103,10 +105,13 @@ def direct_book(sid,publication,saved,audit,today):
     file,url,payload=publication
     chain,sub,store=sid.split('|')
     match=re.fullmatch(r'PriceFull(\d+)-(\d+)-(\d+)-(\d{8})-(\d{6})\.gz',file,re.ASCII)
-    if (not match or match[1]!=PUBLISHERS[chain] or str(int(match[2]))!=sub
+    if sid==city_public.SID:
+        city_public.validate_file(sid,file,url,today)
+    elif (not match or match[1]!=PUBLISHERS[chain] or str(int(match[2]))!=sub
             or str(int(match[3]))!=store or match[4]!=today.strftime('%Y%m%d')):
         raise ValueError('Unexpected publication identity or day')
-    datetime.strptime(match[5],'%H%M%S')
+    else:
+        datetime.strptime(match[5],'%H%M%S')
     previous=saved['stores'].get(sid,{})
     if previous.get('asOf')==today.isoformat() and previous.get('file','')>file:
         raise ValueError('Same-day publication regression')
@@ -115,9 +120,12 @@ def direct_book(sid,publication,saved,audit,today):
     if len(raw)>40*1024*1024 or b'<!DOCTYPE' in raw or b'\0' in raw:
         raise ValueError('Unexpected XML document')
     root=ET.fromstring(raw)
-    if (root.tag!='Root' or len(root.findall('Items'))!=1 or
-            any(len(root.findall(key))!=1 or root.findtext(key)!=value
-                for key,value in zip(('ChainID','SubChainID','StoreID'),match.groups()[:3]))):
+    if root.tag!='Root' or len(root.findall('Items'))!=1:
+        raise ValueError('Retailer XML structure mismatch')
+    if sid==city_public.SID:
+        city_public.normalize(root)
+    elif any(len(root.findall(key))!=1 or root.findtext(key)!=value
+             for key,value in zip(('ChainID','SubChainID','StoreID'),match.groups()[:3])):
         raise ValueError('Retailer XML identity mismatch')
     audit.update(file=file,sha256=sha256(payload).hexdigest())
     # Apply the same packaged-product identity check as archived_chain before
@@ -136,6 +144,7 @@ def direct_book(sid,publication,saved,audit,today):
 
 def publications(today,ids,*,pause=None):
     if not ids:return {}
+    if city_public.SID in ids:return city_public.publications(today,ids)
     if next(iter(ids)).startswith('laib:'):
         from laib_public import publications as fetch
         return fetch(today,ids,pause=pause)

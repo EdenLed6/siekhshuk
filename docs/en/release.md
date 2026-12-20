@@ -1,5 +1,9 @@
 # ChicShuk release notes
 
+## City Market Ein Ganim pricebook
+
+The existing direct publication budget now includes 65 Ein Ganim, Petah Tikva. The listing, date, attachment and XML chain, subchain and store IDs must agree. If the latest publication is ambiguous or fails validation, previous prices remain available only as history. A branch price does not establish stock availability.
+
 ## Local pricebook recovery
 
 An optional Windows task checks for outstanding same-day pricebooks after the hosted refresh. New data must preserve existing verified branches and pass pull request checks before publication. Concurrent main updates stop publication.

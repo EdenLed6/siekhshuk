@@ -57,22 +57,22 @@
     {
       "source": "retailer-shufersal",
       "status": "partial",
-      "history": "physical-shufersal/7f3f50f8fb390d8bd4d09d2d5c2a64b7477ad59cd99b46a6ecb2cda99c2e996a.json.gz",
-      "metadataChanged": false,
-      "changedPriceFacts": 0,
+      "history": "physical-shufersal/4430dfdc6c6723dd0d07e3b371f5a9ab84c17cfe0502b423f560db43579220c0.json.gz",
+      "metadataChanged": true,
+      "changedPriceFacts": 30017,
       "removedPriceFacts": 0,
       "candidateCoverage": {
         "barcodes": {
           "previous": 32311,
-          "candidate": 32311,
+          "candidate": 53063,
           "missing": 0,
-          "added": 0
+          "added": 20752
         },
         "observations": {
           "previous": 339889,
-          "candidate": 339889,
+          "candidate": 369906,
           "missing": 0,
-          "added": 0
+          "added": 30017
         },
         "branches": [
           {
@@ -186,6 +186,13 @@
             "candidate": 5661,
             "missing": 0,
             "added": 0
+          },
+          {
+            "id": "citymarket:citymarket|1|29",
+            "previous": 0,
+            "candidate": 30017,
+            "missing": 0,
+            "added": 30017
           },
           {
             "id": "laib:mshuk|1|1",
@@ -355,6 +362,7 @@
         "cerberus:ramilevi|1|714",
         "cerberus:ramilevi|1|718",
         "cerberus:ramilevi|1|731",
+        "citymarket:citymarket|1|29",
         "laib:mshuk|1|1",
         "laib:mshuk|1|40",
         "laib:mshuk|1|76",
@@ -396,11 +404,11 @@
       "reviewsByReason": {
         "first_publication_unavailable": 4
       },
-      "observations": 339889,
-      "stores": 37,
+      "observations": 369906,
+      "stores": 38,
       "oldestPublication": "2026-12-19",
       "latestPublication": "2026-12-20",
-      "staleAttempts": 10
+      "staleAttempts": 11
     },
     {
       "source": "api-online",
@@ -454,9 +462,9 @@
       "reason": "Direct storefront collection paused pending permission review"
     }
   ],
-  "historyBytes": 10762860,
+  "historyBytes": 12240548,
   "historyLimitBytes": 268435456,
   "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct",
   "verification": "direct-retailer-only",
-  "verifiedAt": "2026-12-20T15:52:07.224392+00:00"
+  "verifiedAt": "2026-12-20T16:16:07.654127+00:00"
 }

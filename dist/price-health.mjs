@@ -3,7 +3,7 @@ const sources = {
   'assortment-catalog':['קטלוג המוצרים','Product catalog'],
   'api-regional':['מחירים אזוריים','Regional prices'],
   'api-national':['מחירים ארציים','National prices'],
-  'retailer-shufersal':['מחירוני שופרסל, רמי לוי, ויקטורי ומחסני השוק','Shufersal, Rami Levy, Victory and Machsanei Hashuk pricebooks'],
+  'retailer-shufersal':['מחירוני שופרסל, רמי לוי, ויקטורי, מחסני השוק וסיטי מרקט','Shufersal, Rami Levy, Victory, Machsanei Hashuk and City Market pricebooks'],
   'api-online':['מחירי אונליין','Online prices'],
   'api-produce':['פירות וירקות','Fresh produce'],
   'catalog-price-ranges':['טווחי המחירים','Price ranges']
