@@ -57,9 +57,9 @@
     {
       "source": "retailer-shufersal",
       "status": "partial",
-      "history": "physical-shufersal/20ac819dbb5704db36970a85419734d9aa3af09b0dbd426156ae2034bdfed89e.json.gz",
-      "metadataChanged": false,
-      "changedPriceFacts": 0,
+      "history": "physical-shufersal/7f3f50f8fb390d8bd4d09d2d5c2a64b7477ad59cd99b46a6ecb2cda99c2e996a.json.gz",
+      "metadataChanged": true,
+      "changedPriceFacts": 7154,
       "removedPriceFacts": 0,
       "candidateCoverage": {
         "barcodes": {
@@ -339,8 +339,7 @@
       "retainedBranches": [
         "cerberus:ramilevi|1|1",
         "cerberus:ramilevi|1|34",
-        "cerberus:ramilevi|1|57",
-        "laib:mshuk|3|262"
+        "cerberus:ramilevi|1|57"
       ],
       "verifiedBranches": [
         "cerberus:ramilevi|1|14",
@@ -361,6 +360,7 @@
         "laib:mshuk|1|76",
         "laib:mshuk|2|35",
         "laib:mshuk|3|203",
+        "laib:mshuk|3|262",
         "laib:victory|1|1",
         "laib:victory|1|35",
         "laib:victory|1|75",
@@ -384,8 +384,7 @@
         "cerberus:ramilevi|1|24",
         "cerberus:ramilevi|1|34",
         "cerberus:ramilevi|1|57",
-        "cerberus:ramilevi|1|71",
-        "laib:mshuk|3|262"
+        "cerberus:ramilevi|1|71"
       ],
       "skippedBranches": [
         "cerberus:ramilevi|1|11",
@@ -401,7 +400,7 @@
       "stores": 37,
       "oldestPublication": "2026-12-19",
       "latestPublication": "2026-12-20",
-      "staleAttempts": 8
+      "staleAttempts": 9
     },
     {
       "source": "api-online",
@@ -455,9 +454,9 @@
       "reason": "Direct storefront collection paused pending permission review"
     }
   ],
-  "historyBytes": 9458240,
+  "historyBytes": 10762860,
   "historyLimitBytes": 268435456,
   "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct",
   "verification": "direct-retailer-only",
-  "verifiedAt": "2026-12-20T10:27:52.184684+00:00"
+  "verifiedAt": "2026-12-20T10:32:55.771731+00:00"
 }
