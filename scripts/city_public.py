@@ -1,5 +1,6 @@
-"""One bounded City Market full publication, independently matched to the physical directory."""
+"""Bounded City Market full publications matched to the physical directory."""
 from datetime import datetime
+from http.client import HTTPException
 from html import unescape
 import re
 from urllib.request import urlopen
@@ -7,8 +8,17 @@ from urllib.request import urlopen
 BASE = 'https://www.citymarket-shops.co.il'
 SID = 'citymarket:citymarket|1|29'
 EDI = '7290000000003'
-PREFIX = f'PriceFull{EDI}-029-'
-BRANCH = 'סיטי מרקט עין גנים, עין גנים 65 פתח תקווה'
+BRANCHES = {
+    SID: 'סיטי מרקט עין גנים, עין גנים 65 פתח תקווה',
+    'citymarket:citymarket|1|1': 'סיטי מרקט חולון, שנקר 25 חולון',
+    'citymarket:citymarket|1|31': 'מתוק בשוק הכרמל בע"מ, דניאל 25 תל אביב',
+}
+
+
+def number(sid):
+    if sid not in BRANCHES:
+        raise ValueError('Unexpected City Market target')
+    return sid.rsplit('|', 1)[1].zfill(3)
 
 
 def directory(day):
@@ -16,25 +26,27 @@ def directory(day):
 
 
 def validate_file(sid, name, url, day):
-    if (sid != SID or url != directory(day) or
-            not re.fullmatch(PREFIX + day.strftime('%Y%m%d') + r'[0-9]{4}\.xml\.gz', name)):
+    prefix = f'PriceFull{EDI}-{number(sid)}-'
+    if (url != directory(day) or
+            not re.fullmatch(prefix + day.strftime('%Y%m%d') + r'[0-9]{4}\.xml\.gz', name)):
         raise ValueError('Unexpected City Market branch or day')
     datetime.strptime(name[-11:-7], '%H%M')
 
 
-def select(html, day):
+def select(html, day, sid=SID):
+    prefix = f'PriceFull{EDI}-{number(sid)}-'
     candidates = set()
     for row in re.findall(r'<tr\b[^>]*>(.*?)</tr>', html, re.S):
         cells = re.findall(r'<td\b[^>]*>(.*?)</td>', row, re.S)
         fields = [' '.join(unescape(re.sub('<[^>]*>', ' ', c)).split()) for c in cells]
-        if len(fields) < 3 or not fields[2].startswith(PREFIX):
+        if len(fields) < 3 or not fields[2].startswith(prefix):
             continue
         name = fields[2] + '.xml.gz'
-        validate_file(SID, name, directory(day), day)
-        stamp = datetime.strptime(fields[2][len(PREFIX):], '%Y%m%d%H%M')
+        validate_file(sid, name, directory(day), day)
+        stamp = datetime.strptime(fields[2][len(prefix):], '%Y%m%d%H%M')
         paths = re.findall(r'href="(/downloadFile/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})"', cells[-1])
         if (len(fields) != 7 or fields[0] != stamp.strftime('%d-%m-%Y %H:%M')
-                or fields[1] != BRANCH or fields[3:5] != ['Prices', 'מלא'] or len(paths) != 1):
+                or fields[1] != BRANCHES[sid] or fields[3:5] != ['Prices', 'מלא'] or len(paths) != 1):
             raise ValueError('Ambiguous City Market listing')
         candidates.add((name, paths[0]))
     if not candidates:
@@ -56,20 +68,31 @@ def download(url, limit):
 
 
 def publications(day, ids):
-    if ids != {SID}:
+    if not ids or ids - BRANCHES.keys():
         raise ValueError('Unexpected City Market target')
     url = directory(day)
     html, _ = download(url, 2_000_000)
-    name, path = select(html.decode('utf8'), day)
-    payload, attachment = download(BASE + path, 5_000_000)
-    if name != attachment:
-        raise ValueError('City Market attachment mismatch')
-    return {SID: (name, url, payload)}
+    listing = html.decode('utf8')
+    results = {}
+    for sid in BRANCHES:
+        if sid not in ids:
+            continue
+        try:
+            name, path = select(listing, day, sid)
+            payload, attachment = download(BASE + path, 5_000_000)
+            if name != attachment:
+                raise ValueError('City Market attachment mismatch')
+            results[sid] = (name, url, payload)
+        except (ValueError, OSError, HTTPException) as exc:
+            print('::warning::City Market file unavailable', sid, type(exc).__name__, flush=True)
+            if getattr(exc, 'code', None) == 429 or (getattr(exc, 'headers', None) or {}).get('Retry-After'):
+                break
+    return results
 
 
-def normalize(root):
+def normalize(root, sid):
     # The listing omits the subchain. Require it in the XML before using any row.
-    for tag, value in [('ChainId', EDI), ('SubChainId', '001'), ('StoreId', '029')]:
+    for tag, value in [('ChainId', EDI), ('SubChainId', '001'), ('StoreId', number(sid))]:
         fields = [e for e in root if e.tag.lower() == tag.lower()]
         if len(fields) != 1 or fields[0].tag != tag or fields[0].text != value:
             raise ValueError('City Market XML identity mismatch')

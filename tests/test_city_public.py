@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import city_public as city
@@ -29,6 +30,53 @@ def book(xml=XML, name=NAME, saved=EMPTY):
 
 
 class CityPublicTests(unittest.TestCase):
+    def test_backoff_applies_to_the_entire_shared_directory(self):
+        for code, headers in [(429, {}), (503, {'Retry-After':'60'})]:
+            failure=HTTPError(city.BASE,code,'busy',headers,None)
+            with patch.object(city,'download',side_effect=[(ROW.encode(),None),failure]) as get:
+                self.assertEqual(city.publications(DAY,set(city.BRANCHES)),{})
+                self.assertEqual(get.call_count,2)
+        with patch.object(city,'download') as get:
+            with self.assertRaises(ValueError):
+                city.publications(DAY,{'citymarket:citymarket|2|1'})
+            get.assert_not_called()
+
+    def test_one_directory_and_isolated_files_with_equal_barcodes(self):
+        holon = 'citymarket:citymarket|1|1'
+        carmel = 'citymarket:citymarket|1|31'
+        ids = {SID,holon,carmel}
+        self.assertEqual(set(feed.DIRECT) & ids, ids)
+        listing = ROW
+        responses = {}
+        for number,label in [('001','סיטי מרקט חולון, שנקר 25 חולון'),('031','מתוק בשוק הכרמל בע"מ, דניאל 25 תל אביב')]:
+            path = LINK.replace('828c',number+'c')
+            listing += ROW.replace('סיטי מרקט עין גנים, עין גנים 65 פתח תקווה', label).replace('029-',number+'-').replace(LINK,path)
+            responses[city.BASE+path]=(gzip.compress(XML.replace('029',number).encode()), NAME.replace('029-',number+'-')+'.xml.gz')
+        responses[city.directory(DAY)]=(listing.encode(),None)
+        def fetch(url,limit):
+            if url==city.BASE+LINK:raise TimeoutError
+            return responses[url]
+        with patch.object(city,'download',side_effect=fetch) as get:
+            rows=feed.direct_batch(ids,EMPTY,DAY,set(),set())
+        self.assertEqual(get.call_count,4)
+        self.assertEqual({s:a['status'] for s,b,a in rows},{SID:'skipped',holon:'accepted',carmel:'accepted'})
+        for s,b,a in rows:
+            if s!=SID:
+                self.assertEqual(b['prices'],{'7290000066318':990})
+                guard._official_file(s,b)
+        with self.assertRaises(ValueError):
+            feed.direct_book(carmel,(NAME.replace('029-','031-')+'.xml.gz',city.directory(DAY),
+                                     gzip.compress(XML.encode())),EMPTY,{},DAY)
+
+    def test_retry_does_not_download_successful_or_blocked_branches(self):
+        holon = 'citymarket:citymarket|1|1'
+        carmel = 'citymarket:citymarket|1|31'
+        saved={'stores':{SID:{**book(),'prices':[0,990]}},'codes':['7290000066318']}
+        with patch.object(city,'download',return_value=(ROW.encode(),None)) as get:
+            rows=feed.direct_batch({SID,holon,carmel},saved,DAY,{holon},{carmel})
+        get.assert_called_once()
+        self.assertEqual({s:a['status'] for s,b,a in rows},{SID:'reused',holon:'skipped',carmel:'skipped'})
+
     def test_latest_unique_official_full_file_only(self):
         old = ROW.replace('0040', '0037').replace('00:40', '00:37').replace('828c', '828b')
         self.assertEqual(city.select(ROW+old, DAY), (NAME+'.xml.gz', LINK))

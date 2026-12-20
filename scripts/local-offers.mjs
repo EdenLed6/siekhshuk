@@ -78,3 +78,22 @@ export function packLocal(local){
   }
   return JSON.stringify({...local,sources:[...sources.keys()]});
 }
+
+// Consecutive quotes in a full pricebook share their date and source.
+export function groupedOffers(index){
+  const codes=new Map(),stores={};
+  for(const [id,rows] of Object.entries(index.stores)){
+    const groups=stores[id]=[];
+    let group;
+    for(const [code,amount,date,ref] of rows){
+      if(!group||group[0]!==date||group[1]!==ref){
+        group=[date,ref,[],[]];
+        groups.push(group);
+      }
+      if(!codes.has(code))codes.set(code,codes.size);
+      group[2].push(codes.get(code));
+      group[3].push(amount);
+    }
+  }
+  return {codes:[...codes.keys()],sources:index.sources,stores};
+}

@@ -34,7 +34,7 @@ def _parts(report, books, day, blocked):
 def _official_file(sid, book):
     chain, sub, store = sid.split('|')
     name = book['file']
-    if sid == city_public.SID:
+    if sid in city_public.BRANCHES:
         return city_public.validate_file(sid, name, book['sourceUrl'], date.fromisoformat(book['asOf']))
     if chain == SHUFERSAL and store in feed.STORES:
         edi = '7290027600007'

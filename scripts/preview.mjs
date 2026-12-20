@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url';
 import {api} from '../server/api.mjs';
 import {publicOnlineData} from '../server/public-online-data.mjs';
 import {displayRanges} from './retail-fallback.mjs';
-import {packedOffers} from './local-offers.mjs';
+import {packedOffers,groupedOffers} from './local-offers.mjs';
 import {shopShell} from '../dist/shop-routes.mjs';
 import {documentHeaders} from '../server/security-headers.mjs';
 import {isPublicAsset} from './public-assets.mjs';
@@ -40,8 +40,10 @@ export const previewServer=http.createServer(async (req,res) => {
       return;
     }
     if(assetPath==='/data/local-offers.json'){
-      res.writeHead(200,{'Content-Type':types['.json'],'Cache-Control':'no-cache'});
-      res.end(req.method==='HEAD'?null:packedOffers());
+      res.writeHead(200,{'Content-Type':types['.json'],'Cache-Control':'no-cache',Vary:'X-Offer-Format'});
+      const offers=packedOffers();
+      res.end(req.method==='HEAD'?null:req.headers['x-offer-format']==='groups-v1'?
+        JSON.stringify(groupedOffers(JSON.parse(offers))):offers);
       return;
     }
     if(assetPath==='/data/price-ranges.json'){

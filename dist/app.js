@@ -232,7 +232,8 @@ function syncLocal(){
   }
   if(localEnabled()&&!localData&&!localLoad&&!localFailure){
     const load=async path=>{
-      const res=await fetch(path,{signal:AbortSignal.timeout(12000)});
+      const headers=path==='/data/local-offers.json'?{'X-Offer-Format':'groups-v1'}:{};
+      const res=await fetch(path,{headers,signal:AbortSignal.timeout(12000)});
       if(!res.ok)throw Error(path);
       return res.json();
     };

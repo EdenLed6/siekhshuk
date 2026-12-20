@@ -40,11 +40,14 @@ export default {
       const headers={'Content-Type':'application/json','Cache-Control':'private, no-cache','X-Content-Type-Options':'nosniff'};
       return new Response(request.method==='HEAD' ? null : JSON.stringify(directories.get(path)),{headers});
     }
-    const asset = assets[shopShell(url.pathname)] || assets[path] || assets[path + '/index.html'];
+    const offers=path==='/data/local-offers.json';
+    const grouped=offers&&request.headers.get('X-Offer-Format')==='groups-v1';
+    const asset = (grouped&&assets.groupedOffers) || assets[shopShell(url.pathname)] || assets[path] || assets[path + '/index.html'];
     if (!asset) return new Response(path === '/en' || path.startsWith('/en/') ? 'Page not found' : 'העמוד לא נמצא',{status:404});
     const [type,data,zipped] = asset;
     const headers = {
       'Content-Type':type,
+      ...(offers?{Vary:'X-Offer-Format'}:{}),
       ...(type.startsWith('text/html')?documentHeaders:{
         'X-Content-Type-Options':'nosniff',
         'Permissions-Policy':'geolocation=(self)',

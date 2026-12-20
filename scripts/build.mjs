@@ -8,7 +8,7 @@ import {publicKiosks} from '../server/public-kiosks.mjs';
 import {branchModulePath,publicBranchModule} from './public-branch-module.mjs';
 import {auditEquivalents} from './equivalence-audit.mjs';
 import {displayRanges} from './retail-fallback.mjs';
-import {packedOffers} from './local-offers.mjs';
+import {packedOffers,groupedOffers} from './local-offers.mjs';
 import weekly,{shelf} from '../server/weekly-data.mjs';
 
 execFileSync(process.execPath,['scripts/photo-credits.mjs'],{stdio:'inherit'});
@@ -35,7 +35,9 @@ function collect(dir) {
   }
 }
 collect(root);
-assets['/data/local-offers.json']=[mime['.json'],gzipSync(packedOffers()).toString('base64'),true];
+const offers=packedOffers();
+assets['/data/local-offers.json']=[mime['.json'],gzipSync(offers).toString('base64'),true];
+assets.groupedOffers=[mime['.json'],gzipSync(JSON.stringify(groupedOffers(JSON.parse(offers)))).toString('base64'),true];
 if (!assets['/data/catalog.json'] || !assets['/index.html'] || !assets['/app.mjs'] && !assets['/app.js']) throw new Error('Incomplete client build');
 await build({
   entryPoints:['server/worker.mjs'],
