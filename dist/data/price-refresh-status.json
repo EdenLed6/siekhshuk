@@ -1,9 +1,9 @@
 {
-  "runId": "50551749091-1",
-  "attemptedAt": "2026-12-19T23:07:35.920594+00:00",
+  "runId": "50560610867-1",
+  "attemptedAt": "2026-12-20T00:40:58.021742+00:00",
   "localDate": "2026-12-20",
   "pendingWeekly": [],
-  "stage": "weekly",
+  "stage": "refresh",
   "fullRefresh": true,
   "sources": [
     {
@@ -36,18 +36,23 @@
       "stores": 235,
       "oldestPublication": "2026-12-17",
       "latestPublication": "2026-12-18",
-      "staleAttempts": 3
+      "staleAttempts": 4
     },
     {
       "source": "api-national",
-      "status": "retained",
-      "reason": "ValueError",
-      "history": "physical-national/add8a4054e21079ea6b62a3b601f01d34ddc4ba858b5deaca9da09ff54d50676.json.gz",
-      "observations": 26771,
+      "status": "partial",
+      "history": "physical-national/e6594ad9a36a61cf240b63831a56975d0057fc927f92986ab0cab3b7adf6e5a4.json.gz",
+      "metadataChanged": true,
+      "changedPriceFacts": 15656,
+      "removedPriceFacts": 3,
+      "reviewCount": 68,
+      "reviewsByReason": {
+        "disputed_branch": 68
+      },
+      "observations": 26775,
       "stores": 1238,
-      "oldestPublication": "2026-12-04",
-      "latestPublication": "2026-12-18",
-      "staleAttempts": 4
+      "oldestPublication": "2026-12-13",
+      "latestPublication": "2026-12-19"
     },
     {
       "source": "retailer-shufersal",
@@ -287,7 +292,7 @@
       "stores": 18,
       "oldestPublication": "2026-12-19",
       "latestPublication": "2026-12-19",
-      "staleAttempts": 1
+      "staleAttempts": 2
     },
     {
       "source": "api-online",
@@ -341,7 +346,7 @@
       "reason": "Direct storefront collection paused pending permission review"
     }
   ],
-  "historyBytes": 5768920,
+  "historyBytes": 5781679,
   "historyLimitBytes": 268435456,
   "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct"
 }
