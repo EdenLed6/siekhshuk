@@ -30,6 +30,22 @@ def response(body, path):
 
 
 class RamiPublicTests(unittest.TestCase):
+    def test_public_directory_timeout_retry_does_not_repeat_login_form_or_rate_limit(self):
+        from urllib.error import URLError
+        with patch.object(feed,'build_opener') as create:
+            opener=create.return_value
+            opener.open.side_effect=[URLError(TimeoutError()),
+                response(b'<meta name="csrftoken" content="start"/>','/login'),
+                response(b'<meta name="csrftoken" content="next"/>','/file'),
+                response(json.dumps(directory(FILE)).encode(),'/file/json/dir'),response(BOOK,'/file/d/'+FILE)]
+            self.assertIn(SID,feed.publications(DAY,{SID}))
+            self.assertEqual(sum(c.args[0].full_url.endswith('/login/user') for c in opener.open.call_args_list),1)
+        with patch.object(feed,'build_opener') as create:
+            opener=create.return_value
+            opener.open.side_effect=HTTPError(feed.ORIGIN,429,'busy',{},None)
+            with self.assertRaises(HTTPError):feed.publications(DAY,{SID})
+            opener.open.assert_called_once()
+
     def test_select_only_exact_branch_and_latest_complete_file(self):
         older = FILE.replace('121500', '091100')
         data = directory(older + '.locked', FILE, older, FILE.replace('-001-', '-002-'),

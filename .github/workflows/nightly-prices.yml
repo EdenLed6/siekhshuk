@@ -10,6 +10,8 @@ on:
     # Only retry missing direct pricebooks after morning and noon publications.
     - cron: '47 5,12 * * *'
       timezone: 'Asia/Jerusalem'
+    - cron: '23 7,14 * * *'
+      timezone: 'Asia/Jerusalem'
   # A narrow push trigger bootstraps the first collection when this workflow is published.
   # The bot only commits data/history, never this file, so this cannot loop.
   push:
@@ -17,6 +19,10 @@ on:
     paths: ['.github/workflows/nightly-prices.yml']
   workflow_dispatch:
     inputs:
+      books_only:
+        description: Recover only missing direct pricebooks from today's report
+        type: boolean
+        default: false
       full:
         description: Include weekly directory and full catalog sources
         type: boolean
@@ -54,6 +60,8 @@ jobs:
         id: due
         env:
           EVENT: ${{ github.event_name }}
+          BOOKS_ONLY: ${{ inputs.books_only }}
+          WEEKLY_OPTIONS: ${{ inputs.full || inputs.resume_weekly }}
           SCHEDULE: ${{ github.event.schedule }}
           STAGE: ${{ github.job }}
         run: |
@@ -61,11 +69,15 @@ jobs:
           import json, os, pathlib, datetime, sys
           from zoneinfo import ZoneInfo
           sys.path.insert(0, "scripts")
-          from nightly_price_refresh import collection_due
+          from nightly_price_refresh import BOOK_RECOVERY, collection_due
           p = pathlib.Path("dist/data/price-refresh-status.json")
           today = datetime.datetime.now(ZoneInfo("Asia/Jerusalem")).date().isoformat()
           previous = json.loads(p.read_text()) if p.exists() else {}
           due = os.environ["STAGE"] == "weekly" or collection_due(previous, os.environ["EVENT"], today, os.environ["SCHEDULE"])
+          if os.environ["BOOKS_ONLY"] == "true":
+              if os.environ["WEEKLY_OPTIONS"] == "true" or os.environ["STAGE"] != "refresh":
+                  sys.exit("Direct recovery cannot be combined with a weekly refresh")
+              due = collection_due(previous, "schedule", today, BOOK_RECOVERY)
           with open(os.environ["GITHUB_OUTPUT"],"a") as out:
               print("collect="+str(due).lower(),file=out)
               print("cache_day="+datetime.datetime.now(datetime.timezone.utc).date().isoformat(),file=out)
@@ -91,10 +103,12 @@ jobs:
           PRICE_RANGE_CACHE: ${{ runner.temp }}/verified-exports
           FULL: ${{ inputs.full }}
           RESUME_WEEKLY: ${{ inputs.resume_weekly }}
+          BOOKS_ONLY: ${{ inputs.books_only }}
           PRICE_SCHEDULE: ${{ github.event.schedule }}
           STAGE: ${{ github.job }}
         run: |
           args=()
+          if [ "$BOOKS_ONLY" = "true" ]; then args+=(--books-only); fi
           if [ "$FULL" = "true" ]; then args+=(--full); fi
           if [ "$STAGE" = "refresh" ] && [ "$RESUME_WEEKLY" = "true" ]; then args+=(--resume-weekly); fi
           if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then args+=(--recovery); fi

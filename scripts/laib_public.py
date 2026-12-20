@@ -34,13 +34,13 @@ def _read(url):
     except OSError as error:
         if isinstance(error, HTTPError) or not isinstance(getattr(error,'reason',error),TimeoutError):
             raise
-        return _download(url)
+        return _download(url,timeout=28)
 
 
-def _download(url):
+def _download(url,timeout=12):
     if not url.startswith(BASE + '/'):
         raise ValueError('Unexpected LAIB source')
-    with _opener.open(url, timeout=15) as response:
+    with _opener.open(url, timeout=timeout) as response:
         if response.status != 200 or response.geturl() != url:
             raise ValueError('Unexpected LAIB response')
         body = response.read(LIMIT + 1)
@@ -89,12 +89,22 @@ def _latest(sid, name, branches, files, today):
     return max(candidates)
 
 
-def publications(today, ids):
+def _throttled(error,pause):
+    if isinstance(error, HTTPError) and (error.code==429 or error.headers.get('Retry-After')):
+        if pause is not None:
+            pause.set()
+        return True
+    return False
+
+
+def publications(today, ids, *, pause=None):
     """Return exact store IDs mapped to (filename, public URL, gzip bytes), without prior-day reuse."""
     chains = {sid.split('|', 1)[0] for sid in ids}
     if len(chains) != 1 or len(ids - EXTRA) > 3 or not chains <= EDI.keys():
         return {}
-    # Two sequential directories share the 360-second collector with other feeds.
+    if pause is not None and pause.is_set():
+        return {}
+    # Two serial queues. Leave time for a final in-flight transfer and XML checks.
     deadline = monotonic() + 105
     edi = EDI[chains.pop()]
     directory = _directory()
@@ -105,6 +115,7 @@ def publications(today, ids):
         branches = _listing(edi, 'branches')
         files = _listing(edi, 'files')
     except ERRORS as error:
+        _throttled(error,pause)
         print('::warning::LAIB listing unavailable', edi, type(error).__name__,
               type(getattr(error,'reason',error)).__name__,getattr(error,'code',''),flush=True)
         return {}
@@ -123,6 +134,6 @@ def publications(today, ids):
             result[sid] = (filename, url, payload)
         except ERRORS as error:
             print('::warning::LAIB publication skipped', sid, type(error).__name__, flush=True)
-            if isinstance(error, HTTPError) and (error.code == 429 or error.headers.get('Retry-After')):
+            if _throttled(error,pause):
                 break
     return result

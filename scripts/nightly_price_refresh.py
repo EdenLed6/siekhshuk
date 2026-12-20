@@ -482,6 +482,26 @@ def retry_needed(source):
 
 
 BOOK_RECOVERY = "47 5,12 * * *"
+BOOK_SCHEDULES = {BOOK_RECOVERY, "23 7,14 * * *"}
+
+
+def recover_verified_subset(old, result, today, blocked):
+    """A failed retry restored its exact input. Preserve the prior exclusions too."""
+    verified = set(old.get("verifiedBranches", []))
+    if (result.get("status") != "retained" or result.get("reason") not in {"TimeoutExpired", "CalledProcessError"}
+            or old.get("status") != "partial" or not old.get("history") or old["history"] != result.get("history")
+            or old.get("latestPublication") != today.isoformat() or not old.get("retryBranches")
+            or "retainedBranches" not in old or not verified or verified.intersection(blocked)
+            or verified.intersection(old["retainedBranches"]) or verified.intersection(old["retryBranches"])
+            or verified.intersection(old.get("skippedBranches", []))):
+        return result
+    books = json.loads((ROOT / "server/retailer-pricebooks.json").read_bytes())["stores"]
+    if (set(books) != verified.union(old["retainedBranches"])
+            or any(books[sid].get("asOf") != today.isoformat() for sid in verified)):
+        return result
+    print("::warning::Retailer recovery failed. Keeping only the previously verified subset and exclusions.",
+          result["reason"], flush=True)
+    return {**old, "recoveryFailure":result["reason"]}
 
 
 def recover_pricebooks(previous,today):
@@ -497,6 +517,7 @@ def recover_pricebooks(previous,today):
         if row["source"] == source[0]:
             failed = set(row.get("retryBranches",[])) | set(row.get("retainedBranches",[]))
             refreshed = refresh(source,today,blocked_stores=blocked,retry_branches=failed)
+            refreshed = recover_verified_subset(row, refreshed, today, blocked)
             track_freshness(refreshed,row,today)
             row = refreshed
         results.append(row)
@@ -513,7 +534,7 @@ def collection_due(previous, event, local_date, schedule=""):
         return not previous
     sources = previous.get("sources", [])
     missing = previous.get("localDate") != local_date or not sources
-    if event=="schedule" and schedule==BOOK_RECOVERY:
+    if event=="schedule" and schedule in BOOK_SCHEDULES:
         return not missing and not previous.get("pendingWeekly") and any(
             row.get("source")=="retailer-shufersal" and retry_needed(row) for row in sources)
     # Identify the trigger even when GitHub starts it hours late.
@@ -619,6 +640,8 @@ def collect_stage(previous, today, stage, run_id, force=False, recovery=False, r
                     and old.get("retryBranches") and "branch-directory" not in weekly):
                 options["retry_branches"] = set(old["retryBranches"]) | set(old.get("retainedBranches",[]))
             row = refresh(source, today, name in WEEKLY, blocked, **options)
+            if options.get("retry_branches"):
+                row = recover_verified_subset(old, row, today, blocked)
             track_freshness(row, old, today)
         elif name in WEEKLY and (not old or (not same_day and not retry_needed(old))):
             row = refresh(source, today, False, blocked)
@@ -636,6 +659,7 @@ def collect_stage(previous, today, stage, run_id, force=False, recovery=False, r
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-id", required=True)
+    parser.add_argument("--books-only", action="store_true", help="Retry missing direct books from today's published report")
     parser.add_argument("--stage", choices=("refresh", "weekly", "all"), default="all")
     parser.add_argument("--resume-weekly", action="store_true", help="Retry only interrupted weekly exports from today's published report")
     parser.add_argument("--full", action="store_true", help="Include weekly directory, assortment, delivery and range rebuild")
@@ -646,10 +670,12 @@ def main():
     dest = ROOT / "dist/data/price-refresh-status.json"
     previous = json.loads(dest.read_text()) if dest.exists() else {}
     schedule = os.environ.get("PRICE_SCHEDULE","")
+    if args.books_only and (args.full or args.resume_weekly or args.stage != "refresh"):
+        parser.error("--books-only requires a standalone refresh without weekly options")
     if args.recovery and args.stage != "weekly" and not collection_due(previous, "schedule", today.isoformat(),schedule):
         print("A successful local-day refresh already exists; no duplicate collection.")
         return
-    direct = args.recovery and args.stage=="refresh" and schedule==BOOK_RECOVERY
+    direct = args.books_only or (args.recovery and args.stage=="refresh" and schedule in BOOK_SCHEDULES)
     if direct:
         results,pending = recover_pricebooks(previous,today)
     else:
