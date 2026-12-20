@@ -1,5 +1,5 @@
 {
-  "runId": "50646431571-1",
+  "runId": "50656587290-1",
   "attemptedAt": "2026-12-20T06:17:06.999436+00:00",
   "localDate": "2026-12-20",
   "pendingWeekly": [],
@@ -58,21 +58,21 @@
       "source": "retailer-shufersal",
       "status": "partial",
       "history": "physical-shufersal/ff6d4173255d8a27f0ddef512bd513bc9a5a24b1782c6a4bc42de2400b32dd85.json.gz",
-      "metadataChanged": true,
-      "changedPriceFacts": 57861,
+      "metadataChanged": false,
+      "changedPriceFacts": 0,
       "removedPriceFacts": 0,
       "candidateCoverage": {
         "barcodes": {
-          "previous": 53063,
+          "previous": 72795,
           "candidate": 72795,
           "missing": 0,
-          "added": 19732
+          "added": 0
         },
         "observations": {
-          "previous": 369906,
+          "previous": 427767,
           "candidate": 427767,
           "missing": 0,
-          "added": 57861
+          "added": 0
         },
         "branches": [
           {
@@ -189,10 +189,10 @@
           },
           {
             "id": "citymarket:citymarket|1|1",
-            "previous": 0,
+            "previous": 31947,
             "candidate": 31947,
             "missing": 0,
-            "added": 31947
+            "added": 0
           },
           {
             "id": "citymarket:citymarket|1|29",
@@ -203,10 +203,10 @@
           },
           {
             "id": "citymarket:citymarket|1|31",
-            "previous": 0,
+            "previous": 25914,
             "candidate": 25914,
             "missing": 0,
-            "added": 25914
+            "added": 0
           },
           {
             "id": "laib:mshuk|1|1",
@@ -424,7 +424,7 @@
       "stores": 40,
       "oldestPublication": "2026-12-19",
       "latestPublication": "2026-12-20",
-      "staleAttempts": 12
+      "staleAttempts": 13
     },
     {
       "source": "api-online",
@@ -482,5 +482,5 @@
   "historyLimitBytes": 268435456,
   "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct",
   "verification": "direct-retailer-only",
-  "verifiedAt": "2026-12-20T16:37:42.894598+00:00"
+  "verifiedAt": "2026-12-20T17:26:42.741783+00:00"
 }
