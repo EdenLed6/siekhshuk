@@ -6,6 +6,12 @@ Added 25 Shenkar in Holon and 25 Daniel in Tel Aviv. The three branches share on
 
 The browser requests a shared barcode dictionary with prices grouped by branch, date and source. Each shared link is checked once per group. Older clients retain the original response. Both formats share the same freshness check.
 
+## Recovered Rami Levy and Stop Market branch prices
+
+The partial update for 20 December 2026 completed exports for 2 of 13 chains. It added 162,689 offers at 92 branches. Of 3,335 barcodes with a local comparison gap, 2,374 gained at least one verified offer. A reported branch price does not confirm stock.
+
+Local comparisons check the source and date once per weekly branch group and keep an individual evidence link for each barcode. Price acceptance and freshness rules are unchanged.
+
 ## City Market Ein Ganim pricebook
 
 The existing direct publication budget now includes 65 Ein Ganim, Petah Tikva. The listing, date, attachment and XML chain, subchain and store IDs must agree. If the latest publication is ambiguous or fails validation, previous prices remain available only as history. A branch price does not establish stock availability.
