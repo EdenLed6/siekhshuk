@@ -55,11 +55,11 @@
     },
     {
       "source": "retailer-shufersal",
-      "status": "partial",
-      "history": "physical-shufersal/29aafbd292cfa0b7001f1f72173b1d7747b3bfa05b8ed3b7c73748f08ca4f90d.json.gz",
-      "metadataChanged": false,
-      "changedPriceFacts": 0,
-      "removedPriceFacts": 0,
+      "status": "updated",
+      "history": "physical-shufersal/ccba6a5f268965f4d9738f9e427d3a2832f226c7dab969a7c7a45f5b149aaf65.json.gz",
+      "metadataChanged": true,
+      "changedPriceFacts": 7145,
+      "removedPriceFacts": 14,
       "candidateCoverage": {
         "barcodes": {
           "previous": 73251,
@@ -69,9 +69,9 @@
         },
         "observations": {
           "previous": 477527,
-          "candidate": 477527,
-          "missing": 0,
-          "added": 0
+          "candidate": 477518,
+          "missing": 14,
+          "added": 5
         },
         "branches": [
           {
@@ -273,9 +273,9 @@
           {
             "id": "laib:mshuk|3|262",
             "previous": 7154,
-            "candidate": 7154,
-            "missing": 0,
-            "added": 0
+            "candidate": 7145,
+            "missing": 14,
+            "added": 5
           },
           {
             "id": "laib:victory|1|1",
@@ -384,9 +384,7 @@
           }
         ]
       },
-      "retainedBranches": [
-        "laib:mshuk|3|262"
-      ],
+      "retainedBranches": [],
       "verifiedBranches": [
         "cerberus:ramilevi|1|1",
         "cerberus:ramilevi|1|11",
@@ -416,6 +414,7 @@
         "laib:mshuk|1|76",
         "laib:mshuk|2|35",
         "laib:mshuk|3|203",
+        "laib:mshuk|3|262",
         "laib:victory|1|1",
         "laib:victory|1|35",
         "laib:victory|1|75",
@@ -432,14 +431,11 @@
         "shufersal:shufersal|7|380",
         "shufersal:shufersal|8|269"
       ],
-      "retryBranches": [
-        "laib:mshuk|3|262"
-      ],
-      "observations": 477527,
+      "retryBranches": [],
+      "observations": 477518,
       "stores": 44,
-      "oldestPublication": "2026-12-20",
-      "latestPublication": "2026-12-21",
-      "staleAttempts": 19
+      "oldestPublication": "2026-12-21",
+      "latestPublication": "2026-12-21"
     },
     {
       "source": "api-online",
@@ -491,9 +487,9 @@
       "reason": "Direct storefront collection paused pending permission review"
     }
   ],
-  "historyBytes": 23095980,
+  "historyBytes": 25006641,
   "historyLimitBytes": 268435456,
   "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct",
   "verification": "direct-retailer-only",
-  "verifiedAt": "2026-12-21T13:19:21.123943+00:00"
+  "verifiedAt": "2026-12-21T17:35:09.267202+00:00"
 }
