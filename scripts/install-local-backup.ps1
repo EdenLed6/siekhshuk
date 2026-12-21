@@ -32,12 +32,12 @@ $ErrorActionPreference = 'Stop'
 $runtime = Get-AppxPackage 'OpenAI.CodexPrimaryRuntime*' | Sort-Object Version -Descending | Select-Object -First 1
 $python = Join-Path $runtime.InstallLocation 'dependencies\python\python.exe'
 $env:Path = 'C:\Program Files\Git\cmd;' + $env:SystemRoot + '\System32;' + $env:SystemRoot
-& $python -I -B -X utf8 '.\scripts\local_price_backup.py' --publish
+& $python -I -B -X utf8 '.\scripts\local_price_backup.py' --publish --scheduled
 exit $LASTEXITCODE
 '@
 $command = $launcher.Trim() -replace '\r?\n','; '
 $action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -WorkingDirectory $homePath -Argument ('-NonInteractive -NoProfile -WindowStyle Hidden -Command "' + $command + '"')
-$triggers = foreach ($clock in '08:45','13:35','19:35') {
+$triggers = foreach ($clock in '01:17','08:45','13:35','19:35') {
     New-ScheduledTaskTrigger -Daily -At ([datetime]::Today.Add([timespan]::Parse($clock)))
 }
 $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -RunOnlyIfNetworkAvailable -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 45) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries

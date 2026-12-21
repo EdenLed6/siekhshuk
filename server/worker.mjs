@@ -21,6 +21,43 @@ function assetBytes(data) {
   return bytes;
 }
 
+function inflate(data){
+  return new Response(assetBytes(data)).body.pipeThrough(new DecompressionStream('gzip'));
+}
+
+async function* regionBytes(parts,ids){
+  yield Uint8Array.of(91);
+  for(const [i,id] of ids.entries()){
+    if(i)yield Uint8Array.of(44);
+    yield* inflate(parts[id]);
+  }
+  yield Uint8Array.of(93);
+}
+
+function regionResponse(format,method){
+  const headers={'Content-Type':'application/json','Cache-Control':'private, no-store',
+    'X-Content-Type-Options':'nosniff',Vary:'X-Offer-Format'};
+  const [version,revision,list,...extra]=format.split('.');
+  const region=assets.regionalOffers;
+  if(!region||revision!==region.manifest.revision)return new Response(null,{status:409,headers});
+  const bad=()=>new Response(null,{status:400,headers});
+  if(version!=='regions-v1'||!list||extra.length)return bad();
+  if(list==='all')return new Response(method==='HEAD'?null:inflate(assets.groupedOffers[1]),{headers});
+  if(list.length>192||!/^\d+(,\d+)*$/.test(list))return bad();
+  const ids=list.split(',').map(Number);
+  if(ids.length>32||ids.some((id,i)=>id>=region.parts.length||(i&&id<=ids[i-1])))return bad();
+  if(method==='HEAD')return new Response(null,{headers});
+  const chunks=regionBytes(region.parts,ids);
+  return new Response(new ReadableStream({
+    async pull(controller){
+      const {done,value}=await chunks.next();
+      if(done)controller.close();
+      else controller.enqueue(value);
+    },
+    cancel(){return chunks.return();}
+  }),{headers});
+}
+
 export default {
   async fetch(request,env) {
     const url = new URL(request.url);
@@ -36,12 +73,19 @@ export default {
     }
     const publicData=publicOnlineData(path,request.method);
     if(publicData)return publicData;
+    const format=request.headers.get('X-Offer-Format')||'';
     if (directories.has(path)) {
       const headers={'Content-Type':'application/json','Cache-Control':'private, no-cache','X-Content-Type-Options':'nosniff'};
+      if(path==='/data/branches.json'){
+        headers.Vary='X-Offer-Format';
+        if(format==='regions-v1'&&assets.regionalOffers)
+          return new Response(request.method==='HEAD'?null:inflate(assets.regionalOffers.directory),{headers});
+      }
       return new Response(request.method==='HEAD' ? null : JSON.stringify(directories.get(path)),{headers});
     }
     const offers=path==='/data/local-offers.json';
-    const grouped=offers&&request.headers.get('X-Offer-Format')==='groups-v1';
+    if(offers&&format.startsWith('regions-v1.'))return regionResponse(format,request.method);
+    const grouped=offers&&format==='groups-v1';
     const asset = (grouped&&assets.groupedOffers) || assets[shopShell(url.pathname)] || assets[path] || assets[path + '/index.html'];
     if (!asset) return new Response(path === '/en' || path.startsWith('/en/') ? 'Page not found' : 'העמוד לא נמצא',{status:404});
     const [type,data,zipped] = asset;

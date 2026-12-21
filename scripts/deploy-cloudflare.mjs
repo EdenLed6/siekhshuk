@@ -2,7 +2,7 @@
 // Credentials come from the Cloudflare build environment, never the repository.
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-import {workerUpload} from './worker-upload.mjs';
+import {publishSplit,publishCombined} from './price-deployment.mjs';
 
 const name = 'siekhshuk';
 const compatibilityDate = '2026-12-06';
@@ -93,6 +93,17 @@ async function smoke(handler) {
 }
 await smoke(request => worker.fetch(request));
 console.log('Built Worker smoke checks passed; bundle bytes:', bytes.length);
+const site=await readFile(new URL('site.js',sourcePath));
+const prices=await readFile(new URL('prices.js',sourcePath));
+for(const bundle of [site,prices])assert(bundle.length>0&&bundle.length<=64*1024*1024,'Invalid split Worker size');
+const shell=(await import(new URL('site.js',sourcePath))).default;
+const service=(await import(new URL('prices.js',sourcePath))).default;
+const split=request=>shell.fetch(request,{PRICES:service});
+await smoke(split);
+const regional=new Request(origin+'/data/branches.json',{headers:{'X-Offer-Format':'regions-v1'}});
+const revision=(await (await split(regional.clone())).json()).offerRegions.revision;
+assert.match(revision,/^[0-9a-f]{64}$/);
+console.log('Split Worker smoke checks passed. Site bytes:',site.length,'Price bytes:',prices.length);
 if (process.argv.includes('--dry-run')) process.exit(0);
 
 const token = process.env.CLOUDFLARE_API_TOKEN;
@@ -104,17 +115,27 @@ const headers = {Authorization: 'Bearer ' + token};
 async function call(url, method, body, extra = {}) {
   const response = await fetch(url, {method, headers: {...headers,...extra}, body, signal: AbortSignal.timeout(180000)});
   const json = await response.json();
+  if(method==='GET'&&url===endpoint+'-prices/script-settings'&&response.status===404&&
+    json.errors?.some(error=>error.code===10007))return null;
   if (!response.ok || !json.success) throw new Error('Cloudflare ' + method + ' failed: ' + response.status + ' ' + JSON.stringify(json.errors || []));
   return json.result;
 }
-await call(endpoint, 'PUT', workerUpload(bytes, compatibilityDate));
-await call(endpoint + '/subdomain', 'POST', JSON.stringify({enabled:true,previews_enabled:false}), {'Content-Type':'application/json'});
-console.log('Worker uploaded; checking production endpoint.');
+const combined=process.env.CHICSHUK_COMBINED_WORKER==='1';
+if(combined){
+  await publishCombined({endpoint,call,date:compatibilityDate,bytes});
+  await call(endpoint+'/subdomain','POST',JSON.stringify({enabled:true,previews_enabled:false}),{'Content-Type':'application/json'});
+}else{
+  const changed=await publishSplit({endpoint,name,call,date:compatibilityDate,site,prices});
+  console.log('Changed services:',changed);
+}
 // Allow for edge propagation. Do not announce success without successful HTTP checks.
 let lastError;
 for (let attempt=0; attempt<8; attempt++) {
   try {
     await smoke(request => fetch(request, {signal:AbortSignal.timeout(20000)}));
+    const live=await fetch(regional.clone(),{cache:'no-store',signal:AbortSignal.timeout(20000)});
+    assert.equal(live.status,200);
+    assert.equal((await live.json()).offerRegions?.revision,revision,'Regional offer revision differs from build');
     console.log('Production smoke checks passed:', origin);
     process.exit(0);
   } catch(error) {
