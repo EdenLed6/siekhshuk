@@ -10,6 +10,7 @@ from collections import Counter, defaultdict
 import subprocess
 import sys
 import tempfile
+import time
 from zoneinfo import ZoneInfo
 from retailer_reconciliation import audit_changes
 from directory_review import review_directory
@@ -288,6 +289,7 @@ def refresh(source, today, full=False, blocked_stores=frozenset(), *, retry_bran
     if name in WEEKLY and not full:
         return {"source": name, "status": "not-due", "cadence": "weekly", "history": baseline, **summary(old, kind)}
     candidate_coverage = None
+    retry_at = None
     branch_report = {}
     audit_root = os.environ.get("PRICE_DIAGNOSTICS")
     if kind == "retailer" and not audit_root:
@@ -308,7 +310,13 @@ def refresh(source, today, full=False, blocked_stores=frozenset(), *, retry_bran
             options = {}
             if blocked_stores and kind in {"retailer", "ranges"}:
                 options["env"] = {**os.environ, "PRICE_BLOCKED_STORES": json.dumps(sorted(blocked_stores))}
-            run_collector([sys.executable, str(ROOT / "scripts" / script), *extra], kind, cache, timeout, options)
+            try:
+                run_collector([sys.executable, str(ROOT / "scripts" / script), *extra], kind, cache, timeout, options)
+            except subprocess.CalledProcessError:
+                marker = Path(cache) / "weekly-retry.json"
+                if kind == "ranges" and marker.is_file():
+                    retry_at = json.loads(marker.read_bytes())["retryNotBefore"]
+                raise
             staged = Path(cache) / "weekly-candidate.json"
             interrupted = kind == "ranges" and staged.is_file()
             candidate = json.loads((staged if interrupted else path).read_bytes())
@@ -428,6 +436,9 @@ def refresh(source, today, full=False, blocked_stores=frozenset(), *, retry_bran
         print(f"::warning::{name} refresh rejected; previous data retained ({type(error).__name__}: {error})", flush=True)
         result = {"source": name, "status": "retained", "reason": type(error).__name__,
                   "history": baseline, **summary(old, kind)}
+        if type(retry_at) is int and retry_at > 0:
+            result["retryNotBefore"] = retry_at
+            print("::warning::No complete weekly exports after HTTP 503. Earliest retry (Unix time)",retry_at,flush=True)
         if candidate_coverage is not None:
             # Counts are diagnostic only; never publish rejected prices or replace
             # the date/coverage of the last verified data.
@@ -526,6 +537,20 @@ def recover_pricebooks(previous,today):
     return results,[]
 
 
+MORNING = "37 6 * * *"
+
+
+def weekly_recovery_due(previous, local_date):
+    if (previous.get("localDate") != local_date or previous.get("pendingWeekly")
+            or previous.get("weeklyRecoveryDate") == local_date):
+        return False
+    rows = [s for s in previous.get("sources", []) if s.get("source") == "catalog-price-ranges"]
+    if len(rows) != 1 or rows[0].get("status") != "retained" or rows[0].get("aggregateRetained"):
+        return False
+    retry_at = rows[0].get("retryNotBefore")
+    return type(retry_at) is int and 0 < retry_at <= time.time()
+
+
 def collection_due(previous, event, local_date, schedule=""):
     """One successful collection per local day; manual dispatch may explicitly override."""
     if event == "workflow_dispatch":
@@ -540,8 +565,8 @@ def collection_due(previous, event, local_date, schedule=""):
         return not missing and not previous.get("pendingWeekly") and any(
             row.get("source")=="retailer-shufersal" and retry_needed(row) for row in sources)
     # A delayed midnight job can follow the local fallback. Leave partial retries to 03:15.
-    if event == "schedule" and schedule in {"0 0 * * *", "37 6 * * *"}:
-        return missing
+    if event == "schedule" and schedule in {"0 0 * * *", MORNING}:
+        return missing or (schedule == MORNING and weekly_recovery_due(previous, local_date))
     return (missing or bool(previous.get("pendingWeekly"))
             or any(retry_needed(source) and source.get("source") not in WEEKLY for source in sources))
 
@@ -554,7 +579,7 @@ def weekly_due(previous, today, force=False):
     if force or not previous or (today.weekday() == 6 and not same_day):
         return set(WEEKLY_NAMES)
     pending = set(previous.get("pendingWeekly", ())) & WEEKLY_NAMES
-    # One heavy attempt per day. Carry failures across midnight, even on a weekday.
+    # Same-day retries require a separate resume. Carry failures across midnight.
     pending.update(row["source"] for row in previous.get("sources", [])
                    if row.get("source") in WEEKLY_NAMES and retry_needed(row)
                    and (not same_day or row["source"] not in WEEKLY))
@@ -609,6 +634,13 @@ def collect_stage(previous, today, stage, run_id, force=False, recovery=False, r
         weekly = set(previous["pendingWeekly"]) & WEEKLY
     else:
         weekly = weekly_due(previous, today, force)
+    if "catalog-price-ranges" in weekly:
+        retry_at = prior.get("catalog-price-ranges", {}).get("retryNotBefore")
+        if type(retry_at) is int and retry_at > time.time():
+            if resume_weekly:
+                raise ValueError("Weekly provider cooldown has not elapsed")
+            weekly.remove("catalog-price-ranges")
+            print("::warning::Weekly provider cooldown still active. Skipping exports.", flush=True)
     # Validate directory disputes before daily prices. The expensive range exports
     # wait until publication, except when bootstrapping without prior evidence.
     pending = sorted(weekly & WEEKLY) if stage == "refresh" and previous else []
@@ -683,6 +715,9 @@ def main():
         print("A successful local-day refresh already exists; no duplicate collection.")
         return
     direct = args.books_only or (args.recovery and args.stage=="refresh" and schedule in BOOK_SCHEDULES)
+    if (args.recovery and args.stage == "refresh" and schedule == MORNING
+            and weekly_recovery_due(previous, today.isoformat())):
+        args.resume_weekly = True
     if direct:
         results,pending = recover_pricebooks(previous,today)
     else:
@@ -695,6 +730,8 @@ def main():
               "historyBytes": sum(p.stat().st_size for p in HISTORY_ROOT.rglob("*.json.gz")),
               "historyLimitBytes": HISTORY_LIMIT,
               "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct"}
+    if args.resume_weekly or previous.get("weeklyRecoveryDate") == today.isoformat():
+        report["weeklyRecoveryDate"] = today.isoformat()
     if direct:
         report.update(attemptedAt=previous["attemptedAt"],fullRefresh=previous["fullRefresh"],
                       verification="direct-retailer-only",verifiedAt=now.isoformat())

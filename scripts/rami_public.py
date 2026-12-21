@@ -60,7 +60,7 @@ def token(page):
     return parser.values[0]
 
 
-def select(data, today, ids):
+def select(data, today, ids, *, unavailable=None):
     rows = data.get('aaData') if isinstance(data, dict) else None
     if not isinstance(rows, list) or str(data.get('iTotalDisplayRecords')) != str(len(rows)):
         raise ValueError('Incomplete public price directory')
@@ -87,8 +87,19 @@ def select(data, today, ids):
             latest[sid] = (stamp, None if match[4] else name, int(match[2]))
         elif stamp == previous[0]:
             latest[sid] = (stamp, None, int(match[2]))
-    return {sid: name for sid, (stamp, name, number) in latest.items()
-            if name and stamp.date() == today and number not in ambiguous}
+    selected = {sid: name for sid, (stamp, name, number) in latest.items()
+                if name and stamp.date() == today and number not in ambiguous}
+    if unavailable is not None:
+        for sid in sorted(ids-selected.keys()):
+            if int(sid.rsplit('|',1)[1]) in ambiguous:
+                unavailable[sid] = 'ambiguous_subchain'
+            elif sid not in latest:
+                unavailable[sid] = 'missing_exact_branch'
+            else:
+                stamp, name, _ = latest[sid]
+                reason = 'locked_or_duplicate' if not name else 'different_day'
+                unavailable[sid] = f'{reason}:{stamp.date()}'
+    return selected
 
 
 def _discover(today, data):
@@ -127,10 +138,11 @@ def publications(today, ids):
     raw = _directory_read(opener, '/file/json/dir', {'csrftoken':token(page), 'iDisplayLength':10000,
                'iDisplayStart':0, 'sSearch':'PriceFull', 'cd':'/'}, limit=8*1024*1024)
     data = json.loads(raw)
-    files = select(data, today, ids)
+    unavailable = {}
+    files = select(data, today, ids, unavailable=unavailable)
     _discover(today, data)
-    if ids-files.keys():
-        print('::warning::No eligible current Rami Levy PriceFull for',sorted(ids-files.keys()),flush=True)
+    if unavailable:
+        print('::warning::No eligible current Rami Levy PriceFull for',unavailable,flush=True)
     result = {}
     for sid, name in sorted(files.items()):
         if monotonic() >= deadline:
@@ -142,7 +154,7 @@ def publications(today, ids):
                 raise ValueError('Expected compressed price file')
         except (OSError, HTTPException, ValueError) as exc:
             print('Public price download skipped', sid, type(exc).__name__, flush=True)
-            if isinstance(exc, HTTPError) and (exc.code == 429 or exc.headers.get('Retry-After')):
+            if isinstance(exc, HTTPError) and (exc.code == 429 or exc.headers is None or exc.headers.get('Retry-After')):
                 break
             continue
         result[sid] = (name, SOURCE, payload)

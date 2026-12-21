@@ -112,7 +112,7 @@ def _discover(chain, today, directory, branches, files):
 
 
 def _throttled(error,pause):
-    if isinstance(error, HTTPError) and (error.code==429 or error.headers.get('Retry-After')):
+    if isinstance(error, HTTPError) and (error.code==429 or error.headers is None or error.headers.get('Retry-After')):
         if pause is not None:
             pause.set()
         return True
@@ -135,11 +135,13 @@ def publications(today, ids, *, pause=None):
     if not wanted:
         return {}
     try:
-        branches = _listing(edi, 'branches')
-        files = _listing(edi, 'files')
+        stage = 'branches'
+        branches = _listing(edi, stage)
+        stage = 'files'
+        files = _listing(edi, stage)
     except ERRORS as error:
         _throttled(error,pause)
-        print('::warning::LAIB listing unavailable', edi, type(error).__name__,
+        print('::warning::LAIB listing unavailable', edi, stage, type(error).__name__,
               type(getattr(error,'reason',error)).__name__,getattr(error,'code',''),flush=True)
         return {}
     _discover(chain, today, directory, branches, files)

@@ -48,6 +48,14 @@ class FullFileLinks(HTMLParser):
         if tag=='a' and '/pricefull/' in href.lower(): self.candidates.append(href)
 
 
+def parse_price_xml(raw):
+    try:
+        return ET.fromstring(raw)
+    except LookupError as error:
+        # An unknown XML encoding is a failure of this file only.
+        raise ValueError('Unsupported price file encoding') from error
+
+
 def one(number, saved, audit, today):
     url=DIRECTORY+number;links=FullFileLinks();links.feed(urlopen(url,timeout=22).read().decode('utf8'))
     for link in links.candidates:
@@ -60,7 +68,7 @@ def one(number, saved, audit, today):
         content=urlopen(link,timeout=28).read(); gzip.decompress(content);dest.write_bytes(content)
     payload=dest.read_bytes()
     audit.update(file=file,sha256=sha256(payload).hexdigest())
-    root=ET.fromstring(gzip.decompress(payload))
+    root=parse_price_xml(gzip.decompress(payload))
     if root.findtext('ChainID')!='7290027600007' or str(int(root.findtext('StoreID')))!=number or int(root.findtext('SubChainID'))!=int(m[1]):
         raise ValueError('Source branch mismatch')
     identity='shufersal:shufersal|'+str(int(m[1]))+'|'+number
@@ -119,7 +127,7 @@ def direct_book(sid,publication,saved,audit,today):
         raw=stream.read(40*1024*1024+1)
     if len(raw)>40*1024*1024 or b'<!DOCTYPE' in raw or b'\0' in raw:
         raise ValueError('Unexpected XML document')
-    root=ET.fromstring(raw)
+    root=parse_price_xml(raw)
     if root.tag!='Root' or len(root.findall('Items'))!=1:
         raise ValueError('Retailer XML structure mismatch')
     if sid in city_public.BRANCHES:

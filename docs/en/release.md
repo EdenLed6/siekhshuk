@@ -1,5 +1,11 @@
 # ChicShuk release notes
 
+## Recovery after interrupted price exports
+
+Open downloads can finish validation when the weekly provider responds with HTTP 503 and requests a delay. If no chain finished and the stated wait has elapsed, the existing morning job can retry weekly exports once without repeating daily collection. Older offers stay excluded.
+
+An unknown pricebook encoding or an HTTP error without headers preserves other verified branch files. The job reports why Rami Levy listings were skipped and which LAIB listing request failed.
+
 ## Regional delivery and nightly recovery
 
 The browser requests groups of branches using a shared directory and price revision. The saved price request contains group numbers only. Wide areas may use the national index. Exact branch filtering stays on the device. Switching areas keeps live rejections in effect.
