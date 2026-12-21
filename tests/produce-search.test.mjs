@@ -36,9 +36,26 @@ test('Fresh orange ranks first in singular and plural searches, with distinct fr
   assert.ok(cucumbers.filter(p=>productFacet(p)==='fresh').every(p=>!/במלח|בחומץ|ניקוי/.test(p.name)));
 });
 test('Every weighed observation is branch-scoped and traces to an exact named and weighed chain item',()=>{
-  const known=new Set(fresh.map(p=>p.id));
-  assert.ok(known.size>=10);
-  for(const p of fresh){
+  assert.ok(new Set(fresh.map(p=>p.id)).size>=10);
+  assert.ok(validateProduce(aliases,stores,fresh)>500);
+});
+function validateProduce(aliases,stores,products){
+  const known=new Set(products.map(p=>p.id));
+  const owner=new Map();
+  for(const [key,chains] of Object.entries(aliases)){
+    assert.ok(known.has(key),key);
+    for(const [chain,codes] of Object.entries(chains)){
+      assert.ok(chain&&Array.isArray(codes),key);
+      for(const code of codes){
+        assert.equal(typeof code,'string');
+        assert.match(code,/^(0|[1-9]\d*)$/);
+        const pair=chain+'|'+code;
+        assert.ok(!owner.has(pair),'ambiguous code '+pair+' '+owner.get(pair)+' '+key);
+        owner.set(pair,key);
+      }
+    }
+  }
+  for(const p of products){
     assert.equal(p.kind,'weighed');assert.equal(p.unit,'kg');assert.ok(p.id.startsWith('produce:'));
     assert.ok(Object.keys(aliases[p.id]).length>0);
   }
@@ -46,20 +63,39 @@ test('Every weighed observation is branch-scoped and traces to an exact named an
   assert.equal((Date.parse(freshness.through)-Date.parse(freshness.from))/86400000,29);
   let oranges=0;
   for(const [id,items] of Object.entries(stores)){
-    const [chain,sub,store]=id.split('|');assert.ok(chain && sub && store);
+    const [chain,sub,store]=id.split('|');assert.ok(chain && sub && store && id===[chain,sub,store].join('|'));
     for(const [key,observation] of Object.entries(items)){
       assert.ok(known.has(key));assert.ok(aliases[key][chain]?.includes(observation.code),id+' '+key);
+      assert.equal(owner.get(chain+'|'+observation.code),key,id+' '+key);
       assert.ok(Number.isInteger(observation.agorot) && observation.agorot>0);
       assert.ok(observation.date>=freshness.from && observation.date<=freshness.through);
       assert.match(observation.sourceUrl,/^https:\/\//);assert.match(observation.date,/^\d{4}-\d\d-\d\d/);
-      if(observation.sourceUrl.startsWith('https://www.over.org.il/'))assert.equal(new URL(observation.sourceUrl).searchParams.get('date'),observation.date);
+      const url=new URL(observation.sourceUrl);
+      if(url.hostname==='www.over.org.il'){
+        const expected={chain,sub_chain_id:sub,store_id:store,item_code:observation.code,date:observation.date};
+        for(const [field,value] of Object.entries(expected)){
+          assert.deepEqual(url.searchParams.getAll(field),[value],'source mismatch '+id+' '+key+' '+field);
+        }
+      }
       if(key==='produce:orange')oranges++;
     }
   }
-  assert.ok(oranges>500);
-  assert.ok(aliases['produce:orange']['cerberus:ramilevi'].includes('122'));
-  assert.ok(aliases['produce:orange']['carrefour:carrefour'].includes('1552'));
-  assert.ok(!aliases['produce:orange']['cerberus:keshet'].includes('122'));
+  return oranges;
+}
+test('a retired chain code may disappear only with its observations, without weakening branch evidence',()=>{
+  const key='produce:orange',chain='cerberus:ramilevi';
+  const mapping={[key]:{[chain]:['7290000000122']},'produce:lemon':{[chain]:['50']}};
+  const products=Object.keys(mapping).map(id=>({id,kind:'weighed',unit:'kg'}));
+  const check=rows=>validateProduce(mapping,rows,products);
+  const source='https://www.over.org.il/api/prices/table/prices_market?chain=cerberus%3Aramilevi&sub_chain_id=1&store_id=39&item_code=122&date='+freshness.through;
+  const stale={agorot:500,date:freshness.through,code:'122',sourceUrl:source};
+  const current={...stale,code:'7290000000122',sourceUrl:source.replace('item_code=122','item_code=7290000000122')};
+  assert.equal(check({[chain+'|1|39']:{[key]:current}}),1);
+  assert.throws(()=>check({[chain+'|1|39']:{[key]:stale}}),/ramilevi.*produce:orange/);
+  mapping[key][chain].push('122');
+  assert.throws(()=>check({[chain+'|1|40']:{[key]:stale}}),/source mismatch/);
+  mapping['produce:lemon'][chain].push('122');
+  assert.throws(()=>check({}),/ambiguous code/);
 });
 test('Every loose product uses an attributed local photo or an explicit unavailable state',()=>{
   const images=load('dist/data/produce-photo-provenance.json');
