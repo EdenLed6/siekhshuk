@@ -3,7 +3,7 @@
   "attemptedAt": "2026-12-20T06:17:06.999436+00:00",
   "localDate": "2026-12-20",
   "pendingWeekly": [],
-  "stage": "refresh",
+  "stage": "weekly",
   "fullRefresh": true,
   "sources": [
     {
@@ -458,13 +458,33 @@
     },
     {
       "source": "catalog-price-ranges",
-      "status": "retained",
-      "reason": "CalledProcessError",
+      "status": "partial",
       "history": "catalog-ranges/78c90916a4e7de90deacc17457195f8efd5791bd9350751ea1afdafd432b55e2.json.gz",
+      "aggregateRetained": true,
+      "missingRequiredChains": [
+        "bina:citymarketkiryatgat",
+        "bina:ktshivuk",
+        "bina:superbareket",
+        "cerberus:keshet",
+        "cerberus:tivtaam",
+        "cerberus:yohananof",
+        "cerberus:yuda_ho",
+        "citymarket:citymarket",
+        "laib:mshuk",
+        "laib:victory",
+        "netivhesed:netivhesed"
+      ],
+      "completedChains": [
+        "cerberus:ramilevi",
+        "cerberus:stop_market"
+      ],
+      "metadataChanged": true,
+      "changedPriceFacts": 0,
+      "removedPriceFacts": 0,
       "rangeRecords": 38550,
       "oldestPublication": "2026-12-12",
       "latestPublication": "2026-12-18",
-      "staleAttempts": 3,
+      "staleAttempts": 4,
       "produceHistory": "physical-produce/53434a453ef4b759f9b172e94cbf59778341d6388936e61ce1f9b99de2ee33df.json.gz"
     },
     {
@@ -480,7 +500,5 @@
   ],
   "historyBytes": 13977169,
   "historyLimitBytes": 268435456,
-  "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct",
-  "verification": "direct-retailer-only",
-  "verifiedAt": "2026-12-20T17:26:42.741783+00:00"
+  "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct"
 }

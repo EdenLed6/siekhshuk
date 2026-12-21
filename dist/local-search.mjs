@@ -44,13 +44,17 @@ export function areaPrices(area,branches,index,now=new Date()){
     if(Array.isArray(index.codes)){
       for(const [date,ref,ids,amounts] of rows){
         if(!Array.isArray(ids)||!Array.isArray(amounts)||ids.length!==amounts.length)continue;
-        const source=Number.isInteger(ref)?index.sources?.[ref]:null;
-        if(ref!==-1&&!currentSource(date,source,now))continue;
+        const source=ref===-1?proof(store.id,'0',date):Number.isInteger(ref)?index.sources?.[ref]:null;
+        if(!currentSource(date,source,now))continue;
+        // Only the barcode varies within a dated weekly group. Encode unusual codes with proof().
+        const parts=ref===-1?source.split('item_code=0&'):null;
         for(let i=0;i<ids.length;i++){
           const code=index.codes[ids[i]],amount=amounts[i];
           if(!Number.isInteger(ids[i])||typeof code!=='string'||!code||!Number.isSafeInteger(amount)||amount<=0)continue;
-          const url=ref===-1?proof(store.id,code,date):source;
-          if(ref!==-1||usable(amount,date,url,now))add(code,amount,date,url);
+          let url=source;
+          if(parts)url=parts.length===2&&/^\d+$/.test(code)
+            ?parts[0]+'item_code='+code+'&'+parts[1]:proof(store.id,code,date);
+          add(code,amount,date,url);
         }
       }
     }else for(const [code,amount,date,ref] of rows){
