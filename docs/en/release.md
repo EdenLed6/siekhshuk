@@ -1,5 +1,11 @@
 # ChicShuk release notes
 
+## Regional delivery and nightly recovery
+
+The browser requests groups of branches using a shared directory and price revision. The saved price request contains group numbers only. Wide areas may use the national index. Exact branch filtering stays on the device. Switching areas keeps live rejections in effect.
+
+The private price service handles public price data and comparisons. Accounts and saved baskets remain on the storefront. Unchanged site code can skip uploads on price updates. Once reinstalled, the local task can request a missing daily run at 01:17 Israel time while the user is signed in and online. Price acceptance stays unchanged.
+
 ## Export recovery and branch discovery
 
 The weekly collector prioritizes chains one verified file short. Repeated 502 and 503 responses across chains limit duplicate requests. A server backoff signal stops new requests. The diagnostic artifact includes `weekly-exports.json` even if no chain completes.

@@ -5,6 +5,7 @@ import {progressivePrices} from './progressive-prices.mjs';
 import {guideMarkup,merchantOptions,deliveryText} from './area-guide.mjs';
 import {nearestCount,radii} from './physical-scope.mjs';
 import {areaPrices,localRows,updatePrices,reportUrl,pendingEstimate} from './local-search.mjs';
+import {loadOfferDirectory,loadAreaIndex} from './region-loader.mjs';
 import {compareBasket,validItems,distanceKm,cityKey} from './compare.mjs';
 import {icon} from './icons.mjs';
 import {renderDepartments} from './department-browser.mjs';
@@ -221,32 +222,47 @@ const fetchedRanges=new Map();
 const pendingRanges=new Map();
 const rangeJobs=new Set();
 let localData,localLoad,localArea,localState,localFailure=false;
+const localSession={};
+let localController;
+function physicalDirectory(){
+  return physicalDirectoryPromise??=loadOfferDirectory().catch(error=>{physicalDirectoryPromise=null;throw error;});
+}
+async function localPrices(selection,signal){
+  for(let attempt=0;attempt<2;attempt++){
+    const directory=await physicalDirectory();
+    signal.throwIfAborted();
+    try{
+      const index=await loadAreaIndex(selection,directory,fetch,signal);
+      if(!index?.stores)throw Error('Local prices unavailable');
+      return {branches:directory.stores,index,byId:new Map(directory.stores.map(s=>[s.id,s]))};
+    }catch(error){
+      if(signal.aborted||error.status!==409||attempt)throw error;
+      physicalDirectoryPromise=null;
+    }
+  }
+}
 const localEnabled=()=>readyArea()&&area.mode!=='online';
 const areaIdentity=()=>JSON.stringify([area.city,area.mode,area.physicalScope,area.radiusKm,physicalPoint()]);
 function syncLocal(){
   const key=areaIdentity();
   if(localArea!==key){
     localState?.request?.abort();
-    localArea=key;localState=null;
+    localController?.abort();
+    localArea=key;localState=null;localData=null;localLoad=null;localFailure=false;
     $('#local-only').checked=false;
   }
   if(localEnabled()&&!localData&&!localLoad&&!localFailure){
-    const load=async path=>{
-      const headers=path==='/data/local-offers.json'?{'X-Offer-Format':'groups-v1'}:{};
-      const res=await fetch(path,{headers,signal:AbortSignal.timeout(12000)});
-      if(!res.ok)throw Error(path);
-      return res.json();
-    };
-    physicalDirectoryPromise??=load('/data/branches.json').catch(error=>{physicalDirectoryPromise=null;throw error;});
-    localLoad=Promise.all([physicalDirectoryPromise,load('/data/local-offers.json')]).then(([directory,index])=>{
-      if(!Array.isArray(directory?.stores)||!index?.stores)throw Error('Local prices unavailable');
-      localData={branches:directory.stores,index,byId:new Map(directory.stores.map(s=>[s.id,s]))};
-    }).catch(()=>{localFailure=true;}).finally(()=>{
+    const controller=localController=new AbortController();
+    const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(12000)]);
+    localLoad=localPrices({...area},signal).then(data=>{
+      if(!controller.signal.aborted)localData=data;
+    }).catch(()=>{if(!controller.signal.aborted)localFailure=true;}).finally(()=>{
+      if(controller.signal.aborted)return;
       localLoad=null;renderCatalog();
       if(currentDialog==='product'&&openProductId)showProduct(openProductId,false);
     });
   }
-  if(localData&&localEnabled()&&!localState)localState=areaPrices(area,localData.branches,localData.index);
+  if(localData&&localEnabled()&&!localState)localState=areaPrices(area,localData.branches,localData.index,new Date(),localSession);
   $('#local-filter').hidden=!localEnabled();
   $('#local-only').disabled=!localState;
   $('#local-info').textContent=localFailure?ui('המחירים באזור לא נטענו','Area prices unavailable'):
@@ -977,7 +993,7 @@ async function showStoresMap(){
     if(!stillOpen())return;
     const townOnly=nearby&&origin==null&&area.city;
     if(!townOnly&&!validGeoPoint(origin?.lat,origin?.lon))throw Error('location');
-    if(!physicalDirectoryPromise)physicalDirectoryPromise=fetch('/data/branches.json',{signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error();return r.json();}).catch(e=>{physicalDirectoryPromise=null;throw e;});
+    physicalDirectory();
     if(!localDirectoryPromise)localDirectoryPromise=fetch('/data/local-kiosks.json',{signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error();return r.json();}).catch(e=>{localDirectoryPromise=null;throw e;});
     const [directory,local]=await Promise.allSettled([physicalDirectoryPromise,localDirectoryPromise]);
     if(!stillOpen())return;

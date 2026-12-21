@@ -25,14 +25,18 @@ function usable(amount,date,url,now){
 
 // A view change must not reimport a saved quote superseded by a local check.
 const checkedByIndex=new WeakMap();
-export function areaPrices(area,branches,index,now=new Date()){
-  if(!checkedByIndex.has(index))checkedByIndex.set(index,new Map());
-  const checked=checkedByIndex.get(index);
+export function areaBranches(area,branches){
   const physical=branches.filter(s=>s.status==='physical'&&!s.retainedAsOf);
   const point=area.physicalScope==='city'?null:area.position||area.settlementAnchor;
-  const selected=area.mode==='online'?[]:point?
+  return area.mode==='online'?[]:point?
     mappedBranches(physical,point,area.physicalScope==='nearest'?'nearest':'radius',area.radiusKm||5):
     physical.filter(s=>area.city&&s.address&&cityKey(s.city)===cityKey(area.city));
+}
+
+export function areaPrices(area,branches,index,now=new Date(),session=index){
+  if(!checkedByIndex.has(session))checkedByIndex.set(session,new Map());
+  const checked=checkedByIndex.get(session);
+  const selected=areaBranches(area,branches);
   const stores=new Map(selected.map(s=>[s.id,s])),prices=new Map();
   for(const store of selected){
     function add(code,amount,date,url){
@@ -40,16 +44,17 @@ export function areaPrices(area,branches,index,now=new Date()){
       if(!prices.has(code))prices.set(code,[]);
       prices.get(code).push({store,amount,date,url,saved:true});
     }
-    const rows=index.stores[store.id]||[];
-    if(Array.isArray(index.codes)){
+    const group=index.regions?.get(store.id)||index;
+    const rows=group.stores[store.id]||[];
+    if(Array.isArray(group.codes)){
       for(const [date,ref,ids,amounts] of rows){
         if(!Array.isArray(ids)||!Array.isArray(amounts)||ids.length!==amounts.length)continue;
-        const source=ref===-1?proof(store.id,'0',date):Number.isInteger(ref)?index.sources?.[ref]:null;
+        const source=ref===-1?proof(store.id,'0',date):Number.isInteger(ref)?group.sources?.[ref]:null;
         if(!currentSource(date,source,now))continue;
         // Only the barcode varies within a dated weekly group. Encode unusual codes with proof().
         const parts=ref===-1?source.split('item_code=0&'):null;
         for(let i=0;i<ids.length;i++){
-          const code=index.codes[ids[i]],amount=amounts[i];
+          const code=group.codes[ids[i]],amount=amounts[i];
           if(!Number.isInteger(ids[i])||typeof code!=='string'||!code||!Number.isSafeInteger(amount)||amount<=0)continue;
           let url=source;
           if(parts)url=parts.length===2&&/^\d+$/.test(code)

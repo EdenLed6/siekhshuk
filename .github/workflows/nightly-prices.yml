@@ -19,6 +19,10 @@ on:
     paths: ['.github/workflows/nightly-prices.yml']
   workflow_dispatch:
     inputs:
+      missed_day:
+        description: Local fallback only. Collect a missing Israel date (YYYY-MM-DD)
+        type: string
+        required: false
       books_only:
         description: Recover only missing direct pricebooks from today's report
         type: boolean
@@ -60,6 +64,7 @@ jobs:
         id: due
         env:
           EVENT: ${{ github.event_name }}
+          MISSED_DAY: ${{ inputs.missed_day }}
           BOOKS_ONLY: ${{ inputs.books_only }}
           WEEKLY_OPTIONS: ${{ inputs.full || inputs.resume_weekly }}
           SCHEDULE: ${{ github.event.schedule }}
@@ -74,6 +79,12 @@ jobs:
           today = datetime.datetime.now(ZoneInfo("Asia/Jerusalem")).date().isoformat()
           previous = json.loads(p.read_text()) if p.exists() else {}
           due = os.environ["STAGE"] == "weekly" or collection_due(previous, os.environ["EVENT"], today, os.environ["SCHEDULE"])
+          if os.environ["MISSED_DAY"]:
+              if os.environ["WEEKLY_OPTIONS"] == "true" or os.environ["BOOKS_ONLY"] == "true":
+                  sys.exit("Nightly fallback cannot be combined with manual recovery")
+              if os.environ["STAGE"] == "refresh":
+                  due = (os.environ["MISSED_DAY"] == today and previous.get("localDate", "") < today
+                         and collection_due(previous, "schedule", today, "0 0 * * *"))
           if os.environ["BOOKS_ONLY"] == "true":
               if os.environ["WEEKLY_OPTIONS"] == "true" or os.environ["STAGE"] != "refresh":
                   sys.exit("Direct recovery cannot be combined with a weekly refresh")
@@ -103,6 +114,7 @@ jobs:
           PRICE_RANGE_CACHE: ${{ runner.temp }}/verified-exports
           FULL: ${{ inputs.full }}
           RESUME_WEEKLY: ${{ inputs.resume_weekly }}
+          MISSED_DAY: ${{ inputs.missed_day }}
           BOOKS_ONLY: ${{ inputs.books_only }}
           PRICE_SCHEDULE: ${{ github.event.schedule }}
           STAGE: ${{ github.job }}
@@ -111,7 +123,7 @@ jobs:
           if [ "$BOOKS_ONLY" = "true" ]; then args+=(--books-only); fi
           if [ "$FULL" = "true" ]; then args+=(--full); fi
           if [ "$STAGE" = "refresh" ] && [ "$RESUME_WEEKLY" = "true" ]; then args+=(--resume-weekly); fi
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then args+=(--recovery); fi
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] || [ -n "$MISSED_DAY" ]; then args+=(--recovery); fi
           python scripts/nightly_price_refresh.py --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --stage "$STAGE" "${args[@]}"
           python -c 'import json; print("weekly=" + str(bool(json.load(open("dist/data/price-refresh-status.json")).get("pendingWeekly"))).lower())' >> "$GITHUB_OUTPUT"
       - name: Bound export cache size before saving

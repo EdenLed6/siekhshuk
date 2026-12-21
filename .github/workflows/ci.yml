@@ -45,5 +45,7 @@ jobs:
       - name: Test install metadata and offline storefront in Chromium
         run: node tests/browser-pwa.mjs
       - run: npm run build
+      - name: Verify regional offer coverage and freshness
+        run: node scripts/check-regional-delivery.mjs
       - name: Verify Cloudflare Worker bundle
         run: node scripts/deploy-cloudflare.mjs --dry-run

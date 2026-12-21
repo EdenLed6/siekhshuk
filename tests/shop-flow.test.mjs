@@ -49,6 +49,7 @@ async function mount(savedMode, onlineFails=false, settings={}) {
     const url = new URL(String(raw),'https://qa.example/');
     if(url.pathname==='/data/local-offers.json'){
       localRequests.push([url.search,options.method||'GET',options.body]);
+      if(settings.offerResponse)return settings.offerResponse(options);
       return Response.json(await (settings.localOffers||{stores:{}}));
     }
     if(url.pathname==='/data/catalog.json') return Response.json({stores:[physical],products:[product],asOf:'2026-11-24'});
@@ -56,7 +57,7 @@ async function mount(savedMode, onlineFails=false, settings={}) {
     if(url.pathname==='/data/price-ranges.json')return Response.json({stores:['qa|1|1','qa|1|2'],dates:['2026-11-24'],rows:{[code]:[300,500,2,0,0,1,0,1]}});
     if(url.pathname==='/api/product-range')return Response.json({id:url.searchParams.get('id'),range:null});
     if(url.pathname==='/api/area-services')return Response.json({city,stores:[],kiosks:[],deliveryOptions:[]});
-    if(url.pathname==='/data/branches.json')return Response.json({stores:settings.branches||[]});
+    if(url.pathname==='/data/branches.json')return Response.json({stores:settings.branches||[],offerRegions:settings.regions?.()});
     if(url.pathname==='/data/local-kiosks.json')return Response.json({stores:[]});
     if(url.pathname==='/data/photos.json') return Response.json({});
     if(url.pathname==='/data/product-identities.json')return Response.json(settings.identities||{rows:{}});
@@ -99,7 +100,13 @@ test('Saved baskets show prior names and warn about disputed packages after the 
 });
 
 test('בהפעלה ראשונה נדרשים אופן קנייה ויישוב. GPS מבקש אישור רק אחרי לחיצה ומאפשר הזנה ידנית בסירוב',async()=>{
-  const {get,doc,saved,gpsRequests}=await mount();
+  const requested=Promise.withResolvers();
+  const {get,doc,saved,gpsRequests}=await mount(undefined,false,{
+    offerResponse({headers}){
+      requested.resolve(headers['X-Offer-Format']);
+      return Response.json({stores:{}});
+    }
+  });
   assert.equal(get('#dialog').open,true);
   const html=get('#dialog-content').innerHTML;
   assert.equal(get('#dialog-content .dialog-header').nextElementSibling,get('#pwa-offer'));
@@ -116,7 +123,29 @@ test('בהפעלה ראשונה נדרשים אופן קנייה ויישוב. G
   await get('#city-form').emit('submit');
   assert.equal(get('#dialog').open,false);
   assert.deepEqual(JSON.parse(saved.get(savedKey)),{city,mode:'both'});
+  // Finish the initial directory lookup before the next test installs its fetch double.
+  assert.equal(await requested.promise,'groups-v1');
   assert.doesNotMatch(html,/כרטיס אשראי|מועדון/);
+});
+
+test('a price release during area loading refreshes the directory once and never loops',async()=>{
+  const sid='qa|1|1',day=new Date().toISOString().slice(0,10);
+  for(const available of [true,false]){
+    let reads=0;
+    const versions=[];
+    const {get}=await mount('physical',false,{
+      branches:[{id:sid,city,status:'physical',name:'חנות סמוכה',address:'רחוב א'}],
+      regions(){return {revision:String(++reads).repeat(64),stores:{[sid]:0},sizes:[1],total:100};},
+      offerResponse({headers}){
+        versions.push(headers['X-Offer-Format']);
+        if(reads===1||!available)return new Response(null,{status:409});
+        return Response.json([{codes:[code],sources:['https://example.org/verified'],stores:{[sid]:[[day,0,[0],[325]]]}}]);
+      }
+    });
+    assert.deepEqual(versions,['1','2'].map(key=>'regions-v1.'+key.repeat(64)+'.0'));
+    assert.equal(reads,2);
+    assert.equal(get('#local-only').disabled,!available);
+  }
 });
 
 test('a pending branch check shows a dated local estimate without a second request and clears it on failure',async()=>{

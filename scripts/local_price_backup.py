@@ -29,8 +29,12 @@ PINNED = ('local_price_backup','local_book_guard','nightly_price_refresh','refre
 SCRIPTS = Path(__file__).resolve().parent
 
 
+def local_now():
+    return dt.datetime.now(ZoneInfo('Asia/Jerusalem'))
+
+
 def today():
-    return dt.datetime.now(ZoneInfo('Asia/Jerusalem')).date()
+    return local_now().date()
 
 
 def due(report, day):
@@ -64,7 +68,26 @@ def api(path, payload=None):
                       headers={'Authorization':'Bearer '+secret,'Accept':'application/vnd.github+json',
                                'Content-Type':'application/json','User-Agent':'ChicShuk-local-recovery'})
     with build_opener(NoRedirect()).open(request,timeout=35) as response:
+        if response.status == 204:
+            return None
         return json.load(response)
+
+
+def request_nightly(report, now, marker):
+    # The existing single-instance Windows task can resume after sleep or a missed DST trigger.
+    if not dt.time(1,17) <= now.time() < dt.time(3,15):
+        print('Outside the nightly fallback window')
+        return
+    day = now.date().isoformat()
+    if dt.date.fromisoformat(report['localDate']) >= now.date():
+        print('Daily report already exists')
+        return
+    if marker.exists() and marker.read_text(encoding='ascii') == day:
+        print('Nightly fallback already requested')
+        return
+    api('/actions/workflows/nightly-prices.yml/dispatches', dict(ref='main',inputs=dict(missed_day=day)))
+    marker.write_text(day, encoding='ascii')
+    print('Requested missing nightly refresh', day)
 
 
 def running():
@@ -208,12 +231,18 @@ def deliver(root, base, day, added):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--publish',action='store_true')
+    parser.add_argument('--scheduled',action='store_true')
     args=parser.parse_args()
-    day=today()
     if running():
         print('Nightly refresh active, skipping')
         return
     report=json.loads(base64.b64decode(api('/contents/'+REPORT+'?ref=main')['content']))
+    now=local_now()
+    if args.scheduled and now.hour < 8:
+        if args.publish:
+            request_nightly(report, now, SCRIPTS.parent/'last-nightly-request.txt')
+        return
+    day=now.date()
     if not due(report,day):
         print('No pending same-day direct pricebooks')
         return

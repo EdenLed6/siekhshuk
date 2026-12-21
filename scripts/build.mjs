@@ -9,6 +9,8 @@ import {branchModulePath,publicBranchModule} from './public-branch-module.mjs';
 import {auditEquivalents} from './equivalence-audit.mjs';
 import {displayRanges} from './retail-fallback.mjs';
 import {packedOffers,groupedOffers} from './local-offers.mjs';
+import {makeRegions} from './offer-regions.mjs';
+import {buildSplitWorkers} from './split-workers.mjs';
 import weekly,{shelf} from '../server/weekly-data.mjs';
 
 execFileSync(process.execPath,['scripts/photo-credits.mjs'],{stdio:'inherit'});
@@ -37,33 +39,47 @@ function collect(dir) {
 collect(root);
 const offers=packedOffers();
 assets['/data/local-offers.json']=[mime['.json'],gzipSync(offers).toString('base64'),true];
-assets.groupedOffers=[mime['.json'],gzipSync(JSON.stringify(groupedOffers(JSON.parse(offers)))).toString('base64'),true];
+const index=JSON.parse(offers);
+const national=gzipSync(JSON.stringify(groupedOffers(index)));
+assets.groupedOffers=[mime['.json'],national.toString('base64'),true];
+const directory=JSON.parse(readFileSync('dist/data/branches.json'));
+const report=JSON.parse(readFileSync('dist/data/price-refresh-status.json'));
+const regions=makeRegions(index,directory,report,national.length);
+regions.directory=gzipSync(JSON.stringify({...directory,offerRegions:regions.manifest})).toString('base64');
+assets.regionalOffers=regions;
 if (!assets['/data/catalog.json'] || !assets['/index.html'] || !assets['/app.mjs'] && !assets['/app.js']) throw new Error('Incomplete client build');
-await build({
-  entryPoints:['server/worker.mjs'],
-  bundle:true,
-  format:'esm',
-  platform:'browser',
-  target:'es2022',
-  outfile:'dist/server/index.js',
-  minifyWhitespace:true,
-  legalComments:'eof',
-  plugins:[{
-    name:'public-files',
-    setup(builder) {
-      for(const [name,data] of [['branch-prices',shelf.observations],['retailer-pricebooks',shelf.books],
-        ['produce-observations',shelf.produce]]){
-        builder.onLoad({filter:new RegExp('[\\\\/]'+name+'\\.json$')},()=>({contents:JSON.stringify(data),loader:'json'}));
+async function bundle(entryPoint,outfile,files){
+  return build({
+    entryPoints:[entryPoint],
+    bundle:true,
+    format:'esm',
+    platform:'browser',
+    target:'es2022',
+    outfile,
+    minifyWhitespace:true,
+    legalComments:'eof',
+    plugins:[{
+      name:'public-files',
+      setup(builder) {
+        if(outfile==='dist/server/prices.js'){
+          builder.onLoad({filter:/[\\/]saved-baskets\.mjs$/},()=>({contents:'export function savedBasketsAPI(){return null}',loader:'js'}));
+        }
+        for(const [name,data] of [['branch-prices',shelf.observations],['retailer-pricebooks',shelf.books],
+          ['produce-observations',shelf.produce]]){
+          builder.onLoad({filter:new RegExp('[\\\\/]'+name+'\\.json$')},()=>({contents:JSON.stringify(data),loader:'json'}));
+        }
+        builder.onLoad({filter:/[\\/]weekly-data\.mjs$/},()=>({contents:'export default '+JSON.stringify(weekly),loader:'js'}));
+        builder.onLoad({filter:/[\\/]price-ranges\.json$/},()=>({contents:JSON.stringify(displayRanges()),loader:'json'}));
+        builder.onLoad({filter:/[\\/]equivalence-data\.mjs$/},()=>({contents:equivalences,loader:'js'}));
+        builder.onLoad({filter:/[\\/]local-kiosks\.json$/},()=>({contents:JSON.stringify(publicKiosks()),loader:'json'}));
+        builder.onResolve({filter:/^siekhshuk:assets$/},()=>({path:'files',namespace:'sal-assets'}));
+        builder.onLoad({filter:/.*/,namespace:'sal-assets'},()=>({contents:JSON.stringify(files),loader:'json'}));
       }
-      builder.onLoad({filter:/[\\/]weekly-data\.mjs$/},()=>({contents:'export default '+JSON.stringify(weekly),loader:'js'}));
-      builder.onLoad({filter:/[\\/]price-ranges\.json$/},()=>({contents:JSON.stringify(displayRanges()),loader:'json'}));
-      builder.onLoad({filter:/[\\/]equivalence-data\.mjs$/},()=>({contents:equivalences,loader:'js'}));
-      builder.onLoad({filter:/[\\/]local-kiosks\.json$/},()=>({contents:JSON.stringify(publicKiosks()),loader:'json'}));
-      builder.onResolve({filter:/^siekhshuk:assets$/},()=>({path:'files',namespace:'sal-assets'}));
-      builder.onLoad({filter:/.*/,namespace:'sal-assets'},()=>({contents:JSON.stringify(assets),loader:'json'}));
-    }
-  }]
-});
+    }]
+  });
+}
+await bundle('server/worker.mjs','dist/server/index.js',assets);
+await buildSplitWorkers(assets,bundle);
 mkdirSync('dist/.openai',{recursive:true});
 writeFileSync('dist/.openai/hosting.json',readFileSync('.openai/hosting.json'));
 console.log(Object.keys(assets).length+' browser assets and live data routes bundled.');

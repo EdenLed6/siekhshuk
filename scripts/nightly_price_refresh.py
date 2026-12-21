@@ -539,8 +539,8 @@ def collection_due(previous, event, local_date, schedule=""):
     if event=="schedule" and schedule in BOOK_SCHEDULES:
         return not missing and not previous.get("pendingWeekly") and any(
             row.get("source")=="retailer-shufersal" and retry_needed(row) for row in sources)
-    # Identify the trigger even when GitHub starts it hours late.
-    if event == "schedule" and schedule == "37 6 * * *":
+    # A delayed midnight job can follow the local fallback. Leave partial retries to 03:15.
+    if event == "schedule" and schedule in {"0 0 * * *", "37 6 * * *"}:
         return missing
     return (missing or bool(previous.get("pendingWeekly"))
             or any(retry_needed(source) and source.get("source") not in WEEKLY for source in sources))
@@ -672,6 +672,11 @@ def main():
     dest = ROOT / "dist/data/price-refresh-status.json"
     previous = json.loads(dest.read_text()) if dest.exists() else {}
     schedule = os.environ.get("PRICE_SCHEDULE","")
+    missed = os.environ.get("MISSED_DAY")
+    if missed and args.stage == "refresh":
+        if (missed != today.isoformat() or previous.get("localDate", "") >= missed
+                or not args.recovery or args.books_only or args.full or args.resume_weekly):
+            parser.error("Nightly fallback requires a missing report for today's date")
     if args.books_only and (args.full or args.resume_weekly or args.stage != "refresh"):
         parser.error("--books-only requires a standalone refresh without weekly options")
     if args.recovery and args.stage != "weekly" and not collection_due(previous, "schedule", today.isoformat(),schedule):

@@ -1,0 +1,140 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {registerHooks} from 'node:module';
+import {gzipSync} from 'node:zlib';
+import {workerUpload} from '../scripts/worker-upload.mjs';
+import {buildSplitWorkers} from '../scripts/split-workers.mjs';
+
+const host='https://shop.test';
+const page=['text/html',gzipSync('storefront').toString('base64'),true];
+const account='/api/saved-baskets';
+const assets={'/index.html':page,'/en/index.html':page,'/data/catalog.json':[],
+  '/data/price-refresh-status.json':[],'/data/local-offers.json':[],'/app.js':[],
+  '/equivalence-data.mjs':[],'/reviewed-branch-location-data.mjs':[],groupedOffers:[],regionalOffers:{}};
+
+test('separate builds keep every price asset private to the price service',async()=>{
+  const calls={};
+  await buildSplitWorkers(assets,async(entry,out,files)=>{calls[out]={entry,files};});
+  const site=calls['dist/server/site.js'],prices=calls['dist/server/prices.js'];
+  assert.equal(site.entry,'server/site-worker.mjs');
+  assert.equal(prices.entry,'server/worker.mjs');
+  assert.deepEqual(Object.keys(site.files).sort(),['/app.js','/en/index.html','/index.html']);
+  assert.deepEqual({...site.files,...prices.files},assets);
+  assert.equal(Object.keys(site.files).length+Object.keys(prices.files).length,Object.keys(assets).length);
+  await assert.rejects(buildSplitWorkers({...assets,unknownIndex:{}},async()=>{}));
+});
+
+test('the price upload inherits no credentials and the site retains its account bindings',async()=>{
+  const meta=async options=>JSON.parse(await workerUpload('source','2026-12-06',options).get('metadata').text());
+  const site=await meta({role:'site',service:'siekhshuk-prices'});
+  assert.deepEqual(site.keep_bindings,['d1','plain_text','secret_text']);
+  assert.deepEqual(site.bindings,[{name:'PRICES',type:'service',service:'siekhshuk-prices'}]);
+  const prices=await meta({role:'prices'});
+  assert(!prices.keep_bindings&&!prices.bindings);
+  for(const options of [{role:'site'},{role:'site',service:'https://other'},{role:'wrong'},{role:'prices',service:'other'}]){
+    await assert.rejects(meta(options));
+  }
+});
+
+const hooks=registerHooks({
+  resolve(specifier,context,next){
+    if(specifier!=='siekhshuk:assets')return next(specifier,context);
+    return {shortCircuit:true,url:'data:text/javascript,export default {}'};
+  }
+});
+const fixture=(await import('siekhshuk:assets')).default;
+Object.assign(fixture,{'/index.html':page,'/en/index.html':page,'/data/catalog.json':page});
+const site=(await import('../server/site-worker.mjs').finally(()=>hooks.deregister())).default;
+
+test('site handles navigation, account sessions and unknown routes without a price-service call',async()=>{
+  const calls=[];
+  const ask=(path,opts)=>site.fetch(new Request(host+path,opts),{PRICES:{fetch:r=>calls.push(r)}});
+  for(const path of ['/','/en/account/','/saved-baskets/','/basket/']){
+    const res=await ask(path);
+    assert.equal(await res.text(),'storefront');
+    assert(res.headers.get('Content-Security-Policy'));
+  }
+  assert.equal((await ask('/',{method:'HEAD'})).body,null);
+  assert.equal((await ask('/',{method:'POST'})).status,405);
+  assert.deepEqual(await (await ask(account)).json(),{enabled:false});
+  const config={SAVED_BASKETS_ORIGIN:host,SAVED_BASKETS_DB:{prepare(){},batch(){}},
+    GOOGLE_CLIENT_ID:'test.apps.googleusercontent.com',GOOGLE_CLIENT_SECRET:'fixture',
+    PRICES:{fetch:r=>calls.push(r)}};
+  const current=await site.fetch(new Request(host+account),config);
+  assert.deepEqual(await current.json(),{enabled:true,signedIn:false});
+  const write=await site.fetch(new Request(host+account,{method:'POST',headers:{Origin:'https://other.test'}}),config);
+  assert.equal(write.status,403);
+  for(const path of ['/auth/callback?code=PRIVATE','/auth/start','/logout','/123']){
+    assert.equal((await ask(account+path)).status,503);
+  }
+  for(const path of ['/api/unknown',account+'%2Fauth','/regionalOffers'])assert.equal((await ask(path)).status,404);
+  assert.deepEqual(calls,[]);
+});
+
+test('only public comparison input and approved headers reach PRICES',async()=>{
+  const calls=[];
+  const PRICES={async fetch(r){
+    calls.push({path:new URL(r.url).pathname,query:new URL(r.url).search,headers:Object.fromEntries(r.headers),body:await r.text()});
+    return Response.json({stores:[],offerRegions:{revision:'abc'}},{headers:{
+      'X-Price-Retry':'extended','Set-Cookie':'session=not-allowed',Vary:'X-Offer-Format'}});
+  }};
+  const headers={Cookie:'PRIVATE',Authorization:'PRIVATE','X-Private':'PRIVATE',Referer:'PRIVATE',
+    'X-Offer-Format':'regions-v1','X-Price-Wait':'extended','X-Price-Mode':'snapshot','Content-Type':'application/json'};
+  const ask=(path,opts)=>site.fetch(new Request(host+path,{headers,...opts}),{PRICES});
+  const manifest=await ask('/data/branches.json?code=PRIVATE');
+  assert.equal((await manifest.json()).offerRegions.revision,'abc');
+  assert.equal(manifest.headers.get('Vary'),'X-Offer-Format');
+  assert.equal(manifest.headers.get('Set-Cookie'),null);
+  assert.equal(calls[0].headers['x-offer-format'],'regions-v1');
+  const body=JSON.stringify({city:'Haifa',items:{'7290111347658':1}});
+  const reply=await ask('/api/basket',{method:'POST',body});
+  assert.equal(reply.headers.get('X-Price-Retry'),'extended');
+  assert.equal(calls[1].body,body);
+  assert.equal(calls[1].headers['x-price-mode'],'snapshot');
+  assert.equal(calls[1].headers['x-price-wait'],'extended');
+  await ask('/api/products?q=milk&cursor=2&code=PRIVATE');
+  assert.equal(calls[2].query,'?q=milk&cursor=2');
+  for(const path of ['/data/local-offers.json','/data/catalog.json','/equivalence-data.mjs',
+    '/reviewed-branch-location-data.mjs','/api/online','/api/area-services','/api/geocode',
+    '/api/photo','/api/product-range','/api/online-directory']){
+    await ask(path);
+    assert.equal(calls.at(-1).path,path);
+  }
+  assert(!JSON.stringify(calls).includes('PRIVATE'));
+});
+
+test('missing, unavailable or redirecting PRICES never exposes fallback data',async()=>{
+  for(const PRICES of [undefined,{fetch:()=>{throw Error('private');}},{fetch:()=>Response.redirect('https://invalid.test')}]){
+    const res=await site.fetch(new Request(host+'/data/catalog.json'),{PRICES});
+    assert.equal(res.status,503);
+    assert.equal(res.headers.get('Cache-Control'),'no-store');
+    assert.deepEqual(await res.json(),{error:'source_unavailable'});
+  }
+});
+
+test('regional requests preserve revision checks and block stale prices',async()=>{
+  for(const status of [409,503]){
+    const key='regions-v1.abc.1,3';
+    const req=new Request(host+'/data/local-offers.json?location=private',{headers:{'X-Offer-Format':key}});
+    const seen=[];
+    const res=await site.fetch(req,{PRICES:{async fetch(r){
+      seen.push([r.headers.get('X-Offer-Format'),new URL(r.url).search]);
+      return new Response(null,{status,headers:{'Cache-Control':'private, no-store'}});
+    }}});
+    assert.deepEqual(seen,[[key,'']]);
+    assert.equal(res.status,status);
+    assert.equal(res.headers.get('Cache-Control'),'private, no-store');
+  }
+});
+
+test('large binary site assets use a fixed-size buffer even without fromBase64',async t=>{
+  const bytes=Buffer.alloc(1_200_000,173);
+  fixture['/assets/large.png']=['image/png',bytes.toString('base64'),false];
+  const from=Uint8Array.from;
+  t.mock.method(Uint8Array,'from',function(input,...rest){
+    if(typeof input==='string'&&input.length>1_000_000)assert.fail('unbounded expansion');
+    return from.call(this,input,...rest);
+  });
+  const response=await site.fetch(new Request(host+'/assets/large.png'));
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()),bytes);
+});
