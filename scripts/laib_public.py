@@ -4,6 +4,7 @@ import gzip
 from http.client import HTTPException
 import io
 import json
+import os
 from pathlib import Path
 import re
 from time import monotonic
@@ -89,6 +90,27 @@ def _latest(sid, name, branches, files, today):
     return max(candidates)
 
 
+def _discover(chain, today, directory, branches, files):
+    root = os.environ.get('PRICE_DIAGNOSTICS')
+    if not root:
+        return
+    try:
+        blocked = set(json.loads(os.environ.get('PRICE_BLOCKED_STORES', '[]')))
+        matches = {}
+        for sid, name in directory.items():
+            if not sid.startswith(chain+'|') or sid in blocked:
+                continue
+            try:
+                matches[sid] = _latest(sid, name, branches, files, today)
+            except ValueError:
+                continue
+        slug = {'laib:victory':'victory', 'laib:mshuk':'mshuk'}[chain]
+        (Path(root)/f'discovery-{slug}.json').write_text(
+            json.dumps(dict(chain=chain, date=str(today), files=matches), sort_keys=True), encoding='utf8')
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        print('::warning::LAIB discovery unavailable', type(exc).__name__, flush=True)
+
+
 def _throttled(error,pause):
     if isinstance(error, HTTPError) and (error.code==429 or error.headers.get('Retry-After')):
         if pause is not None:
@@ -106,7 +128,8 @@ def publications(today, ids, *, pause=None):
         return {}
     # Two serial queues. Leave time for a final in-flight transfer and XML checks.
     deadline = monotonic() + 105
-    edi = EDI[chains.pop()]
+    chain = chains.pop()
+    edi = EDI[chain]
     directory = _directory()
     wanted = sorted(directory.keys() & ids)
     if not wanted:
@@ -119,6 +142,7 @@ def publications(today, ids, *, pause=None):
         print('::warning::LAIB listing unavailable', edi, type(error).__name__,
               type(getattr(error,'reason',error)).__name__,getattr(error,'code',''),flush=True)
         return {}
+    _discover(chain, today, directory, branches, files)
     result = {}
     for sid in wanted:
         if monotonic() >= deadline:

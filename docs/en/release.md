@@ -1,5 +1,13 @@
 # ChicShuk release notes
 
+## Export recovery and branch discovery
+
+The weekly collector prioritizes chains one verified file short. Repeated 502 and 503 responses across chains limit duplicate requests. A server backoff signal stops new requests. The diagnostic artifact includes `weekly-exports.json` even if no chain completes.
+
+Existing City Market, Rami Levy, Victory and Machsanei Hashuk listings feed `pricebook-candidates.json` when available. Ranking uses incremental historical overlap with uncovered barcodes. It never accepts prices or expands the download list. Shufersal queries are branch-specific.
+
+For an interrupted weekly stage only, `PRICE_RANGE_VERIFIED_ONLY=1` with `PRICE_RANGE_CACHE` recovers complete same-day export sets without network calls. Use the existing same-day weekly resume flow in a separate checkout. The directory and every receipt must match. This path cannot replace the national index. Review the candidate report, withdrawals and active offers before publication.
+
 ## More City Market pricebooks and faster local search
 
 Added 25 Shenkar in Holon and 25 Daniel in Tel Aviv. The three branches share one listing. Each pricebook passes independent identity and coverage checks. A request to back off pauses the remaining downloads from this provider.

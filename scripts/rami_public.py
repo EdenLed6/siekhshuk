@@ -3,6 +3,8 @@ from datetime import datetime
 from html.parser import HTMLParser
 from http.client import HTTPException
 import json
+import os
+from pathlib import Path
 import re
 from time import monotonic
 from urllib.error import HTTPError
@@ -89,6 +91,23 @@ def select(data, today, ids):
             if name and stamp.date() == today and number not in ambiguous}
 
 
+def _discover(today, data):
+    root = os.environ.get('PRICE_DIAGNOSTICS')
+    if not root:
+        return
+    try:
+        chain = 'cerberus:ramilevi'
+        path = Path(__file__).resolve().parents[1] / 'dist/data/branches.json'
+        blocked = set(json.loads(os.environ.get('PRICE_BLOCKED_STORES', '[]')))
+        ids = {s['id'] for s in json.loads(path.read_bytes())['stores'] if s['id'].startswith(chain+'|')
+               and s['status'] == 'physical' and 'retainedAsOf' not in s}
+        files = select(data, today, ids - blocked)
+        (Path(root)/'discovery-ramilevi.json').write_text(
+            json.dumps(dict(chain=chain, date=str(today), files=files), sort_keys=True), encoding='utf8')
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        print('::warning::Rami Levy discovery unavailable', type(exc).__name__, flush=True)
+
+
 def _directory_read(opener,path,*args,**kwargs):
     try:
         return read(opener,path,*args,**kwargs)
@@ -107,7 +126,9 @@ def publications(today, ids):
     page = read(opener, '/login/user', {'username':'RamiLevi', 'password':'', 'r':'', 'csrftoken':form})
     raw = _directory_read(opener, '/file/json/dir', {'csrftoken':token(page), 'iDisplayLength':10000,
                'iDisplayStart':0, 'sSearch':'PriceFull', 'cd':'/'}, limit=8*1024*1024)
-    files = select(json.loads(raw), today, ids)
+    data = json.loads(raw)
+    files = select(data, today, ids)
+    _discover(today, data)
     if ids-files.keys():
         print('::warning::No eligible current Rami Levy PriceFull for',sorted(ids-files.keys()),flush=True)
     result = {}
