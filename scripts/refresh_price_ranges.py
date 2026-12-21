@@ -7,6 +7,8 @@ import csv
 import itertools
 import zlib
 import datetime
+from email.utils import parsedate_to_datetime
+import math
 import gzip
 import hashlib
 import html
@@ -98,6 +100,16 @@ class RetryAfterQueue(Exception):
     """Yield the worker to pending chains before the single permitted retry."""
 
 
+def retry_seconds(value):
+    text=value.strip()
+    if re.fullmatch(r'[0-9]{1,10}',text):return int(text)
+    try:
+        date=parsedate_to_datetime(text)
+        if date.tzinfo is not None:return max(0,math.ceil(date.timestamp()-time.time()))
+    except (ValueError,TypeError,OverflowError,OSError):
+        return None
+
+
 class ExportStop(threading.Event):
     deadline=None
     defer_prices=False
@@ -107,6 +119,10 @@ class ExportStop(threading.Event):
         super().__init__()
         self.start_lock=threading.Lock()
         self.next_start=None
+        self.pause_deadline=None
+        self.paused=False
+        self.pause_used=False
+        self.retry_at=None
         self.gateway_lock=threading.Lock()
         self.gateway_failures=set()
         self.priority=set()
@@ -119,21 +135,48 @@ class ExportStop(threading.Event):
                 self.gateway_failures.clear()
             return self.defer_prices and len(self.gateway_failures)>=3
 
-    def before_request(self, dataset):
-        # One budget across workers, including retries. Cache hits never take a slot.
+    def backoff(self, value, attempt):
+        delay=retry_seconds(value)
         with self.start_lock:
             now=time.monotonic()
-            if self.next_start is not None and self.next_start>now and not self.is_set():
+            slot=max(self.next_start or now,now+(delay or 0))
+            if (not self.paused and not self.pause_used and not attempt and self.defer_prices
+                    and delay is not None and delay<=60 and self.pause_deadline is not None
+                    and slot<self.pause_deadline and (self.deadline is None or slot<self.deadline)
+                    and not self.is_set()):
+                self.pause_used=True
+                self.retry_at=math.ceil(time.time()+delay)
+                self.next_start=slot
+                print('::warning::Weekly exports waiting after HTTP 503',delay,'seconds',flush=True)
+                return True
+            # Block new starts, but let other workers finish validating their open responses.
+            if delay is None or (self.paused and self.retry_at is None):
+                self.retry_at=None
+            else:
+                self.retry_at=max(self.retry_at or 0, math.ceil(time.time()+delay))
+            self.paused=True
+            return False
+
+    def before_request(self, dataset):
+        # One budget across workers, including retries. Cache hits never take a slot.
+        while True:
+            with self.start_lock:
+                now=time.monotonic()
+                if self.is_set():
+                    raise concurrent.futures.CancelledError(self.reason()+' before start')
+                if self.paused:
+                    raise concurrent.futures.CancelledError('Weekly exports paused after HTTP 503')
+                if self.next_start is None or self.next_start<=now:
+                    with self.gateway_lock:
+                        if self.defer_prices and len(self.gateway_failures)>=3 and dataset in self.gateway_failures:
+                            raise concurrent.futures.CancelledError('Repeated gateway failures across chains')
+                    self.next_start=now+self.interval
+                    return
                 if self.deadline is not None and self.next_start>=self.deadline:
                     raise concurrent.futures.CancelledError('Deadline before start of next slot')
-                self.wait(self.next_start-now)
-            if self.is_set():
-                raise concurrent.futures.CancelledError(self.reason()+' before start')
-            # Preserve a first request per chain and all cached files, even under a shared outage.
-            with self.gateway_lock:
-                if self.defer_prices and len(self.gateway_failures)>=3 and dataset in self.gateway_failures:
-                    raise concurrent.futures.CancelledError('Repeated gateway failures across chains')
-            self.next_start=time.monotonic()+self.interval
+                wait=self.next_start-now
+            # A busy peer can extend the shared delay while this worker waits.
+            self.wait(wait)
 
     def reason(self):
         return 'Collection stopped' if super().is_set() else 'Deadline reached'
@@ -194,7 +237,13 @@ def download(chain,table,cache,sample_limit=0,stop=None,first_attempt=0):
             print('Export failed',chain.get('chain',chain['dataset_id']),table,reason,
                   'after',round(time.monotonic()-started),'seconds',flush=True)
             if isinstance(err,urllib.error.HTTPError):
-                if err.code==429 or (err.headers or {}).get('Retry-After'):
+                retry=(err.headers or {}).get('Retry-After')
+                if err.code==503 and retry is not None:
+                    if stop.backoff(retry,attempt):
+                        raise RetryAfterQueue() from err
+                    (cache/'.rate-limited').touch()
+                    raise
+                if err.code==429 or retry:
                     stop.set()
                     (cache/'.rate-limited').touch()
                     raise
@@ -269,6 +318,7 @@ def download_all(chains,cache,sample_limit,optional_deadline=None,*,interruption
     if interruptions is not None and optional_deadline is not None:
         # At most four new export starts per minute in the weekly job.
         stop.interval=16
+        stop.pause_deadline=optional_deadline
     # Reserve parsing time on the last attempt even if a mandatory download stalls.
     deadline=os.environ.get('PRICE_RANGE_FINAL_SECONDS')
     if deadline:stop.deadline=time.monotonic()+int(deadline)
@@ -327,7 +377,10 @@ def download_all(chains,cache,sample_limit,optional_deadline=None,*,interruption
                 finally:
                     if mandatory:save_progress()
     ready={chain for chain,count in completed.items() if count==3}
-    if interruptions and not ready:raise ValueError('No complete chain exports')
+    if interruptions and not ready:
+        if stop.paused and stop.retry_at and not stop.is_set() and not missing and stop.pause_deadline is not None:
+            dump_json(cache/'weekly-retry.json',{'retryNotBefore':stop.retry_at})
+        raise ValueError('No complete chain exports')
     return ready
 
 def parse_cents(value):

@@ -18,6 +18,54 @@ ERROR = 'transport_http_500'
 
 
 class Recovery(unittest.TestCase):
+    def interrupted_report(self, day):
+        sources=[dict(source=s[0],status="updated",history=s[0]) for s in (*nightly.METADATA,*nightly.SOURCES)]
+        row=next(s for s in sources if s["source"]=="catalog-price-ranges")
+        row.update(status="retained",produceHistory="api-produce")
+        return dict(localDate=str(day),attemptedAt=f"{day}T03:00:00+00:00",pendingWeekly=[],sources=sources),row
+
+    def test_backoff_resume_respects_unexpired_provider_wait(self):
+        previous,row=self.interrupted_report(DAY)
+        row.update(retryNotBefore=9999999999)
+        with self.assertRaisesRegex(ValueError,"cooldown"):
+            nightly.collect_stage(previous,DAY,"refresh","42-1",resume_weekly=True)
+
+    def test_backoff_morning_recovery_once_without_daily_requests(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            dest=root/"dist/data/price-refresh-status.json"
+            dest.parent.mkdir(parents=True)
+            (dest.parent/"branches.json").write_text('{"stores":[]}')
+            day=str(dt.datetime.now(nightly.ZoneInfo("Asia/Jerusalem")).date())
+            previous,row=self.interrupted_report(day)
+            row.update(retryNotBefore=1)
+            cron="37 6 * * *"
+            def due(report):
+                return nightly.collection_due(report,"schedule",day,cron)
+            self.assertTrue(due(previous))
+            self.assertFalse(due(dict(previous,weeklyRecoveryDate=day)))
+            self.assertFalse(due(dict(previous,pendingWeekly=[row["source"]])))
+            for extra in [dict(status="updated"),dict(aggregateRetained=True),dict(retryNotBefore=9999999999),
+                          dict(retryNotBefore=True),dict(retryNotBefore=None)]:
+                self.assertFalse(due(dict(previous,sources=[dict(row,**extra)])))
+            dest.write_text(json.dumps(previous))
+            with patch.object(nightly,"ROOT",root),patch.object(nightly,"HISTORY_ROOT",root), \
+                    patch.dict(nightly.os.environ,PRICE_SCHEDULE=cron,PRICE_DIAGNOSTICS="",MISSED_DAY=""), \
+                    patch.object(nightly,"refresh",return_value=row.copy()) as run,patch.object(nightly,"refresh_metadata") as meta:
+                for stage in ("refresh","weekly"):
+                    with patch.object(sys,"argv",["refresh","--run-id","42-1","--stage",stage,"--recovery"]):
+                        nightly.main()
+                    report=json.loads(dest.read_bytes())
+                    self.assertEqual(report["attemptedAt"],previous["attemptedAt"])
+                    self.assertFalse(due(report))
+                    if stage=="refresh":
+                        self.assertEqual(report["pendingWeekly"],["catalog-price-ranges"])
+                        run.assert_not_called()
+                meta.assert_not_called()
+                run.assert_called_once()
+                self.assertEqual(run.call_args.args[0][3],"ranges")
+                self.assertEqual(report["pendingWeekly"],[])
+
     def test_morning_fallback_only_fills_a_missing_daily_report(self):
         cron = '37 6 * * *'
         def fallback(report):
@@ -137,10 +185,8 @@ class Recovery(unittest.TestCase):
         self.assertIn('github.job',workflow)
 
     def test_explicit_weekly_resume_reuses_only_todays_published_stage(self):
-        previous = json.loads((ROOT/'dist/data/price-refresh-status.json').read_bytes())
-        today = dt.date.fromisoformat(previous['localDate'])
-        ranges = next(r for r in previous['sources'] if r['source']=='catalog-price-ranges')
-        ranges.update(status='retained')
+        today = DAY
+        previous,ranges = self.interrupted_report(today)
         with patch.object(nightly, 'refresh') as run, patch.object(nightly, 'refresh_metadata') as meta:
             rows,pending = nightly.collect_stage(previous,today,'refresh','222-1',resume_weekly=True)
             self.assertEqual(pending,['catalog-price-ranges'])

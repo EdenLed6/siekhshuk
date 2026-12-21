@@ -25,6 +25,93 @@ def stream(data):
 
 
 class ExportRecovery(unittest.TestCase):
+    def test_backoff_shared_pause_then_recover_all_six_files(self):
+        now,starts = [100], []
+        def request(*args, **kwargs):
+            starts.append(now[0])
+            if len(starts)==1:
+                raise HTTPError("https://example.invalid",503,"busy",{"Retry-After":"40"},None)
+            return stream(self.body)
+        def advance(stop, seconds):
+            now[0]+=seconds
+        self.request.side_effect=request
+        pool=ranges.concurrent.futures.ThreadPoolExecutor
+        with patch.object(ranges.concurrent.futures,"ThreadPoolExecutor",lambda max_workers:pool(1)), \
+                patch.object(ranges.time,"monotonic",lambda:now[0]), patch.object(ranges.ExportStop,"wait",advance):
+            ready=ranges.download_all(self.chains,self.cache,0,500,interruptions=set())
+        self.assertEqual(ready,{"one","two"})
+        self.assertEqual(starts,[100,140,156,172,188,204,220])
+        self.assertFalse((self.cache/".rate-limited").exists())
+
+    def test_backoff_preserves_inflight_verified_file_and_stops_new_starts(self):
+        stop=ranges.ExportStop()
+        def request(*args,**kwargs):
+            if self.request.call_count==1:
+                with self.assertRaises(HTTPError):
+                    ranges.download(self.chains[1],"מחירים",self.cache,stop=stop)
+                return stream(self.body)
+            raise HTTPError("https://example.invalid",503,"busy",{"Retry-After":"900"},None)
+        self.request.side_effect=request
+        file=ranges.download(self.chain,"מחירים",self.cache,stop=stop)
+        self.assertTrue(ranges._validated(file,ranges._metadata(self.chain,"מחירים")))
+        with self.assertRaises(ranges.concurrent.futures.CancelledError):
+            ranges.download(self.chain,"מוצרים",self.cache,stop=stop)
+        self.assertEqual(self.request.call_count,2)
+
+    def test_backoff_waiter_rechecks_extended_slot_and_overlapping_retry_never_shortens_it(self):
+        now=[100]
+        stop=ranges.ExportStop()
+        stop.defer_prices=True
+        stop.pause_deadline=500
+        stop.interval=16
+        waits=[]
+        def wait(seconds):
+            waits.append(seconds)
+            if len(waits)==1:
+                self.assertTrue(stop.backoff("45",0))
+            now[0]+=seconds
+        with patch.object(ranges.time,"monotonic",lambda:now[0]), patch.object(stop,"wait",side_effect=wait):
+            stop.before_request("a")
+            stop.before_request("b")
+            self.assertEqual(waits,[16,29])
+            self.assertFalse(stop.backoff("5",0))
+            with self.assertRaises(ranges.concurrent.futures.CancelledError):
+                stop.before_request("c")
+        stop=ranges.ExportStop()
+        stop.defer_prices=True
+        stop.pause_deadline=500
+        with patch.object(ranges.time,"time",return_value=100),patch.object(ranges.time,"monotonic",return_value=100):
+            self.assertTrue(stop.backoff("60",0))
+            self.assertFalse(stop.backoff("10",0))
+            self.assertEqual(stop.retry_at,160)
+            self.assertFalse(stop.backoff("?",0))
+            self.assertIsNone(stop.retry_at)
+
+    def test_backoff_only_known_503_can_schedule_after_zero_complete_chains(self):
+        pool=ranges.concurrent.futures.ThreadPoolExecutor
+        for i,(code,delay,expected) in enumerate([(503,"900",1000),(503,"Thu, 01 Jan 1970 00:16:40 GMT",1000),
+                                                 (503,"30",130),(503,"?",None),(429,"10",None)]):
+            cache=self.root/str(i)
+            cache.mkdir()
+            self.request.reset_mock()
+            self.request.side_effect=HTTPError("https://example.invalid",code,"busy",{"Retry-After":delay},None)
+            with patch.object(ranges.concurrent.futures,"ThreadPoolExecutor",lambda max_workers:pool(1)), \
+                    patch.object(ranges.time,"time",return_value=100),patch.object(ranges.time,"monotonic",return_value=100):
+                with self.assertRaisesRegex(ValueError,"No complete chain exports"):
+                    ranges.download_all(self.chains,cache,0,120,interruptions=set())
+            self.request.assert_called_once()
+            marker=cache/"weekly-retry.json"
+            self.assertEqual(json.loads(marker.read_bytes())["retryNotBefore"] if marker.exists() else None,expected)
+
+    def test_backoff_collector_retains_previous_data_and_reports_wait(self):
+        def failed(cmd,kind,cache,*args):
+            (Path(cache)/"weekly-retry.json").write_text('{"retryNotBefore":123456}')
+            raise nightly.subprocess.CalledProcessError(1,cmd)
+        with patch.object(nightly,"run_collector",side_effect=failed):
+            row=nightly.refresh(next(s for s in nightly.SOURCES if s[3]=="ranges"),ranges.TODAY,full=True)
+        self.assertEqual((row["status"],row.get("retryNotBefore")),("retained",123456))
+        self.assertEqual(json.loads(self.file.read_bytes()),self.prior)
+
     def test_verified_recovery_reads_only_complete_same_day_receipts_without_network(self):
         body=json.dumps({'chains':self.chains}).encode()
         self.request.side_effect=[stream(body)]+[stream(self.body) for _ in range(6)]
