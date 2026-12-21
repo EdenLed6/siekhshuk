@@ -100,7 +100,13 @@ test('Saved baskets show prior names and warn about disputed packages after the 
 });
 
 test('בהפעלה ראשונה נדרשים אופן קנייה ויישוב. GPS מבקש אישור רק אחרי לחיצה ומאפשר הזנה ידנית בסירוב',async()=>{
-  const {get,doc,saved,gpsRequests}=await mount();
+  const requested=Promise.withResolvers();
+  const {get,doc,saved,gpsRequests}=await mount(undefined,false,{
+    offerResponse({headers}){
+      requested.resolve(headers['X-Offer-Format']);
+      return Response.json({stores:{}});
+    }
+  });
   assert.equal(get('#dialog').open,true);
   const html=get('#dialog-content').innerHTML;
   assert.equal(get('#dialog-content .dialog-header').nextElementSibling,get('#pwa-offer'));
@@ -117,6 +123,8 @@ test('בהפעלה ראשונה נדרשים אופן קנייה ויישוב. G
   await get('#city-form').emit('submit');
   assert.equal(get('#dialog').open,false);
   assert.deepEqual(JSON.parse(saved.get(savedKey)),{city,mode:'both'});
+  // Finish the initial directory lookup before the next test installs its fetch double.
+  assert.equal(await requested.promise,'groups-v1');
   assert.doesNotMatch(html,/כרטיס אשראי|מועדון/);
 });
 
