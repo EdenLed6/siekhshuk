@@ -3,7 +3,7 @@
   "attemptedAt": "2026-12-21T01:03:50.209595+00:00",
   "localDate": "2026-12-21",
   "pendingWeekly": [],
-  "stage": "weekly",
+  "stage": "refresh",
   "fullRefresh": false,
   "sources": [
     {
@@ -56,22 +56,22 @@
     {
       "source": "retailer-shufersal",
       "status": "partial",
-      "history": "physical-shufersal/77373ddf9711cafb3e4501e6cfba9a041e088864bfbe9c1258d1ca3d60b21276.json.gz",
+      "history": "physical-shufersal/3e705033379080dd263388bb5c4b08df3841aadaef1b183d092a4afe18d82c82.json.gz",
       "metadataChanged": true,
-      "changedPriceFacts": 87886,
-      "removedPriceFacts": 0,
+      "changedPriceFacts": 103235,
+      "removedPriceFacts": 195,
       "candidateCoverage": {
         "barcodes": {
           "previous": 72795,
-          "candidate": 72795,
-          "missing": 0,
-          "added": 0
+          "candidate": 72797,
+          "missing": 6,
+          "added": 8
         },
         "observations": {
-          "previous": 427767,
-          "candidate": 427775,
-          "missing": 0,
-          "added": 8
+          "previous": 427775,
+          "candidate": 427681,
+          "missing": 195,
+          "added": 101
         },
         "branches": [
           {
@@ -188,24 +188,24 @@
           },
           {
             "id": "citymarket:citymarket|1|1",
-            "previous": 31947,
+            "previous": 31951,
             "candidate": 31951,
             "missing": 0,
-            "added": 4
+            "added": 0
           },
           {
             "id": "citymarket:citymarket|1|29",
-            "previous": 30017,
+            "previous": 30020,
             "candidate": 30020,
             "missing": 0,
-            "added": 3
+            "added": 0
           },
           {
             "id": "citymarket:citymarket|1|31",
-            "previous": 25914,
+            "previous": 25915,
             "candidate": 25915,
             "missing": 0,
-            "added": 1
+            "added": 0
           },
           {
             "id": "laib:mshuk|1|1",
@@ -252,106 +252,106 @@
           {
             "id": "laib:victory|1|1",
             "previous": 8417,
-            "candidate": 8417,
-            "missing": 0,
-            "added": 0
+            "candidate": 8391,
+            "missing": 34,
+            "added": 8
           },
           {
             "id": "laib:victory|1|35",
             "previous": 3783,
-            "candidate": 3783,
-            "missing": 0,
-            "added": 0
+            "candidate": 3773,
+            "missing": 16,
+            "added": 6
           },
           {
             "id": "laib:victory|1|75",
             "previous": 4497,
-            "candidate": 4497,
-            "missing": 0,
-            "added": 0
+            "candidate": 4493,
+            "missing": 14,
+            "added": 10
           },
           {
             "id": "laib:victory|1|76",
             "previous": 8555,
-            "candidate": 8555,
-            "missing": 0,
-            "added": 0
+            "candidate": 8545,
+            "missing": 19,
+            "added": 9
           },
           {
             "id": "laib:victory|1|83",
             "previous": 8794,
-            "candidate": 8794,
+            "candidate": 8809,
             "missing": 0,
-            "added": 0
+            "added": 15
           },
           {
             "id": "laib:victory|1|92",
             "previous": 8740,
-            "candidate": 8740,
-            "missing": 0,
-            "added": 0
+            "candidate": 8726,
+            "missing": 15,
+            "added": 1
           },
           {
             "id": "shufersal:shufersal|2|114",
             "previous": 7467,
-            "candidate": 7467,
-            "missing": 0,
-            "added": 0
+            "candidate": 7460,
+            "missing": 15,
+            "added": 8
           },
           {
             "id": "shufersal:shufersal|2|118",
             "previous": 7885,
-            "candidate": 7885,
-            "missing": 0,
-            "added": 0
+            "candidate": 7882,
+            "missing": 11,
+            "added": 8
           },
           {
             "id": "shufersal:shufersal|2|159",
             "previous": 6836,
             "candidate": 6836,
-            "missing": 0,
-            "added": 0
+            "missing": 13,
+            "added": 13
           },
           {
             "id": "shufersal:shufersal|2|226",
             "previous": 6065,
-            "candidate": 6065,
-            "missing": 0,
+            "candidate": 6055,
+            "missing": 10,
             "added": 0
           },
           {
             "id": "shufersal:shufersal|2|229",
             "previous": 7684,
             "candidate": 7684,
-            "missing": 0,
-            "added": 0
+            "missing": 9,
+            "added": 9
           },
           {
             "id": "shufersal:shufersal|2|248",
             "previous": 6897,
-            "candidate": 6897,
-            "missing": 0,
-            "added": 0
+            "candidate": 6892,
+            "missing": 19,
+            "added": 14
           },
           {
             "id": "shufersal:shufersal|2|92",
             "previous": 6147,
-            "candidate": 6147,
-            "missing": 0,
+            "candidate": 6138,
+            "missing": 9,
             "added": 0
           },
           {
             "id": "shufersal:shufersal|7|380",
             "previous": 3095,
-            "candidate": 3095,
-            "missing": 0,
+            "candidate": 3088,
+            "missing": 7,
             "added": 0
           },
           {
             "id": "shufersal:shufersal|8|269",
             "previous": 8467,
-            "candidate": 8467,
-            "missing": 0,
+            "candidate": 8463,
+            "missing": 4,
             "added": 0
           }
         ]
@@ -378,18 +378,18 @@
         "laib:mshuk|1|76",
         "laib:mshuk|2|35",
         "laib:mshuk|3|203",
-        "laib:mshuk|3|262",
-        "laib:victory|1|1",
-        "laib:victory|1|35",
-        "laib:victory|1|75",
-        "laib:victory|1|76",
-        "laib:victory|1|83",
-        "laib:victory|1|92"
+        "laib:mshuk|3|262"
       ],
       "verifiedBranches": [
         "citymarket:citymarket|1|1",
         "citymarket:citymarket|1|29",
         "citymarket:citymarket|1|31",
+        "laib:victory|1|1",
+        "laib:victory|1|35",
+        "laib:victory|1|75",
+        "laib:victory|1|76",
+        "laib:victory|1|83",
+        "laib:victory|1|92",
         "shufersal:shufersal|2|114",
         "shufersal:shufersal|2|118",
         "shufersal:shufersal|2|159",
@@ -426,13 +426,7 @@
         "laib:mshuk|1|76",
         "laib:mshuk|2|35",
         "laib:mshuk|3|203",
-        "laib:mshuk|3|262",
-        "laib:victory|1|1",
-        "laib:victory|1|35",
-        "laib:victory|1|75",
-        "laib:victory|1|76",
-        "laib:victory|1|83",
-        "laib:victory|1|92"
+        "laib:mshuk|3|262"
       ],
       "skippedBranches": [
         "cerberus:ramilevi|1|11",
@@ -444,11 +438,11 @@
       "reviewsByReason": {
         "first_publication_unavailable": 4
       },
-      "observations": 427775,
+      "observations": 427681,
       "stores": 40,
       "oldestPublication": "2026-12-19",
       "latestPublication": "2026-12-21",
-      "staleAttempts": 14
+      "staleAttempts": 15
     },
     {
       "source": "api-online",
@@ -500,7 +494,9 @@
       "reason": "Direct storefront collection paused pending permission review"
     }
   ],
-  "historyBytes": 15778757,
+  "historyBytes": 17517606,
   "historyLimitBytes": 268435456,
-  "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct"
+  "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct",
+  "verification": "direct-retailer-only",
+  "verifiedAt": "2026-12-21T06:45:10.999770+00:00"
 }
