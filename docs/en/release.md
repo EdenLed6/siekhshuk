@@ -6,6 +6,10 @@ The browser requests groups of branches using a shared directory and price revis
 
 The private price service handles public price data and comparisons. Accounts and saved baskets remain on the storefront. Unchanged site code can skip uploads on price updates. Once reinstalled, the local task can request a missing daily run at 01:17 Israel time while the user is signed in and online. Price acceptance stays unchanged.
 
+## Changing produce codes
+
+Nightly checks verify that each chain-local produce code identifies one product. Each OVER observation must match the chain, subchain, branch, code and date in its source URL. A retired code can disappear along with its observations. Separate collector tests cover Rami Levy, Carrefour and Keshet examples. Price acceptance and coverage thresholds are unchanged.
+
 ## Export recovery and branch discovery
 
 The weekly collector prioritizes chains one verified file short. Repeated 502 and 503 responses across chains limit duplicate requests. A server backoff signal stops new requests. The diagnostic artifact includes `weekly-exports.json` even if no chain completes.
