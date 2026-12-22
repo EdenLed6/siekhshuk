@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+import threading
 import unittest
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlparse
@@ -25,6 +26,72 @@ def stream(data):
 
 
 class ExportRecovery(unittest.TestCase):
+    def test_priority_slots_cannot_be_taken_by_a_faster_worker(self):
+        stop=ranges.ExportStop()
+        stop.pending_priority={"near":3}
+        order=[]
+        progress=threading.Event()
+        wait=stop.start_lock.wait
+        def waiting(*args,**kwargs):
+            progress.set()
+            return wait(*args,**kwargs)
+        def start_other():
+            stop.before_request("other")
+            order.append("other")
+            progress.set()
+        with patch.object(stop.start_lock,"wait",side_effect=waiting), \
+                ranges.concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+            other=pool.submit(start_other)
+            try:
+                self.assertTrue(progress.wait(5))
+                self.assertEqual(order,[])
+                with stop.start_lock:
+                    stop.before_request("near")
+                    order.append("near")
+                other.result(timeout=5)
+            finally:
+                with stop.start_lock:
+                    stop.pending_priority.clear()
+                    stop.start_lock.notify_all()
+        self.assertEqual(order,["near","other"])
+
+    def test_priority_slots_reserved_by_real_receipts_even_with_three_workers(self):
+        chains=self.chains+[dict(chain="three",dataset_id="f")]
+        self.prior["coverage"]["fullChainArchives"].append("three")
+        ranges.dump_json(self.file,self.prior)
+        self.request.side_effect=[stream(self.body) for _ in range(9)]
+        for chain,count in zip(chains,(3,2,0)):
+            for table in ranges.TABLES[:count]:
+                ranges.download(chain,table,self.cache)
+        stop=ranges.ExportStop()
+        progress=threading.Event()
+        wait=stop.start_lock.wait
+        before=stop.before_request
+        def waiting(*args,**kwargs):
+            progress.set()
+            return wait(*args,**kwargs)
+        def start(dataset):
+            if dataset=="e":
+                self.assertTrue(progress.wait(5))
+                self.assertIn("e",stop.pending_priority)
+            before(dataset)
+        with patch.object(ranges,"ExportStop",return_value=stop),patch.object(stop,"before_request",side_effect=start), \
+                patch.object(stop.start_lock,"wait",side_effect=waiting):
+            self.assertEqual(ranges.download_all(chains,self.retry,0,interruptions=set()),{"one","two","three"})
+        self.assertEqual(stop.pending_priority,{})
+        self.assertEqual(self.request.call_count,9)
+
+    def test_priority_slots_release_without_request_and_respect_provider_pause(self):
+        stop=ranges.ExportStop()
+        stop.pending_priority={"cached":3,"late":3}
+        for _ in ranges.TABLES:
+            stop.priority_finished("cached")
+        self.assertEqual(stop.pending_priority,{"late":3})
+        stop.paused=True
+        with self.assertRaisesRegex(ranges.concurrent.futures.CancelledError,"paused"):
+            stop.before_request("late")
+        self.assertIsNone(stop.next_start)
+
     def test_backoff_shared_pause_then_recover_all_six_files(self):
         now,starts = [100], []
         def request(*args, **kwargs):
