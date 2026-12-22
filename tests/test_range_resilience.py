@@ -192,6 +192,37 @@ class ExportRecovery(unittest.TestCase):
         self.assertEqual((ready,interrupted), ({"two"},{"one"}))
         self.assertEqual(len(list(self.retry.glob("*.csv.verified"))), 3)
 
+    def test_resume_partial_cooldown_survives_a_complete_archive(self):
+        self.request.side_effect = [stream(self.body) for _ in ranges.TABLES]
+        for table in ranges.TABLES:
+            ranges.download(self.chain,table,self.cache)
+        self.request.reset_mock()
+        self.request.side_effect = HTTPError("https://example.invalid",503,"busy",{"Retry-After":"900"},None)
+        pool=ranges.concurrent.futures.ThreadPoolExecutor
+        with patch.object(ranges.concurrent.futures,"ThreadPoolExecutor",lambda max_workers:pool(1)), \
+                patch.object(ranges.time,"time",return_value=100),patch.object(ranges.time,"monotonic",return_value=100):
+            self.assertEqual(ranges.download_all(self.chains,self.retry,0,120,interruptions=set()),{"one"})
+        self.request.assert_called_once()
+        self.assertEqual(ranges.read_json(self.retry/"weekly-retry.json"),{"retryNotBefore":1000})
+
+    def test_resume_partial_prefers_verified_progress_and_starts_largest_remaining_stream(self):
+        chains=[dict(chain=str(n),dataset_id=str(n),stores=n) for n in (100,70,50,20,10)]
+        self.prior["coverage"]["fullChainArchives"]=[c["chain"] for c in chains]
+        ranges.dump_json(self.file,self.prior)
+        self.request.side_effect=[stream(self.body) for _ in range(6)]
+        for chain,count in zip(chains,(3,0,1,2,0)):
+            for table in ranges.TABLES[:count]:
+                ranges.download(chain,table,self.cache)
+        calls=[]
+        def probe(req,timeout):
+            calls.append(urlparse(req.full_url).path.split('/')[-2])
+            return stream(self.body)
+        self.request.side_effect=probe
+        pool=ranges.concurrent.futures.ThreadPoolExecutor
+        with patch.object(ranges.concurrent.futures,"ThreadPoolExecutor",lambda max_workers:pool(1)):
+            self.assertEqual(ranges.download_all(chains,self.retry,0,interruptions=set()),set(self.prior["coverage"]["fullChainArchives"]))
+        self.assertEqual(calls,["20","50","50","70","70","70","10","10","10"])
+
     def test_two_verified_receipts_prioritize_only_the_missing_table(self):
         self.request.side_effect = [stream(self.body) for _ in range(4)]
         for chain in self.chains:
@@ -555,6 +586,61 @@ class ExportRecovery(unittest.TestCase):
                 ranges.main()
         with patch.object(nightly,"run_collector",side_effect=collect):
             return nightly.refresh(next(s for s in nightly.SOURCES if s[3]=="ranges"),ranges.TODAY,full=True)
+
+    def test_resume_partial_never_loses_confirmed_chains_or_extends_yesterdays_data(self):
+        row=self.partial()
+        row["produceHistory"]="original"
+        original=self.file.read_bytes()
+        today=ranges.TODAY
+        sources=[dict(source=s[0],status="updated",history="original") for s in (*nightly.METADATA,*nightly.SOURCES)
+                 if s[0]!=row["source"]]
+        previous=dict(runId="123-1",localDate=str(today),pendingWeekly=[row["source"]],
+                      weeklyRecoveryDate=str(today),sources=[row,*sources])
+        def failed(cmd,kind,cache,*args):
+            (Path(cache)/"weekly-retry.json").write_text('{"retryNotBefore":123456}')
+            raise nightly.subprocess.CalledProcessError(1,cmd)
+        def attempt(collect):
+            with patch.object(nightly,"run_collector",side_effect=collect):
+                rows,_=nightly.collect_stage(previous,today,"weekly","123-1")
+            return next(r for r in rows if r["source"]==row["source"])
+        def lost(cmd,kind,cache,*args):
+            ranges.dump_json(Path(cache)/"weekly-candidate.json",
+                             dict(self.prior,coverage=dict(fullChainArchives=["two"]),interruptedChains=["one"],
+                                  dates=[self.stamp],rows={"123":[310,310,1,0,0,1,1,1]},
+                                  weeklyOffers={"codes":["123"],"stores":{"two|1|2":[0,310,self.stamp]}}))
+        for collect in (failed,lost):
+            with self.subTest(collect=collect.__name__):
+                result=attempt(collect)
+                self.assertEqual(self.file.read_bytes(),original)
+                self.assertEqual(result["status"],"partial")
+                self.assertEqual(result["completedChains"],["one"])
+                if collect is failed:
+                    self.assertEqual(result["retryNotBefore"],123456)
+        def expanded(cmd,kind,cache,*args):
+            ranges.dump_json(Path(cache)/"weekly-retry.json",{"retryNotBefore":987654})
+            ranges.dump_json(Path(cache)/"weekly-candidate.json",
+                             dict(self.prior,coverage=dict(fullChainArchives=["one","two"]),interruptedChains=["three"],
+                                  dates=[self.stamp],rows={"123":[310,340,2,0,0,2,0,1]},
+                                  weeklyOffers={"codes":["123"],"stores":{"one|1|2":[0,310,self.stamp],
+                                                                             "two|1|2":[0,340,self.stamp]}}))
+        with self.subTest(collect="mismatched evidence"):
+            row["completedChains"]=["two"]
+            with self.assertRaisesRegex(ValueError,"evidence"):
+                attempt(failed)
+            row["completedChains"]=["one"]
+        row["verifiedArchivesOn"]=self.older
+        self.assertEqual(attempt(failed)["status"],"retained")
+        row["verifiedArchivesOn"]=self.stamp
+        previous["weeklyRecoveryDate"]=self.older
+        self.assertEqual(attempt(failed)["status"],"retained")
+        previous["weeklyRecoveryDate"]=str(today)
+        source=ranges.read_json(self.file)
+        source["coverage"]["fullChainArchives"].append("three")
+        ranges.dump_json(self.file,source)
+        result=attempt(expanded)
+        self.assertEqual(result["completedChains"],["one","two"])
+        self.assertEqual(result["retryNotBefore"],987654)
+        self.assertEqual(set(ranges.read_json(self.file)["weeklyOffers"]["stores"]),set(self.prior["stores"]))
 
     def test_incomplete_required_export_retains_aggregate_and_adds_only_exact_healthy_rows(self):
         report=self.partial()
