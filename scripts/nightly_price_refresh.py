@@ -303,11 +303,19 @@ def verified_shufersal_peers(report, prior, baseline, today, blocked, retry):
     return peers
 
 
-def refresh(source, today, full=False, blocked_stores=frozenset(), *, retry_branches=(), books_report=None):
+def refresh(source, today, full=False, blocked_stores=frozenset(), *, retry_branches=(), books_report=None,
+            weekly_report=None):
     name, script, rel, kind, timeout = source
     path = ROOT / rel
     files = {p: p.read_bytes() for p in [path, *(ROOT / rel for rel in RELATED.get(name, ()))]}
     prior = json.loads(files[path])
+    confirmed = set()
+    if weekly_report is not None:
+        confirmed = set(weekly_report["completedChains"])
+        evidence = prior.get("weeklyOffers", {}).get("evidence", {}).get("fullChainArchives", [])
+        if (kind != "ranges" or not confirmed or confirmed != set(evidence)
+                or weekly_report.get("verifiedArchivesOn") != today.isoformat()):
+            raise ValueError("Weekly resume evidence does not match the published report")
     old = observations(prior, kind, today)
     # Always seed existing verified data before replacing it, including sources not due today.
     baseline = archive_snapshot(prior, kind, today)
@@ -340,11 +348,10 @@ def refresh(source, today, full=False, blocked_stores=frozenset(), *, retry_bran
                 options["env"] = {**os.environ, "PRICE_BLOCKED_STORES": json.dumps(sorted(blocked_stores))}
             try:
                 run_collector([sys.executable, str(ROOT / "scripts" / script), *extra], kind, cache, timeout, options)
-            except subprocess.CalledProcessError:
+            finally:
                 marker = Path(cache) / "weekly-retry.json"
                 if kind == "ranges" and marker.is_file():
                     retry_at = json.loads(marker.read_bytes())["retryNotBefore"]
-                raise
             staged = Path(cache) / "weekly-candidate.json"
             interrupted = kind == "ranges" and staged.is_file()
             candidate = json.loads((staged if interrupted else path).read_bytes())
@@ -368,6 +375,8 @@ def refresh(source, today, full=False, blocked_stores=frozenset(), *, retry_bran
                     del branch_report[sid]
             failed_books = json.loads(failures.read_bytes()) if failures.exists() else {}
         check_collector_output(candidate, kind, failed_books)
+        if confirmed and not confirmed.issubset(candidate["coverage"]["fullChainArchives"]):
+            raise ValueError("Weekly resume missing previously verified archives")
         issues = []
         if interrupted:
             if path.read_bytes() != files[path]:
@@ -382,7 +391,9 @@ def refresh(source, today, full=False, blocked_stores=frozenset(), *, retry_bran
             missing = candidate["interruptedChains"]
             print("::warning::National ranges retained. Interrupted exports: " + ", ".join(missing), flush=True)
             return {"source":name, "status":"partial", "history":baseline, "aggregateRetained":True,
+                    "verifiedArchivesOn":today.isoformat(),
                     "missingRequiredChains":missing, "completedChains":weekly["evidence"]["fullChainArchives"],
+                    **({"retryNotBefore":retry_at} if type(retry_at) is int and retry_at > 0 else {}),
                     "metadataChanged":files[path] != path.read_bytes(), "changedPriceFacts":0, "removedPriceFacts":0,
                     **review_summary(name, issues), **summary(old, kind)}
         if kind == "ranges":
@@ -464,9 +475,12 @@ def refresh(source, today, full=False, blocked_stores=frozenset(), *, retry_bran
         print(f"::warning::{name} refresh rejected; previous data retained ({type(error).__name__}: {error})", flush=True)
         result = {"source": name, "status": "retained", "reason": type(error).__name__,
                   "history": baseline, **summary(old, kind)}
+        if confirmed:
+            # The exact same-day files are restored above. Do not merge partial candidates.
+            result = {**weekly_report, "reason":type(error).__name__}
         if type(retry_at) is int and retry_at > 0:
             result["retryNotBefore"] = retry_at
-            print("::warning::No complete weekly exports after HTTP 503. Earliest retry (Unix time)",retry_at,flush=True)
+            print("::warning::Weekly exports paused after HTTP 503. Earliest retry (Unix time)",retry_at,flush=True)
         if candidate_coverage is not None:
             # Counts are diagnostic only; never publish rejected prices or replace
             # the date/coverage of the last verified data.
@@ -698,6 +712,11 @@ def collect_stage(previous, today, stage, run_id, force=False, recovery=False, r
             if previous and stage != "all" and name in SPLIT_LIMITS:
                 source = (*source[:-1], SPLIT_LIMITS[name])
             options = {}
+            if (name == "catalog-price-ranges" and stage == "weekly" and same_day
+                    and previous.get("weeklyRecoveryDate") == today.isoformat()
+                    and old.get("verifiedArchivesOn") == today.isoformat()
+                    and old.get("status") == "partial" and old.get("aggregateRetained")):
+                options["weekly_report"] = old
             if (name=="retailer-shufersal" and recovery and same_day and old.get("status")=="partial"
                     and old.get("retryBranches") and "branch-directory" not in weekly):
                 options["retry_branches"] = set(old["retryBranches"]) | set(old.get("retainedBranches",[]))
@@ -711,6 +730,10 @@ def collect_stage(previous, today, stage, run_id, force=False, recovery=False, r
                 row["staleAttempts"] = old["staleAttempts"]
         else:
             row = old.copy()
+            # Legacy reports lack a verification date. A pending daily stage can carry yesterday's row.
+            if (resume_weekly and name == "catalog-price-ranges" and previous.get("pendingWeekly") == []
+                    and row.get("aggregateRetained") and row.get("status") == "partial"):
+                row.setdefault("verifiedArchivesOn",today.isoformat())
         results.append(row)
     ranges = next(r for r in results if r["source"] == "catalog-price-ranges")
     if "catalog-price-ranges" in weekly or not ranges.get("produceHistory"):

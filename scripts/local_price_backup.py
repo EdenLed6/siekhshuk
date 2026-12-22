@@ -4,6 +4,7 @@ import base64
 import contextlib
 import datetime as dt
 import gzip
+from http.client import IncompleteRead
 import json
 import os
 from pathlib import Path
@@ -13,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from urllib.error import HTTPError, URLError
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 from zoneinfo import ZoneInfo
 
@@ -217,12 +219,28 @@ def deliver(root, base, day, added):
         time.sleep(30)
     publish(root,day,base,head,pr['number'])
     print('Published',head,flush=True)
-    expected=read(root/REPORT)
+    verify_live_report(head,read(root/REPORT))
+
+
+def verify_live_report(head,expected):
+    request=Request(SITE+'data/price-refresh-status.json?commit='+head,
+                    headers={'User-Agent':'ChicShuk-Pricebook-Recovery/1.0','Cache-Control':'no-cache'})
+    opener=build_opener(NoRedirect())
     for attempt in range(20):
-        with build_opener(NoRedirect()).open(SITE+'data/price-refresh-status.json?commit='+head,timeout=20) as r:
-            if json.load(r)==expected:
-                print('Verified live report',head,flush=True)
-                return
+        try:
+            with opener.open(request,timeout=20) as response:
+                if json.load(response)==expected:
+                    print('Verified live report',head,flush=True)
+                    return
+            reason='report mismatch'
+        except HTTPError as error:
+            error.close()
+            reason='HTTP '+str(error.code)
+            if error.code not in (408,500,502,503,504) or 'Retry-After' in (error.headers or {}):
+                raise RuntimeError('Live report verification stopped: '+reason) from error
+        except (URLError,TimeoutError,ConnectionError,IncompleteRead) as error:
+            reason=type(error).__name__
+        print('Live report not confirmed',attempt+1,reason,flush=True)
         if attempt<19:
             time.sleep(15)
     raise TimeoutError('Publication not confirmed on site')

@@ -1,5 +1,11 @@
 # ChicShuk release notes
 
+## Publication verification and weekly recovery
+
+Local recovery identifies the service and compares the complete live report with the published file. Transient failures use the existing budget of 20 checks. Redirects, access denials, rate limits and explicit retry instructions stop verification. Verification never repeats publication.
+
+During a same-day resume, a candidate missing a previously verified chain leaves the exact confirmed snapshot in place and the report partial. Recovery never combines offers from different attempts. It prioritizes archives with fewer files left and records a provider cooldown even after partial success. Price acceptance rules and request limits are unchanged.
+
 ## Price publication and branch recovery
 
 The price service parses large snapshots once at startup and searches sorted branch prices directly. The build validates barcode and price ordering. An explicit Cloudflare startup CPU rejection can trigger one retry of the identical private price service after rechecking the deployed version and privacy settings.

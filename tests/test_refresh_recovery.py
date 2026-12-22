@@ -184,6 +184,19 @@ class Recovery(unittest.TestCase):
         self.assertIn('--stage',workflow)
         self.assertIn('github.job',workflow)
 
+    def test_resume_date_migration_does_not_relabel_pending_archives(self):
+        previous,row=self.interrupted_report(DAY)
+        row.update(status="partial",aggregateRetained=True,completedChains=["one"])
+        for pending,stamp,expected in [([],None,str(DAY)),(["catalog-price-ranges"],None,None),
+                                       ([],OLD,OLD),(["catalog-price-ranges"],OLD,OLD)]:
+            previous["pendingWeekly"]=pending
+            if stamp:
+                row["verifiedArchivesOn"]=stamp
+            rows,_=nightly.collect_stage(previous,DAY,"refresh","222-1",resume_weekly=True)
+            result=next(r for r in rows if r["source"]==row["source"])
+            self.assertEqual(result.get("verifiedArchivesOn"),expected)
+            self.assertEqual(row.get("verifiedArchivesOn"),stamp)
+
     def test_explicit_weekly_resume_reuses_only_todays_published_stage(self):
         today = DAY
         previous,ranges = self.interrupted_report(today)
@@ -205,7 +218,11 @@ class Recovery(unittest.TestCase):
         report=json.loads((ROOT/'dist/data/price-refresh-status.json').read_bytes())
         today=dt.date.fromisoformat(report['localDate'])
         report['runId']='999-1'
-        def collect(source, date, full, blocked):
+        def collect(source, date, full, blocked, *, weekly_report=None):
+            if weekly_report is not None:
+                self.assertEqual(source[0],"catalog-price-ranges")
+                self.assertEqual(weekly_report["verifiedArchivesOn"],str(date))
+                self.assertEqual(weekly_report["completedChains"],before["completedChains"])
             return dict(source=source[0],status='updated',history='verified-'+source[0])
         def metadata(source, full):
             return dict(source=source[0],status='updated')

@@ -263,10 +263,10 @@ def _completed_batches(*batches):
             yield future,batch[future]
 
 
-def recovery_priority(chain, cache):
+def verified_table_count(chain, cache):
     # Scheduling only. The downloader still validates every receipt at use time.
     dataset=chain['dataset_id']
-    if not re.fullmatch(r'[a-zA-Z0-9_-]+',dataset):return False
+    if not re.fullmatch(r'[a-zA-Z0-9_-]+',dataset):return 0
     directory=os.environ.get('PRICE_RANGE_CACHE')
     verified=0
     for table in TABLES:
@@ -278,8 +278,7 @@ def recovery_priority(chain, cache):
             stored=Path(directory)/file.name
             if not stored.is_symlink() and not stored.with_suffix('.verified').is_symlink():
                 verified+=int(_validated(stored,{k:v for k,v in meta.items() if k!='run'}))
-        if verified==2:return True
-    return False
+    return verified
 
 
 def export_report(required, absent):
@@ -338,12 +337,15 @@ def download_all(chains,cache,sample_limit,optional_deadline=None,*,interruption
                     return c['stores'] if type(c.get('stores')) is int else 0
                 networks.sort(key=size,reverse=True)
                 if stop.defer_prices:
-                    # Start one long stream early. Let smaller networks finish alongside it.
-                    networks[1:]=sorted(networks[1:],key=size)
+                    counts={c['dataset_id']:verified_table_count(c,cache) for c in networks}
+                    stop.priority={dataset for dataset,count in counts.items() if count>=2}
+                    # A cached large chain must not take the first uncached stream's slot.
+                    untouched=[c for c in networks if not counts[c['dataset_id']]]
+                    if untouched:
+                        networks=[c for c in networks if counts[c['dataset_id']]]+untouched[:1]+sorted(untouched[1:],key=size)
                     # A private part file is only a scheduling hint, never input.
                     networks.sort(key=lambda c:(cache/(c['dataset_id']+'-מחירים.csv.part')).is_file())
-                    stop.priority={c['dataset_id'] for c in networks if recovery_priority(c,cache)}
-                    networks.sort(key=lambda c:c['dataset_id'] not in stop.priority)
+                    networks.sort(key=lambda c:-counts[c['dataset_id']])
             work=[(c,t) for c in networks for t in TABLES]
             futures={pool.submit(download,c,t,cache,sample_limit,stop):(c,t) for c,t in work}
             retries={}
@@ -377,9 +379,9 @@ def download_all(chains,cache,sample_limit,optional_deadline=None,*,interruption
                 finally:
                     if mandatory:save_progress()
     ready={chain for chain,count in completed.items() if count==3}
+    if interruptions and stop.paused and stop.retry_at and not stop.is_set() and not missing and stop.pause_deadline is not None:
+        dump_json(cache/'weekly-retry.json',{'retryNotBefore':stop.retry_at})
     if interruptions and not ready:
-        if stop.paused and stop.retry_at and not stop.is_set() and not missing and stop.pause_deadline is not None:
-            dump_json(cache/'weekly-retry.json',{'retryNotBefore':stop.retry_at})
         raise ValueError('No complete chain exports')
     return ready
 

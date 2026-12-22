@@ -1,9 +1,12 @@
 import datetime as dt
+import io
+import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from urllib.error import HTTPError, URLError
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 import local_price_backup as backup
@@ -16,6 +19,51 @@ REPORT = dict(localDate=str(DAY),pendingWeekly=[],runId='123-1',sources=[ROW])
 
 
 class LocalBackup(unittest.TestCase):
+    def verify_delivery(self, replies):
+        with patch.object(backup,'running',return_value=False), patch.object(backup,'remote',return_value=BASE), \
+                patch.object(backup,'today',return_value=DAY), patch.object(backup,'git',return_value=NEW), \
+                patch.object(backup,'api',return_value={'number':1}), patch.object(backup,'checked',return_value=True), \
+                patch.object(backup,'publish') as publish, patch.object(backup,'read',return_value=REPORT), \
+                patch.object(backup,'build_opener') as opener, patch.object(backup.time,'sleep') as pause:
+            self.open=opener.return_value.open
+            self.open.side_effect=replies
+            self.pause=pause
+            try:
+                backup.deliver(Path('.'),BASE,DAY,['branch'])
+            finally:
+                publish.assert_called_once()
+                opener.assert_called_with(unittest.mock.ANY)
+                self.assertIsInstance(opener.call_args.args[0],backup.NoRedirect)
+
+    def test_live_report_identifies_backup_and_waits_for_exact_evidence(self):
+        stale=dict(REPORT,sources=[dict(ROW,retryBranches=[])])
+        def site(request,timeout):
+            if isinstance(request,str) or not request.get_header('User-agent','').startswith('ChicShuk'):
+                raise HTTPError('site',403,'forbidden',{},None)
+            self.assertEqual(request.full_url,backup.SITE+'data/price-refresh-status.json?commit='+NEW)
+            self.assertFalse(request.has_header('Authorization'))
+            return io.BytesIO(json.dumps(stale if self.open.call_count==1 else REPORT).encode())
+        self.verify_delivery(site)
+        self.assertEqual(self.open.call_count,2)
+        self.pause.assert_called_once_with(15)
+
+    def test_live_report_transient_errors_never_republish(self):
+        self.verify_delivery([HTTPError('site',503,'busy',{},None),URLError('temporary'),
+                              io.BytesIO(json.dumps(REPORT).encode())])
+        self.assertEqual(self.open.call_count,3)
+        self.assertEqual(self.pause.call_count,2)
+        with self.assertRaises(TimeoutError):
+            self.verify_delivery([io.BytesIO(b'{}') for _ in range(20)])
+        self.assertEqual(self.open.call_count,20)
+        self.assertEqual(self.pause.call_count,19)
+
+    def test_live_report_hard_stop_on_denial_redirect_or_cooldown(self):
+        for code in (301,401,403,429,503):
+            with self.subTest(code=code), self.assertRaisesRegex(RuntimeError,'HTTP '+str(code)):
+                self.verify_delivery([HTTPError('site',code,'stop',{'Retry-After':'600'} if code==503 else {},None)])
+            self.open.assert_called_once()
+            self.pause.assert_not_called()
+
     def test_only_pending_same_day_report(self):
         self.assertTrue(backup.due(REPORT, DAY))
         for row in (dict(ROW,status='updated'),dict(ROW,retryBranches=[]),dict(ROW,status='retained')):
