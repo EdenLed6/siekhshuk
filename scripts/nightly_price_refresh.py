@@ -278,7 +278,32 @@ def branch_withdrawals(prior, candidate, today):
     return merged
 
 
-def refresh(source, today, full=False, blocked_stores=frozenset(), *, retry_branches=()):
+def verified_shufersal_peers(report, prior, baseline, today, blocked, retry):
+    """An isolated books-only retry may carry a file verified today but published yesterday."""
+    if not report or not retry or report.get("localDate") != today.isoformat() or report.get("pendingWeekly"):
+        return set()
+    rows = [r for r in report["sources"] if r["source"] == "retailer-shufersal"]
+    if len(rows) != 1 or rows[0]["status"] != "partial" or rows[0].get("history") != baseline:
+        return set()
+    row = rows[0]
+    verified = set(row.get("verifiedBranches", []))
+    held = set(row.get("retainedBranches", []))
+    skipped = set(row.get("skippedBranches", []))
+    expected_retry = (held | skipped) - blocked
+    if ((verified | held) != prior["stores"].keys() or verified & (held | blocked)
+            or skipped & prior["stores"].keys() or set(row.get("retryBranches", [])) != expected_retry
+            or set(retry) != (expected_retry | held)):
+        return set()
+    yesterday = (today - dt.timedelta(days=1)).isoformat()
+    peers = {sid for sid in verified if sid.startswith("shufersal:shufersal|")
+             and prior["stores"][sid]["asOf"] == yesterday}
+    # The history fingerprint covers prices. Check the original exclusions and file metadata too.
+    if peers and json.loads(gzip.decompress((HISTORY_ROOT / baseline).read_bytes()))["sourceData"] != prior:
+        return set()
+    return peers
+
+
+def refresh(source, today, full=False, blocked_stores=frozenset(), *, retry_branches=(), books_report=None):
     name, script, rel, kind, timeout = source
     path = ROOT / rel
     files = {p: p.read_bytes() for p in [path, *(ROOT / rel for rel in RELATED.get(name, ()))]}
@@ -307,6 +332,9 @@ def refresh(source, today, full=False, blocked_stores=frozenset(), *, retry_bran
                 extra = ["--audit", str(audit)]
                 if retry_branches:
                     extra.extend(["--retry-branches", *sorted(retry_branches)])
+                peers = verified_shufersal_peers(books_report, prior, baseline, today, blocked_stores, retry_branches)
+                if peers:
+                    extra.extend(["--verified-shufersal", *sorted(peers)])
             options = {}
             if blocked_stores and kind in {"retailer", "ranges"}:
                 options["env"] = {**os.environ, "PRICE_BLOCKED_STORES": json.dumps(sorted(blocked_stores))}
@@ -330,7 +358,7 @@ def refresh(source, today, full=False, blocked_stores=frozenset(), *, retry_bran
                     original = prior["stores"][sid]
                     updated = candidate["stores"][sid]
                     if (not retry_branches or sid in retry_branches or sid in blocked_stores
-                            or original["asOf"] != today.isoformat() or
+                            or (original["asOf"] != today.isoformat() and sid not in peers) or
                             {**original,"prices":None} != {**updated,"prices":None}):
                         raise ValueError("Cannot reuse a failed or changed publication")
                 skipped = sorted(sid for sid, entry in branch_report.items() if entry.get("status") == "skipped")
@@ -529,7 +557,7 @@ def recover_pricebooks(previous,today):
             continue
         if row["source"] == source[0]:
             failed = set(row.get("retryBranches",[])) | set(row.get("retainedBranches",[]))
-            refreshed = refresh(source,today,blocked_stores=blocked,retry_branches=failed)
+            refreshed = refresh(source,today,blocked_stores=blocked,retry_branches=failed,books_report=previous)
             refreshed = recover_verified_subset(row, refreshed, today, blocked)
             track_freshness(refreshed,row,today)
             row = refreshed

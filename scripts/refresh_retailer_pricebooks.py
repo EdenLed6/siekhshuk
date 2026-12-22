@@ -196,7 +196,7 @@ def publisher_batch(groups,saved,today,blocked,retry):
     return [row for ids in groups for row in direct_batch(ids,saved,today,blocked,retry,pause=pause)]
 
 
-def safe(number, saved, today, retry=frozenset()):
+def safe(number, saved, today, retry=frozenset(), verified_shufersal=frozenset()):
     audit={}
     try:
         blocked = json.loads(os.environ.get("PRICE_BLOCKED_STORES", "[]"))
@@ -206,7 +206,7 @@ def safe(number, saved, today, retry=frozenset()):
             raise ValueError("Branch identity awaiting review")
         for sid,rec in saved['stores'].items():
             if (retry and sid not in retry and shufersal_number(sid,number) and sid in VALID_BRANCHES
-                    and rec['asOf']==today.isoformat()):
+                    and (rec['asOf']==today.isoformat() or sid in verified_shufersal)):
                 return sid,{**rec,'prices':unpack(saved,rec)},{'status':'reused'}
         sid,book=one(number,saved,audit,today)
         return sid,book,{**audit,'status':'accepted'}
@@ -225,12 +225,14 @@ def main(today=None):
     today=today or datetime.now(ZoneInfo('Asia/Jerusalem')).date()
     parser=argparse.ArgumentParser()
     parser.add_argument('--retry-branches',nargs='+',default=[])
+    parser.add_argument('--verified-shufersal',nargs='+',default=[])
     parser.add_argument('--audit',type=Path,default=Path(tempfile.gettempdir())/'retailer-branches.json')
     args=parser.parse_args()
     CACHE.mkdir(exist_ok=True)
     output=ROOT/'server/retailer-pricebooks.json'
     saved=json.loads(output.read_text()) if output.is_file() else {'codes':[],'stores':{}}
     retry=set(args.retry_branches)
+    peers=set(args.verified_shufersal)
     blocked=set(json.loads(os.environ.get('PRICE_BLOCKED_STORES','[]')))
     with ThreadPoolExecutor(max_workers=4) as pool:
         by_host={}
@@ -238,7 +240,7 @@ def main(today=None):
             ids={s for s in STORES if s.startswith(chain+'|')}
             if ids:by_host.setdefault(chain.split(':')[0],[]).append(ids)
         direct=[pool.submit(publisher_batch,groups,saved,today,blocked,retry) for groups in by_host.values()]
-        results=list(pool.map(lambda n:safe(n,saved,today,retry),[s for s in STORES if s.isdigit()]))
+        results=list(pool.map(lambda n:safe(n,saved,today,retry,peers),[s for s in STORES if s.isdigit()]))
         for batch in direct:results.extend(batch.result())
     rows={sid:book for sid,book,_ in results if book is not None}
     audit={sid:report for sid,_,report in results}

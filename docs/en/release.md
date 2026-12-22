@@ -1,5 +1,11 @@
 # ChicShuk release notes
 
+## Price publication and branch recovery
+
+The price service parses large snapshots once at startup and searches sorted branch prices directly. The build validates barcode and price ordering. An explicit Cloudflare startup CPU rejection can trigger one retry of the identical private price service after rechecking the deployed version and privacy settings.
+
+A direct-only retry preserves a Shufersal file published yesterday and verified today when the current report and archived data agree. The original date and exclusions stay intact. Daily collection still checks for new publications.
+
 ## Recovery after interrupted price exports
 
 Open downloads can finish validation when the weekly provider responds with HTTP 503 and requests a delay. If no chain finished and the stated wait has elapsed, the existing morning job can retry weekly exports once without repeating daily collection. Older offers stay excluded.

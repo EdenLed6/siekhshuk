@@ -117,7 +117,10 @@ async function call(url, method, body, extra = {}) {
   const json = await response.json();
   if(method==='GET'&&url===endpoint+'-prices/script-settings'&&response.status===404&&
     json.errors?.some(error=>error.code===10007))return null;
-  if (!response.ok || !json.success) throw new Error('Cloudflare ' + method + ' failed: ' + response.status + ' ' + JSON.stringify(json.errors || []));
+  if (!response.ok || !json.success) {
+    const error=new Error('Cloudflare ' + method + ' failed: ' + response.status + ' ' + JSON.stringify(json.errors || []));
+    throw Object.assign(error,{status:response.status,errors:json.errors,retryAfter:response.headers.get('Retry-After')});
+  }
   return json.result;
 }
 const combined=process.env.CHICSHUK_COMBINED_WORKER==='1';

@@ -3,6 +3,27 @@ import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 import {gzipSync} from 'node:zlib';
 import {workerUpload} from '../scripts/worker-upload.mjs';
+import {snapshotModule,checkRetailIndex} from '../scripts/split-workers.mjs';
+
+test('the packed retailer lookup requires unique ordered codes and branch offsets',()=>{
+  const data=(codes,prices)=>({codes,stores:{a:{prices}}});
+  assert.doesNotThrow(()=>checkRetailIndex(data(['10','11','2'],[0,55,2,99])));
+  for(const row of [data(['2','10'],[]),data(['1','1'],[]),data(['1'],[1,99]),
+    data(['1','2'],[1,10,0,10]),data(['1'],[0,20,0,20]),data(['1'],[0]),data(['1'],[-1,80])]){
+    assert.throws(()=>checkRetailIndex(row),/retailer/);
+  }
+});
+
+test('large snapshots use a single JSON parse and preserve code keys and text exactly',async()=>{
+  const data=JSON.parse('{"__proto__":{"name":"safe"}}');
+  data.stores={'a|1|2':['001',105,'2026-12-22','תפוזים "טריים"','\n','\\','${doNotEvaluate()}']};
+  const {contents,loader}=snapshotModule(data);
+  assert.equal(loader,'js');
+  assert.match(contents,/^export default JSON\.parse\(/);
+  const result=(await import('data:text/javascript;base64,'+Buffer.from(contents).toString('base64'))).default;
+  assert.deepEqual(result,data);
+  assert.equal(Object.getPrototypeOf(result),Object.prototype);
+});
 import {buildSplitWorkers} from '../scripts/split-workers.mjs';
 
 const host='https://shop.test';

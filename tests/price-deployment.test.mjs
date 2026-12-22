@@ -19,6 +19,65 @@ function fixture(){
   };
   return {uploads,scripts,options:{endpoint:root,name:'siekhshuk',call,date:'2026-12-06',site:Buffer.from('shell'),prices:Buffer.from('data')}};
 }
+function busy(options,onFailure){
+  const call=options.call, bodies=[];
+  options.call=async (url,method,body)=>{
+    if(method==='PUT'&&url.endsWith('-prices')){
+      bodies.push(await body.get('index.js').text());
+      const error=onFailure(bodies.length);
+      if(error)throw error;
+    }
+    return call(url,method,body);
+  };
+  return bodies;
+}
+const startup=()=>Object.assign(new Error('Rejected'),{status:400,
+  errors:[{code:10021,message:'Error: Script startup exceeded CPU time limit.\n'}]});
+
+test('a startup CPU rejection retries only the unchanged private service once',async()=>{
+  const {options,uploads}=fixture();
+  await publishSplit(options);
+  uploads.length=0;
+  options.prices=Buffer.from('next');
+  const bodies=busy(options,n=>n===1&&startup());
+  assert.deepEqual(await publishSplit(options),['prices']);
+  assert.deepEqual(bodies,['next','next']);
+  assert.deepEqual(uploads,['-prices']);
+});
+
+test('persistent startup errors stop before changing the site and other errors never retry',async()=>{
+  for(const [override,count] of [[{},2],[{status:429},1],[{retryAfter:'30'},1],
+    [{errors:[{code:10021,message:'Uncaught exception'}]},1],[{errors:[]},1]]){
+    const {options,uploads}=fixture();
+    await publishSplit(options);
+    uploads.length=0;
+    options.prices=options.site=Buffer.from('new');
+    const bodies=busy(options,()=>Object.assign(startup(),override));
+    await assert.rejects(publishSplit(options),/Rejected/);
+    assert.equal(bodies.length,count);
+    assert.deepEqual(uploads,[]);
+  }
+});
+
+test('a concurrent price publication or change in privacy prevents a second upload',async()=>{
+  for(const change of ['tag','private']){
+    const {options,uploads,scripts}=fixture();
+    await publishSplit(options);
+    uploads.length=0;
+    options.prices=Buffer.from('new');
+    const call=options.call;
+    let failed=false;
+    options.call=(url,...args)=>failed&&change==='private'&&url.endsWith('/subdomain')?{enabled:true}:call(url,...args);
+    const bodies=busy(options,()=>{
+      failed=true;
+      if(change==='tag')scripts.set('-prices',{tags:['chicshuk-prices-v1','chicshuk-build-other']});
+      return startup();
+    });
+    await assert.rejects(publishSplit(options));
+    assert.equal(bodies.length,1);
+    assert.deepEqual(uploads,[]);
+  }
+});
 test('a price refresh uploads only the private service, shell changes preserve site bindings',async()=>{
   const {uploads,scripts,options}=fixture();
   await publishSplit(options);

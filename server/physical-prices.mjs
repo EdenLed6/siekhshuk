@@ -14,17 +14,15 @@ function targetIds(stores,batch) {
   return [...stores.values()].filter(s=>s.chainId===batch.filters.chain && ids.has(s.storeId)).map(s=>s.id);
 }
 
-const retailerCodes=new Map(retailerBooks.codes.map((code,index)=>[code,index]));
-
-function retailerPrice(store,code) {
-  const book=retailerBooks.stores[store.id], index=retailerCodes.get(code);
-  if (!book || index===undefined) return null;
+export function retailerPrice(store,code) {
+  const book=retailerBooks.stores[store.id];
+  if (!book) return null;
   const pairs=book.prices;
   let low=0, high=pairs.length/2-1;
   while (low<=high) {
-    const mid=Math.floor((low+high)/2), value=pairs[mid*2];
-    if (value===index) return {amount:pairs[mid*2+1],date:book.asOf,sourceUrl:book.sourceUrl,filename:book.file};
-    if (value<index) low=mid+1;
+    const mid=Math.floor((low+high)/2), value=retailerBooks.codes[pairs[mid*2]];
+    if (value===code) return {amount:pairs[mid*2+1],date:book.asOf,sourceUrl:book.sourceUrl,filename:book.file};
+    if (value<code) low=mid+1;
     else high=mid-1;
   }
   return null;
