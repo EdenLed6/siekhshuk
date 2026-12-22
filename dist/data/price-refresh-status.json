@@ -1,8 +1,10 @@
 {
-  "runId": "51038092163-1",
+  "runId": "51111668754-1",
   "attemptedAt": "2026-12-22T07:31:52.701562+00:00",
   "localDate": "2026-12-22",
-  "pendingWeekly": [],
+  "pendingWeekly": [
+    "catalog-price-ranges"
+  ],
   "stage": "refresh",
   "fullRefresh": false,
   "sources": [
@@ -494,7 +496,8 @@
       "oldestPublication": "2026-12-12",
       "latestPublication": "2026-12-18",
       "staleAttempts": 8,
-      "produceHistory": "physical-produce/53434a453ef4b759f9b172e94cbf59778341d6388936e61ce1f9b99de2ee33df.json.gz"
+      "produceHistory": "physical-produce/53434a453ef4b759f9b172e94cbf59778341d6388936e61ce1f9b99de2ee33df.json.gz",
+      "verifiedArchivesOn": "2026-12-22"
     },
     {
       "source": "online-delivery-coverage",
@@ -510,7 +513,5 @@
   "historyBytes": 32761336,
   "historyLimitBytes": 268435456,
   "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct",
-  "weeklyRecoveryDate": "2026-12-22",
-  "verification": "direct-retailer-only",
-  "verifiedAt": "2026-12-22T11:35:10.322385+00:00"
+  "weeklyRecoveryDate": "2026-12-22"
 }
