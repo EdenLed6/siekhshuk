@@ -2,10 +2,8 @@
   "runId": "50943419425-1",
   "attemptedAt": "2026-12-21T23:48:08.834857+00:00",
   "localDate": "2026-12-22",
-  "pendingWeekly": [
-    "catalog-price-ranges"
-  ],
-  "stage": "refresh",
+  "pendingWeekly": [],
+  "stage": "weekly",
   "fullRefresh": false,
   "sources": [
     {
@@ -486,7 +484,6 @@
       "aggregateRetained": true,
       "missingRequiredChains": [
         "bina:citymarketkiryatgat",
-        "bina:superbareket",
         "cerberus:keshet",
         "cerberus:tivtaam",
         "cerberus:yohananof",
@@ -497,6 +494,7 @@
       ],
       "completedChains": [
         "bina:ktshivuk",
+        "bina:superbareket",
         "cerberus:ramilevi",
         "cerberus:stop_market",
         "cerberus:yuda_ho"
@@ -507,7 +505,7 @@
       "rangeRecords": 38550,
       "oldestPublication": "2026-12-12",
       "latestPublication": "2026-12-18",
-      "staleAttempts": 7,
+      "staleAttempts": 8,
       "produceHistory": "physical-produce/53434a453ef4b759f9b172e94cbf59778341d6388936e61ce1f9b99de2ee33df.json.gz"
     },
     {
