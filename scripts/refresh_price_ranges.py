@@ -117,7 +117,8 @@ class ExportStop(threading.Event):
 
     def __init__(self):
         super().__init__()
-        self.start_lock=threading.Lock()
+        self.start_lock=threading.Condition()
+        self.pending_priority={}
         self.next_start=None
         self.pause_deadline=None
         self.paused=False
@@ -157,10 +158,22 @@ class ExportStop(threading.Event):
             self.paused=True
             return False
 
+    def priority_finished(self,dataset):
+        # All tables can finish locally or fail before any worker requests a slot.
+        with self.start_lock:
+            if dataset in self.pending_priority:
+                self.pending_priority[dataset]-=1
+                if not self.pending_priority[dataset]:
+                    del self.pending_priority[dataset]
+                    self.start_lock.notify_all()
+
     def before_request(self, dataset):
         # One budget across workers, including retries. Cache hits never take a slot.
         while True:
             with self.start_lock:
+                # Reserve starts, not whole transfers. Faster peers cannot jump the queue.
+                self.start_lock.wait_for(lambda: not self.pending_priority or dataset in self.pending_priority
+                                         or self.paused or self.is_set())
                 now=time.monotonic()
                 if self.is_set():
                     raise concurrent.futures.CancelledError(self.reason()+' before start')
@@ -171,6 +184,8 @@ class ExportStop(threading.Event):
                         if self.defer_prices and len(self.gateway_failures)>=3 and dataset in self.gateway_failures:
                             raise concurrent.futures.CancelledError('Repeated gateway failures across chains')
                     self.next_start=now+self.interval
+                    if self.pending_priority.pop(dataset,None):
+                        self.start_lock.notify_all()
                     return
                 if self.deadline is not None and self.next_start>=self.deadline:
                     raise concurrent.futures.CancelledError('Deadline before start of next slot')
@@ -339,6 +354,7 @@ def download_all(chains,cache,sample_limit,optional_deadline=None,*,interruption
                 if stop.defer_prices:
                     counts={c['dataset_id']:verified_table_count(c,cache) for c in networks}
                     stop.priority={dataset for dataset,count in counts.items() if count>=2}
+                    stop.pending_priority=dict.fromkeys(stop.priority,len(TABLES))
                     # A cached large chain must not take the first uncached stream's slot.
                     untouched=[c for c in networks if not counts[c['dataset_id']]]
                     if untouched:
@@ -347,7 +363,12 @@ def download_all(chains,cache,sample_limit,optional_deadline=None,*,interruption
                     networks.sort(key=lambda c:(cache/(c['dataset_id']+'-מחירים.csv.part')).is_file())
                     networks.sort(key=lambda c:-counts[c['dataset_id']])
             work=[(c,t) for c in networks for t in TABLES]
-            futures={pool.submit(download,c,t,cache,sample_limit,stop):(c,t) for c,t in work}
+            futures={}
+            for chain,table in work:
+                future=pool.submit(download,chain,table,cache,sample_limit,stop)
+                futures[future]=(chain,table)
+                if stop.defer_prices and chain['dataset_id'] in stop.priority:
+                    future.add_done_callback(lambda _,dataset=chain['dataset_id']:stop.priority_finished(dataset))
             retries={}
             for f,(c,t) in _completed_batches(futures,retries):
                 try:
