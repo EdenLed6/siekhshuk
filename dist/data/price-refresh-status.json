@@ -1,9 +1,11 @@
 {
-  "runId": "50934854298-1",
+  "runId": "50943419425-1",
   "attemptedAt": "2026-12-21T23:48:08.834857+00:00",
   "localDate": "2026-12-22",
-  "pendingWeekly": [],
-  "stage": "weekly",
+  "pendingWeekly": [
+    "catalog-price-ranges"
+  ],
+  "stage": "refresh",
   "fullRefresh": false,
   "sources": [
     {
