@@ -1,6 +1,6 @@
 """Reject unsafe publication after a local, same-day direct pricebook retry."""
 import re
-from datetime import date
+from datetime import date, timedelta
 import city_public
 
 import laib_public
@@ -73,7 +73,13 @@ def validate(before_report, after_report, before_books, after_books, today, audi
                 continue
             book = after_books['stores'][sid]
             old = before_books['stores'].get(sid)
-            if sid in retained or (sid in previous and old['asOf'] == day):
+            prior_shufersal = (sid in previous and sid.startswith(SHUFERSAL+'|') and entry['status']=='reused'
+                               and old['asOf']==(today-timedelta(days=1)).isoformat())
+            if prior_shufersal:
+                if sid not in feed.VALID_BRANCHES:
+                    raise ValueError('No verified physical branch')
+                _official_file(sid, book)
+            if sid in retained or (sid in previous and old['asOf'] == day) or prior_shufersal:
                 expected = 'retained' if sid in retained else 'reused'
                 if entry['status'] != expected or {**old,'prices':None} != {**book,'prices':None}:
                     raise ValueError('Protected branch or exclusions changed')

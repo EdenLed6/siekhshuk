@@ -10,7 +10,7 @@ import {auditEquivalents} from './equivalence-audit.mjs';
 import {displayRanges} from './retail-fallback.mjs';
 import {packedOffers,groupedOffers} from './local-offers.mjs';
 import {makeRegions} from './offer-regions.mjs';
-import {buildSplitWorkers} from './split-workers.mjs';
+import {buildSplitWorkers,snapshotModule,checkRetailIndex} from './split-workers.mjs';
 import weekly,{shelf} from '../server/weekly-data.mjs';
 
 execFileSync(process.execPath,['scripts/photo-credits.mjs'],{stdio:'inherit'});
@@ -37,6 +37,7 @@ function collect(dir) {
   }
 }
 collect(root);
+checkRetailIndex(shelf.books);
 const offers=packedOffers();
 assets['/data/local-offers.json']=[mime['.json'],gzipSync(offers).toString('base64'),true];
 const index=JSON.parse(offers);
@@ -66,10 +67,10 @@ async function bundle(entryPoint,outfile,files){
         }
         for(const [name,data] of [['branch-prices',shelf.observations],['retailer-pricebooks',shelf.books],
           ['produce-observations',shelf.produce]]){
-          builder.onLoad({filter:new RegExp('[\\\\/]'+name+'\\.json$')},()=>({contents:JSON.stringify(data),loader:'json'}));
+          builder.onLoad({filter:new RegExp('[\\\\/]'+name+'\\.json$')},()=>snapshotModule(data));
         }
-        builder.onLoad({filter:/[\\/]weekly-data\.mjs$/},()=>({contents:'export default '+JSON.stringify(weekly),loader:'js'}));
-        builder.onLoad({filter:/[\\/]price-ranges\.json$/},()=>({contents:JSON.stringify(displayRanges()),loader:'json'}));
+        builder.onLoad({filter:/[\\/]weekly-data\.mjs$/},()=>snapshotModule(weekly));
+        builder.onLoad({filter:/[\\/]price-ranges\.json$/},()=>snapshotModule(displayRanges()));
         builder.onLoad({filter:/[\\/]equivalence-data\.mjs$/},()=>({contents:equivalences,loader:'js'}));
         builder.onLoad({filter:/[\\/]local-kiosks\.json$/},()=>({contents:JSON.stringify(publicKiosks()),loader:'json'}));
         builder.onResolve({filter:/^siekhshuk:assets$/},()=>({path:'files',namespace:'sal-assets'}));

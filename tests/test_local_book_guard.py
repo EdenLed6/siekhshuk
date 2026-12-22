@@ -1,12 +1,15 @@
 import copy
 import datetime as dt
+import json
+import os
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from local_book_guard import feed, validate
+from local_book_guard import feed, nightly, validate
 
 TODAY = dt.date(2026, 12, 13)
 CURRENT = str(TODAY)
@@ -60,6 +63,78 @@ class LocalBookGuard(unittest.TestCase):
 
     def test_global_reindex_preserves_other_books_and_existing_shufersal_date(self):
         self.assertEqual(self.check(), {V})
+
+    def test_targeted_recovery_does_not_fetch_a_verified_earlier_shufersal_publication(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (root/'dist/data').mkdir(parents=True)
+        (root/'server').mkdir()
+        (root/'dist/data/branches.json').write_text(json.dumps({'stores':[{'id':s} for s in (S,R,M,V)]}))
+        self.old['stores'][S]['withheld'] = {A:OLD}
+        path = root/'server/retailer-pricebooks.json'
+        path.write_text(json.dumps(self.old))
+        self.enterContext(patch.object(nightly, 'ROOT', root))
+        self.enterContext(patch.object(nightly, 'HISTORY_ROOT', root/'history'))
+        self.enterContext(patch.object(feed, 'ROOT', root))
+        self.enterContext(patch.object(feed, 'CACHE', root/'cache'))
+        self.enterContext(patch.object(feed, 'STORES', ['229',R,M,V]))
+        self.enterContext(patch.dict(os.environ, PRICE_BOOK_AUDIT=str(root), PRICE_DIAGNOSTICS='',
+                                     PRICE_BLOCKED_STORES='[]'))
+        self.before['sources'][0]['history'] = nightly.archive_snapshot(self.old,'retailer',TODAY)
+        def collector(cmd,*args):
+            with patch.object(sys,'argv',cmd[1:]):
+                feed.main(TODAY)
+        def direct(sid,publication,saved,audit,today):
+            self.assertEqual(sid,V)
+            audit.update(self.audit[V])
+            return {**self.new['stores'][V], 'prices':{A:690}}
+        with patch.object(nightly,'run_collector',side_effect=collector), \
+                patch.object(feed,'one',side_effect=TimeoutError) as shufersal, \
+                patch.object(feed,'publications',side_effect=lambda day,ids,**kw:{V:1} if V in ids else {}), \
+                patch.object(feed,'direct_book',side_effect=direct):
+            self.after['sources'],_ = nightly.recover_pricebooks(self.before,TODAY)
+        self.audit=json.loads((root/'retailer-branches.json').read_bytes())
+        self.new=json.loads(path.read_bytes())
+        self.assertEqual(self.check(),{V})
+        shufersal.assert_not_called()
+        self.assertEqual(self.audit[S]['status'],'reused')
+        self.assertEqual(self.new['stores'][S],{**self.old['stores'][S],'prices':[1,690]})
+
+    def test_earlier_shufersal_reuse_rejects_changed_or_unverified_evidence(self):
+        self.audit[S]={'status':'reused'}
+        self.assertEqual(self.check(),{V})
+        for field,value in [('prices',[1,691]),('asOf',CURRENT),('withheld',{A:OLD}),
+                            ('reviewBaseline',{A:700}),('file','wrong'),('sourceUrl','https://other.invalid')]:
+            with self.subTest(field=field),patch.dict(self.new['stores'][S],{field:value}):
+                with self.assertRaises(ValueError):
+                    self.check()
+        with patch.dict(self.before['sources'][0],verifiedBranches=[R],retainedBranches=[S,M],retryBranches=[S,M,V]):
+            with self.assertRaises(ValueError):
+                self.check()
+
+    def test_prior_publication_requires_same_day_report_and_matching_branch_evidence(self):
+        root=Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.object(nightly,'HISTORY_ROOT',root))
+        row=self.before['sources'][0]
+        history=row['history']=nightly.archive_snapshot(self.old,'retailer',TODAY)
+        def peers(blocked=frozenset(),retry=frozenset([V,M])):
+            return nightly.verified_shufersal_peers(self.before,self.old,history,TODAY,blocked,retry)
+        self.assertEqual(peers(),{S})
+        self.assertFalse(peers(blocked={S}))
+        self.assertFalse(peers(retry={V,M,S}))
+        with patch.dict(self.before,localDate=OLD):
+            self.assertFalse(peers())
+        with patch.dict(self.before,pendingWeekly=['catalog-price-ranges']):
+            self.assertFalse(peers())
+        for change in [dict(history='other'),dict(status='retained'),dict(verifiedBranches=[R]),
+                       dict(retryBranches=[V,M,S]),dict(skippedBranches=[V,S])]:
+            with self.subTest(change=change),patch.dict(row,change):
+                self.assertFalse(peers())
+        with patch.dict(self.old['stores'][S],withheld={A:OLD}):
+            self.assertFalse(peers())
+        with patch.object(feed,'one',side_effect=TimeoutError) as fetch:
+            _,_,audit=feed.safe('229',self.old,TODAY,{S},{S})
+            self.assertEqual(audit['status'],'retained')
+            fetch.assert_called_once()
 
     def test_no_new_publication(self):
         self.report.update(verifiedBranches=[R,S], skippedBranches=[V], retryBranches=[M,V],

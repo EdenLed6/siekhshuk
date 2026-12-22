@@ -4,6 +4,21 @@ import branches from '../dist/data/branch-prices.json' with {type:'json'};
 import books from '../server/retailer-pricebooks.json' with {type:'json'};
 import {collectPhysical} from '../server/physical-prices.mjs';
 import {observedRange} from '../server/product-range.mjs';
+import {retailerPrice} from '../server/physical-prices.mjs';
+
+test('the branch search finds every stored pair with its exact source, including the boundaries',()=>{
+  for(const [id,book] of Object.entries(books.stores)){
+    for(let i=0;i<book.prices.length;i+=2){
+      const value=retailerPrice({id},books.codes[book.prices[i]]);
+      assert.equal(value?.amount,book.prices[i+1]);
+      assert.equal(value.date,book.asOf);
+      assert.equal(value.sourceUrl,book.sourceUrl);
+    }
+    assert.equal(retailerPrice({id},'!'),null);
+    assert.equal(retailerPrice({id},'zz'),null);
+  }
+  assert.equal(retailerPrice({id:'unknown'},books.codes[0]),null);
+});
 
 test('a withdrawn retail offer cannot reappear from an older snapshot or stale upstream reply',async t=>{
   const sid=Object.keys(books.stores).find(id=>branches.stores[id]?.length);

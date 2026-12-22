@@ -9,13 +9,7 @@ import books from '../server/retailer-pricebooks.json' with {type:'json'};
 const family='family:eggs-l-12';
 const [a,b]=familyById(family).ids;
 const bare=id=>id.replace(/^0+(?=\d)/,'');
-// Index both fixture products before the API builds its branch lookup. Real
-// pricebook contents may change on any nightly refresh.
-const length=books.codes.length;
-for(const sku of [a,b]) if(!books.codes.includes(bare(sku))) books.codes.push(bare(sku));
-const indexes=[a,b].map(sku=>books.codes.indexOf(bare(sku)));
 const {api,onlineBasket}=await import('../server/api.mjs');
-books.codes.length=length;
 const city='Example City';
 const venue=id=>({chain:'demo',sub_chain_id:'1',store_id:id,store_type:'1',store_name:id,
   chain_name:'Demo',city_name:city,address:'Main 4'});
@@ -131,10 +125,14 @@ test('snapshot comparison resolves ties consistently and preserves checkout evid
 test('physical saved prices retain the chosen branch book and SKU',async t=>{
   const id='fixture|1|55';
   branchById.set(id,{id,city,status:'physical',address:'Main 5',chainId:'fixture',storeId:'55'});
+  const original={codes:books.codes,stores:books.stores};
+  t.after(()=>{branchById.delete(id);Object.assign(books,original);});
+  books.codes=[a,b].map(bare).sort();
+  books.stores={};
+  const indexes=[a,b].map(sku=>books.codes.indexOf(bare(sku)));
   const prices=[[indexes[0],0],[indexes[1],855]].sort(([i],[j])=>i-j).flat();
   books.stores[id]={prices,sourceUrl:'https://example.org/book',
     file:'book.xml',asOf:'2026-12-05'};
-  t.after(()=>{branchById.delete(id);delete books.stores[id];});
   let calls=0;
   const response=await api(request({[family]:2},{'X-Price-Mode':'snapshot'}),()=>{calls++;assert.fail();});
   const {results:[row]}=await response.json();

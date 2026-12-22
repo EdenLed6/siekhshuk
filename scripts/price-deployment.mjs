@@ -25,7 +25,22 @@ export async function publishSplit({endpoint,name,call,date,site,prices}){
     const tags=existing.filter(key=>!key.startsWith(prefix));
     if(role==='prices'&&!settings)tags.push(owner);
     tags.push(tag);
-    await call(url,'PUT',workerUpload(bytes,date,{role,tags,service:role==='site'?service:undefined}));
+    const upload=()=>call(url,'PUT',workerUpload(bytes,date,{role,tags,service:role==='site'?service:undefined}));
+    try {
+      await upload();
+    } catch(error) {
+      // 10021 also covers invalid code. Only an explicit startup CPU refusal can be transient.
+      const failure=error.errors?.[0];
+      if(role!=='prices'||!settings||error.status!==400||error.retryAfter!=null||
+        error.errors?.length!==1||failure?.code!==10021||
+        failure.message?.trim()!=='Error: Script startup exceeded CPU time limit.')throw error;
+      const latest=await call(url+'/script-settings','GET');
+      if(!latest||latest.modified_on!==settings.modified_on||
+        JSON.stringify(latest.tags)!==JSON.stringify(existing))throw error;
+      requirePrivate(await call(url+'/subdomain','GET'));
+      console.warn('Price service exceeded startup CPU. Retrying the same validated bundle once.');
+      await upload();
+    }
     uploaded.push(role);
   }
   await update(target,'prices',prices,previous);
