@@ -43,6 +43,8 @@ test('only weekly main jobs share bounded verified exports, including after coll
   assert.match(cacheSteps[1],/always\(\).*steps.cache_budget.outputs.save == 'true'/);
   assert.match(file,/--resume-weekly/);
   assert.match(file,/PRICE_RANGE_CACHE: .*verified-exports/);
+  assert.ok(file.includes('print("cache_day="+today,file=out)'));
+  assert.ok(file.includes('PRICE_RANGE_CACHE_DAY: ${{ steps.due.outputs.cache_day }}'));
   assert.match(file,/512 \* 1024 \* 1024/);
 });
 

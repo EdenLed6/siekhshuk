@@ -18,6 +18,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
+from refresh_snapshot import active_price_rows
 
 ROOT=Path(__file__).resolve().parents[1]
 BASE='https://www.over.org.il/api/prices/table/'
@@ -137,7 +138,7 @@ def primary(path,aliases,obs):
     date=datetime.strptime(raw_date,'%Y%m%d').date().isoformat()
     for row in root.iter('Item'):
         g=row.findtext;key=match(g('ItemName'))
-        if not key or g('bIsWeighted')!='1' or g('ItemStatus')=='0' or not kilogram(g('UnitQty'),g('Quantity')):continue
+        if not key or g('bIsWeighted')!='1' or str(g('ItemStatus')).strip()=='0' or not kilogram(g('UnitQty'),g('Quantity')):continue
         code=str(g('ItemCode')).lstrip('0')
         if not code.isdigit():continue
         aliases[key][chain].add(code)
@@ -150,9 +151,9 @@ def market(entry,cache):
     return market_values(data,chain,code_map)
 def market_values(data,chain,code_map):
     out=[]
-    for row in data:
+    for row in active_price_rows(r for r in data if r['is_current'] is True):
         code=str(row['item_code_bare']).lstrip('0')
-        if row['chain']!=chain or code not in code_map or str(row['is_weighted'])!='1' or row['is_current'] is not True or str(row['item_status'])=='0':continue
+        if row['chain']!=chain or code not in code_map or str(row['is_weighted'])!='1':continue
         store='|'.join(str(row[k]) for k in ['chain','sub_chain_id','store_id'])
         url=BASE+'prices_market?'+urlencode(dict(chain=chain,sub_chain_id=row['sub_chain_id'],store_id=row['store_id'],item_code=code,date=row['as_of']))
         out.append((store,code_map[code],agorot(row['item_price']),row['as_of'],url,code))
@@ -215,11 +216,14 @@ def main():
         for i in range(0,len(keys),18):batches.append((chain,dict(keys[i:i+18])))
     if args.cached_only:
         lookup={chain:{code:next(iter(ids)) for code,ids in codes.items() if len(ids)==1} for chain,codes in claims.items()}
+        pages_by_chain=defaultdict(list)
         for path in args.cache.glob('*.json'):
             saved=json.loads(path.read_bytes())
             if saved.get('table')!='prices_market' or not saved.get('rows'):continue
             chain=saved['rows'][0]['chain']
-            for row in market_values(saved['rows'],chain,lookup.get(chain,{})):note(obs,*row)
+            pages_by_chain[chain].extend(saved['rows'])
+        for chain,rows in pages_by_chain.items():
+            for row in market_values(rows,chain,lookup.get(chain,{})):note(obs,*row)
         save(aliases,obs)
         return
     failures={}

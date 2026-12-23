@@ -25,6 +25,7 @@ import time
 import urllib.parse
 import urllib.error
 import urllib.request
+from zoneinfo import ZoneInfo
 from weekly_offers import WeeklyOffers
 from chain_evidence import audit_chain, pending_directory
 
@@ -36,6 +37,7 @@ TODAY=datetime.datetime.now(datetime.timezone.utc).date()
 EARLIEST=(TODAY-datetime.timedelta(days=29)).isoformat()
 LOCAL_RUN=os.urandom(16).hex()
 TABLES=('מחירים','כיסוי יומי','מוצרים')
+MAX_WEEKLY_PASSES=7
 def dump_json(path,value):
     temp=path.with_suffix('.tmp');temp.write_text(json.dumps(value,ensure_ascii=False,separators=(',',':'))+'\n');temp.replace(path)
 def read_json(file):return json.loads(file.read_text())
@@ -59,9 +61,14 @@ def _digest(file):
         return hashlib.file_digest(stream,'sha256').hexdigest()
 
 
+def receipt_day():
+    # Only the cache follows the scheduled Israel day. Source dates use the original window.
+    return os.environ.get('PRICE_RANGE_CACHE_DAY') or str(TODAY)
+
+
 def _metadata(chain,table):
     source=APPEND+chain['dataset_id']+'/download.csv?'+urllib.parse.urlencode({'current':'true','table':table})
-    return {'run':os.environ.get('PRICE_RANGE_RUN_ID') or LOCAL_RUN,'date':str(TODAY),
+    return {'run':os.environ.get('PRICE_RANGE_RUN_ID') or LOCAL_RUN,'date':receipt_day(),
             'chain':chain.get('chain'),'source':source}
 
 
@@ -124,6 +131,8 @@ class ExportStop(threading.Event):
         self.paused=False
         self.pause_used=False
         self.retry_at=None
+        self.fresh=set()
+        self.resume_allowed=True
         self.gateway_lock=threading.Lock()
         self.gateway_failures=set()
         self.priority=set()
@@ -151,6 +160,8 @@ class ExportStop(threading.Event):
                 print('::warning::Weekly exports waiting after HTTP 503',delay,'seconds',flush=True)
                 return True
             # Block new starts, but let other workers finish validating their open responses.
+            self.next_start=slot
+            if delay is None or delay>60:self.resume_allowed=False
             if delay is None or (self.paused and self.retry_at is None):
                 self.retry_at=None
             else:
@@ -245,6 +256,8 @@ def download(chain,table,cache,sample_limit=0,stop=None,first_attempt=0):
             stop.gateway_result(chain['dataset_id'],False)
             dump_json(file.with_suffix('.verified'),{**metadata,'sha256':_digest(file)})
             _checkpoint(file,metadata,save=True)
+            with stop.start_lock:
+                stop.fresh.add(file)
             return file
         except (OSError,EOFError,IncompleteRead,ValueError,zlib.error) as err:
             reason=f'HTTP {err.code}' if isinstance(err,urllib.error.HTTPError) else type(err).__name__
@@ -323,7 +336,6 @@ def download_all(chains,cache,sample_limit,optional_deadline=None,*,interruption
     required=set(read_json(prior)['coverage']['fullChainArchives']) if prior.is_file() else set()
     if sample_limit:required=set()
     missing=required-{c['chain'] for c in chains}
-    progress,save_progress=export_report(required,missing)
     if missing:
         if interruptions is None:raise ValueError('Missing required networks: '+', '.join(sorted(missing)))
         interruptions.update(missing)
@@ -336,6 +348,34 @@ def download_all(chains,cache,sample_limit,optional_deadline=None,*,interruption
     # Reserve parsing time on the last attempt even if a mandatory download stalls.
     deadline=os.environ.get('PRICE_RANGE_FINAL_SECONDS')
     if deadline:stop.deadline=time.monotonic()+int(deadline)
+    if stop.pause_deadline is not None:
+        stop.deadline=min(optional_deadline,stop.deadline if stop.deadline is not None else optional_deadline)
+    for attempt in range(MAX_WEEKLY_PASSES):
+        ready=_download_pass(chains,cache,sample_limit,optional_deadline,interruptions,required,missing,stop)
+        if (not interruptions or missing or not stop.paused or not stop.retry_at or not stop.resume_allowed
+                or not stop.fresh or stop.is_set() or optional_deadline is None or attempt+1>=MAX_WEEKLY_PASSES
+                or not os.environ.get('PRICE_RANGE_RUN_ID') or os.environ.get('PRICE_RANGE_VERIFIED_ONLY')=='1'):
+            break
+        # All workers have drained. Preserve the shared slot and the longest valid provider delay.
+        stop.next_start=max(stop.next_start,time.monotonic()+max(0,stop.retry_at-time.time()))
+        if stop.next_start>=stop.deadline:break
+        print('Resuming weekly exports after verified progress',len(stop.fresh),'new files, pass',attempt+2,flush=True)
+        (cache/'.rate-limited').unlink()
+        interruptions.clear()
+        stop.fresh.clear()
+        stop.paused=stop.pause_used=False
+        stop.retry_at=None
+    if interruptions and stop.paused and stop.retry_at and not stop.is_set() and not missing and stop.pause_deadline is not None:
+        marker={'retryNotBefore':stop.retry_at}
+        if stop.fresh or not ready:marker['newVerifiedExports']=len(stop.fresh)
+        dump_json(cache/'weekly-retry.json',marker)
+    if interruptions and not ready:
+        raise ValueError('No complete chain exports')
+    return ready
+
+
+def _download_pass(chains,cache,sample_limit,optional_deadline,interruptions,required,missing,stop):
+    progress,save_progress=export_report(required,missing)
     completed=collections.Counter()
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         for mandatory in (True,False):
@@ -391,6 +431,10 @@ def download_all(chains,cache,sample_limit,optional_deadline=None,*,interruption
                         interrupted=isinstance(err,(TimeoutError,ConnectionError,IncompleteRead,EOFError,gzip.BadGzipFile,
                                                     zlib.error,urllib.error.URLError,concurrent.futures.CancelledError))
                         if interruptions is not None and interrupted:
+                            if not (isinstance(err,concurrent.futures.CancelledError) or
+                                    isinstance(err,urllib.error.HTTPError) and err.code==503 and
+                                    (err.headers or {}).get('Retry-After') is not None):
+                                stop.resume_allowed=False
                             interruptions.add(c['chain'])
                             continue
                         # This candidate cannot pass the completeness gate.
@@ -399,12 +443,7 @@ def download_all(chains,cache,sample_limit,optional_deadline=None,*,interruption
                         raise ValueError(f"Missing required export {c['chain']} {t}") from err
                 finally:
                     if mandatory:save_progress()
-    ready={chain for chain,count in completed.items() if count==3}
-    if interruptions and stop.paused and stop.retry_at and not stop.is_set() and not missing and stop.pause_deadline is not None:
-        dump_json(cache/'weekly-retry.json',{'retryNotBefore':stop.retry_at})
-    if interruptions and not ready:
-        raise ValueError('No complete chain exports')
-    return ready
+    return {chain for chain,count in completed.items() if count==3}
 
 def parse_cents(value):
     s=str(value or '')
@@ -467,6 +506,7 @@ def archived_chain(chain,cache,allowed,stores,sample_limit=0,online_download=Fal
     branch_prices={}
     foundRows=0
     zero_status_rows=0
+    zero_pairs={} if not partial and os.environ.get('PRICE_DIAGNOSTICS') else None
     observed=0
     for r in (sampled_rows(files[2],sample_limit) if partial else rows(files[2])):
         observed+=1
@@ -476,12 +516,16 @@ def archived_chain(chain,cache,allowed,stores,sample_limit=0,online_download=Fal
         pair=r['sub_chain_id'],r['store_id']
         if pair not in dates or pair not in stores:continue
         foundRows+=1
-        if str(r['item_status']).strip()=='0':zero_status_rows+=1
+        zero=str(r['item_status']).strip()=='0'
+        if zero:
+            zero_status_rows+=1
+            if zero_pairs is not None:zero_pairs.setdefault(pair,set()).add(code)
         per=branch_prices.setdefault(pair,{})
-        price=parse_cents(r['item_price']) if str(r['item_status']).strip()!='0' else None
+        price=None if zero else parse_cents(r['item_price'])
         if code in per and per[code]!=price:price=None
         per[code]=price
-    if not partial:audit_chain(chain['chain'],stores,dates,branch_prices,zero_status_rows,EARLIEST,str(TODAY))
+    if not partial:audit_chain(chain['chain'],stores,dates,branch_prices,zero_status_rows,EARLIEST,str(TODAY),
+                               zero_pairs=zero_pairs)
     if not foundRows and products and stores:print('No qualifying shelf rows',chain['chain'],flush=True)
     if not observed:return None
     return ({stores[p]:(dates[p],v) for p,v in branch_prices.items()},partial,observed)
@@ -516,7 +560,7 @@ def online_quotes(cache,wanted,offline):
     for item in root.iter('Item'):
         code=(item.findtext('ItemCode') or '').lstrip('0')
         if code not in wanted:continue
-        amount=parse_cents(item.findtext('ItemPrice')) if item.findtext('bIsWeighted')=='0' and item.findtext('ItemType')=='1' and item.findtext('ItemStatus')!='0' else None
+        amount=parse_cents(item.findtext('ItemPrice')) if item.findtext('bIsWeighted')=='0' and item.findtext('ItemType')=='1' and (item.findtext('ItemStatus') or '').strip()!='0' else None
         if code in values and values[code]!=amount:amount=None
         values[code]=amount
     return {k:v for k,v in values.items() if v},date
@@ -654,7 +698,7 @@ def withdrawn_core(core,sid,prices,stamp):
 
 def chain_directory(cache):
     file=cache/'directory.json'
-    metadata={'date':str(TODAY),'source':AGG+'chains'}
+    metadata={'date':receipt_day(),'source':AGG+'chains'}
     if os.environ.get('PRICE_RANGE_VERIFIED_ONLY')=='1':
         if not _checkpoint(file,metadata):
             raise ValueError('Missing verified same-day directory')
@@ -700,6 +744,8 @@ def main():
     parser.add_argument('--offline',action='store_true')
     parser.add_argument('--sample-rows',type=int,default=0,help='Bound the number of complete price records downloaded for each uncached chain. Sourced sample sizes are recorded.')
     args=parser.parse_args();args.cache.mkdir(parents=True,exist_ok=True)
+    if os.environ.get('PRICE_RANGE_CACHE_DAY') and receipt_day()!=str(datetime.datetime.now(ZoneInfo('Asia/Jerusalem')).date()):
+        parser.error('Weekly cache day must match the current Israel date')
     verified_only=os.environ.get('PRICE_RANGE_VERIFIED_ONLY')=='1'
     if verified_only and (args.offline or args.chains_json or args.sample_rows or not os.environ.get('PRICE_RANGE_RUN_ID')):
         parser.error('Receipt recovery requires the nightly collector and its verified directory')

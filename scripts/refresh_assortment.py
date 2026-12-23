@@ -86,7 +86,7 @@ def shufersal(xml_path, issues=None):
     rows=[]
     for item in ElementTree.fromstring(xml).findall('.//Item'):
         v=lambda key:item.findtext(key) or ''
-        if v('ItemType')!='1' or v('bIsWeighted')!='0' or v('ItemStatus')=='0':continue
+        if v('ItemType')!='1' or v('bIsWeighted')!='0' or v('ItemStatus').strip()=='0':continue
         try:
             amount=float(v('ItemPrice') or 0)
             if not math.isfinite(amount):raise ValueError("Nonfinite price")

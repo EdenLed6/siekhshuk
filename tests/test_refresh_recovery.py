@@ -18,6 +18,27 @@ ERROR = 'transport_http_500'
 
 
 class Recovery(unittest.TestCase):
+    def test_partial_resume_requires_same_day_progress_and_elapsed_cooldown(self):
+        previous,row=self.interrupted_report(DAY)
+        row.update(retryNotBefore=1,newVerifiedExports=0)
+        self.assertFalse(nightly.weekly_recovery_due(previous,str(DAY)))
+        row.update(status="partial",aggregateRetained=True,verifiedArchivesOn=str(DAY),
+                   completedChains=["one"],missingRequiredChains=["two"],retryNotBefore=1,newVerifiedExports=2)
+        def due():
+            return nightly.collection_due(previous,"schedule",str(DAY),nightly.MORNING)
+        self.assertTrue(due())
+        for key,value in [("verifiedArchivesOn",OLD),("newVerifiedExports",0),("newVerifiedExports",True),
+                          ("retryNotBefore",9999999999),("retryNotBefore",None),("status","updated"),
+                          ("completedChains",[]),("missingRequiredChains",[])]:
+            with self.subTest(key=key),patch.dict(row,{key:value}):
+                self.assertFalse(due())
+        with patch.dict(previous,weeklyRecoveryDate=str(DAY)):
+            self.assertFalse(due())
+        with patch.dict(previous,pendingWeekly=["catalog-price-ranges"]):
+            self.assertFalse(due())
+        for cron in nightly.BOOK_SCHEDULES:
+            self.assertFalse(nightly.collection_due(previous,"schedule",str(DAY),cron))
+
     def interrupted_report(self, day):
         sources=[dict(source=s[0],status="updated",history=s[0]) for s in (*nightly.METADATA,*nightly.SOURCES)]
         row=next(s for s in sources if s["source"]=="catalog-price-ranges")

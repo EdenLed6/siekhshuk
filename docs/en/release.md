@@ -1,5 +1,11 @@
 # ChicShuk release notes
 
+## Weekly recovery and branch identity
+
+Weekly collection can resume after a short valid HTTP 503 delay using exports verified on the same Israel calendar day. It allows at most seven passes within the existing request rate and time budget. Each additional pass requires newly verified files. HTTP 429 stops downloads. The morning check can also resume a partial report with verified progress after its cooldown.
+
+The evidence report lists branch numbers shared across subchains without mapping them. A valid dated status zero in current market data rules out an equal or older quote for the same branch, unit and barcode. Direct file diagnostics flag accepted codes that also have inactive rows.
+
 ## Publication verification and weekly recovery
 
 When an archive lacks one file, the scheduler reserves its request slot across concurrent workers. Other downloads can proceed once it starts, subject to provider limits. Verified cache hits consume no network requests.

@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import tempfile
-from refresh_snapshot import ROOT, TRANSPORT_ERRORS, agorot, endpoint, load, read_featured, transport_reason
+from refresh_snapshot import ROOT, TRANSPORT_ERRORS, active_price_rows, agorot, endpoint, load, read_featured, transport_reason
 
 
 class EmptyPricebook(ValueError):
@@ -29,11 +29,10 @@ def fetch_store(store, codes, cache):
         page = load(url, cache)
         if page["has_more"]:
             raise ValueError("Unexpected price row truncation")
-        for r in page["rows"]:
+        for r in active_price_rows(row for row in page["rows"] if row["is_current"]):
             code = r["item_code_bare"]
             if (r["chain"] != chain or str(r["sub_chain_id"]) != sub or str(r["store_id"]) != store_id
-                    or code not in batch or not r["is_current"] or str(r["is_weighted"]) != "0"
-                    or str(r["item_status"]) == "0" or r["item_price"] is None):
+                    or code not in batch or str(r["is_weighted"]) != "0" or r["item_price"] is None):
                 continue
             amount = agorot(r["item_price"])
             if amount is None:

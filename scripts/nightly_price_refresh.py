@@ -323,6 +323,7 @@ def refresh(source, today, full=False, blocked_stores=frozenset(), *, retry_bran
         return {"source": name, "status": "not-due", "cadence": "weekly", "history": baseline, **summary(old, kind)}
     candidate_coverage = None
     retry_at = None
+    retry_details = {}
     branch_report = {}
     audit_root = os.environ.get("PRICE_DIAGNOSTICS")
     if kind == "retailer" and not audit_root:
@@ -351,7 +352,13 @@ def refresh(source, today, full=False, blocked_stores=frozenset(), *, retry_bran
             finally:
                 marker = Path(cache) / "weekly-retry.json"
                 if kind == "ranges" and marker.is_file():
-                    retry_at = json.loads(marker.read_bytes())["retryNotBefore"]
+                    cooldown = json.loads(marker.read_bytes())
+                    retry_at = cooldown["retryNotBefore"]
+                    if type(retry_at) is int and retry_at > 0:
+                        retry_details["retryNotBefore"] = retry_at
+                        progress = cooldown.get("newVerifiedExports")
+                        if type(progress) is int and progress >= 0:
+                            retry_details["newVerifiedExports"] = progress
             staged = Path(cache) / "weekly-candidate.json"
             interrupted = kind == "ranges" and staged.is_file()
             candidate = json.loads((staged if interrupted else path).read_bytes())
@@ -393,7 +400,7 @@ def refresh(source, today, full=False, blocked_stores=frozenset(), *, retry_bran
             return {"source":name, "status":"partial", "history":baseline, "aggregateRetained":True,
                     "verifiedArchivesOn":today.isoformat(),
                     "missingRequiredChains":missing, "completedChains":weekly["evidence"]["fullChainArchives"],
-                    **({"retryNotBefore":retry_at} if type(retry_at) is int and retry_at > 0 else {}),
+                    **retry_details,
                     "metadataChanged":files[path] != path.read_bytes(), "changedPriceFacts":0, "removedPriceFacts":0,
                     **review_summary(name, issues), **summary(old, kind)}
         if kind == "ranges":
@@ -478,8 +485,10 @@ def refresh(source, today, full=False, blocked_stores=frozenset(), *, retry_bran
         if confirmed:
             # The exact same-day files are restored above. Do not merge partial candidates.
             result = {**weekly_report, "reason":type(error).__name__}
-        if type(retry_at) is int and retry_at > 0:
-            result["retryNotBefore"] = retry_at
+            result.pop("retryNotBefore",None)
+            result.pop("newVerifiedExports",None)
+        if retry_details:
+            result.update(retry_details)
             print("::warning::Weekly exports paused after HTTP 503. Earliest retry (Unix time)",retry_at,flush=True)
         if candidate_coverage is not None:
             # Counts are diagnostic only; never publish rejected prices or replace
@@ -587,9 +596,20 @@ def weekly_recovery_due(previous, local_date):
             or previous.get("weeklyRecoveryDate") == local_date):
         return False
     rows = [s for s in previous.get("sources", []) if s.get("source") == "catalog-price-ranges"]
-    if len(rows) != 1 or rows[0].get("status") != "retained" or rows[0].get("aggregateRetained"):
+    if len(rows) != 1:
         return False
-    retry_at = rows[0].get("retryNotBefore")
+    row = rows[0]
+    progress = row.get("newVerifiedExports")
+    if "newVerifiedExports" in row and (type(progress) is not int or progress <= 0):
+        return False
+    if row.get("status") == "partial":
+        if (not row.get("aggregateRetained") or row.get("verifiedArchivesOn") != local_date
+                or not row.get("completedChains") or not row.get("missingRequiredChains")
+                or progress is None):
+            return False
+    elif row.get("status") != "retained" or row.get("aggregateRetained"):
+        return False
+    retry_at = row.get("retryNotBefore")
     return type(retry_at) is int and 0 < retry_at <= time.time()
 
 

@@ -26,6 +26,109 @@ def stream(data):
 
 
 class ExportRecovery(unittest.TestCase):
+    def test_receipt_day_survives_utc_midnight_but_never_an_israel_date_change(self):
+        stamp=str(ranges.TODAY)
+        prior=ranges.TODAY-datetime.timedelta(days=1)
+        with patch.dict(os.environ,PRICE_RANGE_CACHE_DAY=stamp),patch.object(ranges,"TODAY",prior):
+            self.request.side_effect=[stream(self.body)]
+            ranges.download(self.chain,"מחירים",self.cache)
+            self.assertEqual(ranges.valid_date(stamp),"")
+        self.request.reset_mock()
+        with patch.dict(os.environ,PRICE_RANGE_CACHE_DAY=stamp,PRICE_RANGE_VERIFIED_ONLY="1"):
+            ranges.download(self.chain,"מחירים",self.retry)
+            with patch.dict(os.environ,PRICE_RANGE_CACHE_DAY=str(ranges.TODAY+datetime.timedelta(days=1))):
+                with self.assertRaises(ranges.concurrent.futures.CancelledError):
+                    ranges.download(self.chain,"מחירים",self.retry)
+        self.request.assert_not_called()
+
+    def test_automatic_resume_enforces_pass_cap(self):
+        with patch.object(ranges,"MAX_WEEKLY_PASSES",2):
+            with self.assertRaisesRegex(ValueError,"No complete chain exports"):
+                self.auto_schedule({i:(503,"30") for i in (2,3,5,6)})
+        self.assertEqual(len(self.starts),6)
+
+    def test_automatic_resume_invalid_retry_header_stops_immediately(self):
+        with self.assertRaisesRegex(ValueError,"No complete chain exports"):
+            self.auto_schedule({2:(503,"bad")})
+        self.assertEqual(len(self.starts),2)
+        self.assertFalse((self.cache/"weekly-retry.json").exists())
+
+    def auto_schedule(self, failures, deadline=1200):
+        now=[100]
+        starts=[]
+        pool=ranges.concurrent.futures.ThreadPoolExecutor
+        def request(req,timeout):
+            starts.append((now[0],req.full_url))
+            if len(starts) in failures:
+                code,delay=failures[len(starts)]
+                raise HTTPError(req.full_url,code,"busy",{"Retry-After":delay},None)
+            return stream(self.body)
+        def advance(stop,seconds):
+            now[0]+=seconds
+        self.request.side_effect=request
+        self.enterContext(patch.object(ranges.concurrent.futures,"ThreadPoolExecutor",lambda max_workers:pool(1)))
+        self.enterContext(patch.object(ranges.time,"monotonic",lambda:now[0]))
+        self.enterContext(patch.object(ranges.time,"time",lambda:now[0]))
+        self.enterContext(patch.object(ranges.ExportStop,"wait",advance))
+        self.starts=starts
+        self.interrupted=set()
+        return ranges.download_all(self.chains,self.cache,0,deadline,interruptions=self.interrupted)
+
+    def test_automatic_resume_waits_for_short_503_and_uses_only_missing_tables(self):
+        ready=self.auto_schedule({2:(503,"30"),3:(503,"40")})
+        self.assertEqual(ready,{"one","two"})
+        self.assertEqual(self.interrupted,set())
+        self.assertEqual([t for t,_ in self.starts],[100,116,146,186,202,218,234,250])
+        self.assertEqual(sum(u==self.starts[0][1] for t,u in self.starts),1)
+        self.assertFalse((self.cache/"weekly-retry.json").exists())
+
+    def test_automatic_resume_replays_seven_recorded_export_batches_in_one_job(self):
+        # HTTP 503 positions before the 45 required files completed on 23 December 2026.
+        outages={2,3,7,12,24,25,28,31,35,42,45,46}
+        self.chains=[dict(chain=str(i),dataset_id=str(i),stores=i) for i in range(1,16)]
+        required={c["chain"] for c in self.chains}
+        self.prior["coverage"]["fullChainArchives"]=sorted(required)
+        ranges.dump_json(self.file,self.prior)
+        self.assertEqual(self.auto_schedule(dict.fromkeys(outages,(503,"30")),deadline=6700),required)
+        self.assertEqual(len(self.starts),57)
+        successes=[url for i,(_,url) in enumerate(self.starts,1) if i not in outages]
+        self.assertEqual(len(set(successes)),45)
+        self.assertEqual(len(list(self.cache.glob("*.csv.verified"))),45)
+        for i,((first,_),(second,_)) in enumerate(zip(self.starts,self.starts[1:]),1):
+            self.assertGreaterEqual(second-first,30 if i in outages else 16)
+        self.assertEqual(self.interrupted,set())
+        self.assertFalse((self.cache/".rate-limited").exists())
+
+    def test_automatic_resume_stops_when_no_more_receipts_arrive(self):
+        with self.assertRaisesRegex(ValueError,"No complete chain exports"):
+            self.auto_schedule({i:(503,"30") for i in range(2,12)})
+        self.assertEqual(len(self.starts),5)
+        self.assertEqual(len(list(self.cache.glob("*.csv.verified"))),1)
+        self.assertEqual(ranges.read_json(self.cache/"weekly-retry.json")["newVerifiedExports"],0)
+
+    def test_automatic_resume_refuses_429_after_progress(self):
+        with self.assertRaisesRegex(ValueError,"No complete chain exports"):
+            self.auto_schedule({2:(503,"30"),3:(429,"30")})
+        self.assertEqual(len(self.starts),3)
+        self.assertTrue((self.cache/".rate-limited").exists())
+        self.assertFalse((self.cache/"weekly-retry.json").exists())
+
+    def test_automatic_resume_preserves_completed_peer_and_long_cooldown(self):
+        self.assertEqual(self.auto_schedule({4:(503,"30"),5:(503,"900")}),{"one"})
+        self.assertEqual(len(self.starts),5)
+        self.assertEqual(self.interrupted,{"two"})
+        self.assertEqual(ranges.read_json(self.cache/"weekly-retry.json")["retryNotBefore"],1078)
+        self.assertEqual(ranges.read_json(self.cache/"weekly-retry.json")["newVerifiedExports"],3)
+
+    def test_automatic_resume_does_not_cross_deadline(self):
+        self.assertEqual(self.auto_schedule({4:(503,"30"),5:(503,"30")},200),{"one"})
+        self.assertEqual(len(self.starts),5)
+
+    def test_automatic_resume_keeps_processing_budget_on_first_pass(self):
+        with self.assertRaisesRegex(ValueError,"No complete chain exports"):
+            self.auto_schedule({},deadline=125)
+        self.assertEqual([t for t,_ in self.starts],[100,116])
+
     def test_priority_slots_cannot_be_taken_by_a_faster_worker(self):
         stop=ranges.ExportStop()
         stop.pending_priority={"near":3}
@@ -657,6 +760,7 @@ class ExportRecovery(unittest.TestCase):
     def test_resume_partial_never_loses_confirmed_chains_or_extends_yesterdays_data(self):
         row=self.partial()
         row["produceHistory"]="original"
+        row.update(retryNotBefore=1,newVerifiedExports=2)
         original=self.file.read_bytes()
         today=ranges.TODAY
         sources=[dict(source=s[0],status="updated",history="original") for s in (*nightly.METADATA,*nightly.SOURCES)
@@ -683,8 +787,11 @@ class ExportRecovery(unittest.TestCase):
                 self.assertEqual(result["completedChains"],["one"])
                 if collect is failed:
                     self.assertEqual(result["retryNotBefore"],123456)
+                else:
+                    self.assertNotIn("retryNotBefore",result)
+                self.assertNotIn("newVerifiedExports",result)
         def expanded(cmd,kind,cache,*args):
-            ranges.dump_json(Path(cache)/"weekly-retry.json",{"retryNotBefore":987654})
+            ranges.dump_json(Path(cache)/"weekly-retry.json",{"retryNotBefore":987654,"newVerifiedExports":2})
             ranges.dump_json(Path(cache)/"weekly-candidate.json",
                              dict(self.prior,coverage=dict(fullChainArchives=["one","two"]),interruptedChains=["three"],
                                   dates=[self.stamp],rows={"123":[310,340,2,0,0,2,0,1]},
@@ -707,6 +814,7 @@ class ExportRecovery(unittest.TestCase):
         result=attempt(expanded)
         self.assertEqual(result["completedChains"],["one","two"])
         self.assertEqual(result["retryNotBefore"],987654)
+        self.assertEqual(result["newVerifiedExports"],2)
         self.assertEqual(set(ranges.read_json(self.file)["weeklyOffers"]["stores"]),set(self.prior["stores"]))
 
     def test_incomplete_required_export_retains_aggregate_and_adds_only_exact_healthy_rows(self):
