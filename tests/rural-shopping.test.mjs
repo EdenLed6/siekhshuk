@@ -66,14 +66,19 @@ test('an unregistered produce key cannot be requested from the basket API',async
 });
 
 
-test('different verified produce codes can compete at the same branch while conflicting quotes for one code are excluded',async()=>{
-  const id='produce:orange', chain=Object.keys(aliases[id]).find(k=>aliases[id][k].length>=3);
-  const [one,two,three]=aliases[id][chain].map(c=>String(c).replace(/^0+(?=\d)/,''));
+test('different verified produce codes can compete at the same branch while conflicting quotes for one code are excluded',async t=>{
+  // A valid daily publication may have fewer than three codes per chain.
+  const id='produce:test-citrus', chain='test:grocer';
+  assert.equal(Object.hasOwn(aliases,id),false);
+  aliases[id]={[chain]:['00101','102','103']};
+  t.after(()=>{delete aliases[id];});
+  const [one,two,three]=['101','102','103'];
   const store={id:chain+'|2|7',prices:{}};
   const row=(code,agorot,date='2026-11-24')=>({chain,sub_chain_id:'2',store_id:'7',item_code_bare:code,agorot,as_of:date});
-  await collectProduce(new Map([[store.id,store]]),[id],async()=>[
+  const result=await collectProduce(new Map([[store.id,store]]),[id],async()=>[
     row(one,400),row(one,390),row(two,290,'2026-11-23'),row(two,750),row(three,650)
   ],fetch,(probe,id,record)=>{probe.prices[id]=record.agorot;});
+  assert.equal(result.failed,false);
   assert.equal(store.prices[id],650);
   assert.equal(store.priceSourceCodes[id],three);
   assert.equal(store.priceDates[id],'2026-11-24');
