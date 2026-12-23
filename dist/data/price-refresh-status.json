@@ -2,10 +2,8 @@
   "runId": "51216961911-1",
   "attemptedAt": "2026-12-22T23:17:30.716905+00:00",
   "localDate": "2026-12-23",
-  "pendingWeekly": [
-    "catalog-price-ranges"
-  ],
-  "stage": "refresh",
+  "pendingWeekly": [],
+  "stage": "weekly",
   "fullRefresh": false,
   "sources": [
     {
@@ -486,31 +484,34 @@
       "verifiedArchivesOn": "2026-12-23",
       "missingRequiredChains": [
         "bina:citymarketkiryatgat",
-        "cerberus:keshet",
         "cerberus:tivtaam",
-        "cerberus:yohananof",
-        "citymarket:citymarket",
-        "laib:victory"
+        "cerberus:yohananof"
       ],
       "completedChains": [
         "bina:ktshivuk",
         "bina:superbareket",
+        "cerberus:keshet",
         "cerberus:ramilevi",
         "cerberus:stop_market",
         "cerberus:yuda_ho",
+        "citymarket:citymarket",
         "laib:mshuk",
+        "laib:victory",
         "netivhesed:netivhesed"
       ],
-      "retryNotBefore": 1797987594,
+      "retryNotBefore": 1797989176,
       "metadataChanged": true,
       "changedPriceFacts": 0,
       "removedPriceFacts": 0,
+      "reviewCount": 1,
+      "reviewsByReason": {
+        "date_regressed": 1
+      },
       "rangeRecords": 38550,
       "oldestPublication": "2026-12-12",
       "latestPublication": "2026-12-18",
-      "staleAttempts": 15,
-      "produceHistory": "physical-produce/53434a453ef4b759f9b172e94cbf59778341d6388936e61ce1f9b99de2ee33df.json.gz",
-      "reason": "ValueError"
+      "staleAttempts": 16,
+      "produceHistory": "physical-produce/53434a453ef4b759f9b172e94cbf59778341d6388936e61ce1f9b99de2ee33df.json.gz"
     },
     {
       "source": "online-delivery-coverage",
