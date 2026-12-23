@@ -4,7 +4,7 @@ import csv
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal
 import hashlib
 from http.client import IncompleteRead
@@ -16,6 +16,7 @@ import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, quote
 from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
 from chain_evidence import save_directory
 
 BASE = "https://www.over.org.il/api/prices/"
@@ -236,6 +237,32 @@ def agorot(value):
     return int(amount)
 
 
+def active_price_rows(rows):
+    """A current status zero cancels the same or older quote for this branch, unit and code."""
+    def key(row):
+        return (row["chain"], str(row["sub_chain_id"]), str(row["store_id"]),
+                str(row["is_weighted"]), str(row["item_code_bare"]).lstrip("0"))
+
+    today = datetime.now(ZoneInfo("Asia/Jerusalem")).date().isoformat()
+    withdrawn, candidates = {}, []
+    for row in rows:
+        if str(row["item_status"]).strip() != "0":
+            candidates.append(row)
+            continue
+        stamp = row.get("as_of")
+        try:
+            if date.fromisoformat(stamp).isoformat() != stamp or stamp > today:
+                continue
+        except (TypeError, ValueError):
+            continue
+        identity = key(row)
+        withdrawn[identity] = max(stamp, withdrawn.get(identity, ""))
+    for row in candidates:
+        cutoff = withdrawn.get(key(row))
+        if not cutoff or (row.get("as_of") or "") > cutoff:
+            yield row
+
+
 def check_book_date(store, stamp, issues):
     if not stamp or (store.get("asOf") and store["asOf"] != stamp):
         if issues is None:
@@ -265,7 +292,8 @@ def build(cache, issues=None):
             for batch in sorted_chunks(codes, 4):
                 rows = add_price_rows(city, batch, cache)
                 print(f"{city} {batch[0]}: {len(rows)} price rows", flush=True)
-                records.extend((batch, row) for row in rows)
+                scoped = (row for row in rows if row["city_code"] == CITIES[city][0])
+                records.extend((batch, row) for row in active_price_rows(scoped))
             return directory, records, None
         except TRANSPORT_ERRORS as error:
             if issues is None:
@@ -286,9 +314,8 @@ def build(cache, issues=None):
             for batch, row in records:
                 key = (row["chain"],str(row["sub_chain_id"]),str(row["store_id"]))
                 code = row["item_code_bare"]
-                if (key not in stores or code not in batch or row["city_code"] != CITIES[city][0]
-                        or str(row["is_weighted"]) != "0" or row["item_price"] is None
-                        or str(row["item_status"]).strip() == "0"):
+                if (key not in stores or code not in batch or str(row["is_weighted"]) != "0"
+                        or row["item_price"] is None):
                     continue
                 amount = agorot(row["item_price"])
                 if amount is None:

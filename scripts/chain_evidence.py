@@ -65,13 +65,22 @@ def pending_directory(report, stamp):
     return None
 
 
-def audit_chain(chain, stores, dates, branch_prices, zero_status_rows, earliest, today):
+def audit_chain(chain, stores, dates, branch_prices, zero_status_rows, earliest, today, *, zero_pairs=None):
     directory = os.environ.get("PRICE_DIAGNOSTICS")
     if not directory:
         return
     missing = set(stores).difference(dates)
-    numbers = {number for _, number in dates}
-    same_number = sum(number in numbers for _, number in missing)
+    # Alternate IDs are leads only. Prices and status counts still require the exact pair.
+    by_number = {}
+    pairs = (pair for pair in dates if all(isinstance(part, str) and part.isascii() and part.isdigit()
+                                          for part in pair))
+    for pair in sorted(pairs):
+        stamp = dates[pair]
+        by_number.setdefault(pair[1], []).append({
+            "pair": "|".join(pair), "coverageDate": stamp, "inWindow": earliest <= stamp <= today,
+        })
+    candidates = {"|".join(key): by_number.get(key[1], []) for key in sorted(missing)}
+    same_number = sum(bool(matches) for matches in candidates.values())
     matched = len(stores) - len(missing)
     dated = {key for key in stores if key in dates and earliest <= dates[key] <= today}
     # Count unique parsed branch and barcode pairs before ranking.
@@ -96,10 +105,16 @@ def audit_chain(chain, stores, dates, branch_prices, zero_status_rows, earliest,
         "matchedBranches": matched,
         "datedBranches": len(dated),
         "sameNumberOnly": same_number,
-        "missingPhysicalIds": ["|".join(key) for key in sorted(missing)],
+        "missingPhysicalIds": list(candidates),
+        "sameNumberCandidates": candidates,
         "zeroStatusRows": zero_status_rows,
         "positivePairs": positive,
     }
+    if zero_pairs is not None:
+        groups = [zero_pairs[key] for key in dated if zero_pairs.get(key)]
+        report.update(inWindowZeroStatusPairs=sum(map(len, groups)),
+                      inWindowZeroStatusBranches=len(groups),
+                      inWindowZeroStatusBarcodes=len(set().union(*groups)))
     root = Path(directory)
     root.mkdir(parents=True, exist_ok=True)
     key = quote(chain, safe="")

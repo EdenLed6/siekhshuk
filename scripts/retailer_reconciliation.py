@@ -25,7 +25,7 @@ def parse_items(root, previous, held=None):
         if item.findtext('bIsWeighted') != '0':
             reasons.add('weighted_or_unknown_unit')
             continue
-        if item.findtext('ItemStatus') == '0':
+        if (item.findtext('ItemStatus') or '').strip() == '0':
             reasons.add('explicitly_inactive')
             continue
         try:
@@ -51,6 +51,7 @@ def parse_items(root, previous, held=None):
     missing = {code: sorted(flags.get(code) or {'absent_or_unparseable'})
                for code in sorted(previous.keys() - prices.keys())}
     return prices, {'rawRows':raw, 'unrecognizedRows':unrecognized, 'missing':missing,
+                    'mixedStatusCodes':sorted(c for c in prices if 'explicitly_inactive' in flags[c]),
                     'added':sorted(prices.keys() - previous.keys()),
                     'rejected':{c:sorted(v) for c,v in flags.items() if v and c not in prices}}
 

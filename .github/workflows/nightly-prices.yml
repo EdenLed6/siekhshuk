@@ -91,7 +91,7 @@ jobs:
               due = collection_due(previous, "schedule", today, BOOK_RECOVERY)
           with open(os.environ["GITHUB_OUTPUT"],"a") as out:
               print("collect="+str(due).lower(),file=out)
-              print("cache_day="+datetime.datetime.now(datetime.timezone.utc).date().isoformat(),file=out)
+              print("cache_day="+today,file=out)
           PY
       - name: Install source parser dependencies
         if: steps.due.outputs.collect == 'true'
@@ -112,6 +112,7 @@ jobs:
         env:
           PRICE_DIAGNOSTICS: ${{ runner.temp }}/price-diagnostics
           PRICE_RANGE_CACHE: ${{ runner.temp }}/verified-exports
+          PRICE_RANGE_CACHE_DAY: ${{ steps.due.outputs.cache_day }}
           FULL: ${{ inputs.full }}
           RESUME_WEEKLY: ${{ inputs.resume_weekly }}
           MISSED_DAY: ${{ inputs.missed_day }}
