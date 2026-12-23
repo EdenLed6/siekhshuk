@@ -2,10 +2,8 @@
   "runId": "51223990348-1",
   "attemptedAt": "2026-12-22T23:17:30.716905+00:00",
   "localDate": "2026-12-23",
-  "pendingWeekly": [
-    "catalog-price-ranges"
-  ],
-  "stage": "refresh",
+  "pendingWeekly": [],
+  "stage": "weekly",
   "fullRefresh": false,
   "sources": [
     {
@@ -480,36 +478,15 @@
     },
     {
       "source": "catalog-price-ranges",
-      "status": "partial",
-      "history": "catalog-ranges/78c90916a4e7de90deacc17457195f8efd5791bd9350751ea1afdafd432b55e2.json.gz",
-      "aggregateRetained": true,
-      "verifiedArchivesOn": "2026-12-23",
-      "missingRequiredChains": [
-        "bina:citymarketkiryatgat",
-        "cerberus:yohananof"
-      ],
-      "completedChains": [
-        "bina:ktshivuk",
-        "bina:superbareket",
-        "cerberus:keshet",
-        "cerberus:ramilevi",
-        "cerberus:stop_market",
-        "cerberus:tivtaam",
-        "cerberus:yuda_ho",
-        "citymarket:citymarket",
-        "laib:mshuk",
-        "laib:victory",
-        "netivhesed:netivhesed"
-      ],
-      "retryNotBefore": 1797990474,
+      "status": "updated",
+      "history": "catalog-ranges/7fe1ec1a28c1a5ce0610d901e1eb0e34ae6c11089850092030b9f1567ffbe341.json.gz",
       "metadataChanged": true,
-      "changedPriceFacts": 0,
-      "removedPriceFacts": 0,
-      "rangeRecords": 38550,
+      "changedPriceFacts": 38071,
+      "removedPriceFacts": 680,
+      "rangeRecords": 38101,
       "oldestPublication": "2026-12-12",
-      "latestPublication": "2026-12-18",
-      "staleAttempts": 17,
-      "produceHistory": "physical-produce/53434a453ef4b759f9b172e94cbf59778341d6388936e61ce1f9b99de2ee33df.json.gz"
+      "latestPublication": "2026-12-23",
+      "produceHistory": "physical-produce/23e83f5c7aa75d5ba95582e11eaa9b79e71f7a9181bc2bad6ec402b06076269d.json.gz"
     },
     {
       "source": "online-delivery-coverage",
@@ -522,7 +499,7 @@
       "reason": "Direct storefront collection paused pending permission review"
     }
   ],
-  "historyBytes": 34768854,
+  "historyBytes": 35177442,
   "historyLimitBytes": 268435456,
   "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct",
   "weeklyRecoveryDate": "2026-12-23"
