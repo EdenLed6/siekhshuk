@@ -2,10 +2,8 @@
   "runId": "51210244683-1",
   "attemptedAt": "2026-12-22T23:17:30.716905+00:00",
   "localDate": "2026-12-23",
-  "pendingWeekly": [
-    "catalog-price-ranges"
-  ],
-  "stage": "refresh",
+  "pendingWeekly": [],
+  "stage": "weekly",
   "fullRefresh": false,
   "sources": [
     {
@@ -501,14 +499,14 @@
         "laib:mshuk",
         "netivhesed:netivhesed"
       ],
-      "retryNotBefore": 1797985795,
+      "retryNotBefore": 1797986789,
       "metadataChanged": true,
       "changedPriceFacts": 0,
       "removedPriceFacts": 0,
       "rangeRecords": 38550,
       "oldestPublication": "2026-12-12",
       "latestPublication": "2026-12-18",
-      "staleAttempts": 13,
+      "staleAttempts": 14,
       "produceHistory": "physical-produce/53434a453ef4b759f9b172e94cbf59778341d6388936e61ce1f9b99de2ee33df.json.gz",
       "reason": "ValueError"
     },
