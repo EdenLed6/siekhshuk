@@ -2,11 +2,9 @@
   "runId": "51579211259-1",
   "attemptedAt": "2026-12-24T07:26:21.692078+00:00",
   "localDate": "2026-12-24",
-  "pendingWeekly": [
-    "catalog-price-ranges"
-  ],
-  "stage": "refresh",
-  "fullRefresh": false,
+  "pendingWeekly": [],
+  "stage": "weekly",
+  "fullRefresh": true,
   "sources": [
     {
       "source": "branch-directory",
@@ -474,42 +472,18 @@
     {
       "source": "catalog-price-ranges",
       "status": "partial",
-      "history": "catalog-ranges/7fe1ec1a28c1a5ce0610d901e1eb0e34ae6c11089850092030b9f1567ffbe341.json.gz",
-      "aggregateRetained": true,
-      "verifiedArchivesOn": "2026-12-24",
-      "missingRequiredChains": [
-        "bina:citymarketkiryatgat",
-        "cerberus:tivtaam",
-        "cerberus:yohananof",
-        "laib:mshuk"
-      ],
-      "completedChains": [
-        "bina:ktshivuk",
-        "bina:superbareket",
-        "carrefour:carrefour",
-        "cerberus:keshet",
-        "cerberus:ramilevi",
-        "cerberus:stop_market",
-        "cerberus:yuda_ho",
-        "citymarket:citymarket",
-        "laib:victory",
-        "netivhesed:netivhesed",
-        "shufersal:shufersal"
-      ],
-      "retryNotBefore": 1798073631,
-      "newVerifiedExports": 5,
+      "history": "catalog-ranges/6014c2299992c5a8087871d08c18d6c2b0264f5ed959bf0da42c5ce51c33872a.json.gz",
       "metadataChanged": true,
-      "changedPriceFacts": 0,
-      "removedPriceFacts": 0,
-      "reviewCount": 42,
+      "changedPriceFacts": 38254,
+      "removedPriceFacts": 281,
+      "reviewCount": 2,
       "reviewsByReason": {
-        "date_regressed": 42
+        "date_regressed": 2
       },
-      "rangeRecords": 38101,
+      "rangeRecords": 38324,
       "oldestPublication": "2026-12-12",
-      "latestPublication": "2026-12-23",
-      "staleAttempts": 1,
-      "produceHistory": "physical-produce/23e83f5c7aa75d5ba95582e11eaa9b79e71f7a9181bc2bad6ec402b06076269d.json.gz"
+      "latestPublication": "2026-12-24",
+      "produceHistory": "physical-produce/3be025bd18b739667c1fe7f12c18b63f6df68e51324e5ae47b2c32512d236f83.json.gz"
     },
     {
       "source": "online-delivery-coverage",
@@ -522,7 +496,7 @@
       "reason": "Direct storefront collection paused pending permission review"
     }
   ],
-  "historyBytes": 46934678,
+  "historyBytes": 47346087,
   "historyLimitBytes": 268435456,
   "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct",
   "weeklyRecoveryDate": "2026-12-24"
