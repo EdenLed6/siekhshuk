@@ -1,5 +1,9 @@
 # ChicShuk release notes
 
+## Weekly recovery and price data review
+
+The local backup can request one weekly continuation per day when the morning schedule is delayed. It checks the report date, verified progress and provider cooldown again before collection. Each collection stage reports verified gaps and unavailable evidence in the run diagnostics. Price acceptance rules are unchanged.
+
 ## Produce ranges during directory updates
 
 Each produce range is checked against its original branch list and price observations. A new weekly index must also match the updated physical branch directory.

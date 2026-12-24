@@ -92,6 +92,23 @@ def request_nightly(report, now, marker):
     print('Requested missing nightly refresh', day)
 
 
+def request_weekly(report, now, marker):
+    day = now.date().isoformat()
+    if now.time() < dt.time(8,45) or (marker.exists() and marker.read_text(encoding='ascii') == day):
+        return
+    # Isolated Windows Python does not put the installed script directory on sys.path.
+    sys.path.insert(0,str(SCRIPTS))
+    try:
+        from nightly_price_refresh import weekly_fallback_due
+    finally:
+        sys.path.pop(0)
+    if not weekly_fallback_due(report,day):
+        return
+    api('/actions/workflows/nightly-prices.yml/dispatches', dict(ref='main',inputs=dict(weekly_day=day)))
+    marker.write_text(day,encoding='ascii')
+    print('Requested same-day weekly continuation',day)
+
+
 def running():
     runs=api('/actions/workflows/nightly-prices.yml/runs?branch=main&per_page=10')
     return any(row['status']!='completed' for row in runs['workflow_runs'])
@@ -246,6 +263,10 @@ def verify_live_report(head,expected):
     raise TimeoutError('Publication not confirmed on site')
 
 
+def published_report():
+    return json.loads(base64.b64decode(api('/contents/'+REPORT+'?ref=main')['content']))
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--publish',action='store_true')
@@ -254,16 +275,26 @@ def main():
     if running():
         print('Nightly refresh active, skipping')
         return
-    report=json.loads(base64.b64decode(api('/contents/'+REPORT+'?ref=main')['content']))
+    report=published_report()
     now=local_now()
     if args.scheduled and now.hour < 8:
         if args.publish:
             request_nightly(report, now, SCRIPTS.parent/'last-nightly-request.txt')
         return
     day=now.date()
-    if not due(report,day):
+    if due(report,day):
+        recover_direct(report,day,args.publish)
+        # Direct publication can change main. Never dispatch against its starting snapshot.
+        if not (args.scheduled and args.publish) or running() or today()!=day:
+            return
+        report=published_report()
+    else:
         print('No pending same-day direct pricebooks')
-        return
+    if args.scheduled and args.publish:
+        request_weekly(report,local_now(),SCRIPTS.parent/'last-weekly-request.txt')
+
+
+def recover_direct(report,day,publish_changes):
     print('Pending branches',next(s['retryBranches'] for s in report['sources'] if s['source']=='retailer-shufersal'),flush=True)
     with tempfile.TemporaryDirectory(prefix='chicshuk-books-') as tmp:
         root=Path(tmp)/'work'
@@ -273,7 +304,7 @@ def main():
             raise RuntimeError('Newer report found')
         added=collect(root,day,before)
         print('New verified branches',added,flush=True)
-        if args.publish and added:
+        if publish_changes and added:
             deliver(root,base,day,added)
 
 

@@ -19,6 +19,10 @@ on:
     paths: ['.github/workflows/nightly-prices.yml']
   workflow_dispatch:
     inputs:
+      weekly_day:
+        description: Local fallback only. Resume an eligible weekly refresh for this Israel date (YYYY-MM-DD)
+        type: string
+        required: false
       missed_day:
         description: Local fallback only. Collect a missing Israel date (YYYY-MM-DD)
         type: string
@@ -64,6 +68,7 @@ jobs:
         id: due
         env:
           EVENT: ${{ github.event_name }}
+          WEEKLY_DAY: ${{ inputs.weekly_day }}
           MISSED_DAY: ${{ inputs.missed_day }}
           BOOKS_ONLY: ${{ inputs.books_only }}
           WEEKLY_OPTIONS: ${{ inputs.full || inputs.resume_weekly }}
@@ -74,11 +79,16 @@ jobs:
           import json, os, pathlib, datetime, sys
           from zoneinfo import ZoneInfo
           sys.path.insert(0, "scripts")
-          from nightly_price_refresh import BOOK_RECOVERY, collection_due
+          from nightly_price_refresh import BOOK_RECOVERY, collection_due, weekly_fallback_due
           p = pathlib.Path("dist/data/price-refresh-status.json")
           today = datetime.datetime.now(ZoneInfo("Asia/Jerusalem")).date().isoformat()
           previous = json.loads(p.read_text()) if p.exists() else {}
           due = os.environ["STAGE"] == "weekly" or collection_due(previous, os.environ["EVENT"], today, os.environ["SCHEDULE"])
+          if os.environ.get("WEEKLY_DAY"):
+              if os.environ["MISSED_DAY"] or os.environ["WEEKLY_OPTIONS"] == "true" or os.environ["BOOKS_ONLY"] == "true":
+                  sys.exit("Weekly fallback cannot be combined with other requests")
+              if os.environ["STAGE"] == "refresh":
+                  due = os.environ["WEEKLY_DAY"] == today and weekly_fallback_due(previous, today)
           if os.environ["MISSED_DAY"]:
               if os.environ["WEEKLY_OPTIONS"] == "true" or os.environ["BOOKS_ONLY"] == "true":
                   sys.exit("Nightly fallback cannot be combined with manual recovery")
@@ -115,6 +125,7 @@ jobs:
           PRICE_RANGE_CACHE_DAY: ${{ steps.due.outputs.cache_day }}
           FULL: ${{ inputs.full }}
           RESUME_WEEKLY: ${{ inputs.resume_weekly }}
+          WEEKLY_DAY: ${{ inputs.weekly_day }}
           MISSED_DAY: ${{ inputs.missed_day }}
           BOOKS_ONLY: ${{ inputs.books_only }}
           PRICE_SCHEDULE: ${{ github.event.schedule }}
@@ -124,7 +135,7 @@ jobs:
           if [ "$BOOKS_ONLY" = "true" ]; then args+=(--books-only); fi
           if [ "$FULL" = "true" ]; then args+=(--full); fi
           if [ "$STAGE" = "refresh" ] && [ "$RESUME_WEEKLY" = "true" ]; then args+=(--resume-weekly); fi
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ] || [ -n "$MISSED_DAY" ]; then args+=(--recovery); fi
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] || [ -n "$MISSED_DAY" ] || [ -n "$WEEKLY_DAY" ]; then args+=(--recovery); fi
           python scripts/nightly_price_refresh.py --run-id "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --stage "$STAGE" "${args[@]}"
           python -c 'import json; print("weekly=" + str(bool(json.load(open("dist/data/price-refresh-status.json")).get("pendingWeekly"))).lower())' >> "$GITHUB_OUTPUT"
       - name: Bound export cache size before saving
@@ -146,6 +157,14 @@ jobs:
         with:
           path: ${{ runner.temp }}/verified-exports
           key: weekly-v1-${{ steps.due.outputs.cache_day }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Summarize price data gaps for review
+        id: gaps
+        if: always() && steps.due.outputs.collect == 'true' && steps.collect.outcome != 'skipped'
+        continue-on-error: true
+        run: node scripts/price-data-gaps.mjs "$RUNNER_TEMP/price-diagnostics"
+      - name: Flag missing price data report
+        if: always() && steps.gaps.outcome == 'failure'
+        run: echo "::warning title=Price data gaps unavailable::Review the individual diagnostic files for this run."
       - name: Preserve barcode decisions and date regressions even when validation fails
         if: always() && steps.due.outputs.collect == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

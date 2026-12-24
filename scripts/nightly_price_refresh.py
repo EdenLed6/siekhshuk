@@ -3,6 +3,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import gzip
 import hashlib
 from pathlib import Path
@@ -613,6 +614,23 @@ def weekly_recovery_due(previous, local_date):
     return type(retry_at) is int and 0 < retry_at <= time.time()
 
 
+def weekly_fallback_due(previous, local_date):
+    """A delayed local request can replace only an eligible morning continuation."""
+    if (previous.get("pendingWeekly") != [] or not re.fullmatch(r"[0-9]+-[0-9]+", str(previous.get("runId", "")))
+            or not weekly_recovery_due(previous, local_date)):
+        return False
+    row = next(s for s in previous["sources"] if s.get("source") == "catalog-price-ranges")
+    if "newVerifiedExports" not in row:
+        return False
+    if row["status"] == "partial":
+        completed, missing = row["completedChains"], row["missingRequiredChains"]
+        if row["aggregateRetained"] is not True or not isinstance(completed,list) or not isinstance(missing,list):
+            return False
+        chains = completed + missing
+        return all(isinstance(c,str) and c.strip() for c in chains) and len(set(chains)) == len(chains)
+    return True
+
+
 def collection_due(previous, event, local_date, schedule=""):
     """One successful collection per local day; manual dispatch may explicitly override."""
     if event == "workflow_dispatch":
@@ -776,6 +794,17 @@ def main():
     previous = json.loads(dest.read_text()) if dest.exists() else {}
     schedule = os.environ.get("PRICE_SCHEDULE","")
     missed = os.environ.get("MISSED_DAY")
+    weekly_day = os.environ.get("WEEKLY_DAY")
+    if weekly_day:
+        if (weekly_day != today.isoformat() or missed or not args.recovery or args.books_only
+                or args.full or args.resume_weekly or args.stage == "all"):
+            parser.error("Weekly fallback requires a standalone recovery for today")
+        if args.stage == "refresh":
+            if not weekly_fallback_due(previous, weekly_day):
+                parser.error("Weekly fallback no longer due")
+            schedule = MORNING
+        elif previous.get("weeklyRecoveryDate") != weekly_day:
+            parser.error("Weekly fallback requires its verified daily stage")
     if missed and args.stage == "refresh":
         if (missed != today.isoformat() or previous.get("localDate", "") >= missed
                 or not args.recovery or args.books_only or args.full or args.resume_weekly):
