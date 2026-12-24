@@ -32,6 +32,21 @@ test('מחיר סותר, לא פעיל, מזערי לא תקין או שבר א�
   assert.deepEqual([r.minAgorot,r.maxAgorot,r.branchCount],[630,630,1]);
   assert.equal(observedRange(code,input.slice(0,-1),now),null);
 });
+function indexedPhysicalStores(index) {
+  const ids=new Set(index.stores);
+  assert.equal(ids.size,index.stores.length,'duplicate range store');
+  ids.delete(index.onlineStoreId);
+  return ids;
+}
+
+test('historical produce coverage keeps its original physical branches across directory changes',()=>{
+  const index={stores:['chain|1|7','chain|2|413'],onlineStoreId:'chain|2|413'};
+  const observations=['chain|1|7','chain|1|8','chain|2|413'];
+  const physical=indexedPhysicalStores(index);
+  assert.deepEqual(observations.filter(id=>physical.has(id)),['chain|1|7']);
+  assert.throws(()=>indexedPhysicalStores({...index,stores:['chain|1|7','chain|1|7']}),/duplicate range store/);
+});
+
 test('טווחי תוצרת לפי קילוגרם תואמים לתצפיות הסניפים ששימשו ליצירת האינדקס',async()=>{
   const load=async path=>JSON.parse(await readFile(new URL(path,import.meta.url),'utf8'));
   const [index,report]=await Promise.all([load('../dist/data/price-ranges.json'),load('../dist/data/price-refresh-status.json')]);
@@ -47,10 +62,16 @@ test('טווחי תוצרת לפי קילוגרם תואמים לתצפיות ה
   const current=await archivedProduce(daily.history);
   assert.deepEqual(current.stores,(await load('../server/produce-observations.json')).stores);
   const produce=evidence===daily.history?current:await archivedProduce(evidence);
+  // The directory can advance before the weekly job replaces the range index.
+  const physical=indexedPhysicalStores(index);
+  if (report.stage==='weekly' && !ranges.aggregateRetained && ['updated','unchanged','partial'].includes(ranges.status)) {
+    assert.equal(evidence,daily.history);
+    assert.deepEqual(physical,new Set([...branchById.values()].filter(s=>s.status==='physical').map(s=>s.id)));
+  }
   const snapshotDate=new Date(index.coverage.generatedOn+'T12:00:00Z');
   const byProduct=new Map();
   for (const [sid,items] of Object.entries(produce.stores)) {
-    if (branchById.get(sid)?.status!=='physical') continue;
+    if (!physical.has(sid)) continue;
     for (const [id,item] of Object.entries(items)) {
       if (!recentEstimateDate(item.date,snapshotDate)) continue;
       if (!byProduct.has(id)) byProduct.set(id,[]);
@@ -67,6 +88,7 @@ test('טווחי תוצרת לפי קילוגרם תואמים לתצפיות ה
     assert.equal(r.maxAgorot,Math.max(...expected.map(x=>x.agorot)),id);
     for (const [sid,amount,url] of [[r.minStoreId,r.minAgorot,r.sourceUrl],[r.maxStoreId,r.maxAgorot,r.maxSourceUrl]]) {
       const item=produce.stores[sid][id];
+      assert.ok(physical.has(sid),sid);
       assert.ok(expected.includes(item),id);
       assert.equal(item.agorot,amount,id);
       assert.equal(new URL(url).searchParams.get('item_code'),item.code,id);

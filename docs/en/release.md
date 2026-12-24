@@ -1,5 +1,9 @@
 # ChicShuk release notes
 
+## Produce ranges during directory updates
+
+Each produce range is checked against its original branch list and price observations. A new weekly index must also match the updated physical branch directory.
+
 ## Weekly recovery and branch identity
 
 Weekly collection can resume after a short valid HTTP 503 delay using exports verified on the same Israel calendar day. It allows at most seven passes within the existing request rate and time budget. Each additional pass requires newly verified files. HTTP 429 stops downloads. The morning check can also resume a partial report with verified progress after its cooldown.
