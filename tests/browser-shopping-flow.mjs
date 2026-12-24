@@ -6,6 +6,7 @@ import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {chromium} from 'playwright';
+import {checkShoppingDecisions} from './browser-shopping-decisions.mjs';
 import {displayName as englishName} from '../dist/english-data.mjs';
 
 const origin='http://127.0.0.1:3417';
@@ -25,6 +26,7 @@ try {
   browser=await chromium.launch({headless:true});
   // Exercise both writing directions on desktop and mobile, not just one of each.
   for(const lang of ['he','en'])for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
+    await checkShoppingDecisions(browser,origin,lang,viewport);
     const mobile=viewport.width<600;
     const context=await browser.newContext({viewport,isMobile:mobile,hasTouch:mobile,locale:lang==='he'?'he-IL':'en-US'});
     try {

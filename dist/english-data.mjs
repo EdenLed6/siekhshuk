@@ -1100,6 +1100,12 @@ labels(`
 פולי קקאו|Cocoa beans
 שבבי שוקולד|Chocolate chips
 חלב עמיד הומוגני|Homogenized UHT milk
+הומוגני|Homogenized
+מהגולן|From the Golan
+רימילק|Remilk
+טרה|Tara
+בד״צ|Badatz
+כד|Jug
 חלב תנובה עמיד|Tnuva UHT milk
 שוקו תנובה עמיד|Tnuva UHT chocolate milk
 איטריות;איטריות נודלס|Noodles
@@ -1193,6 +1199,7 @@ labels(`
 מאפרה|Ashtray
 מאפרת זכוכית|Glass ashtray
 פאקט;פקט|Carton
+קרטון;בקרטון|Carton
 חפיסה|Pack
 קפסולה|Capsule
 קצר|Short
@@ -1396,6 +1403,7 @@ function convert(value) {
 // Whole titles avoid interpreting pet pate as cheese, or a drink as an ice pop.
 // Keep truncated units unspecified and do not apply these labels to similar names.
 const exactTitles=new Map([
+  ["החלב החדש 3% 750מ רימילק","Remilk The New Milk 3%"],
   ["שימורי סלמון ברוטב צ׳ילי וליים 200 גרם","Canned salmon in chili and lime sauce 200 g"],
   ["שוקולד בלגי מריר 85% 100 גרם","Belgian dark chocolate 85% 100 g"],
   ["מן ופלים בטעם שוקולד, מארז 10 יחידות 210 גרם","Man chocolate flavored wafers, 10 pack 210 g"],
@@ -1554,5 +1562,7 @@ export function sourceQuery(query){
   if(!/[a-z]/i.test(raw))return raw;
   const clean=fold(raw);
   if(sourceTerms.has(clean))return sourceTerms.get(clean);
-  return clean.split(' ').map(w=>sourceTerms.get(w)||w).join(' ');
+  // A milk carton is קרטון. The generic carton alias refers to tobacco packs.
+  const milk=/\bmilk\b/.test(clean);
+  return clean.split(' ').map(w=>milk&&w==='carton'?'קרטון':sourceTerms.get(w)||w).join(' ');
 }

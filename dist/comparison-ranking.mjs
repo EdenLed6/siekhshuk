@@ -1,4 +1,11 @@
 import {distanceKm} from './compare.mjs';
+
+export function basketChoices(rows,origin){
+  const cheapest=rankCompleteBaskets(rows,origin,100)[0];
+  const nearest=origin&&rankCompleteBaskets(rows,origin,0)[0];
+  const closest=nearest&&Number.isFinite(distanceKm(origin,nearest.store))?nearest:undefined;
+  return {cheapest,closest,saving:closest?closest.totalAgorot-cheapest.totalAgorot:0};
+}
 // Only complete, comparable baskets belong in this ranking.
 export function rankCompleteBaskets(rows,origin,priceWeight=50){
   const full=rows.filter(r=>r.complete&&Number.isSafeInteger(r.totalAgorot)&&r.totalAgorot>0);

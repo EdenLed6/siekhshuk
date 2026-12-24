@@ -148,6 +148,29 @@ test('a price release during area loading refreshes the directory once and never
   }
 });
 
+test('an incomplete online check cannot rule out a complete basket',async()=>{
+  const {get}=await mount('online',false,{onlineResults:[],onlineMetadata:{truncated:true}});
+  await get('#nav-compare').emit('click');
+  assert.match(get('#online-results').innerHTML,/הבדיקה חלקית/);
+  assert.doesNotMatch(get('#online-results').innerHTML,/אין תוצאת אונליין|אף הצעת אונליין/);
+});
+
+test('basket uses one complete dated branch estimate, drops it on failure and labels units',async()=>{
+  const sid='qa|1|1',day=new Date().toISOString().slice(0,10);
+  const {get}=await mount('physical',false,{
+    branches:[{id:sid,city,status:'physical',name:'חנות סמוכה',address:'רחוב א'}],
+    localOffers:{stores:{[sid]:[[code,325,day,'https://example.org/verified']]}},
+    branchRequest:()=>new Response('',{status:503})
+  });
+  const body=get('#basket-body');
+  assert.match(body.innerHTML,/מוצר אחד.*2 יחידות/);
+  assert.match(body.innerHTML,/6[.,]50/);
+  assert.match(body.innerHTML,/example.org\/verified/);
+  await get('#nav-compare').emit('click');
+  assert.match(get('#comparison').innerHTML,/מוצר אחד.*2 יחידות/);
+  assert.doesNotMatch(body.innerHTML,/example.org\/verified/);
+});
+
 test('a pending branch check shows a dated local estimate without a second request and clears it on failure',async()=>{
   const sid='qa|1|1',day=new Date().toISOString().slice(0,10);
   const started=Promise.withResolvers(),wait=Promise.withResolvers();

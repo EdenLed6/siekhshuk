@@ -1,4 +1,5 @@
 .product-intents{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 .85rem}
+.empty-search .search-suggestion{display:block;margin:12px auto 0;padding:8px 14px;min-height:44px;max-width:100%;overflow-wrap:anywhere;border:1px solid currentColor;border-radius:10px;text-decoration:none;background:var(--white)}
 .product-intents[hidden],.product-filters[hidden]{display:none}
 .intent-choice{display:inline-flex;align-items:center;gap:.45rem;min-height:40px;padding:.45rem .8rem;border-radius:9px;border:1px solid #cbd7c7;background:#fafcf6;color:#254632;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
 .intent-choice[aria-pressed=true]{background:#1d4d35;border-color:#1d4d35;color:white}

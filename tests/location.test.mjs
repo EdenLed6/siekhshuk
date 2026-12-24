@@ -135,3 +135,27 @@ test('English searches return the exact Hebrew branch of the street index in eac
   const sarona=await searchPlaces({kind:'neighborhood',city:'Tel Aviv',query:'Sarona'});
   assert.equal(sarona[0]?.label,'שרונה');
 });
+
+test('Derech addresses prefer exact streets, retain distinct points and require the exact house',async t=>{
+  const {parseFullAddress,cityNames,searchPlaces,matchPlaces}=await import('../dist/location.mjs?derech');
+  t.mock.method(globalThis,'fetch',async path=>new Response(await readFile(new URL('../dist'+path,import.meta.url))));
+  const names=await cityNames();
+  const find=async value=>{
+    const {street:query,number,city}=parseFullAddress(value,names);
+    return searchPlaces({kind:'address',city,query,number});
+  };
+  const he=await find('דרך מנחם בגין 132, תל אביב');
+  const en=await find('132 Menachem Begin Road, Tel Aviv');
+  assert.ok(he.length>0);
+  assert.deepEqual(he[0],en[0]);
+  assert.deepEqual(he,await find('מנחם בגין 132, תל אביב'));
+  assert.deepEqual(await find('דרך מנחם בגין 99999, תל אביב'),[]);
+  const point=['132',0,0],roads=[
+    ['מנחם בגין',3200000,3470000,point],['בגין מנחם',3200000,3470000,point],
+    ['בגין מנחם',3200001,3470000,point],['דרך מנחם בגין',3200002,3470000,point]
+  ];
+  const address={city:'תל אביב',kind:'address',number:'132',query:'דרך מנחם בגין'};
+  assert.deepEqual(matchPlaces({roads},address).map(r=>r.lat),[32.00002]);
+  assert.deepEqual(matchPlaces({roads:roads.slice(0,3)},address).map(r=>r.lat),[32,32.00001]);
+  assert.deepEqual(matchPlaces({roads},{...address,query:'דרך בגין'}),[]);
+});

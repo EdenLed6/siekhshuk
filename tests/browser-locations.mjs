@@ -68,6 +68,11 @@ async function check(browser,origin,lang,width){
     }
     assert.deepEqual(requests.map(r=>r.path).sort(),paths);
     for(const {body} of requests)assert.deepEqual(body.items,cart);
+    const physical=requests.find(request=>request.path==='/api/basket')?.body;
+    if(physical){
+      const scope=physical.searchMode||String(physical.radiusKm??'city');
+      assert.equal(await el('#comparison-radius').inputValue(),scope,'physical search selector must match request');
+    }
     await el('#shop-menu summary').click();
     await el('#nav-catalog').click();
     await el('#catalog').waitFor();
@@ -188,6 +193,7 @@ async function check(browser,origin,lang,width){
     comparePosition('address',address);
     assert.equal(address.houseNumber,'10');
     assert.equal(address.radiusKm,5);
+    assert.equal(address.physicalScope,'radius');
     const before=await compare(['/api/basket','/api/online']);
     assert.equal(before['/api/basket'].radiusKm,5);
     assert.equal(before['/api/basket'].lat,address.position.lat);
@@ -196,6 +202,14 @@ async function check(browser,origin,lang,width){
     assert.deepEqual((await saved()).position,address.position);
     assert.deepEqual(await compare(['/api/basket','/api/online']),before);
     await open();
+    await el('#physical-scope').selectOption('city');
+    const cityScope=await submit();
+    assert.equal(cityScope.physicalScope,'city');
+    const cityOnly=await compare(['/api/basket','/api/online']);
+    assert(!('lat' in cityOnly['/api/basket']));
+    assert.equal(cityOnly['/api/online'].lat,address.position.lat);
+    await open();
+    assert.equal(await el('#physical-scope').inputValue(),'city');
     await el('#change-address').click();
     await el('#full-address').fill(he?'98864 Marmorek, Tel Aviv':'מרמורק 98864, תל אביב');
     await el('#full-address').press('Enter');

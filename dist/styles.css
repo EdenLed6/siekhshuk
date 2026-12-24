@@ -245,3 +245,30 @@ footer{flex-wrap:wrap}
 #active-sync[data-problem="true"]{color:#78400a;background:#fff2d8;padding:12px;border-radius:12px}
 #basket-title{overflow-wrap:anywhere}
 #mobile-count{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+
+.basket-summary{padding:12px 16px 0;color:var(--muted);font-size:14px;font-weight:600}
+.basket .comparison-note{margin:10px 16px;background:var(--pale);padding:12px;border-radius:12px;font-size:14px}
+.basket .comparison-secondary{margin:0 8px;font-size:14px}
+.basket .comparison-secondary-body{overflow-wrap:anywhere}
+.comparison-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.comparison-picks button{display:grid;align-content:start;gap:3px;padding:12px;border:1px solid #bdd3c3;border-radius:14px;background:var(--white);color:var(--green-dark);text-align:start;font-size:13px}
+.comparison-picks button[aria-pressed=true]{background:var(--pale);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.comparison-picks button:hover{border-color:var(--green)}
+.comparison-picks button>span:first-child{font-weight:700}
+.comparison-picks strong{font-size:clamp(18px,4.8vw,23px);line-height:1.25;font-variant-numeric:tabular-nums}
+.comparison-picks .pick-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.pick-note{margin:9px 0;color:var(--green-dark);font-size:13px}
+#comparison .item-prices td:nth-child(3),#comparison .item-prices td:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+#comparison .item-prices .price-date{white-space:normal}
+#comparison .item-prices th:nth-child(2){white-space:nowrap}
+@media(max-width:480px){
+  #comparison .item-prices :is(td,th){padding-inline:2px}
+  #comparison .result-body{margin-inline:9px}
+  #comparison .item-prices td:first-child{width:42%}
+  #comparison .item-prices td:nth-child(3){white-space:normal}
+  #comparison .item-prices td:nth-child(3) :is(.unit-record,bdi){white-space:nowrap}
+}
+@media(max-width:360px){
+  #comparison .channel-result{padding-inline:10px}
+  .comparison-picks button{padding:8px}
+}
