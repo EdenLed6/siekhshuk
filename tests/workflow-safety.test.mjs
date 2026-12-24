@@ -48,6 +48,19 @@ test('only weekly main jobs share bounded verified exports, including after coll
   assert.match(file,/512 \* 1024 \* 1024/);
 });
 
+test('gap reports stay in diagnostics and a reporting failure is visible without blocking prices',()=>{
+  const file=read('nightly-prices.yml');
+  const steps=file.split(/\n      - /);
+  const gaps=steps.findIndex(step=>step.includes('id: gaps'));
+  const upload=steps.findIndex(step=>step.includes('price-diagnostics-')&&step.includes('actions/upload-artifact'));
+  assert.ok(gaps>steps.findIndex(step=>step.includes('id: collect')) && gaps<upload);
+  assert.match(steps[gaps],/node scripts\/price-data-gaps.mjs "\$RUNNER_TEMP\/price-diagnostics"/);
+  assert.match(steps[gaps],/continue-on-error: true/);
+  assert.match(steps[gaps+1],/steps.gaps.outcome == 'failure'[\s\S]*::warning/);
+  assert.doesNotMatch(steps[gaps],/github.token|secrets\.|git add/);
+  assert.match(steps[upload],/price-diagnostics\/\*\.json/);
+});
+
 test('only the two bounded price pushes receive the explicit repository token',()=>{
   const file=read('nightly-prices.yml');
   assert.match(file,/id: checkout/);
