@@ -180,7 +180,21 @@ export function matchPlaces(index,{kind,city,query,number=''}) {
       }
     }
   }
-  return candidates.sort((a,b)=>b.rank-a.rank || a.label.localeCompare(b.label,'he')).slice(0,12);
+  candidates.sort((a,b)=>b.rank-a.rank || a.label.localeCompare(b.label,'he'));
+  if(kind!=='address')return candidates.slice(0,12);
+  // Some indexed houses omit the road prefix. Prefer the explicit street and
+  // accept only the same street words and house number on the second pass.
+  if(!candidates.length&&/^דרך\s+/u.test(term)){
+    const base=term.replace(/^דרך\s+/u,'');
+    if(!/^דרך\s+/u.test(base))return matchPlaces(index,{kind,city,query:base,number}).filter(p=>p.rank>=3);
+  }
+  const seen=new Set();
+  return candidates.filter(p=>{
+    const key=JSON.stringify([nameWords(p.label),p.lat,p.lon]);
+    if(seen.has(key))return false;
+    seen.add(key);
+    return true;
+  }).slice(0,12);
 }
 
 // Parse only a complete, unambiguous address using the existing locality index.

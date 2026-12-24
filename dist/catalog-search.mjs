@@ -114,6 +114,12 @@ function latinSearchKey(product) {
   }
   return latinSearchKeys.get(product);
 }
+// Offer an alternate spelling only when the full query still matches a catalog item.
+export function searchSuggestion(query,local) {
+  if(!/\beggs?\b|ביצים/i.test(query)||/\d{7}/.test(query))return '';
+  const suggestion=query.replace(/(^|\s)m[ae]lsar(?=\s|$)/i,'$1Leser');
+  return suggestion!==query&&searchIndexed(local,[],suggestion).length?suggestion:'';
+}
 export function searchIndexed(local,remote,query) {
   // In an egg query L denotes a grade. The general translator converts it to litres.
   const raw=nameWords(query);

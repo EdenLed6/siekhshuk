@@ -7,6 +7,12 @@
 .hero-visual .hero-disc{width:65%;max-width:245px}
 .shopping-intro{margin-top:10px;padding:10px 16px}
 .shopping-intro .coverage-disclaimer{margin-top:6px}
+html[data-shop-view="catalog"] .hero{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%)}
+html[data-shop-view="catalog"] .shopping-intro{margin:10px 0 0;padding:0;border:0;background:transparent}
+html[data-shop-view="catalog"] .shopping-steps{display:none}
+html[data-shop-view="catalog"] .workspace{margin-top:15px}
+#cards .product-actions{scroll-margin-bottom:86px}
+@media(max-width:680px){html[data-shop-view="catalog"]{scroll-padding-bottom:86px}}
 .workspace{margin-top:20px}
 #catalog{scroll-margin-top:86px;min-width:0}
 #catalog .section-header{margin-bottom:12px}
