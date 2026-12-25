@@ -19,6 +19,25 @@ REPORT = dict(localDate=str(DAY),pendingWeekly=[],runId='123-1',sources=[ROW])
 
 
 class LocalBackup(unittest.TestCase):
+    def test_local_city_log_only_forwards_known_branch_and_exact_reason(self):
+        prefix='::warning::City Market file unavailable citymarket:citymarket|1|'
+        reasons=('prefix_not_seen','prefix_unparsed','invalid_filename_or_date','column_count',
+                 'timestamp_mismatch','label_mismatch','not_full_prices','invalid_link','ambiguous_latest')
+        allowed=[prefix+sid+' '+reason for sid in ('1','29','31') for reason in reasons]
+        blocked=[prefix+'29 prefix_not_seen https://example.org',prefix+'99 prefix_not_seen',
+                 prefix+'29 private',prefix+'29',prefix+'29 label_mismatch\x00','unrelated output']
+        result=backup.subprocess.CompletedProcess([],0,stdout='\n'.join(allowed+blocked).encode())
+        isolated=[p for p in sys.path if Path(p).resolve()!=backup.SCRIPTS]
+        with patch.object(sys,'path',isolated.copy()), patch.dict(sys.modules), \
+                patch.object(backup.subprocess,'run',return_value=result), patch.object(backup,'read',return_value={}), \
+                patch.object(backup,'validate_candidate',return_value=[]) as validate, \
+                patch('sys.stdout',new_callable=io.StringIO) as out:
+            sys.modules.pop('city_public',None)
+            self.assertEqual(backup.collect(Path('work'),DAY,REPORT),[])
+            self.assertEqual(sys.path,isolated)
+        validate.assert_called_once_with(Path('work'),DAY,REPORT,{},{})
+        self.assertEqual(out.getvalue().splitlines(),allowed)
+
     def verify_delivery(self, replies):
         with patch.object(backup,'running',return_value=False), patch.object(backup,'remote',return_value=BASE), \
                 patch.object(backup,'today',return_value=DAY), patch.object(backup,'git',return_value=NEW), \

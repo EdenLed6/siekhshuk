@@ -29,6 +29,9 @@ PINNED = ('local_price_backup','local_book_guard','nightly_price_refresh','refre
           'rami_public','laib_public','city_public','retailer_reconciliation','chain_evidence','directory_review',
           'price_row_review','range_row_review','weekly_offers')
 SCRIPTS = Path(__file__).resolve().parent
+CITY_WARNING = '::warning::City Market file unavailable '
+CITY_REASONS = frozenset(('prefix_not_seen','prefix_unparsed','invalid_filename_or_date','column_count',
+                          'timestamp_mismatch','label_mismatch','not_full_prices','invalid_link','ambiguous_latest'))
 
 
 def local_now():
@@ -212,7 +215,17 @@ def collect(root, day, before):
                            '--run-id',before['runId']],cwd=root,env=env,capture_output=True,timeout=540)
     if result.returncode:
         raise RuntimeError('Direct pricebook retry failed')
+    # The scheduled launcher uses -I. Load only the installed branch list.
+    sys.path.insert(0,str(SCRIPTS))
+    try:
+        from city_public import BRANCHES
+    finally:
+        sys.path.pop(0)
     for line in result.stdout.decode('utf-8',errors='replace').splitlines():
+        if line.startswith(CITY_WARNING):
+            sid, _, reason = line[len(CITY_WARNING):].partition(' ')
+            if sid in BRANCHES and reason in CITY_REASONS:
+                print(CITY_WARNING+sid,reason,flush=True)
         if line.startswith(('::warning::Public directory unavailable','::warning::No eligible current',
                             '::warning::LAIB listing unavailable','::warning::LAIB publication skipped')):
             print(line[:400],flush=True)
