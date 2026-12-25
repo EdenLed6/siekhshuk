@@ -1,4 +1,4 @@
-// Keep the original public URLs and anchors while showing only the storefront's inline artwork.
+// Keep the original public URLs and anchors and link to the reviewed image credits.
 import {mkdir,writeFile} from 'node:fs/promises';
 import {departmentArt} from '../dist/department-art.mjs';
 
@@ -13,8 +13,8 @@ for(const lang of ['he','en']){
       t('אותו איור יכול להופיע לצד כמה מותגים. בבחירת ביצים, למשל, כדאי לבדוק את גודל הביצה ואת מספר הביצים באריזה.',
         'Several brands can share an illustration. For eggs, for example, check the egg size and the number of eggs in the carton.')],
     ['produce','fruit',t('פירות וירקות','Fruit and vegetables'),
-      t('האיור עוזר לזהות את סוג הפרי או הירק. כדי להשוות מחירים, בדקו אם המחיר הוא לקילוגרם, ליחידה או לאריזה.',
-        'The illustration helps identify the type of fruit or vegetable. When comparing prices, check whether the price is per kilogram, per item or per pack.')],
+      t('הדימוי עוזר לזהות את סוג הפרי או הירק. כדי להשוות מחירים, בדקו אם המחיר הוא לקילוגרם, ליחידה או לאריזה.',
+        'The image helps identify the type of fruit or vegetable. When comparing prices, check whether the price is per kilogram, per item or per pack.')],
     ['search','pantry',t('חיפוש מוצר','Finding a product'),
       t('מחפשים אריזה מסוימת? אפשר לחפש לפי שם המוצר והמותג או להזין את הברקוד שעל האריזה.',
         'Looking for a specific pack? Search by product name and brand or enter the barcode printed on the pack.')]
@@ -32,12 +32,13 @@ for(const lang of ['he','en']){
 </head><body id="top">
 <header><a href="${home}">${t('חזרה לשיקשוק','Back to ChicShuk')}</a>${toggle}</header>
 <main><h1>${title}</h1>
-<p class="intro"><strong>${t('להמחשה בלבד','For illustration only')}.</strong> ${t('האיורים המקוריים של שיקשוק עוזרים להתמצא בין המוצרים. המוצר והאריזה בפועל עשויים להיראות אחרת.','ChicShuk’s original illustrations help you browse products. The actual product and packaging may look different.')}</p>
+<p class="intro"><strong>${t('להמחשה בלבד','For illustration only')}.</strong> ${t('שיקשוק מציג צילומים מייצגים, הדמיות שנוצרו בבינה מלאכותית ואיורים לפי סוג המוצר. המוצר והאריזה בפועל עשויים להיראות אחרת.','ChicShuk uses representative photos, AI-generated renderings and illustrations by product type. The actual product and packaging may look different.')}</p>
 <nav aria-label="${t('חלקי העמוד','On this page')}">${sections.map(([id,,label])=>'<a href="#'+id+'">'+label+'</a>').join('')}</nav>
 ${sections.map(([id,art,label,description])=>`<section id="${id}">
 ${departmentArt(art)}
 <div><h2>${label}</h2><p>${description}</p></div>
 </section>`).join('\n')}
+<p><a href="/assets/visuals/credits.txt">${t('שמות הצלמים, מקורות ורישיונות','Photographers, sources and licenses')}</a></p>
 </main>
 <footer><nav aria-label="${t('ניווט בתחתית העמוד','Footer navigation')}">
 <a href="#top">${t('לתחילת העמוד','Back to top')}</a>

@@ -1,0 +1,504 @@
+{
+  "reviewed": "2026-12-26",
+  "sources": {
+    "studio-1": {
+      "type": "render",
+      "source": "https://openai.com/policies/terms-of-use/",
+      "creator": "ChicShuk / OpenAI ImageGen",
+      "license": "generated",
+      "original": "d8266f3e20c604c937848140090ef0515e7774ee4a166fb78836ab2ff0b3cab5",
+      "edits": "Atlas separation, resize, WebP"
+    },
+    "studio-2": {
+      "type": "render",
+      "source": "https://openai.com/policies/terms-of-use/",
+      "creator": "ChicShuk / OpenAI ImageGen",
+      "license": "generated",
+      "original": "071ebc0d2e9ef3f2f0865862bf234e2f85d72e6b43d48287da640b5277200fbf",
+      "edits": "Atlas separation, resize, WebP"
+    },
+    "studio-3": {
+      "type": "render",
+      "source": "https://openai.com/policies/terms-of-use/",
+      "creator": "ChicShuk / OpenAI ImageGen",
+      "license": "generated",
+      "original": "825547d3a40a8cc56ef5c7ff7cad201104f72bf2bf9e9acc065af8b872928c5b",
+      "edits": "Atlas separation, resize, WebP"
+    },
+    "studio-4": {
+      "type": "render",
+      "source": "https://openai.com/policies/terms-of-use/",
+      "creator": "ChicShuk / OpenAI ImageGen",
+      "license": "generated",
+      "original": "6955d3f4138c49bcb4dcd032d7da568de5b8f3dc24fb7565ba19f454282cb9ea",
+      "edits": "Atlas separation, resize, WebP"
+    },
+    "studio-5": {
+      "type": "render",
+      "source": "https://openai.com/policies/terms-of-use/",
+      "creator": "ChicShuk / OpenAI ImageGen",
+      "license": "generated",
+      "original": "b896b1af9de42f1849687a8bf2e4b1e9eaf91bebf4db36bbbbc84ea81c8d600e",
+      "edits": "Atlas separation, resize, WebP"
+    },
+    "studio-6": {
+      "type": "render",
+      "source": "https://openai.com/policies/terms-of-use/",
+      "creator": "ChicShuk / OpenAI ImageGen",
+      "license": "generated",
+      "original": "194595e3c00d576d131aff824d928d9787c94e3f89bcf9f14e050eea89439909",
+      "edits": "Atlas separation, resize, WebP"
+    },
+    "fresh-blueberry": {
+      "type": "photo",
+      "title": "Blueberries-In-Pack.jpg",
+      "creator": "Evan-Amos",
+      "source": "https://commons.wikimedia.org/wiki/File:Blueberries-In-Pack.jpg",
+      "license": "CC0-1.0",
+      "original": "9c2ae8a19488ff5496965e6c45d07c9a90f27918802160054ff9111fdaa4655e",
+      "edits": "Resize, WebP"
+    },
+    "fresh-apple": {
+      "type": "photo",
+      "title": "Honeycrisp-Apple.jpg",
+      "creator": "Evan-Amos",
+      "source": "https://commons.wikimedia.org/wiki/File:Honeycrisp-Apple.jpg",
+      "license": "CC0-1.0",
+      "original": "cea946e014439186f69019f420148842e7441c090be450f4fe2288b519e4c40b",
+      "edits": "Resize, WebP"
+    },
+    "fresh-avocado": {
+      "type": "photo",
+      "title": "Avocado.png",
+      "creator": "Tiia Monto",
+      "source": "https://commons.wikimedia.org/wiki/File:Avocado.png",
+      "license": "CC-BY-SA-4.0",
+      "original": "e1b398d993f1586cc6804c24328fe5d423d9dd2acd3d0a15563b8a15bcb8e07e",
+      "edits": "Resize, WebP"
+    },
+    "fresh-broccoli": {
+      "type": "photo",
+      "title": "Broccoli.png",
+      "creator": "Tiia Monto",
+      "source": "https://commons.wikimedia.org/wiki/File:Broccoli.png",
+      "license": "CC-BY-SA-3.0",
+      "original": "e7f19280e60b7f164bd53e68134040fa97c3efb539ff44edf2d985ccb3a48f8f",
+      "edits": "Resize, WebP"
+    },
+    "fresh-zucchini": {
+      "type": "photo",
+      "title": "Zucchini2.png",
+      "creator": "Tiia Monto",
+      "source": "https://commons.wikimedia.org/wiki/File:Zucchini2.png",
+      "license": "CC-BY-SA-3.0",
+      "original": "0a24f05bfffbf4a90f000fba68d4a2b583d73d47af73a88eaf4bed8aacb481b0",
+      "edits": "Resize, WebP"
+    }
+  },
+  "assets": {
+    "milk": {
+      "source": "studio-1",
+      "sha256": "3a1a84dc61e24716d238b7d959a8c89cb1fc7d1ca8deb6badb93b5346f15ad15"
+    },
+    "milk-free": {
+      "source": "studio-1",
+      "sha256": "e12802851795dc6630757cb084fab802cfde474d9b8ea6f79f7edbc55848883c"
+    },
+    "milk-low": {
+      "source": "studio-1",
+      "sha256": "e358866f1f9dae8c7b4fe73d463ef1e33667763511c357edcff9c2674fca1619"
+    },
+    "plant": {
+      "source": "studio-1",
+      "sha256": "7c300c3314abeb2719dfc7dd0db369dc501d1687e47dd4a4c840c581455a37a6"
+    },
+    "yogurt": {
+      "source": "studio-1",
+      "sha256": "8c96b804d61b706f0b7840aa87af01c4d14f1ac32b978eeae0cf112f114f49b9"
+    },
+    "cheese": {
+      "source": "studio-1",
+      "sha256": "7cd9733d7e6bbacea96aad21f9eea28d2719c78719f0202f231dcf313b8f09ec"
+    },
+    "butter": {
+      "source": "studio-1",
+      "sha256": "f42df0da22cc836dbf195c8b296ef59fb51491470f115097e26983247162172b"
+    },
+    "eggs": {
+      "source": "studio-1",
+      "sha256": "4ddd77958245d3f71040e158b39b497d3637228831c3a3b7e7afd7532ad25685"
+    },
+    "ice": {
+      "source": "studio-1",
+      "sha256": "5eb46cafde08623e0224c3e9a768cdbd08ab1c3496d518f3566361dbeb52cd93"
+    },
+    "bread": {
+      "source": "studio-1",
+      "sha256": "4b3c06ad5bac384c3bc9850f41c8b1be74d435179b6c3e4dbaedcd2a21c12f60"
+    },
+    "pastry": {
+      "source": "studio-1",
+      "sha256": "7deca9c3fcd9082cf31d068f70a9cff394d193e8206fed548879f52f4b09e795"
+    },
+    "cookie": {
+      "source": "studio-1",
+      "sha256": "1b43e7fb65538053d14e10a51fa6a2061c3a35a5837f7eede4da5b8c2ff9e66b"
+    },
+    "chocolate": {
+      "source": "studio-1",
+      "sha256": "f83d8109e0f5e806e271cad7f9b63e0daa1245f26d44f01bb1aceaa5236ddf17"
+    },
+    "candy": {
+      "source": "studio-1",
+      "sha256": "ed9ad4ea427acfb2d766c8fdb44a36ec407590d8c6063609003acf95f3f4969c"
+    },
+    "chips": {
+      "source": "studio-1",
+      "sha256": "05cd32080c684d171e5ddae236919930c4adc67647ceb6221a2c4b0e3fff2314"
+    },
+    "cereal": {
+      "source": "studio-1",
+      "sha256": "fa9b6d9d13d0393668f6461a7f0fdcf4db461d77b070ab7a2cc12f152bbc6233"
+    },
+    "coffee": {
+      "source": "studio-2",
+      "sha256": "443396b891e16c44c6755b71bc72aeac51b191419b4c982da7095bbfbe1dd168"
+    },
+    "tea": {
+      "source": "studio-2",
+      "sha256": "76979ac615490498a799d708f9d58d8a88ad0de9b527e617c3c00620736df730"
+    },
+    "wine": {
+      "source": "studio-2",
+      "sha256": "bd8c6e2922ee2cae65164dd84e338d7d6e6e7e2d2ded4ac03da4b99169f321cd"
+    },
+    "beer": {
+      "source": "studio-2",
+      "sha256": "86b853a4dc91739d14370826ceb3f42a37dfa14207e6be1d629d777cce253249"
+    },
+    "spirit": {
+      "source": "studio-2",
+      "sha256": "de26c7b51522ca3b6653601adb303fe4ab2af86c15c0afd269cc81468309a6b4"
+    },
+    "soda": {
+      "source": "studio-2",
+      "sha256": "63e0777cf4d373a9847023727c0240a1f65e16e4c78ade2b69ec475ff34fe4a3"
+    },
+    "juice": {
+      "source": "studio-2",
+      "sha256": "4cf340c7d675f7f19301d80e33f2782ae496e69cc9d28cd50411c3bcdb3ed8b2"
+    },
+    "water": {
+      "source": "studio-2",
+      "sha256": "c2b04414fcc75941ddfa39774ae49a8ffd52cf12114421f5adf8285269ad15c5"
+    },
+    "sauce": {
+      "source": "studio-2",
+      "sha256": "2d0b3b85f1617e57b53ce5dbd99fdc36d3b5a95af551e2054578536e3e245a13"
+    },
+    "oil": {
+      "source": "studio-2",
+      "sha256": "5f0f23c018be35aac42cf5c1ea5a08c9c325fd309e610e36e52e0a1e5e51533d"
+    },
+    "spice": {
+      "source": "studio-2",
+      "sha256": "1e3cb6ede419c19b218f15f843b2a6d6ecc8d75cd495516bee14ced541ae4fd4"
+    },
+    "spread": {
+      "source": "studio-2",
+      "sha256": "5e774e53fa1c8a3893facd3007d566469738069db8ae3529259f11afb665fba0"
+    },
+    "can": {
+      "source": "studio-2",
+      "sha256": "affb07acc1c92a117d603d9ac886a87731293f05e65c702ad29ff291068831e4"
+    },
+    "pasta": {
+      "source": "studio-2",
+      "sha256": "0d81f4ed73f15807099a441568afcb8841d0848c07f08bd8e4c982c3bcce6d45"
+    },
+    "grain": {
+      "source": "studio-2",
+      "sha256": "80265f342dccb215f573b5d7fd4210bd8af4aa81de1dc95263362dcc92fb2339"
+    },
+    "flour": {
+      "source": "studio-2",
+      "sha256": "ec6808a67881c9f08368d412e4ba10ad1f246b78042ca6673f87d87ba709ea3f"
+    },
+    "nuts": {
+      "source": "studio-3",
+      "sha256": "32a940469ae31705ddced5030a3bbd51136524c175ab4a496990bb28f5219b48"
+    },
+    "frozen": {
+      "source": "studio-3",
+      "sha256": "6e65e6e56dc5538aa694a0cc66f7465a48aa96a42614205ea184d245f46c395e"
+    },
+    "fish": {
+      "source": "studio-3",
+      "sha256": "5ac6329e4cb3835e86d7ba19e5307575860832bea551908031af4f58d361e0f6"
+    },
+    "chicken": {
+      "source": "studio-3",
+      "sha256": "562b3b096efff5e155b636d929f92b0842ccb3506ca9fdddcb704c45ca9eaf60"
+    },
+    "meat": {
+      "source": "studio-3",
+      "sha256": "7d1669a8fcec3ee2f14858f9f4e890ab977128473b1068b49e39690c8dd2aeb0"
+    },
+    "deli": {
+      "source": "studio-3",
+      "sha256": "8a97fa17cf149de8f24e4a03adaf80cd933255ba03aaf84df42afc121b4bb646"
+    },
+    "greens": {
+      "source": "studio-3",
+      "sha256": "5b6d9b6c17b9f557b14034a1eff9746743c9ce284d6e93ba6772e80a28a2e8ca"
+    },
+    "berry": {
+      "source": "studio-3",
+      "sha256": "fa067f70716b8d6b20093c5cd6ed7271a9d0f5a15eba5fed655d29e98dda21ff"
+    },
+    "mushroom": {
+      "source": "studio-3",
+      "sha256": "e0bf662bc47d5227f4063c54b743b7d6bde8d9ed56f08203e9621d3f506bbdf3"
+    },
+    "root": {
+      "source": "studio-3",
+      "sha256": "4957847fbf03f9501c4670fc850df27ab4589eb80cfe5f60119e58a208aa83f0"
+    },
+    "tomato": {
+      "source": "studio-3",
+      "sha256": "f09969d6bef55c2c72a302f077b02ee1dfc210d852a4855f1813b5a95e522b03"
+    },
+    "cucumber": {
+      "source": "studio-3",
+      "sha256": "a391e72ff09972c57d89120321b1d02fe195f32f85c1d484f94c7fe863dfa7a0"
+    },
+    "apple": {
+      "source": "studio-3",
+      "sha256": "1e23efe10e24c6500ca18b88f4efd77c99d53ac74833fc459d12d9162fd72ed7"
+    },
+    "banana": {
+      "source": "studio-3",
+      "sha256": "3646952b088d1e3d5ec80b455a5c6d00494adbe0be9fcec6904a7ff068986fcf"
+    },
+    "orange": {
+      "source": "studio-3",
+      "sha256": "4b4811b756acaa9fd95f7e3902ad943c1f4eb3d2145f7ffafd66bcf6461616a7"
+    },
+    "blueberry": {
+      "source": "studio-3",
+      "sha256": "b671c77ba95994a500c2eae4c851a64fadf79a7732bb7e3a2f0ca76fc6cb5ed8"
+    },
+    "shampoo": {
+      "source": "studio-4",
+      "sha256": "97071ac564987d2abf2991814a8f6940ef6ca3c9ce8b3cde057cb990bde53175"
+    },
+    "soap": {
+      "source": "studio-4",
+      "sha256": "a0b32e58241b5eb68be42ea72a14551f2e3f9cc70a83bd6e37dbb8df789b9919"
+    },
+    "cream": {
+      "source": "studio-4",
+      "sha256": "88dacfdd932514b2cb81f7de2b72eeb761cbc999f6f1cafeec140d96d1e13665"
+    },
+    "perfume": {
+      "source": "studio-4",
+      "sha256": "f18c08917d0cf916e100788c3b914c1c8598fbdf3653614a97fb509b7f016f17"
+    },
+    "makeup": {
+      "source": "studio-4",
+      "sha256": "202919eff7a645f21c05305e1e822fa08bd8925347ab7f3f0073d81a0aac4539"
+    },
+    "dental": {
+      "source": "studio-4",
+      "sha256": "0ba8a266e40bed1a05837e804eb60d94e26a76f76a17f83a1343b5e37121b64d"
+    },
+    "hygiene": {
+      "source": "studio-4",
+      "sha256": "aeaf6d9166ce101e93371603e0cda0266c40da379cbd3a5560e177ecaa1e178a"
+    },
+    "razor": {
+      "source": "studio-4",
+      "sha256": "750331970709b4c510aebe9223ce670a1fd6b2def52e92df6516310b20d7a834"
+    },
+    "cleaner": {
+      "source": "studio-4",
+      "sha256": "fb10334e3d5d3601da4f968e31747a665bc2032dc968eb7bf34cd979584e2605"
+    },
+    "laundry": {
+      "source": "studio-4",
+      "sha256": "70bc8b250b2a1a5f3ea99f56d927a7334456cf15ca23182597d5a914822eaf9d"
+    },
+    "paper": {
+      "source": "studio-4",
+      "sha256": "d0a9dcdddc569aa364e23b2f6cfa3b24166c874978da352f3452c81453554a76"
+    },
+    "pan": {
+      "source": "studio-4",
+      "sha256": "1b3f00f0dae552e7d70ebd365e8114913b793a6adece3d4561390997bf81d1aa"
+    },
+    "cup": {
+      "source": "studio-4",
+      "sha256": "90ad15a858e4f54d902285acb4c9914119cae056f7d435853eeb386442a3ce75"
+    },
+    "plate": {
+      "source": "studio-4",
+      "sha256": "95297875d7df1738a21ac48296e7bcc7635338eb9946718d52df812318428291"
+    },
+    "bag": {
+      "source": "studio-4",
+      "sha256": "cb82e6be38029495883dc62888da62d6152ae42d8e5d6714ceda46f3e8f1e988"
+    },
+    "towel": {
+      "source": "studio-4",
+      "sha256": "c40af95ebd899b21fecd26bb34b6592e61ddaa8e1bc0599f6132f7b76c922bef"
+    },
+    "sponge": {
+      "source": "studio-5",
+      "sha256": "a4455fa30573869d5a92ae241f7ff18043260d45b9717aadc24899301623e94c"
+    },
+    "diaper": {
+      "source": "studio-5",
+      "sha256": "b9e5119b7bb73b0475f2c98bffc6760e69487c89f51085ff3850783c4f4d71da"
+    },
+    "baby": {
+      "source": "studio-5",
+      "sha256": "9a8d82493ef12d00fc03c0469b15fdd12fa7796232656ddb808e8c706cb530a6"
+    },
+    "pet": {
+      "source": "studio-5",
+      "sha256": "72bac455032ef3e4df37e5aad9a153eca7ec211288be50c2a7f668e98101c329"
+    },
+    "sock": {
+      "source": "studio-5",
+      "sha256": "211050c0bc709f350397f057170532f24be51649fbdc31a771e0dd57560a5a68"
+    },
+    "shirt": {
+      "source": "studio-5",
+      "sha256": "d1c4f6491ea5902de51ddb26799306918fe934395aa6152c800cfe82c05d976e"
+    },
+    "toy": {
+      "source": "studio-5",
+      "sha256": "5e47ed9d2552640d295e7fc5757a5513df87b51e64688e1e4ab674eec0b0c494"
+    },
+    "pen": {
+      "source": "studio-5",
+      "sha256": "44cb845a280a4341bf71e46e1543b2b22385510e32f7157658951243d2ac0128"
+    },
+    "battery": {
+      "source": "studio-5",
+      "sha256": "e872823a0dfd9a8f89a19d744505c439f66a15b0470207440f1d142d30b208cd"
+    },
+    "cable": {
+      "source": "studio-5",
+      "sha256": "44247698f8493568218ed90464d797f5112592534e3275f9c689febd72b5eaea"
+    },
+    "box": {
+      "source": "studio-5",
+      "sha256": "6ba195e5541f8846bbab4f794a4d86fa813fa1b64b2298eb2381fb778bcb6f44"
+    },
+    "pot": {
+      "source": "studio-5",
+      "sha256": "a8d71c10fb03cf2bcafb8606e0df7c73077961efea0806e495df7dffc68748e0"
+    },
+    "glass": {
+      "source": "studio-5",
+      "sha256": "53b10fbaba0313aed1174b92c4287eb125d6b8f3e97dad88fed346cf2eae91f2"
+    },
+    "knife": {
+      "source": "studio-5",
+      "sha256": "85c5aed55bf6ca1432cd686ed88b4aafef135c5effb768d7fb7c7986fdcc0a83"
+    },
+    "bowl": {
+      "source": "studio-5",
+      "sha256": "d218b0e72e2a9186ad696460f9057ecf43e434906013c03fa2c42184b824310c"
+    },
+    "tissue": {
+      "source": "studio-5",
+      "sha256": "497865a3d67186d0861d437ab6b0c8e393748e00dd4c575fc55990fa1c4fd916"
+    },
+    "cosmetics": {
+      "source": "studio-6",
+      "sha256": "e1e787c481d295c62f2a8a2833d42dcf09ecad93a847ab7739cd20f05008441c"
+    },
+    "mascara": {
+      "source": "studio-6",
+      "sha256": "8cc0bb94c8dfa23eee3119a0d8bdd27b3020a599ee1484f4565c0aa5a364aca5"
+    },
+    "nail-polish": {
+      "source": "studio-6",
+      "sha256": "729711e649ca1ea28a0ee19c121bf6a3eff2e4580fcd42fcdc70ac442a24b690"
+    },
+    "toothpaste": {
+      "source": "studio-6",
+      "sha256": "3bac6f26eacf09ee9f2dbd2f1e600f9c1c0c7c229ce44ff584e823bc8fea4beb"
+    },
+    "baby-care": {
+      "source": "studio-6",
+      "sha256": "abfba784bf6aef8ae5dd02ffbc0320899eb5c5eb062eb2cfb907c9363cc2a787"
+    },
+    "pacifier": {
+      "source": "studio-6",
+      "sha256": "46c9869b85b8930efa829bac4cb915b54bc87daaab1315944004e6ec5a0c9586"
+    },
+    "pads": {
+      "source": "studio-6",
+      "sha256": "1f35356c214590cf982ef90f5c2448b6d319e8fab97fe02b542f513c6e94b3c1"
+    },
+    "hair-care": {
+      "source": "studio-6",
+      "sha256": "0ce98e91bf979aeb0854ef58bfbba6ff59f05297f17c544a16a6161cfda798ba"
+    },
+    "skincare": {
+      "source": "studio-6",
+      "sha256": "14c3bdd8e8bc6f5481f9f7ed16ba6db39745ecb232758f50d8dd0016afc1a36d"
+    },
+    "stationery": {
+      "source": "studio-6",
+      "sha256": "a993960bd3e94b98856b4abbfba8aa71e41be8833a14c4f693954a3713857e0b"
+    },
+    "cookware": {
+      "source": "studio-6",
+      "sha256": "d885c2b48476fb6e7d3d5e5c844e563d79bdc8eabc86f02de4e807acf5e83831"
+    },
+    "cutlery": {
+      "source": "studio-6",
+      "sha256": "66131d9e7df4e3302e1cd1b96aae39980e360676b8d3230a6d23b560562f48ca"
+    },
+    "cleaning": {
+      "source": "studio-6",
+      "sha256": "0e51e7ebc7f04d560dbc6015d9e3437eaed43f25363b0d9135481a78c59dbff0"
+    },
+    "sweets": {
+      "source": "studio-6",
+      "sha256": "9e049cec0418e0c65984bb660a47474fc23f14c369d9c88030b53efcba06fbfe"
+    },
+    "pantry-pack": {
+      "source": "studio-6",
+      "sha256": "7925cfeaddeb483c361bf9ea4346ca98e050f0f89b8cac9ac085dca0f44fe38c"
+    },
+    "body-care": {
+      "source": "studio-6",
+      "sha256": "955193e821dbafa9a0f69d74a5b5d2d1b36082c305b6acb130c6d06c5ce826da"
+    },
+    "fresh-blueberry": {
+      "source": "fresh-blueberry",
+      "sha256": "437c66ac66c0fd7c9135fb9eb6cdcd92bb344f40c8c3ac1841771708933d7751"
+    },
+    "fresh-apple": {
+      "source": "fresh-apple",
+      "sha256": "bd4f969b083ee3b427304445646fc59c9cb94679d78e38f4c849111191123a1b"
+    },
+    "fresh-avocado": {
+      "source": "fresh-avocado",
+      "sha256": "df62ec8b9272bbd93622201a1aecb11007436e3a79e4f7e02927858c05265180"
+    },
+    "fresh-broccoli": {
+      "source": "fresh-broccoli",
+      "sha256": "58ab06f520e7f0d2b52baa301c52bff0a55b23168018adf4116372a96c36b377"
+    },
+    "fresh-zucchini": {
+      "source": "fresh-zucchini",
+      "sha256": "6d77412b202a3b2b1cda654f0b28e289c29b263a9e376059c23fc0333f55f8c3"
+    }
+  }
+}

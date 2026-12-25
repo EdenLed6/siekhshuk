@@ -1,6 +1,6 @@
+import {visualKind} from './visual-library.mjs';
 import {ui} from './locale.mjs';
-import {catalogText} from './catalog-search.mjs';
-import {classifyProduct} from './departments.mjs';
+import {productVisual} from './product-visuals.mjs';
 import {departmentArt} from './department-art.mjs';
 
 // Local, unbranded illustrations. No product text is interpolated into an SVG.
@@ -105,40 +105,42 @@ const art={
   pasta:bag('#bf3135',gold,line('#de9e21','M39 33L39 44M46 27L46 49M53 26L53 49M60 32L60 43',4)),
   coffee:bag('#734630','#471f19',turn(28,oval('#64372a',50,37,9,13)+line('#eab068','M50 26Q56 35 50 39T50 48',2))),
 };
-const rules=[
-  [/^(?:תה(?: |$)(?!קר(?: |$))|tea(?: |$))/,'tea'],
-  [/^(?:שוקולד (?:פרה|חלב|מריר|לבן|בלגי|ממולא)|chocolate bar)/,'chocolate'],
-  [/^(?:טחינה גולמית|tahini)/,'tahini'],[/^(?:פתיתים (?:אפויים|אורז|קוסקוס)|ptitim)/,'ptitim'],
-  [/^(?:קוסקוס|couscous)/,'couscous'],[/^(?:קורנפלקס|דגני בוקר|corn flakes)/,'cereal'],
-  [/^(?:בייגלה שמיניות|pretzels)/,'pretzel'],
-  [/^(?:גבינ(?:ה|ת) .*(?:פרוסה|פרוסות)|sliced cheese)/,'slices'],
-  [/^(?:אוכמניות(?! בציפוי)|blueberr)/,'blueberry'],[/^(?:תות שדה|תותים|strawberr)/,'strawberry'],
-  [/^(?:תפוחי? אדמה|תפוא|potato)/,'potato'],[/^(?:תפוח|apple)/,'apple'],
-  [/^(?:אגס|pear)/,'pear'],[/^(?:גזר|carrot)/,'carrot'],[/^(?:אבוקדו|avocado)/,'avocado'],
-  [/^(?:תפוז(?:ים?)?(?= |$)|orange)/,'orange'],[/^(?:בננ(?:ה|ות)(?= |$)|banana)/,'banana'],[/^(?:לימו(?:ן|נים)|lemon)/,'lemon'],
-  [/^(?!.*(?:מרוסק|מיובש|חתוכ|קצוצ|קלופ))(?:עגבני|tomato)/,'tomato'],
-  [/^(?!.*(?:מלח|חומץ|כבוש|חמוצ))(?:מלפפו|cucumber)/,'cucumber'],
-  [/^(?:בצל סגול|red onion)/,'purpleOnion'],[/^(?:בצל|onion)/,'onion'],
-  [/^(?:קוטג|cottage)/,'cottage'],[/^(?:יוגורט|מעדן|yogu)/,'yogurt'],
-  [/^(?:גבינה לבנה|גבינת שמנת)/,'whiteCheese'],[/^חומוס(?!.*(?:גרג|יבש|קמח))/,'hummus'],
-  [/^(?:מים מינר|מי עדן|נביעות|סודה(?: |$)|water)/,'water'],[/^(?:קוקה קולה|פפסי|cola)/,'cola'],
-  [/^(?:שמן (?:זית|קנולה|חמני|סויה)|olive oil)/,'oil'],[/^(?:קפה |נסקפה|coffee)/,'coffee'],
-  [/^(?:אורז |rice)/,'rice'],[/^(?:קמח |flour)/,'flour'],[/^(?:ספגטי|מקרוני|פסטה |פנה |pasta)/,'pasta'],
-];
 const labels={};
 for(const [id,drawing] of Object.entries(art)){
   labels[id]='<svg viewBox="0 0 100 76" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="66" rx="37" ry="5" fill="#194d39" opacity=".14"/>'+drawing+'</svg>';
 }
 function illustration(product){
-  const item=product?.choices?.[0]||product||{};
-  const title=(item.titleKey||catalogText(item.name)).replace(/^(?:מארז |סלסלת |סלסילת |שקית |אריזת |רשת )/,'');
-  const category=classifyProduct(item).id;
-  const chosen=rules.find(([pattern])=>pattern.test(title))?.[1];
-  const id=chosen||category;
-  return '<span class="sku-art" aria-hidden="true" data-art="'+id+'">'+(labels[id]||departmentArt(category))+'</span>';
+  const {kind,key,art,category}=productVisual(product);
+  const marker=kind==='illustration'?'':' data-visual="'+key+'"';
+  return '<span class="sku-art" aria-hidden="true" data-art="'+art+'"'+marker+'>'+(labels[art]||departmentArt(category))+'</span>';
 }
 
 export function productImage(product){
   return illustration(product)+'<small class="sku-caption">'+ui('להמחשה בלבד','For illustration only')+'</small>';
 }
 export {productImage as variantImage};
+
+// Only decode the distinct resources on the current page. A broken image keeps the SVG.
+const pending=new Map();
+export function loadVisuals(container){
+  if(typeof Image==='undefined'||!container?.querySelectorAll)return;
+  for(const node of container.querySelectorAll('.sku-art[data-visual]')){
+    const key=node.dataset.visual;
+    if(!visualKind(key))continue;
+    const url='/assets/visuals/'+key+'.webp';
+    if(!pending.has(key)){
+      const image=new Image();
+      image.src=url;
+      pending.set(key,image.decode().then(()=>true,()=>{
+        pending.delete(key);
+        return false;
+      }));
+    }
+    pending.get(key).then(ok=>{
+      if(ok&&node.isConnected&&node.dataset.visual===key){
+        node.style.backgroundImage='url("'+url+'")';
+        node.classList.add('visual-loaded');
+      }
+    });
+  }
+}

@@ -2,3 +2,8 @@
 .sku-art{position:absolute;inset:4px 5% 22px;display:grid;place-items:center;pointer-events:none}
 .sku-art svg,.variant-art .sku-art svg{display:block;width:100%;height:100%;min-height:0;max-height:100%}
 .sku-caption{position:absolute;inset-inline:0;bottom:0;padding:3px 2px;line-height:1.25;font-size:11px;font-weight:600;color:#194d39;background:rgba(255,254,250,.94);text-align:center;pointer-events:none}
+
+.variant-art:has(.visual-loaded){background:radial-gradient(ellipse at 50% 42%,#fff 26%,#f1f6ec 96%)}
+.sku-art.visual-loaded{background-position:center;background-repeat:no-repeat;background-size:contain;filter:drop-shadow(0 3px 2px rgb(38 67 48 / 12%))}
+.sku-art.visual-loaded svg{visibility:hidden}
+.sku-art[data-visual="fresh-blueberry"],.sku-art[data-visual="fresh-apple"]{mix-blend-mode:multiply;filter:none}

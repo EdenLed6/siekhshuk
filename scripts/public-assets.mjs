@@ -1,3 +1,4 @@
+import {visualKind} from '../dist/visual-library.mjs';
 export function isPhotoArchive(path) {
   return /^\/(?:assets\/(?:products|produce)\/|data\/[\w.-]*photo[\w.-]*\.json$)/i.test(path);
 }
@@ -7,6 +8,10 @@ export function isPhotoArchive(path) {
 export function isPublicAsset(path) {
   if (isPhotoArchive(path)) return false;
   if (path.includes('\\') || path.split('/').some(part=>part.startsWith('.'))) return false;
+  if(/^\/assets\/visuals\//i.test(path)){
+    const match=/^\/assets\/visuals\/([a-z-]+)\.webp$/.exec(path);
+    return path==='/assets/visuals/credits.txt'||!!(match&&visualKind(match[1]));
+  }
   return /^\/(?:en\/)?(?:(?:privacy|terms|accessibility|photo-credits)\/)?index\.html$/.test(path)
     || /^\/(?:en\/)?(?:privacy|terms|accessibility|photo-credits)\/[\w.-]+\.css$/.test(path)
     || /^\/[\w.-]+\.(?:m?js|css|webmanifest)$/.test(path)

@@ -12,7 +12,7 @@ import {renderDepartments} from './department-browser.mjs';
 import {departmentLabel,departments} from './departments.mjs';
 import {checkoutLine,inactiveBasketLine} from './shopping-eligibility.mjs';
 import {identityFor} from './product-identities.mjs';
-import {productImage,variantImage} from './catalog-images.mjs';
+import {productImage,variantImage,loadVisuals} from './catalog-images.mjs';
 import {familyById,familyForSku,skuInfo} from './equivalents.mjs';
 import {combinedRange,comparablePack,groupCards,priceMatches,splitChoices} from './catalog-groups.mjs';
 import {browseProducts,facetCounts,indexItem,isIngredientSearch,packSizeConflict,productFacet,searchIndexed,searchSuggestion,skuIdentity,sortCatalogCards} from './catalog-search.mjs';
@@ -517,7 +517,7 @@ function buildCard(product,index){
   if(product.choices){
     const choices=product.choices,added=choices.reduce((n,p)=>n+(basket[p.id]||0),0);
     const name=escapeHtml(displayName(product.name));
-    const art=variantImage(choices[0]);
+    const art=variantImage(product);
     if(product.family){
       const {id}=product.family,title=choiceTitle(product.family);
       const control=basket[id]?stepper(id,basket[id],title):
@@ -562,6 +562,7 @@ function showChoices(choices,open=true){
     more(ui('לבחירה ידנית בלבד','Manual selection only'),manual)+
     more(ui('פרטים קודמים או אריזה שדורשת בדיקה','Previous listings or packs to check'),review);
   showDialog('variants',family?choiceTitle(family):displayName(choices[0].name),content,open);
+  loadVisuals($('#dialog-content'));
 }
 function browseDepartment(id,sub){
   departmentId=id;subId=sub||'';selectedBrand='';selectedSize='';ceiling='';limit=18;
@@ -675,6 +676,7 @@ function renderCatalog(){
   const emptyTitle=loading?ui('מחפשים מוצרים…','Searching for products…'):onlyLocal&&department.length?ui('לא נמצאו מחירים באזור בסינון שנבחר','No matching local prices'):searchState==='error'?ui('החיפוש הארצי לא הושלם','The national search did not finish'):ui('לא נמצאו מוצרים','No products found');
   const emptyAction=onlyLocal?'<button data-action="reset-filters">'+ui('הצגת כל המוצרים','Show all products')+'</button>':searchState==='error'?'<button data-action="retry-search">'+ui('ניסיון חוזר','Try again')+'</button>':query?'<button data-action="clear-search">'+ui('חזרה לקטלוג','Back to catalog')+'</button>':'';
   $('#cards').innerHTML=size?filteredSearchList.slice(0,limit).map(buildCard).join('') : '<div class="empty-search">'+icon('search')+'<h3>'+emptyTitle+'</h3><p>'+ui('אפשר לנסות שם מותג, מילים אחרות או ברקוד מדויק.','Try a brand name, another search term or the full barcode.')+'</p>'+emptyAction+'</div>';
+  loadVisuals($('#cards'));
   if(!loading&&!base.length&&!onlyLocal&&!ceiling&&searchState==='done'&&nextSearchCursor===null){
     const suggestion=searchSuggestion(query,extraCatalog.length?extraCatalog:catalog.products);
     if(suggestion){

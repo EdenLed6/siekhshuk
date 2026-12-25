@@ -14,6 +14,7 @@ import {makeRegions} from './offer-regions.mjs';
 import {buildSplitWorkers,snapshotModule,checkRetailIndex} from './split-workers.mjs';
 import weekly,{shelf} from '../server/weekly-data.mjs';
 
+execFileSync(process.execPath,['scripts/visual-rights.mjs'],{stdio:'inherit'});
 execFileSync(process.execPath,['scripts/photo-credits.mjs'],{stdio:'inherit'});
 const root = resolve('dist');
 const mime = {'.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.svg':'image/svg+xml','.html':'text/html; charset=utf-8','.css':'text/css','.mjs':'text/javascript','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.txt':'text/plain; charset=utf-8'};
