@@ -1,5 +1,5 @@
 {
-  "runId": "51775231637-1",
+  "runId": "51784776018-1",
   "attemptedAt": "2026-12-25T07:39:41.927759+00:00",
   "localDate": "2026-12-25",
   "pendingWeekly": [],
@@ -53,21 +53,21 @@
       "source": "retailer-shufersal",
       "status": "partial",
       "history": "physical-shufersal/023041ec48fb92c47761c2066169e73e99a388291c82f17c0fb205eaaa7f9985.json.gz",
-      "metadataChanged": true,
-      "changedPriceFacts": 7170,
-      "removedPriceFacts": 24,
+      "metadataChanged": false,
+      "changedPriceFacts": 0,
+      "removedPriceFacts": 0,
       "candidateCoverage": {
         "barcodes": {
-          "previous": 73117,
+          "previous": 73118,
           "candidate": 73118,
           "missing": 0,
-          "added": 1
+          "added": 0
         },
         "observations": {
-          "previous": 475912,
+          "previous": 475907,
           "candidate": 475907,
-          "missing": 24,
-          "added": 19
+          "missing": 0,
+          "added": 0
         },
         "branches": [
           {
@@ -268,10 +268,10 @@
           },
           {
             "id": "laib:mshuk|3|262",
-            "previous": 7175,
+            "previous": 7170,
             "candidate": 7170,
-            "missing": 24,
-            "added": 19
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "laib:victory|1|1",
@@ -435,7 +435,7 @@
       "stores": 44,
       "oldestPublication": "2026-12-22",
       "latestPublication": "2026-12-25",
-      "staleAttempts": 11
+      "staleAttempts": 12
     },
     {
       "source": "api-online",
@@ -490,5 +490,5 @@
   "historyLimitBytes": 268435456,
   "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct",
   "verification": "direct-retailer-only",
-  "verifiedAt": "2026-12-25T11:35:15.262703+00:00"
+  "verifiedAt": "2026-12-25T12:26:12.909571+00:00"
 }
