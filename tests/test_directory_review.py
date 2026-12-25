@@ -18,6 +18,26 @@ HADERA = 'shufersal:shufersal|8|297'
 
 
 class DirectoryReview(unittest.TestCase):
+    def test_segula_requires_current_identity_before_leaving_quarantine(self):
+        from directory_review import review_directory
+        sid = "shufersal:shufersal|8|269"
+        directory = json.loads((ROOT/'dist/data/branches.json').read_bytes())
+        saved = next(s for s in directory["stores"] if s["id"] == sid)
+        others = [s for s in directory["stores"] if s["id"] != sid and not s.get("retainedAsOf")][:6]
+        prior = {"asOf": directory["asOf"], "stores": [dict(saved, retainedAsOf=directory["asOf"]), *others]}
+        row = dict(saved, address="הרב מסעוד אשר20א", name='יוניברס פ"ת- סגולה', city="פתח תקווה")
+        row.pop("retainedAsOf", None)
+        fresh = {"stores": [row.copy(), *copy.deepcopy(others)]}
+        self.assertEqual(review_directory(prior, fresh), [])
+        self.assertNotIn("retainedAsOf", fresh["stores"][0])
+        for field, value in (("address", "הרב מסעודאשר20א"), ("address", "הרב מסעוד אשר20ב"), ("name", "סניף אחר"),
+                             ("subChainId", "9"), ("city", "עיר אחרת")):
+            changed = {"stores": [{**row, field: value}, *copy.deepcopy(others)]}
+            with self.subTest(field=field):
+                issues = review_directory(prior, changed)
+                self.assertEqual(issues[0]["action"], "retained")
+                self.assertIn("retainedAsOf", changed["stores"][0])
+
     def test_reviewed_changes_still_require_exact_current_branch_evidence(self):
         from directory_review import review_directory
         reviewed = {
@@ -26,7 +46,7 @@ class DirectoryReview(unittest.TestCase):
             "cerberus:paz_bo|1|414": ("name", "נוף הגליל - שאדי חאמ"),
             "shufersal:shufersal|8|129": ("address", "רח' המלאכה 32"),
             "shufersal:shufersal|8|211": ("address", "א.ת חוצות כרמיאל"),
-            "shufersal:shufersal|8|269": ("address", "הרב מסעודאשר20א"),
+            "shufersal:shufersal|8|269": ("address", "הרב מסעוד אשר20א"),
         }
         directory = json.loads((ROOT/'dist/data/branches.json').read_bytes())
         by_id = {s['id']:s for s in directory['stores']}
