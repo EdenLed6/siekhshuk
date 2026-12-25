@@ -3,6 +3,7 @@ import {shopShell} from '../dist/shop-routes.mjs';
 import {priceAsset} from '../scripts/split-workers.mjs';
 import {savedBasketsAPI} from './saved-baskets.mjs';
 import {documentHeaders} from './security-headers.mjs';
+import {publicRedirect} from './public-origins.mjs';
 
 const basketKeys=['city','lat','lon','radiusKm','searchMode','items'];
 const publicAPI=new Map([
@@ -54,6 +55,8 @@ async function forward(request,url,service){
 export default {
   async fetch(request,env={}){
     const url=new URL(request.url),path=url.pathname.replace(/\/+$/,'');
+    const redirect=publicRedirect(url);
+    if(redirect)return redirect;
     if(url.pathname.startsWith('/api/')){
       const account=await savedBasketsAPI(request,env);
       if(account)return account;

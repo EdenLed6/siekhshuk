@@ -1,3 +1,5 @@
+import {allowedBasketOrigin} from './public-origins.mjs';
+
 const googleAuthorization = 'https://accounts.google.com/o/oauth2/v2/auth';
 const googleToken = 'https://oauth2.googleapis.com/token';
 const googleKeys = 'https://www.googleapis.com/oauth2/v3/certs';
@@ -41,7 +43,7 @@ export function basketConfig(env, origin) {
   const {SAVED_BASKETS_ORIGIN: configuredOrigin, SAVED_BASKETS_DB: db, GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: secret} = env;
   if (typeof db?.prepare !== 'function' || typeof db.batch !== 'function' ||
       typeof clientId !== 'string' || !/^[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(clientId) ||
-      typeof secret !== 'string' || !secret.trim() || configuredOrigin !== origin || !origin.startsWith('https://')) return null;
+      typeof secret !== 'string' || !secret.trim() || !allowedBasketOrigin(configuredOrigin,origin)) return null;
   return {db, clientId, secret, origin};
 }
 
