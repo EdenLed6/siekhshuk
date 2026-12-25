@@ -1,4 +1,4 @@
-import {displayName,sourceQuery} from './english-data.mjs';
+import {displayName,sourceQuery,eggGradeWords} from './english-data.mjs';
 import {skuInfo} from './equivalents.mjs';
 import {sourceName} from './source-names.mjs';
 
@@ -177,7 +177,7 @@ export function searchIndexed(local,remote,query) {
   const raw=nameWords(query);
   const catalogTextRaw=catalogText(query);
   const eggs=/(?:^| )(?:ביצים|eggs?|מלסר|לסר|leser)(?: |$)/.test(raw);
-  const q=eggs?raw.replace(/\beggs?\b/g,'ביצים').replace(/\bleser\b/g,'מלסר'):catalogText(sourceQuery(query));
+  const q=eggs?eggGradeWords(raw).replace(/\beggs?\b/g,'ביצים').replace(/\bleser\b/g,'מלסר'):catalogText(sourceQuery(query));
   if(!q)return local;
   const numeric=/^\d{7,14}$/.test(q);
   const words=q.split(' '),intent=numeric||eggs?null:intentOf(q);

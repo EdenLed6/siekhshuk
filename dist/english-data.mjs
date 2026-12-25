@@ -126,6 +126,7 @@ labels(`
 גבינת שמנת|Cream cheese
 גבינת עיזים|Goat cheese
 ביצים חופש;ביצי חופש|Free-range eggs
+אומגה|Omega
 חמאת בוטנים|Peanut butter
 שמן זית|Olive oil
 תפוחי אדמה;תפוח אדמה;תפו״א|Potatoes
@@ -375,7 +376,7 @@ labels(`
 פרווה|Pareve
 חלבי|Dairy
 צמחוני|Vegetarian
-טבעוני|Vegan
+טבעוני;טבעונית;טבעוניים;טבעוניות|Vegan
 קלוי|Roasted
 חלוט|Blanched
 קפוא;קפואה|Frozen
@@ -1403,6 +1404,8 @@ function convert(value) {
 // Whole titles avoid interpreting pet pate as cheese, or a drink as an ice pop.
 // Keep truncated units unspecified and do not apply these labels to similar names.
 const exactTitles=new Map([
+  ["12 ביצי משק טריות L לסר","Leser fresh farm eggs (L), 12 pack"],
+  ["12 ביצי משק טריות M לסר","Leser fresh farm eggs (M), 12 pack"],
   ["החלב החדש 3% 750מ רימילק","Remilk The New Milk 3%"],
   ["שימורי סלמון ברוטב צ׳ילי וליים 200 גרם","Canned salmon in chili and lime sauce 200 g"],
   ["שוקולד בלגי מריר 85% 100 גרם","Belgian dark chocolate 85% 100 g"],
@@ -1551,12 +1554,17 @@ const aliases={
   banana:'בננה',bananas:'בננה',avocados:'אבוקדו',tomato:'עגבניה',tomatoes:'עגבניה',
   cucumber:'מלפפון',carrot:'גזר',onion:'בצל',pear:'אגס',potato:'תפוח אדמה',potatoes:'תפוחי אדמה',
   egg:'ביצה',eggs:'ביצים',soda:'סודה',yoghurt:'יוגורט',chickpea:'חומוס',strawberry:'תות',
+  blueberry:'אוכמניות',raspberry:'פטל',cranberry:'חמוציות',
   'orange juice':'מיץ תפוזים','apple juice':'מיץ תפוחים','lemon juice':'מיץ לימון',
   'fresh oranges':'תפוז', 'fresh fruit':'פירות וירקות', orangesoda:'משקה תפוזים',
   'eggplant':'חציל', sesame:'שומשום','rami levi':'רמי לוי',ramilevy:'רמי לוי',
   'paper towels':'נייר סופג','dish soap':'נוזל כלים','dishwashing liquid':'נוזל כלים', liter:'ליטר',litre:'ליטר',
 };
 for(const [k,v] of Object.entries(aliases))sourceTerms.set(k,v);
+// Use grade tokens so "large" cannot match the words in "extra large".
+export function eggGradeWords(text){
+  return text.replace(/\bextra large\b/g,'xl').replace(/\blarge\b/g,'l').replace(/\bmedium\b/g,'m');
+}
 export function sourceQuery(query){
   const raw=String(query??'').trim();
   if(!/[a-z]/i.test(raw))return raw;
@@ -1564,5 +1572,8 @@ export function sourceQuery(query){
   if(sourceTerms.has(clean))return sourceTerms.get(clean);
   // A milk carton is קרטון. The generic carton alias refers to tobacco packs.
   const milk=/\bmilk\b/.test(clean);
+  if(/(?:^| )(?:eggs?|ביצים|ביצי)(?: |$)/.test(clean)){
+    return eggGradeWords(clean).split(' ').map(w=>/^(?:xl|l|m|s)$/.test(w)?w:sourceTerms.get(w)||w).join(' ');
+  }
   return clean.split(' ').map(w=>milk&&w==='carton'?'קרטון':sourceTerms.get(w)||w).join(' ');
 }
