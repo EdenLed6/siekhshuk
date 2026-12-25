@@ -59,7 +59,6 @@ async function mount(savedMode, onlineFails=false, settings={}) {
     if(url.pathname==='/api/area-services')return Response.json({city,stores:[],kiosks:[],deliveryOptions:[]});
     if(url.pathname==='/data/branches.json')return Response.json({stores:settings.branches||[],offerRegions:settings.regions?.()});
     if(url.pathname==='/data/local-kiosks.json')return Response.json({stores:[]});
-    if(url.pathname==='/data/photos.json') return Response.json({});
     if(url.pathname==='/data/product-identities.json')return Response.json(settings.identities||{rows:{}});
     if(url.pathname==='/data/assortment.json')return Response.json({rows:await (settings.assortmentRows || []),preserved:settings.preserved});
     if(url.pathname==='/api/products' && settings.productSearch)return Response.json(await settings.productSearch(url,options));
@@ -420,21 +419,20 @@ test('מסגרת שחוסמת GPS אינה מזמנת את החיישן ומצי
   assert.deepEqual(JSON.parse(saved.get(savedKey)),{city:'חיפה',mode:'physical'});
 });
 
-test('כרטיס המוצר מקשר לתצלום של אותו ברקוד, ואובדן שני מקורות התמונה מציג הודעת חוסר מפורשת',async()=>{
-  const {get,doc}=await mount('physical');
+test('כרטיסי המוצר והתוצרת מציגים רק איורים מקומיים גם כשמגיע קישור ישן לתמונה',async()=>{
+  const fresh={id:'produce:orange',name:'תפוזים בתפזורת',category:'פירות וירקות',unit:'kg',kind:'weighed',
+    image:'/assets/produce/orange.webp',imageCaption:'תיאור תמונה ישן'};
+  const {get,doc,calls}=await mount('physical',false,{produce:[fresh]});
   const cards=get('#cards').innerHTML;
-  assert.match(cards,new RegExp('data-sku="'+code+'"[^>]*src="[^"]*'+code));
-  assert.doesNotMatch(cards,/category-[a-z]+\.webp/);
-  globalThis.HTMLImageElement=Surface;
-  const photo=new Surface(),parent=new Surface();
-  photo.dataset.sku=code;photo.src='/assets/products/'+code+'.jpg';
-  photo.closest=()=>parent;photo.remove=()=>{photo.isConnected=false;};
-  parent.querySelector=()=>null;parent.insertAdjacentHTML=(_,markup)=>{parent.innerHTML+=markup;};
-  await doc.emit('error',{target:photo});
-  assert.equal(photo.src,'/api/photo?barcode='+code);
-  await doc.emit('error',{target:photo});
-  assert.equal(photo.isConnected,false);
-  assert.match(parent.innerHTML,/צילום אריזה חסר/);
+  assert.equal(calls.filter(url=>url.pathname.includes('photo')).length,0);
+  assert.ok(cards.includes('data-id="'+code+'"'));
+  assert.ok(cards.includes('data-art="orange"'));
+  assert.equal(cards.match(/class="sku-art"/g)?.length,2);
+  assert.equal(cards.match(/להמחשה בלבד/g)?.length,2);
+  assert.ok(!cards.includes('<img'));
+  await clickAction(doc,'product',{id:fresh.id});
+  assert.match(get('#dialog-content').innerHTML,/תפוזים בתפזורת/);
+  assert.doesNotMatch(get('#dialog-content').innerHTML,/תיאור תמונה ישן|צילום/);
 });
 
 test('בהשוואת אונליין בנקודה, מחיר זול מספק שעירו ידועה אינו מקבל הכרזה במקום הצעה עם פוליגון תקף',async()=>{

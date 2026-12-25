@@ -32,10 +32,17 @@ async function smoke(handler) {
   assert((await moduleResponse.text())===publicBranchModule(),'Unexpected public branch data');
   console.log('Verified public branch coordinate sources');
   for (const path of ['/project','/project/','/project/release/','/project/team.css','/en/project/','/en/project/qa/index.html',
-                      '/design-system/','/en/design-system/index.html']) {
+                      '/design-system/','/en/design-system/index.html','/assets/products/7290000066134.jpg',
+                      '/assets/produce/orange.webp','/data/photos.json','/data/photo-provenance.json',
+                      '/data/produce-photo-provenance.json','/data/search-photo-provenance.json','/api/photo']) {
     const result = await handler(new Request(origin + path,{redirect:'manual'}));
-    assert.equal(result.status,404,'Internal page is public: '+path);
+    assert.equal(result.status,404,'Restricted path is public: '+path);
   }
+  const produce=await handler(new Request(origin+'/data/produce.json'));
+  assert.equal(produce.status,200);
+  const {products}=await produce.json();
+  assert(products.length>0&&products.every(p=>!('image' in p||'imageCaption' in p||'imageStatus' in p)),
+    'Produce must omit archived photo metadata');
   for (const path of ['/', '/en/', '/privacy/', '/en/privacy/', '/terms/', '/en/terms/', '/accessibility/',
                       '/en/accessibility/', '/photo-credits/', '/en/photo-credits/', '/data/catalog.json']) {
     const response = await handler(new Request(origin + path));

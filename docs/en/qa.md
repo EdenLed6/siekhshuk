@@ -19,7 +19,7 @@ This release passed 61 automated checks covering the pricing engine, server rout
 
 Run `npm test` from the project root. A GPS test with injected coordinates confirms the application path. Eden’s Android device hardware and app-level permissions require a test on that device.
 
-## Product data and photos
+## Historical product photo review
 
 All 38,785 unique barcodes and their display names in the expanded catalog matched the original Shufersal file or Rami Levy and Victory source records. Checks covered check digits, duplicate barcodes and assignment to packaged products. Each branch has its own subset of known prices.
 
@@ -27,7 +27,7 @@ All 38,785 unique barcodes and their display names in the expanded catalog match
 - One product from each of the 14 expanded catalog categories was selected. After adding Shufersal’s official image source and adjusting handling for slow sources, the same 14 barcodes were retested. Pillow opened 12 photos, up from eight, and the team visually reviewed each one. Seven came from Rami Levy, four from Zoozola and one from Shufersal. Ciabatta bread (7290000093031) and paper cups (7290108278675) displayed a missing package photo message. These figures describe the sample.
 - An earlier photo source returned sunglasses for barcode 7290000093031, which the retailer file assigns to ciabatta. The check had previously accepted a matching barcode and a valid image file. The team removed the incorrect source and retested the product.
 
-`node --use-env-proxy tests/photos-live.mjs` uses Pillow to decode the returned image bytes. The visual review did not cover every one of the 38,785 products.
+Current checks use `node tests/catalog-photos-live.mjs` for local illustrations and `node tests/photos-live.mjs` for offline archive integrity with Pillow. Public API and asset boundaries are covered by `node --test tests/photo-boundary.test.mjs`.
 
 ## Verifying prices and branches
 

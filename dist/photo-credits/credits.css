@@ -5,15 +5,18 @@ body{max-width:760px;margin:clamp(1rem,5vw,3rem) auto;padding:0 1.5rem;backgroun
 header{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid #d4dfd4}
 header a{padding-block:.65rem}
 h1,h2{color:#194d39;line-height:1.2}
-h1{font-size:clamp(2rem,4vw,2.8rem)}
-h2{margin-block:2rem .5rem}
-ul{padding-inline-start:1.4rem}
-li{padding-block:.28em;overflow-wrap:anywhere}
+h1{font-size:clamp(2rem,4vw,2.8rem);margin-block:2rem .75rem}
+h2{font-size:1.32rem;margin-block:0 .35rem}
+p{margin:0}
+.intro{font-size:1.12rem;margin-bottom:.5rem}
+strong{color:#194d39}
+section{display:grid;grid-template-columns:clamp(4rem,14vw,6.5rem) minmax(0,1fr);align-items:center;gap:clamp(1rem,4vw,2rem);padding-block:1.5rem;border-top:1px solid #d4dfd4;scroll-margin-top:1rem}
+section svg{display:block;width:100%;height:auto}
+section:target h2{text-decoration:underline;text-underline-offset:.2em;text-decoration-color:#8d6315}
 a{color:#194d39;text-underline-offset:.16em}
 a:focus-visible{outline:3px solid #8d6315;outline-offset:2px}
 nav{display:flex;flex-wrap:wrap;column-gap:1.25rem;align-items:center}
 nav a{display:inline-flex;align-items:center;min-height:44px}
-footer{border-top:1px solid #b8cbbb;margin-top:2rem;padding-block:.75rem}
-bdi{font-variant-numeric:tabular-nums}
-li:target{background:#fff0c6;outline:2px solid #8d6315;outline-offset:2px}
-li[id],h2[id]{scroll-margin-top:1rem}
+main nav{margin-bottom:1rem}
+footer{border-top:1px solid #b8cbbb;padding-block:.75rem}
+@media(max-width:26rem){section{grid-template-columns:1fr;gap:.75rem}section svg{width:5rem}}

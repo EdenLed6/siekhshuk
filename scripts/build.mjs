@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {build} from 'esbuild';
 import {isPublicAsset} from './public-assets.mjs';
 import {publicKiosks} from '../server/public-kiosks.mjs';
+import publicProduce from '../server/public-produce.mjs';
 import {branchModulePath,publicBranchModule} from './public-branch-module.mjs';
 import {auditEquivalents} from './equivalence-audit.mjs';
 import {displayRanges} from './retail-fallback.mjs';
@@ -31,6 +32,7 @@ function collect(dir) {
     const url = '/'+relative(root,path).split(sep).join('/');
     if (!isPublicAsset(url) || serverDirectories.has(url)) continue;
     const data = url==='/equivalence-data.mjs' ? Buffer.from(equivalences) :
+      url==='/data/produce.json' ? Buffer.from(JSON.stringify(publicProduce)) :
       url===branchModulePath ? Buffer.from(publicBranchModule()) : readFileSync(path);
     const pack = data.length > 320 && /text|json|svg/.test(type);
     assets[url] = [type,(pack ? gzipSync(data) : data).toString('base64'),pack];
@@ -70,6 +72,7 @@ async function bundle(entryPoint,outfile,files){
           builder.onLoad({filter:new RegExp('[\\\\/]'+name+'\\.json$')},()=>snapshotModule(data));
         }
         builder.onLoad({filter:/[\\/]weekly-data\.mjs$/},()=>snapshotModule(weekly));
+        builder.onLoad({filter:/[\\/]public-produce\.mjs$/},()=>snapshotModule(publicProduce));
         builder.onLoad({filter:/[\\/]price-ranges\.json$/},()=>snapshotModule(displayRanges()));
         builder.onLoad({filter:/[\\/]equivalence-data\.mjs$/},()=>({contents:equivalences,loader:'js'}));
         builder.onLoad({filter:/[\\/]local-kiosks\.json$/},()=>({contents:JSON.stringify(publicKiosks()),loader:'json'}));

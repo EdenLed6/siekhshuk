@@ -1,6 +1,7 @@
 import assets from 'siekhshuk:assets';
 import {shopShell} from '../dist/shop-routes.mjs';
 import {priceAsset} from '../scripts/split-workers.mjs';
+import {isPhotoArchive} from '../scripts/public-assets.mjs';
 import {savedBasketsAPI} from './saved-baskets.mjs';
 import {documentHeaders,missingPage,protectSite} from './security-headers.mjs';
 import {shoppingDenied} from './account-limits.mjs';
@@ -9,7 +10,7 @@ import {publicRedirect} from './public-origins.mjs';
 const basketKeys=['city','lat','lon','radiusKm','searchMode','items'];
 const publicAPI=new Map([
   ['/api/basket',basketKeys],['/api/online',basketKeys],
-  ['/api/products',['q','cursor']],['/api/photo',['barcode','info']],['/api/product-range',['id']],
+  ['/api/products',['q','cursor']],['/api/product-range',['id']],
   ['/api/online-directory',[]],['/api/area-services',[]],['/api/geocode',[]]
 ]);
 const acceptsBody=new Set(['/api/products','/api/basket','/api/online','/api/area-services','/api/geocode']);
@@ -67,6 +68,7 @@ export default protectSite({
     if(request.method!=='GET'&&request.method!=='HEAD'){
       return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}});
     }
+    if(isPhotoArchive(path))return missingPage(path,request.method);
     if(priceAsset(path))return forward(request,url,env.PRICES);
     const asset=assets[shopShell(url.pathname)]||assets[path]||assets[path+'/index.html'];
     if(!asset)return missingPage(path,request.method);

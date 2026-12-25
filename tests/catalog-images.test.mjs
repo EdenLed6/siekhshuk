@@ -1,23 +1,23 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {browseProducts,indexItem} from '../dist/catalog-search.mjs';
-import {productImage,variantImage,replaceMissingImage} from '../dist/catalog-images.mjs';
+import {productImage,variantImage} from '../dist/catalog-images.mjs';
 import assortment from '../dist/data/assortment.json' with {type:'json'};
 import catalog from '../dist/data/catalog.json' with {type:'json'};
 import weighed from '../dist/data/produce.json' with {type:'json'};
 
-test('every listing has a local illustration with a visible disclaimer before a photo loads',t=>{
+test('every listing has a local illustration with a visible disclaimer and no image dependencies',t=>{
   const examples=new Set();
   let count=0;
   for(const p of [...browseProducts(assortment),...catalog.products,...weighed.products]){
-    const markup=productImage(indexItem(p),'');
+    const markup=productImage(indexItem(p));
     assert.match(markup,/<svg /,p.id);
     assert.match(markup,/להמחשה בלבד/);
     assert.doesNotMatch(markup,/<img|<script|<foreignObject|href=|onerror=|style=/i);
     examples.add(markup.match(/<svg [\s\S]*?<\/svg>/)[0]);
     count++;
   }
-  assert.ok(examples.size>=25);
+  assert.ok(examples.size>=45);
   t.diagnostic(count+' listings, '+examples.size+' distinct SVG illustrations');
 });
 
@@ -39,23 +39,31 @@ test('loose produce has a product illustration and brand names do not imply fres
   assert.match(variantImage({name:'חומוס'}),/data-art="hummus"/);
 });
 
-test('photo failure preserves a local picture, escaped markup and an explicit caption in both languages',()=>{
-  const p={id:'0"><script>',name:'אוכמניות 125 גרם'};
-  const markup=productImage(p,'/api/photo?barcode=1" onerror="alert(1)');
-  assert.doesNotMatch(markup,/<script>|" onerror=/);
-  assert.match(markup,/data-sku="0&quot;&gt;&lt;script&gt;"[^>]*src="\/api\/photo/);
-  assert.match(markup,/להמחשה בלבד/);
-  const parent={innerHTML:markup};
-  replaceMissingImage(parent,p);
-  assert.doesNotMatch(parent.innerHTML,/<img/);
-  assert.match(parent.innerHTML,/צילום אריזה חסר/);
-  assert.match(parent.innerHTML,/data-art="blueberry"/);
+test('distinct pantry staples get specific artwork on product, grouped and variant cards',()=>{
+  for(const [name,id] of [['תה קלאסיק','tea'],['שוקולד פרה מריר','chocolate'],['טחינה גולמית','tahini'],['פתיתים אפויים','ptitim'],['קורנפלקס','cereal'],['בייגלה שמיניות','pretzel'],['גבינת גאודה פרוסה','slices']]){
+    const image=productImage({name});
+    assert.ok(image.includes('data-art="'+id+'"'),name);
+    assert.equal(variantImage({name}),image);
+    assert.equal(variantImage({choices:[{name}]}),image);
+  }
+  for(const name of ['תה קר','תהילים','שוקולד למריחה','גבינת שמנת','פתיתים לשוקולד']){
+    assert.doesNotMatch(productImage({name}),/data-art="(?:tea|chocolate|slices|ptitim)"/,name);
+  }
+});
+
+test('stale metadata and legacy image arguments cannot introduce a photo or markup in either language',()=>{
+  const p={id:'0"><script>',name:'אוכמניות 125 גרם',image:'https://legacy.invalid/x.jpg',imageCaption:'<img onerror="alert(1)">'};
+  for(const path of [p.image,'/assets/products/x.webp','/api/photo?barcode=1" onerror="alert(1)']){
+    const markup=productImage(p,path);
+    assert.doesNotMatch(markup,/<script>|<img|onerror=|href=|src=|legacy|צילום/);
+    assert.match(markup,/להמחשה בלבד/);
+    assert.match(markup,/data-art="blueberry"/);
+    assert.equal(markup,variantImage(p));
+  }
   const before=globalThis.location;
   try {
     globalThis.location=new URL('https://example.invalid/en/');
-    replaceMissingImage(parent,p);
-    assert.match(parent.innerHTML,/For illustration only/);
-    assert.match(productImage(p,'/asset.jpg'),/For illustration only/);
+    assert.equal(productImage(p,'/asset.jpg'),variantImage(p));
     assert.match(variantImage(p),/For illustration only/);
   } finally {
     if(before===undefined)delete globalThis.location;else globalThis.location=before;

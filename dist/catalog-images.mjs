@@ -30,7 +30,38 @@ const bottle=(liquid,accent)=>path(liquid,'M41 8H59V19Q70 23 70 33V60Q70 68 50 6
 const bag=(body,accent,mark)=>path(body,'M24 9L76 9Q69 37 77 65H23Q31 37 24 9')+
   path(accent,'M22 6H78V14H22ZM22 60H78V67H22Z')+oval(cream,50,37,19,18)+mark;
 const dots=Array.from({length:12},(_,i)=>oval(i%3?'#f4dfae':'#deb57c',40+i%4*6,30+Math.floor(i/4)*7,2,3)).join('');
+const grains=Array.from({length:12},(_,i)=>oval(i%3?'#df8b33':'#edb051',39+i%4*7,30+Math.floor(i/4)*7,3)).join('');
+const pretzelLoop='M34 47C72 11 85 29 65 49Q50 63 35 49C15 29 28 11 66 47';
+const chocolateSquares=Array.from({length:6},(_,i)=>{
+  const start='M'+(29+i%3*15)+' '+(11+Math.floor(i/3)*15);
+  return path('#9a5130',start+'h13v13h-13Z')+path('#c87f52',start+'h13l-3 3h-7l-3 3Z');
+}).join('');
 const art={
+  tea:path('#1a6850','M67 28H85C101 30 86 55 67 54V48Q82 47 82 34H67Z')+
+    path('#39875f','M14 24H73Q72 63 51 63H36Q17 62 14 24')+
+    path('#68b77f','M14 25H65Q61 60 45 60Q18 60 14 25')+
+    oval(cream,43.5,24,29.5,9)+oval('#ac5216',43.5,25,25,6)+oval('#e59335',41,24,21,4)+
+    line(cream,'M34 24Q22 26 28 44',2)+path('#ffe297','M23 42L27 39L33 42V51H23Z')+
+    path(green,'M46 21Q29 21 26 7Q44 4 46 21')+path(leaf,'M45 21Q50 3 66 5Q63 19 45 21'),
+  chocolate:turn(-13,path('#522819','M26 8H75V66H26Z')+chocolateSquares+
+    path(cream,'M22 31L36 39L48 34L67 39L78 36V63H22Z')+
+    path('#763373','M22 37Q46 49 78 41V66H22Z')+path('#b1548d','M22 37Q45 47 68 42L59 66H22Z')+
+    oval('#ffe1a1',48,53,12,6)),
+  tahini:tub('#9b5e36')+oval('#e7c28e',50,19,24,3)+line('#98612b','M43 42L56 39',2)+
+    oval('#c99457',46,39,2,3)+oval('#c99457',51,43,2,3),
+  ptitim:bag('#df6337','#9b302c',grains),
+  couscous:bag('#339475','#185749',grains),
+  cereal:path('#429bc4','M24 30H80Q76 64 52 64Q28 64 24 30')+
+    path('#8bd7e9','M24 30H72Q66 64 44 61Q28 58 24 30')+
+    oval(cream,52,30,29,9)+line('#5f778c','M65 29L86 7',6)+
+    [[35,28],[42,22],[49,28],[55,18],[63,23],[69,29],[58,31],[42,33]].map(([x,y])=>
+      oval('#c77313',x,y,7,5)+oval('#ffcc4d',x-1,y-2,6,4)).join(''),
+  pretzel:line('#9c4c25',pretzelLoop,11)+line('#df892c',pretzelLoop,7)+
+    line(cream,'M31 28L33 30M52 30L55 32M68 42L71 43M42 51L44 49M54 54V52',2.5),
+  slices:path('#ca7723','M10 39L47 12L90 31V45L53 69L10 51Z')+
+    line('#ffe38c','M12 44L52 60L89 36M12 49L53 65L89 41',3)+
+    path('#ffdb60','M10 39L47 12L90 31L53 55Z')+
+    oval('#eca72f',37,34,6,4)+oval('#eca72f',58,29,5,3)+oval('#eca72f',57,41,8,4),
   blueberry:path(green,'M44 28Q13 29 15 7Q33 5 44 28')+path(leaf,'M50 27Q57 1 83 9Q75 32 50 27')+
     berry(34,33)+berry(56,26)+berry(75,40)+berry(22,50)+berry(46,51)+berry(66,56),
   strawberry:path('#aa2446','M19 31C17 13 82 9 81 32Q75 51 52 68Q31 62 19 31')+
@@ -75,6 +106,12 @@ const art={
   coffee:bag('#734630','#471f19',turn(28,oval('#64372a',50,37,9,13)+line('#eab068','M50 26Q56 35 50 39T50 48',2))),
 };
 const rules=[
+  [/^(?:תה(?: |$)(?!קר(?: |$))|tea(?: |$))/,'tea'],
+  [/^(?:שוקולד (?:פרה|חלב|מריר|לבן|בלגי|ממולא)|chocolate bar)/,'chocolate'],
+  [/^(?:טחינה גולמית|tahini)/,'tahini'],[/^(?:פתיתים (?:אפויים|אורז|קוסקוס)|ptitim)/,'ptitim'],
+  [/^(?:קוסקוס|couscous)/,'couscous'],[/^(?:קורנפלקס|דגני בוקר|corn flakes)/,'cereal'],
+  [/^(?:בייגלה שמיניות|pretzels)/,'pretzel'],
+  [/^(?:גבינ(?:ה|ת) .*(?:פרוסה|פרוסות)|sliced cheese)/,'slices'],
   [/^(?:אוכמניות(?! בציפוי)|blueberr)/,'blueberry'],[/^(?:תות שדה|תותים|strawberr)/,'strawberry'],
   [/^(?:תפוחי? אדמה|תפוא|potato)/,'potato'],[/^(?:תפוח|apple)/,'apple'],
   [/^(?:אגס|pear)/,'pear'],[/^(?:גזר|carrot)/,'carrot'],[/^(?:אבוקדו|avocado)/,'avocado'],
@@ -101,26 +138,7 @@ function illustration(product){
   return '<span class="sku-art" aria-hidden="true" data-art="'+id+'">'+(labels[id]||departmentArt(category))+'</span>';
 }
 
-const escape=value=>String(value??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-function caption(missing=''){
-  return '<small class="sku-caption"'+(missing?' title="'+missing+'"':'')+'>'+ui('להמחשה בלבד','For illustration only')+'</small>';
+export function productImage(product){
+  return illustration(product)+'<small class="sku-caption">'+ui('להמחשה בלבד','For illustration only')+'</small>';
 }
-export function variantImage(product){
-  return illustration(product)+caption();
-}
-export function productImage(product,photo){
-  if(!photo){
-    const missing=product?.unit==='kg'?ui('צילום המוצר חסר','Photo unavailable'):ui('צילום אריזה חסר','Package photo unavailable');
-    return illustration(product)+caption(missing);
-  }
-  return '<img class="pack" loading="lazy" decoding="async" data-sku="'+escape(product.id)+'" src="'+escape(photo)+'" alt="">'+variantImage(product);
-}
-export function replaceMissingImage(target,product){
-  target.innerHTML=productImage(product,'');
-}
-
-// Lazy photos may still be offline or loading when the card is first visible.
-globalThis.document?.addEventListener('load',event=>{
-  const image=event.target;
-  if(image?.matches?.('.product-art img.pack[data-sku]')&&image.naturalWidth)image.classList.add('sku-ready');
-},true);
+export {productImage as variantImage};

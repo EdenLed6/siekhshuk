@@ -95,17 +95,18 @@ test('shopping limits apply before external services without affecting account o
   const keys=[];
   const env={SHOPPING_LIMIT:{limit:async({key})=>{keys.push(key);return {success:false};}},
     PRICES:{fetch:()=>{throw Error('should not forward');}}};
-  for(const path of ['products','basket','online','geocode','area-services','photo','product-range']){
+  for(const path of ['products','basket','online','geocode','area-services','product-range']){
     const r=await site.fetch(new Request(host+'/api/'+path,{headers:{'CF-Connecting-IP':'192.0.2.99'}}),env);
     assert.equal(r.status,429);
     assert.equal(r.headers.get('Retry-After'),'60');
     assert.equal(r.headers.get('Cache-Control'),'no-store');
   }
-  assert.equal(keys.length,7);
+  assert.equal(keys.length,6);
   assert.ok(keys.every(key=>key.length>=40&&!key.includes('192.0.2.99')));
   assert.equal((await site.fetch(new Request(host+'/api/saved-baskets'),env)).status,200);
   assert.equal((await site.fetch(new Request(host+'/'),env)).status,200);
-  assert.equal(keys.length,7);
+  assert.equal((await site.fetch(new Request(host+'/api/photo'),env)).status,404);
+  assert.equal(keys.length,6);
 });
 
 test('public domain redirects preserve path and query without redirecting to an arbitrary host',async()=>{
@@ -175,10 +176,16 @@ test('only public comparison input and approved headers reach PRICES',async()=>{
   assert.equal(calls[3].body,searchBody);
   for(const path of ['/data/local-offers.json','/data/catalog.json','/equivalence-data.mjs',
     '/reviewed-branch-location-data.mjs','/api/online','/api/area-services','/api/geocode',
-    '/api/photo','/api/product-range','/api/online-directory']){
+    '/api/product-range','/api/online-directory']){
     await ask(path);
     assert.equal(calls.at(-1).path,path);
   }
+  const count=calls.length;
+  for(const path of ['/api/photo?barcode=7290000066134','/api/photo?barcode=7290000066134&info=1',
+    '/data/photos.json','/data/photo-provenance.json','/data/search-photo-provenance.json','/data/produce-photo-provenance.json']){
+    assert.equal((await ask(path)).status,404,path);
+  }
+  assert.equal(calls.length,count);
   assert(!JSON.stringify(calls).includes('PRIVATE'));
 });
 

@@ -12,7 +12,7 @@ import {renderDepartments} from './department-browser.mjs';
 import {departmentLabel,departments} from './departments.mjs';
 import {checkoutLine,inactiveBasketLine} from './shopping-eligibility.mjs';
 import {identityFor} from './product-identities.mjs';
-import {productImage,variantImage,replaceMissingImage} from './catalog-images.mjs';
+import {productImage,variantImage} from './catalog-images.mjs';
 import {familyById,familyForSku,skuInfo} from './equivalents.mjs';
 import {combinedRange,comparablePack,groupCards,priceMatches,splitChoices} from './catalog-groups.mjs';
 import {browseProducts,facetCounts,indexItem,isIngredientSearch,packSizeConflict,productFacet,searchIndexed,searchSuggestion,skuIdentity,sortCatalogCards} from './catalog-search.mjs';
@@ -32,11 +32,11 @@ const $ = selector => document.querySelector(selector);
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
-function safeUrl(value, local=false) {
+function safeUrl(value) {
   if (!value || typeof value !== 'string') return '';
   try {
     const url = new URL(value, location.href);
-    return url.protocol === 'https:' || (local && url.origin === location.origin) ? url.href : '';
+    return url.protocol === 'https:' ? url.href : '';
   } catch {return '';}
 }
 const isolatedDemo=window.parent!==window&&new URLSearchParams(location.search).get('demo')==='design';
@@ -80,7 +80,7 @@ const linked=activeBasket({
 const savedProducts=readSaved(productKey,[]);
 const products=new Map((Array.isArray(savedProducts)?savedProducts:[]).filter(p=>p&&typeof p.id==='string').map(p=>[p.id,p]));
 const disputedKeys=new Set();
-let catalog={products:[],stores:[]}, photos={}, area={city:'',mode:''}, category='', query='', limit=18;
+let catalog={products:[],stores:[]}, area={city:'',mode:''}, category='', query='', limit=18;
 let selectedIntent='',selectedBrand='',selectedSize='';
 let departmentId='',subId='',ceiling='',catalogScroll=0;
 let foldedSource,foldedCards,activeChoices;
@@ -534,8 +534,7 @@ function buildCard(product,index){
   }
   const id=String(product.id), name=escapeHtml(productTitle(product)), escaped=escapeHtml(id);
   const [art,,bg]=artFor(product);
-  const photo=safeUrl(photos[id] || product.image || (product.unit==='kg'?'':'/api/photo?'+new URLSearchParams({barcode:id})),true);
-  const image=productImage(product,photo);
+  const image=productImage(product);
   const price='<span class="price-from estimated-range" data-range-id="'+escaped+'">'+rangeLabel(id)+'</span>';
   return '<article class="product"><button class="product-art" style="--art-bg:'+bg+'" data-action="product" data-id="'+escaped+'" aria-label="'+ui('פרטים על ','Details for ')+name+'">'+image+'</button><div class="product-info"><button class="product-name" data-action="product" data-id="'+escaped+'">'+name+'</button><p class="product-meta">'+escapeHtml(skuInfo(id)||product.size||product.previousDate?detailsLine(product):[displayName(product.brand),ui('ברקוד ','Barcode ')+id].filter(Boolean).join(' · '))+'</p>'+(!product.manufacturer&&product.unit!=='kg'?'<span class="maker-status">'+ui('היצרן לא אומת','Manufacturer unverified')+'</span>':'')+'<div class="product-actions">'+price+(basket[id]?stepper(id,basket[id],product.name):'<button class="add" data-action="add" data-id="'+escaped+'" aria-label="'+ui('הוספת ','Add ')+name+ui(' לסל',' to basket')+'">'+icon('plus')+'</button>')+'</div></div></article>';
 }
@@ -861,20 +860,12 @@ async function copyOrderPrompt() {
   }
 }
 function showBasketDialog(open=true){showDialog('basket',ui('הסל שלי · ','My basket · ')+basketQuantityLabel(),basketContent(),open);}
-const produceCaptions={
-  'צילום להמחשה של הפרי או הירק':'Illustrative photo of this fruit or vegetable.',
-  'צילום מייצג של תפוזים ברשת':'Representative photo of oranges in a net bag.',
-  'צילום להמחשה של הזן':'Illustrative photo of this variety.',
-  'צילום מייצג של תפוזים':'Representative photo of oranges.',
-  'צילום מייצג של הפרי':'Representative photo of this fruit.'
-};
 function showProduct(id,open=true){
   openProductId=id;
   if(rangeIndexReady&&!rangeFor(id))void requestRange(id);
   const p=cachedProduct(id), button=basket[id]?stepper(id,basket[id],p.name):'<button class="primary" data-action="add" data-id="'+escapeHtml(id)+'">'+icon('plus')+ui(' הוספה לסל',' Add to basket')+'</button>';
   let details=p.unit==='kg'?'<dt>'+ui('אופן השוואה','How prices are compared')+'</dt><dd>'+ui('מחיר לק״ג לפי סוג הפרי או הירק וקוד המוצר שפרסמה הרשת.','Price per kg for the same produce variety, using each retailer’s product code.')+'</dd>':'<dt>'+ui('ברקוד','Barcode')+'</dt><dd><bdi>'+escapeHtml(id)+'</bdi></dd>';
   if(p.previousDate)details+='<dt>'+ui('פרטים קודמים מיום','Previous listing from')+'</dt><dd>'+escapeHtml(dateFmt(p.previousDate))+'</dd>';
-  if(p.imageCaption)details+='<dt>'+ui('צילום','Photo')+'</dt><dd>'+escapeHtml(ui(p.imageCaption,produceCaptions[p.imageCaption]||displayName(p.imageCaption)))+'</dd>';
   const fields=[
     [ui('מותג','Brand'),displayName(p.brand)],
     [ui('יצרן מדווח','Reported manufacturer'),p.unit==='kg'?'':displayName(p.manufacturer)||ui('לא אומת','Unverified')],
@@ -2332,28 +2323,15 @@ $('#mobile-basket').addEventListener('click',basketNav);
 for(const logo of document.querySelectorAll?.('a.logo[href="#top"],[data-home],a.skip[href="#catalog"]')||[])logo.addEventListener('click',event=>{event.preventDefault();catalogNav();});
 $('#load-more').addEventListener('click',showMoreProducts);
 for(const node of document.querySelectorAll('[data-icon]')){node.outerHTML=icon(node.dataset.icon);}
-document.addEventListener('error',event=>{
-  const image=event.target;
-  if(image instanceof HTMLImageElement && image.closest('.product-art')){
-    const target=image.closest('.product-art');
-    const code=image.dataset.sku;
-    if(code && !code.startsWith('produce:') && !image.src.includes('/api/photo?') && !image.dataset.retried){
-      image.dataset.retried='1';image.src='/api/photo?'+new URLSearchParams({barcode:code});return;
-    }
-    image.remove();
-    replaceMissingImage(target,cachedProduct(code));
-  }
-},true);
 async function fetchJson(path){
   const resp=await fetch(path);
   if(!resp.ok)throw Error(path);
   return resp.json();
 }
 async function initialize(){
-  const [snapshot,mapping,produce]=await Promise.allSettled([fetchJson('/data/catalog.json'),fetchJson('/data/photos.json'),fetchJson('/data/produce.json')]);
+  const [snapshot,produce]=await Promise.allSettled([fetchJson('/data/catalog.json'),fetchJson('/data/produce.json')]);
   if(snapshot.status==='fulfilled'&&Array.isArray(snapshot.value?.products)&&Array.isArray(snapshot.value?.stores)) catalog=snapshot.value;
   else snapshotFailed=true;
-  photos=mapping.status==='fulfilled'&&typeof mapping.value==='object'&&mapping.value?mapping.value:{};
   const loose=produce.status==='fulfilled' && Array.isArray(produce.value?.products)?produce.value.products.filter(p=>p.kind==='weighed' && p.unit==='kg'):[];
   catalog.products=[...catalog.products,...loose].filter(p=>!checkoutLine(p)).map(p=>indexItem({...p,id:String(p.id)}));
   lastSearchList=null;

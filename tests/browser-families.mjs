@@ -26,6 +26,7 @@ try{
     },lang);
     await context.route('**/*',route=>{
       const req=route.request(),url=new URL(req.url()),path=url.pathname;
+      if(/^\/(?:api\/photo|data\/photos\.json|assets\/(?:products|produce)\/)/.test(path))errors.push('Unexpected product photo request');
       if(url.origin!==origin)return route.abort();
       if(!live&&path==='/data/price-ranges.json'){
         const [first,second]=familyById(id).ids;
@@ -70,6 +71,13 @@ try{
       await card.locator('[data-high="2450"] + small + [data-low="950"]').waitFor();
       assert.match(await card.innerText(),/סניפים ואונליין לפני משלוח|In store and online before delivery/);
       await card.locator('.pick-brand').click();
+      const variants=page.locator('.variant-row .variant-art');
+      assert.ok(await variants.count());
+      assert.ok(await variants.evaluateAll(items=>items.every(item=>{
+        const drawing=item.querySelector('.sku-art svg')?.getBoundingClientRect();
+        const caption=item.querySelector('.sku-caption')?.getBoundingClientRect();
+        return !item.querySelector('img')&&drawing?.height>24&&drawing.bottom<=caption?.top+1;
+      })),'Every variant shows a local drawing clear of its caption');
       const proofs=page.locator('.group-estimate a');
       assert.equal(await proofs.count(),2);
       assert.equal(await proofs.first().getAttribute('href'),'https://example.org/prices');
@@ -80,6 +88,7 @@ try{
     await page.locator('.image-notice strong').waitFor();
     assert.equal(await page.locator('#cards .product:not(:has(.sku-caption))').count(),0);
     assert.equal(await page.locator('#cards .product:not(:has(.sku-art svg))').count(),0);
+    assert.equal(await page.locator('#cards .product img').count(),0);
     if(process.env.SHOP_SCREENSHOTS)await page.screenshot({path:'../choice-'+lang+'.png'});
     await add(id).click();
     await search.fill(lang==='he'?'ביצים L מלסר':'eggs L Leser');
@@ -87,6 +96,8 @@ try{
     await search.press('Enter');
     await add(exact).scrollIntoViewIfNeeded();
     assert.equal(await page.locator('#cards .flexible').count(),0);
+    assert.equal(await page.locator('#cards .product img').count(),0);
+    assert.equal(await page.locator('#cards .product:not(:has(.sku-art svg))').count(),0);
     assert.equal(await page.locator('#cards .product').first().locator('[data-action="add"]').getAttribute('data-id'),exact);
     assert.doesNotMatch(await page.locator('#cards').innerText(),/XL/);
     await page.locator('#cards .product-name[data-id="'+exact+'"]').click();
