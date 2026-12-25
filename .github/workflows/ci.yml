@@ -41,6 +41,8 @@ jobs:
         run: node tests/browser-shopping-flow.mjs
       - name: Check keyboard navigation and privacy notices in both languages
         run: node tests/browser-notices.mjs
+      - name: Test catalog sorting, delayed prices and undo in the original basket
+        run: node tests/browser-catalog-options.mjs
       - name: Test shopping areas and bilingual address lookup on mobile and desktop
         run: node tests/browser-locations.mjs
       - name: Test department shopping and exact barcode selection
