@@ -29,6 +29,8 @@ jobs:
       - name: Check locked dependencies for high severity advisories
         run: npm audit --audit-level=high
       - run: npm test
+      - name: Verify local backup notifications with PowerShell
+        run: node --test tests/basket-status.powershell.mjs
       - name: Test refresh safeguards, row isolation and Markdown rendering
         run: python -m unittest discover -s tests -p 'test_*.py'
       - name: Install pinned browser QA tooling (CI only)

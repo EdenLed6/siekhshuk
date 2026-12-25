@@ -5,6 +5,16 @@ import {readFileSync,readdirSync} from 'node:fs';
 const root=new URL('../.github/workflows/',import.meta.url);
 const read=name=>readFileSync(new URL(name,root),'utf8').replaceAll('\r\n','\n');
 
+test('the desktop alert suite is mandatory in CI and independent of the Worker build runtime',()=>{
+  const ci=read('ci.yml');
+  assert.match(ci,/^      - name: Verify local backup notifications with PowerShell\n        run: node --test tests\/basket-status\.powershell\.mjs$/m);
+  const desktop=readFileSync(new URL('../../tests/basket-status.powershell.mjs',root),'utf8');
+  assert.match(desktop,/basket-status\.ps1/);
+  assert.match(desktop,/execFileSync\('pwsh'/);
+  const manifest=JSON.parse(readFileSync(new URL('../../package.json',root),'utf8'));
+  assert.equal(manifest.scripts.test,'node --test tests/*.test.mjs');
+});
+
 test('account monitoring has independent automatic triggers and uses neither secrets nor a checkout',()=>{
   const monitor=read('account-health.yml');
   assert.match(monitor,/schedule:\n    - cron: '4,14,24,34,44,54 /);
