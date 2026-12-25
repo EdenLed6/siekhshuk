@@ -23,7 +23,7 @@ import {bestTwoStoresAsync} from './split.mjs';
 import {nearbyStoreMap,mapCoverage,storeMapId} from './store-map.mjs';
 import {googleMapsDestination} from './directions.mjs';
 import {rankCompleteBaskets,basketChoices} from './comparison-ranking.mjs';
-import {areaForStorage} from './privacy.mjs';
+import {areaForStorage,shoppingStorage,basketKey,productKey,areaKey,activeKey} from './privacy.mjs';
 import {connectSavedBaskets,savedBasketRequest} from './saved-baskets.mjs';
 import {activeBasket} from './active-basket.mjs';
 import {shopPage,shopPath} from './shop-routes.mjs';
@@ -44,10 +44,17 @@ function readSaved(key, fallback) {
   if(isolatedDemo)return fallback;
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
 }
-function save(key,value) { if(isolatedDemo)return;try {localStorage.setItem(key, JSON.stringify(key===areaKey?areaForStorage(value):value));} catch {} }
-const basketKey='sal-katan:basket:v1', productKey='sal-katan:products:v1', areaKey='sal-katan:area:v1';
+const device=shoppingStorage();
+function save(key,value) { if(isolatedDemo)return;try {device.write(key, JSON.stringify(key===areaKey?areaForStorage(value):value));} catch {} }
+function reloadIfCleared(){
+  if(!isolatedDemo && device.expired()){
+    document.body.hidden=true;
+    location.replace(shopPath('account',isEnglish()));
+  }
+}
+window.addEventListener?.('storage',reloadIfCleared);
+window.addEventListener?.('pageshow',reloadIfCleared);
 let basket=Object.fromEntries(validItems(readSaved(basketKey,{})));
-const activeKey='siekhshuk:active-basket:v1';
 const linked=activeBasket({
   request:savedBasketRequest,
   persist:value=>save(activeKey,value),
@@ -710,8 +717,9 @@ function renderSync(){
   $('#mobile-count').textContent=name+' · '+basketQuantityLabel();
   sync.hidden=!linked.id;
   if(sync.hidden){sync.innerHTML='';return;}
-  const conflict=status==='conflict', offline=status==='offline';
+  const conflict=status==='conflict', offline=status==='offline'||status==='limited';
   const label=conflict?ui('הסל השתנה במכשיר אחר. השינויים שלך נשמרו רק כאן.','This basket changed elsewhere. Your edits are only on this device.'):
+    status==='limited'?ui('השינויים טרם סונכרנו. נסו שוב בעוד דקה.','Changes have not synced. Try again in a minute.'):
     offline?ui('הסל נשמר במכשיר. הסנכרון לא הושלם.','Saved on this device. Sync incomplete.'):
     status==='loading'?ui('טוענים סל שמור…','Loading saved basket…'):
     status==='saving'?ui('שומרים שינויים…','Saving changes…'):ui('השינויים נשמרים אוטומטית','Changes save automatically');
@@ -756,6 +764,7 @@ function renderAccountPage(view,loginFailed=false){
     returnToBasket:basketNav,
     onList:linked.reconcile,
     onSignOut:linked.detach,
+    clearDevice(){device.clear();reloadIfCleared();},
     onSavedChange(item){if(item.id===linked.id)linked.reconcile([item]);},
     onSavedRemove(id){if(id===linked.id)linked.detach();},
     compareBasket(item){void startComparison(true,item);},

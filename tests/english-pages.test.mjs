@@ -57,7 +57,9 @@ test('storefront links to bilingual notices and never points customers at intern
       assert.ok(html.includes('<bdi dir="ltr">'+mailbox+'</bdi>'),name);
       assert.ok(html.includes(prefix?'Contact ChicShuk':'יצירת קשר עם שיקשוק'),name);
       if(name==='accessibility') assert.ok(html.includes(prefix?'request an accommodation':'בקשת התאמה'));
-      if(name==='privacy') for(const term of ['Cloudflare','OpenStreetMap','Google Maps',prefix?'correction':'תיקון']) assert.ok(html.includes(term),term);
+      if(name==='privacy') for(const term of ['Cloudflare','OpenStreetMap','Google Maps',prefix?'correction':'תיקון',
+        prefix?'Western Europe':'מערב אירופה',prefix?'Sign out and clear shopping data':'יציאה וניקוי נתוני הקנייה',
+        prefix?'backups':'גיבוי']) assert.ok(html.includes(term),term);
     }
   }
 });

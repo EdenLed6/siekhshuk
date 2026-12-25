@@ -2,7 +2,7 @@ const sameItems = (left,right) => Object.keys(left).length === Object.keys(right
   Object.entries(left).every(([id,n]) => right[id] === n);
 
 // One queue per opened basket. A late response can never write to a new selection.
-export function activeBasket({request,persist,changed=()=>{}}) {
+export function activeBasket({request,persist,changed=()=>{},now=Date.now}) {
   let current = null;
 
   function publish(state,status) {
@@ -50,6 +50,10 @@ export function activeBasket({request,persist,changed=()=>{}}) {
       } catch (error) {
         if (current!==state) return false;
         if (error.status===401 || error.status===404) detach();
+        else if(error.status===429){
+          state.retryAt=now()+60000;
+          publish(state,'limited');
+        }
         else publish(state,error.status===409?'conflict':'offline');
         return false;
       }
@@ -61,7 +65,7 @@ export function activeBasket({request,persist,changed=()=>{}}) {
     if (!state) return true;
     if (state.loading) await state.loading;
     if (current!==state) return !current || !current.dirty;
-    if (state.status==='conflict') return false;
+    if (state.status==='conflict'||state.retryAt>now()) return false;
     if (!state.dirty) return true;
     if (!state.writing) state.writing=write(state).finally(()=>{state.writing=null;});
     return state.writing;
@@ -71,7 +75,7 @@ export function activeBasket({request,persist,changed=()=>{}}) {
     current.items={...items};
     current.dirty=true;
     const conflict=current.status==='conflict';
-    publish(current,conflict?'conflict':'saving');
+    publish(current,conflict?'conflict':current.retryAt>now()?'limited':'saving');
     if (!conflict) void flush();
   }
   async function restore(saved) {

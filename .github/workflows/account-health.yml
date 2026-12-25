@@ -1,0 +1,22 @@
+name: Check account availability
+on:
+  schedule:
+    - cron: '4,14,24,34,44,54 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  accounts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check public service without credentials or test accounts
+        shell: bash
+        run: |
+          set -euo pipefail
+          for site in https://chicshuk.net https://siekhshuk.edenledom6.workers.dev; do
+            code=$(curl -qsS --max-time 15 -o /dev/null -w '%{http_code}' "$site/api/saved-baskets/health")
+            if [[ "$code" != 204 ]]; then
+              echo "::error::Check $site account availability, rate limit bindings and unusual pending sign-in volume (HTTP $code)."
+              exit 1
+            fi
+          done

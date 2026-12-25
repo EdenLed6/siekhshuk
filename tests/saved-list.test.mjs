@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {setImmediate} from 'node:timers/promises';
 import test from 'node:test';
 import {connectSavedBaskets} from '../dist/saved-baskets.mjs';
+import * as privacy from '../dist/privacy.mjs';
 
 const row = {id:'id-1',name:'Weekend',items:{},description:'Home',tag:'Family',version:2};
 async function mount(t,options = {}) {
@@ -24,8 +25,8 @@ async function mount(t,options = {}) {
   });
   await setImmediate();
   return {panel,requests,opened,changed,
-    async click(savedAction) {
-      events.click({target:{closest:()=>({dataset:{savedAction,savedId:row.id}})}});
+    async click(savedAction,savedId=row.id) {
+      events.click({target:{closest:()=>({dataset:{savedAction,savedId}})}});
       await setImmediate();
     },
     async submit(savedForm,values) {
@@ -41,6 +42,71 @@ test('opening a saved empty basket replaces a full active basket in one action',
   assert.doesNotMatch(view.panel.innerHTML,/data-saved-create="active"/);
   await view.click('open');
   assert.deepEqual(view.opened,[row]);
+});
+
+test('shared-device sign-out confirms loss of local changes without deleting cloud baskets',async t=>{
+  const calls=[];
+  const v=await mount(t,{view:'account',onSignOut:()=>calls.push('out'),clearDevice:()=>calls.push('clear')});
+  assert.match(v.panel.innerHTML,/data-saved-action="logout-clear"/);
+  await v.click('logout-clear','');
+  assert.match(v.panel.innerHTML,/unsynced/i);
+  await v.click('cancel','');
+  assert.equal(v.requests.length,1);
+  assert.deepEqual(calls,[]);
+  await v.click('logout-clear','');
+  await v.click('confirm','');
+  assert.deepEqual(v.requests.slice(1).map(x=>[x.path,x.method]),[['/api/saved-baskets/auth/logout','POST']]);
+  assert.deepEqual(calls,['out','clear']);
+});
+
+test('regular sign-out preserves shopping data and confirmed account deletion clears it',async t=>{
+  let cleared=0;
+  const options={view:'account',clearDevice:()=>{cleared++;}};
+  const regular=await mount(t,options);
+  await regular.click('logout','');
+  assert.equal(cleared,0);
+  const del=await mount(t,options);
+  await del.click('delete-account','');
+  assert.equal(cleared,0);
+  await del.click('confirm','');
+  assert.equal(cleared,1);
+  assert.equal(del.requests.at(-1).method,'DELETE');
+});
+
+test('failed account action never discards the local copy',async t=>{
+  let cleared=0;
+  const v=await mount(t,{view:'account',clearDevice:()=>{cleared++;}});
+  globalThis.fetch=async()=>Response.json({error:'unavailable'},{status:503});
+  await v.click('logout-clear','');
+  await v.click('confirm','');
+  assert.equal(cleared,0);
+  assert.match(v.panel.innerHTML,/did not finish/);
+});
+
+test('login rate limit gives actionable feedback without retrying',async t=>{
+  const v=await mount(t,{view:'account'});
+  await v.click('logout','');
+  let count=0;
+  globalThis.fetch=async()=>{count++;return Response.json({error:'rate_limit'},{status:429});};
+  await v.click('sign-in','');
+  assert.match(v.panel.innerHTML,/minute/);
+  assert.equal(count,1);
+});
+
+test('clearing this site removes only shopping data and invalidates outstanding writes in other tabs',()=>{
+  const keys=['sal-katan:area:v1','sal-katan:basket:v1','sal-katan:products:v1','siekhshuk:active-basket:v1'];
+  const data=new Map([...keys,'other','siekhshuk:language','siekhshuk:install-offer:v1'].map(k=>[k,'old']));
+  const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+  const old=privacy.shoppingStorage(()=>storage),tab=privacy.shoppingStorage(()=>storage);
+  tab.clear();
+  assert.ok(tab.expired()&&old.expired());
+  for(const k of keys){
+    old.write(k,'stale');
+    assert.equal(data.has(k),false);
+  }
+  for(const k of ['other','siekhshuk:language','siekhshuk:install-offer:v1'])assert.equal(data.get(k),'old');
+  privacy.shoppingStorage(()=>storage).write(keys[0],'new');
+  assert.equal(data.get(keys[0]),'new');
 });
 
 test('editing details never sends a product list or offers quantity controls',async t=>{

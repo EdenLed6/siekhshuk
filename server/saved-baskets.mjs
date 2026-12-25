@@ -1,6 +1,7 @@
 import {BodyTooLarge, readBoundedJSON} from './request-json.mjs';
 import {basketConfig, basketOwner, completeBasketLogin, expireBasketSession, startBasketLogin} from './basket-auth.mjs';
 import {validBasketItem} from './basket-items.mjs';
+import {accountHealth,allowAccountAction} from './account-limits.mjs';
 
 const root = '/api/saved-baskets';
 const savedId = /^\/([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/;
@@ -15,6 +16,10 @@ function json(data, status = 200, headers = {}) {
 function basket(row) {
   return {id:row.id,name:row.name,description:row.description,tag:row.tag,items:JSON.parse(row.items_json),version:row.version,
     createdAt:row.created_at,updatedAt:row.updated_at};
+}
+
+function slowDown() {
+  return json({error:'rate_limited'},429,{'Retry-After':'60'});
 }
 
 function nameFrom(body) {
@@ -64,9 +69,11 @@ export async function savedBasketsAPI(request, env = {}, fetcher = fetch, now = 
   const isRead = method === 'GET';
   if (!isRead && request.headers.get('Origin') !== config.origin) return json({error:'origin'},403);
   const {db} = config;
+  if (path === '/health' && isRead) return accountHealth(env,db,now);
   try {
     if (path === '/auth/start' && method === 'POST') {
       const body = await jsonBody(request);
+      if (!await allowAccountAction(env,request,null,now)) return slowDown();
       const choice = await startBasketLogin(config,body?.english === true,now,body?.returnTo);
       return json({url:choice.url},200,{'Set-Cookie':choice.cookie});
     }
@@ -88,6 +95,7 @@ export async function savedBasketsAPI(request, env = {}, fetcher = fetch, now = 
       return json({signedIn:false},200,{'Set-Cookie':expireBasketSession()});
     }
     if (path === '' && method === 'POST') {
+      if (!await allowAccountAction(env,request,owner,now)) return slowDown();
       const body = await jsonBody(request);
       const name = nameFrom(body);
       const items = body?.items;
@@ -106,6 +114,7 @@ export async function savedBasketsAPI(request, env = {}, fetcher = fetch, now = 
     if (!Number.isSafeInteger(body?.version) || body.version < 1) return json({error:'version'},400);
     let name = null, itemsJson = null, details;
     if (method === 'PATCH') {
+      if (!await allowAccountAction(env,request,owner,now)) return slowDown();
       const hasName = Object.hasOwn(body,'name');
       const hasItems = Object.hasOwn(body,'items');
       details = metadataFrom(body);
