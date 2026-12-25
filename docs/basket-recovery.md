@@ -42,6 +42,29 @@ AES-256-GCM binds each archive to its account and database IDs. At the start of 
 
 For credential rotation, pause the task, retain the independent recovery key and move settings.xml to protected temporary storage. Use the same installation mode with the original key and IDs and a new token. For a prepared installation, verify the original setup.xml is still available and re-enable the matching task before running Connect again. For a manual installation, rerun Setup and resume the task after verification. Revoke superseded tokens and dispose of obsolete settings. Rotating the recovery key requires separately tracking and expiring older archives with their original key.
 
+## Optional offline Windows warning
+
+The backup and retention jobs do not send notifications. To add an independent local check, copy the reviewed status script into the private installation and test the read-only display from the signed-in Windows account.
+
+~~~powershell
+$folder = Join-Path $env:LOCALAPPDATA 'ChicShuk\BasketRecovery\scripts'
+$watch = Join-Path $folder 'basket-status.ps1'
+if (Test-Path -LiteralPath $watch) { throw 'Review the existing status script before replacement.' }
+Copy-Item -LiteralPath '.\scripts\basket-status.ps1' -Destination $watch
+if ((Get-FileHash $watch).Hash -ne (Get-FileHash '.\scripts\basket-status.ps1').Hash) { throw 'Unexpected installed script' }
+& $watch -Action Status
+~~~
+
+To enable alerts, schedule a separate task named **ChicShuk-Basket-Warning** in Windows Task Scheduler. Use the same limited account, run only while signed in, daily at 04:00 local time, start after a missed run, no network requirement, and ignore overlapping runs. Use the same trusted PowerShell 7 launcher as the retention task, with the installed **basket-status.ps1** script and **-Action Warn**. For a stable PowerShell 7 installation, select its absolute executable path and use the following arguments, replacing the script path with the absolute path printed by `$watch`.
+
+~~~text
+-NoLogo -NoProfile -NonInteractive -STA -WindowStyle Hidden -File "%LOCALAPPDATA%\ChicShuk\BasketRecovery\scripts\basket-status.ps1" -Action Warn
+~~~
+
+Run the warning task once and verify its next run. An inactive setup is silent. After setup, an absent, disabled, failed or overdue backup, a failed or missing prepared retention task, or a missing or stale archive triggers a local dialog. Alerts exit with code 1 after dismissal. A healthy or unconfigured check exits with code 0. Inspect the separate backup task to distinguish these states. There is no network request, email or remote notification. A signed-out or powered-off device cannot display an alert. A successfully dismissed window does not repair a failed task.
+
+The warning uses the archive filename timestamp in UTC and basic file metadata. It does not decrypt archives or certify their integrity. Keep the retention verification job enabled. A file older than 36 hours needs attention even if a task recently returned success.
+
 ## Incident procedure
 
 1. Restrict access and stop writes before reconciliation. Record incident time and the last verified backup. Preserve the current authoritative inventory before any provider rollback. Use D1 Time Travel only under a separately approved plan. Rolling back D1 first can make already deleted records appear current.

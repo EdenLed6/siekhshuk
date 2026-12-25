@@ -6,7 +6,8 @@ import branches from '../dist/data/branches.json' with {type:'json'};
 import branchPrices from '../dist/data/branch-prices.json' with {type:'json'};
 import {publicOnlineData} from './public-online-data.mjs';
 import {shopShell} from '../dist/shop-routes.mjs';
-import {documentHeaders} from './security-headers.mjs';
+import {documentHeaders,missingPage,protectSite} from './security-headers.mjs';
+import {shoppingDenied} from './account-limits.mjs';
 import {publicRedirect} from './public-origins.mjs';
 import {priceHealth} from '../dist/price-health.mjs';
 import report from '../dist/data/price-refresh-status.json' with {type:'json'};
@@ -59,7 +60,7 @@ function regionResponse(format,method){
   }),{headers});
 }
 
-export default {
+export default protectSite({
   async fetch(request,env) {
     const url = new URL(request.url);
     const redirect = publicRedirect(url);
@@ -70,7 +71,7 @@ export default {
     if(snapshot && !['ok','partial'].includes(priceHealth(report).state)){
       return Response.json({error:'source_unavailable'},{status:503,headers:{'Cache-Control':'no-store'}});
     }
-    if (url.pathname.startsWith('/api/')) return (await savedBasketsAPI(request,env)) ?? api(request);
+    if (url.pathname.startsWith('/api/')) return (await savedBasketsAPI(request,env)) ?? (await shoppingDenied(env,request,url.pathname)) ?? api(request);
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response(null, {status:405,headers:{Allow:'GET, HEAD'}});
     }
@@ -90,7 +91,7 @@ export default {
     if(offers&&format.startsWith('regions-v1.'))return regionResponse(format,request.method);
     const grouped=offers&&format==='groups-v1';
     const asset = (grouped&&assets.groupedOffers) || assets[shopShell(url.pathname)] || assets[path] || assets[path + '/index.html'];
-    if (!asset) return new Response(path === '/en' || path.startsWith('/en/') ? 'Page not found' : 'העמוד לא נמצא',{status:404});
+    if (!asset) return missingPage(path,request.method);
     const [type,data,zipped] = asset;
     const headers = {
       'Content-Type':type,
@@ -107,4 +108,4 @@ export default {
     const body = zipped ? new Response(bytes).body.pipeThrough(new DecompressionStream('gzip')) : bytes;
     return new Response(body,{headers});
   }
-};
+});

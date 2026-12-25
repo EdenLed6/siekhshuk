@@ -8,7 +8,7 @@ import {publicOnlineData} from '../server/public-online-data.mjs';
 import {displayRanges} from './retail-fallback.mjs';
 import {packedOffers,groupedOffers} from './local-offers.mjs';
 import {shopShell} from '../dist/shop-routes.mjs';
-import {documentHeaders} from '../server/security-headers.mjs';
+import {documentHeaders,missingPage} from '../server/security-headers.mjs';
 import {isPublicAsset} from './public-assets.mjs';
 import {branchModulePath,publicBranchModule} from './public-branch-module.mjs';
 
@@ -62,6 +62,9 @@ export const previewServer=http.createServer(async (req,res) => {
     const type=types[extname(path)] || 'application/octet-stream';
     res.writeHead(200,{'Content-Type':type,...(type.startsWith('text/html')?documentHeaders:{'Permissions-Policy':'geolocation=(self)'})});
     res.end(await readFile(path));
-  } catch {res.writeHead(404).end('Not found');}
+  } catch {
+    const missing=missingPage(req.url.split('?')[0],req.method);
+    res.writeHead(404,Object.fromEntries(missing.headers)).end(await missing.text());
+  }
 });
 if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) previewServer.listen(port,'0.0.0.0');

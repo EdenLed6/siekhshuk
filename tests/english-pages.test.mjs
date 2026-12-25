@@ -65,6 +65,38 @@ test('storefront links to bilingual notices and never points customers at intern
   }
 });
 
+test('both privacy pages explain sign-in expiry separately from database cleanup and inbox contact',async()=>{
+  const auth=await readFile(new URL('../server/basket-auth.mjs',root),'utf8');
+  const cookies=Array.from(auth.matchAll(/const \w+Cookie = '(__Host-[^']+)'/g),m=>m[1]);
+  assert.equal(cookies.length,2);
+  for (const prefix of ['', 'en/']) {
+    const html=await page(prefix+'privacy/index.html');
+    for(const part of [...cookies,prefix?'10 minutes':'10 דקות',prefix?'next sign-in':'התחברות הבאה',
+      prefix?'analytics':'אנליטיקה',prefix?'email address and message':'כתובת המייל ותוכן הפנייה',
+      prefix?'correction or deletion of inaccurate':'תיקון או מחיקה של מידע שאינו נכון']){
+      assert.ok(html.includes(part),part);
+    }
+  }
+});
+
+test('terms distinguish guest and saved baskets, external purchases and price reports, in both languages',async()=>{
+  for (const prefix of ['', 'en/']) {
+    const html=await page(prefix+'terms/index.html');
+    for(const part of ['Google','id="contact"',prefix?'automatically':'אוטומטית',prefix?'barcode':'ברקוד',
+      prefix?'pay the retailer':'משלמים ישירות לחנות',prefix?'account':'חשבון']) {
+      assert.ok(html.includes(part),part);
+    }
+  }
+});
+
+test('accessibility statements identify review scope, common map barrier and list alternative',async()=>{
+  for (const prefix of ['', 'en/']) {
+    const html=await page(prefix+'accessibility/index.html');
+    for(const part of ['5568','AA',prefix?'screen reader':'קורא מסך',prefix?'zoom':'הגדלה',
+      prefix?'store list':'רשימת החנויות'])assert.ok(html.includes(part),part);
+  }
+});
+
 test('language selection keeps the current route, query, fragment and saved basket when redirecting',async()=>{
   const {runInNewContext}=await import('node:vm');
   const code=await page('language.js');

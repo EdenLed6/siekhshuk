@@ -12,8 +12,7 @@
       "channel": "physical",
       "note": "נמצא רישום של הצרכנייה ומספר טלפון. בחיפוש לפי שם העסק, היישוב ומספר הטלפון לא אותר מחירון פריטים שאפשר לייחס לחנות.",
       "items": [],
-      "checkedAt": "2026-11-24",
-      "phone": "08-6891813"
+      "checkedAt": "2026-11-24"
     },
     {
       "id": "ben-ami-grocery",
@@ -39,8 +38,7 @@
       "channel": "physical",
       "note": "נמצאו כתובת וטלפון של המכולת בגן הדרום. לא אותר מחירון פריטים שלה.",
       "items": [],
-      "checkedAt": "2026-11-24",
-      "phone": "08-8523912"
+      "checkedAt": "2026-11-24"
     },
     {
       "id": "mustop-nahariya",
@@ -197,7 +195,6 @@
       "checkedAt": "2026-11-24",
       "lat": 32.04867125,
       "lon": 34.77611535,
-      "phone": "+972547698751",
       "coordinateSourceUrl": "https://wolt.com/he/isr/tel-aviv/venue/market-time/items/menucategory-40"
     },
     {
@@ -312,7 +309,6 @@
       "checkedAt": "2026-11-24",
       "lat": 29.546131,
       "lon": 34.933498,
-      "phone": "+97277-5340875",
       "coordinateSourceUrl": "https://wolt.com/he/isr/eilat/venue/a-world-of-products/items/menucategory-72"
     },
     {
@@ -433,7 +429,6 @@
       "note": "פרטי העסק ונקודתו במפה מופיעים ברישום המקומי. לא אותרו מחירי מוצרים בני השוואה עבור המקום.",
       "items": [],
       "checkedAt": "2026-11-24",
-      "phone": "08-6720518",
       "lat": 31.5889338,
       "lon": 34.5605238,
       "coordinateSourceUrl": "https://easy.co.il/page/27382648"
@@ -450,7 +445,6 @@
       "note": "פרטי העסק ונקודתו במפה מופיעים ברישום המקומי. לא אותרו מחירי מוצרים בני השוואה עבור המקום.",
       "items": [],
       "checkedAt": "2026-11-24",
-      "phone": "052-2832961",
       "lat": 31.6043184,
       "lon": 34.5421398,
       "coordinateSourceUrl": "https://easy.co.il/page/27261824"
@@ -467,7 +461,6 @@
       "note": "פרטי העסק ונקודתו במפה מופיעים ברישום המקומי. לא אותרו מחירי מוצרים בני השוואה עבור המקום.",
       "items": [],
       "checkedAt": "2026-11-24",
-      "phone": "08-6720624",
       "lat": 31.586963,
       "lon": 34.5575,
       "coordinateSourceUrl": "https://easy.co.il/page/8810214"
@@ -484,7 +477,6 @@
       "note": "נמצא אתר הזמנות ציבורי עם מחירים, אך טרם אומתו ברקודים ומחירים בני השוואה או התאמה למחירי הסניף הפיזי.",
       "items": [],
       "checkedAt": "2026-12-06",
-      "phone": "03-9089070",
       "lat": 32.07793,
       "lon": 34.90639,
       "coordinateSourceUrl": "https://www.openstreetmap.org/",

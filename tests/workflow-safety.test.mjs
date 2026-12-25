@@ -5,6 +5,19 @@ import {readFileSync,readdirSync} from 'node:fs';
 const root=new URL('../.github/workflows/',import.meta.url);
 const read=name=>readFileSync(new URL(name,root),'utf8').replaceAll('\r\n','\n');
 
+test('account monitoring has independent automatic triggers and uses neither secrets nor a checkout',()=>{
+  const monitor=read('account-health.yml');
+  assert.match(monitor,/schedule:\n    - cron: '4,14,24,34,44,54 /);
+  assert.match(monitor,/workflow_run:\n    workflows: \["Nightly price refresh"\]\n    types: \[completed\]\n    branches: \[main\]/);
+  assert.match(monitor,/permissions: \{\}/);
+  assert.doesNotMatch(monitor,/uses:|secrets\.|github\.event\.|\$\{\{/);
+  for(const uri of ['chicshuk.net','siekhshuk.edenledom6.workers.dev'])assert.ok(monitor.includes('https://'+uri));
+  assert.ok(monitor.includes('/api/saved-baskets/health'));
+  assert.ok(monitor.includes('signedIn'));
+  assert.ok(monitor.includes('no-store'));
+  assert.ok(monitor.includes('Promise.allSettled'));
+});
+
 test('automation uses immutable actions and keeps credentials out of checked out files',()=>{
   for(const name of readdirSync(root).filter(x=>/\.ya?ml$/.test(x))){
     const file=read(name);

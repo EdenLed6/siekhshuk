@@ -5,7 +5,7 @@ import {connectSavedBaskets} from '../dist/saved-baskets.mjs';
 import * as privacy from '../dist/privacy.mjs';
 
 const row = {id:'id-1',name:'Weekend',items:{},description:'Home',tag:'Family',version:2};
-async function mount(t,options = {}) {
+async function mount(t,options = {},inventory = {enabled:true,signedIn:true,baskets:[row]}) {
   const events = {}, requests = [], opened = [], changed = [];
   const panel = {
     isConnected:true,querySelectorAll:()=>[],querySelector:()=>null,
@@ -16,7 +16,7 @@ async function mount(t,options = {}) {
   globalThis.fetch = async (path,{method,body}) => {
     const data = body && JSON.parse(body);
     requests.push({path,method,data});
-    return Response.json(method==='GET' ? {enabled:true,signedIn:true,baskets:[row]}
+    return Response.json(method==='GET' ? inventory
       : {basket:{...row,...data,version:3}});
   };
   connectSavedBaskets(panel,{
@@ -36,6 +36,31 @@ async function mount(t,options = {}) {
     }
   };
 }
+
+test('optional Google sign-in explains storage and exposes localized rights before either login button',async t=>{
+  for (const en of [false,true]) for (const view of ['account','saved']) {
+    const {panel,requests}=await mount(t,{view,isEnglish:()=>en,ui:(he,english)=>en?english:he},
+      {enabled:true,signedIn:false});
+    const [notice,button]=panel.innerHTML.split('data-saved-action="sign-in"');
+    assert.ok(button);
+    for(const word of ['Google','Cloudflare',en?'optional':'רשות',en?'identifier':'מזהה',
+      en?'access and correction':'עיון ותיקון',en?'href="/en/privacy/"':'href="/privacy/"']) {
+      assert.ok(notice.includes(word),word);
+    }
+    assert.deepEqual(requests.map(r=>r.method),['GET']);
+  }
+});
+
+test('new basket metadata fields disclose cloud storage and link to privacy before saving',async t=>{
+  const {panel,click}=await mount(t);
+  const checkForm=kind=>{
+    const form=panel.innerHTML.split('data-saved-form="'+kind+'"')[1]?.split('</form>')[0];
+    assert.ok(form?.includes('Cloudflare') && form.includes('href="/en/privacy/"'),kind);
+  };
+  checkForm('create');
+  await click('edit');
+  checkForm('edit');
+});
 
 test('opening a saved empty basket replaces a full active basket in one action',async t=>{
   const view = await mount(t,{getActiveId:()=>row.id});

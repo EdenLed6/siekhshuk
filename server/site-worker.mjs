@@ -2,7 +2,8 @@ import assets from 'siekhshuk:assets';
 import {shopShell} from '../dist/shop-routes.mjs';
 import {priceAsset} from '../scripts/split-workers.mjs';
 import {savedBasketsAPI} from './saved-baskets.mjs';
-import {documentHeaders} from './security-headers.mjs';
+import {documentHeaders,missingPage,protectSite} from './security-headers.mjs';
+import {shoppingDenied} from './account-limits.mjs';
 import {publicRedirect} from './public-origins.mjs';
 
 const basketKeys=['city','lat','lon','radiusKm','searchMode','items'];
@@ -52,7 +53,7 @@ async function forward(request,url,service){
   }
 }
 
-export default {
+export default protectSite({
   async fetch(request,env={}){
     const url=new URL(request.url),path=url.pathname.replace(/\/+$/,'');
     const redirect=publicRedirect(url);
@@ -61,14 +62,14 @@ export default {
       const account=await savedBasketsAPI(request,env);
       if(account)return account;
       if(!publicAPI.has(url.pathname))return Response.json({error:'not_found'},{status:404});
-      return forward(request,url,env.PRICES);
+      return (await shoppingDenied(env,request,url.pathname))??forward(request,url,env.PRICES);
     }
     if(request.method!=='GET'&&request.method!=='HEAD'){
       return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}});
     }
     if(priceAsset(path))return forward(request,url,env.PRICES);
     const asset=assets[shopShell(url.pathname)]||assets[path]||assets[path+'/index.html'];
-    if(!asset)return new Response(path==='/en'||path.startsWith('/en/')?'Page not found':'העמוד לא נמצא',{status:404});
+    if(!asset)return missingPage(path,request.method);
     const [type,data,zipped]=asset;
     const headers={'Content-Type':type,
       ...(type.startsWith('text/html')?documentHeaders:{
@@ -83,4 +84,4 @@ export default {
     const body=zipped?new Response(bytes).body.pipeThrough(new DecompressionStream('gzip')):bytes;
     return new Response(body,{headers});
   }
-};
+});

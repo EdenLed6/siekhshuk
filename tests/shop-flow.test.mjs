@@ -61,7 +61,7 @@ async function mount(savedMode, onlineFails=false, settings={}) {
     if(url.pathname==='/data/local-kiosks.json')return Response.json({stores:[]});
     if(url.pathname==='/data/photos.json') return Response.json({});
     if(url.pathname==='/data/product-identities.json')return Response.json(settings.identities||{rows:{}});
-    if(url.pathname==='/data/assortment.json')return Response.json({rows:settings.assortmentRows || [],preserved:settings.preserved});
+    if(url.pathname==='/data/assortment.json')return Response.json({rows:await (settings.assortmentRows || []),preserved:settings.preserved});
     if(url.pathname==='/api/products' && settings.productSearch)return Response.json(await settings.productSearch(url,options));
     if(url.pathname==='/data/localities.json'||url.pathname.startsWith('/data/places/')) return new Response(await readFile(new URL('../dist'+url.pathname,import.meta.url)));
     url.method=options.method||'GET';
@@ -166,6 +166,8 @@ test('basket uses one complete dated branch estimate, drops it on failure and la
   });
   const body=get('#basket-body');
   assert.match(body.innerHTML,/מוצר אחד.*2 יחידות/);
+  assert.match(get('#cards').innerHTML,/class="local-offer"[^>]*>.*חנות סמוכה.*<time/);
+  assert.match(body.innerHTML,/class="basket-line">.*3[.,]25.*חנות סמוכה.*<time/);
   assert.match(body.innerHTML,/6[.,]50/);
   assert.match(body.innerHTML,/example.org\/verified/);
   await get('#nav-compare').emit('click');
@@ -298,6 +300,83 @@ test('סלים חלקיים מוסתרים בשני הערוצים, ופתיחת
 });
 
 const clickAction=(doc,action,data={})=>doc.emit('click',{target:{closest:()=>({dataset:{action,...data}})}});
+
+test('brand filters omit address records and group legal suffixes without dropping distinct SKUs',async()=>{
+  const brands=['אופרה','אופרה בע"מ','היצרן: אופרה','דרך השוקולד 1, צפת 1340401','רחוב הדקל 3','מונדלז','מונדלייז','מונדלז אוקראינה'];
+  const {get}=await mount('physical',false,{assortmentRows:brands.map((brand,i)=>[String(10000000+i),'ריבה '+i,brand,'','מזווה'])});
+  get('#search').value='ריבה';
+  await get('#search').emit('input');
+  const menu=get('#brand-filter');
+  assert.doesNotMatch(menu.innerHTML,/1340401|רחוב|היצרן|בע&quot;מ/);
+  assert.match(menu.innerHTML,/מונדלז אוקראינה/);
+  assert.equal((menu.innerHTML.match(/value="מונדליי?ז"/g)||[]).length,1);
+  menu.value='אופרה';
+  await menu.emit('change');
+  assert.equal((get('#cards').innerHTML.match(/<article/g)||[]).length,3);
+  get('#search').value='';
+  await get('#search').emit('input');
+});
+
+test('partial groups prioritize coverage then store name instead of basket sum',async()=>{
+  const other='7290000066134',basket={[code]:1,[other]:1,'7290004131074':1};
+  const stores=['גימל','בית','אלף'].map((name,i)=>({id:name,name,city,prices:i?{[code]:i*500,[other]:700}:{[code]:100},asOf:'2026-11-24'}));
+  const {get}=await mount('both',false,{basket,physicalResults:stores,onlineResults:stores.map(s=>({...s,channel:'online'}))});
+  await get('#nav-compare').emit('click');
+  for(const id of ['#physical-results','#online-results']){
+    const body=get(id).innerHTML;
+    assert.match(body,/אלף.*בית.*גימל/);
+  }
+});
+
+test('the first area choice allows browsing, discloses storage and still requires an area to compare',async()=>{
+  for(const lang of ['he','en']){
+    const {doc,get,calls,gpsRequests}=await mount(null,false,{pageUrl:'https://qa.example/?lang='+lang});
+    const html=get('#dialog-content').innerHTML;
+    assert.match(html,/data-action="browse-first"/);
+    assert.ok(html.includes('href="'+(lang==='en'?'/en':'')+'/privacy/"'));
+    await clickAction(doc,'browse-first');
+    assert.equal(get('#dialog').open,false);
+    await get('#nav-compare').emit('click');
+    assert.equal(get('#dialog').open,true);
+    assert.ok(!calls.some(url=>url.pathname==='/api/basket'));
+    assert.equal(gpsRequests(),0);
+  }
+});
+
+test('result counts wait for the local index and each national query',async()=>{
+  const {promise,resolve}=Promise.withResolvers();
+  const {get}=await mount('physical',false,{assortmentRows:promise,productSearch:()=>({products:[]})});
+  assert.doesNotMatch(get('#result-count').textContent,/\d|אחת/);
+  resolve([['9999999','לחם','מותג','','לחמים']]);
+  await setImmediate();
+  assert.match(get('#result-count').textContent,/2/);
+  get('#search').value='XYZ-Q';
+  await get('#search').emit('input');
+  assert.doesNotMatch(get('#result-count').textContent,/\d/);
+  get('#search').value='';
+  await get('#search').emit('input');
+  assert.match(get('#result-count').textContent,/2/);
+});
+
+test('city-only comparison labels the locality reference and distinguishes missing distances',async()=>{
+  const store={chain:'רשת',city,prices:{[code]:500},asOf:'2026-11-24'};
+  const {get,doc}=await mount('physical',false,{physicalResults:[
+    {...store,id:'1',name:'mapped',lat:32.08,lon:34.81},{...store,id:'2',name:'unknown'}
+  ]});
+  const title=doc.title;
+  await get('#nav-compare').emit('click');
+  assert.match(get('#physical-results').innerHTML,/נקודת הייחוס המשוערת/);
+  assert.match(get('#physical-results').innerHTML,/מרחק לא ידוע/);
+  assert.notEqual(doc.title,title);
+});
+
+test('basket item has a dedicated remove action affecting only that product',async()=>{
+  const {get,doc}=await mount('physical',false,{basket:{[code]:2,'7290000066134':1}});
+  assert.match(get('#basket-body').innerHTML,/data-action="remove-item"/);
+  await clickAction(doc,'remove-item',{id:code});
+  assert.doesNotMatch(get('#basket-body').innerHTML,/במבה QA/);
+  assert.match(get('#basket-body').innerHTML,/7290000066134/);
+});
 async function until(predicate) {
   for(let attempt=0;attempt<150;attempt++){if(predicate())return;await pause(10);}
   assert.fail('Asynchronous user-facing update never appeared');

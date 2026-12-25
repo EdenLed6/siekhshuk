@@ -14,7 +14,7 @@ export function areaGuide(city,point=null) {
     const local=Boolean(key)&&cityKey(store.city)===key;
     const km=distanceKm(origin,store);
     return {...store,local,distanceKm:Number.isFinite(km)?km:null};
-  }).filter(s=>s.local||s.distanceKm!==null&&s.distanceKm<=25)
+  }).filter(s=>s.local||(!key||origin?.rural===true)&&s.distanceKm!==null&&s.distanceKm<=25)
     .sort((a,b)=>Number(b.local)-Number(a.local)||(a.distanceKm??Infinity)-(b.distanceKm??Infinity));
   const kiosks=closeKiosks.slice(0,4);
   if(!kiosks.some(s=>s.status==='menu-permission-review')){
@@ -34,6 +34,12 @@ export function areaGuide(city,point=null) {
       coverageNote:point&&source.deliveryArea?'הנקודה בתוך מפת השירות שפורסמה.':'פורסם שירות ביישוב. יש לאשר כתובת בהזמנה.'});
   }
   const specialty=s=>/מגשי|מארזי|סלסיל/.test([s.category,s.name].filter(Boolean).join(' '));
+  // A chain link in the area guide does not identify the user's serving venue.
+  for(const option of options){
+    if(/^https:\/\/wolt\.com\//.test(option.orderUrl)){
+      option.orderUrl=option.coverageUrl='https://wolt.com/he/isr';
+    }
+  }
   options.sort((a,b)=>Number(specialty(a))-Number(specialty(b)));
   return {city:city||origin?.city||'',rural:origin?.rural===true,approximate:origin?.approximate===true,stores,kiosks,deliveryOptions:options,checkedAt:kioskDirectory.checkedAt};
 }

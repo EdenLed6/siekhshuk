@@ -1,6 +1,13 @@
 // All amounts are in agorot. The source may lack a delivery fee or minimum.
 export const knownCost = n => Number.isSafeInteger(n) && n>=0 ? n : null;
 
+// A directory tariff is historical context only. Never alter confirmed checkout totals here.
+export function recentDeliveryReview(day,now=Date.now()){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return false;
+  const start=Date.parse(day+'T00:00:00Z');
+  return Number.isFinite(start)&&new Date(start).toISOString().slice(0,10)===day&&now>=start&&now<start+30*86400000;
+}
+
 export function onlineCosts(row) {
   const {store,totalAgorot,complete}=row;
   const minimum = knownCost(store.minimumAgorot);
