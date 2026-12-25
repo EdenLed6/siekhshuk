@@ -63,3 +63,18 @@ test('failed decode leaves SVG in place, rejects unaudited keys, and permits a s
   assert.deepEqual(ready,['visual-loaded','visual-loaded']);
   assert.deepEqual(seen,Array(2).fill('/assets/visuals/milk-low.webp'));
 });
+
+test('single and grouped images have a shared frame and readable milk variant names',async()=>{
+  assert.match(readFileSync('dist/catalog-images.css','utf8'),/:is\(\.product-art,\.variant-art\):has\(\.visual-loaded\)/);
+  const {productLabel}=await import('../dist/locale.mjs');
+  const before=globalThis.location;
+  try{
+    globalThis.location=new URL('https://example.invalid/');
+    assert.equal(productLabel('חלב נטול לקטז2% 1ל תנובה'),'חלב נטול לקטוז 2% 1 ליטר תנובה');
+    globalThis.location=new URL('https://example.invalid/en/');
+    assert.match(productLabel('חלב נטול לקטז2% 1ל תנובה'),/Lactose-free milk 2% 1 L Tnuva/i);
+    assert.match(productLabel('חלב נטו.לקטוז מועשר2% 1ל'),/Lactose-free milk/i);
+    assert.doesNotMatch(productLabel('חלב נטול אגוזי לוז'),/Lactose-free/i);
+    assert.doesNotMatch(productLabel('חלב דל לקטוז 2%'),/Lactose-free/i);
+  }finally{if(before===undefined)delete globalThis.location;else globalThis.location=before;}
+});

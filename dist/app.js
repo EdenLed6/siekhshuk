@@ -1,4 +1,4 @@
-import {ui,isEnglish,displayName,displayCity,storeHeading} from './locale.mjs';
+import {ui,isEnglish,displayName,displayCity,storeHeading,productLabel} from './locale.mjs';
 import {loadPriceRanges,getSavedRange,validRange} from './price-ranges.mjs';
 import {basketEstimate} from './estimates.mjs';
 import {progressivePrices} from './progressive-prices.mjs';
@@ -152,7 +152,7 @@ function cachedProduct(id){
 }
 function productTitle(p){
   const info=skuInfo(p.id);
-  if(!info)return displayName(p.alias||p.fullName||p.name||p.id);
+  if(!info)return productLabel(p.alias||p.fullName||p.name||p.id);
   const brand=info.he.includes(' · ')?'':displayName(p.brand);
   return [choiceTitle(info),brand].filter(Boolean).join(' · ');
 }
