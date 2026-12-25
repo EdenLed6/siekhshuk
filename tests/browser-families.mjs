@@ -91,6 +91,13 @@ try{
     assert.equal(await page.locator('#cards .product img').count(),0);
     if(process.env.SHOP_SCREENSHOTS)await page.screenshot({path:'../choice-'+lang+'.png'});
     await add(id).click();
+    if(!live&&lang==='en'){
+      await search.fill('blueberry 125');
+      await add('family:blueberries-125g').waitFor();
+      await search.fill('large eggs');
+      await page.locator('#cards [data-action="increase"][data-id="'+id+'"]').waitFor();
+      assert.doesNotMatch(await page.locator('#cards').innerText(),/\bXL\b|extra[- ]large/i);
+    }
     await search.fill(lang==='he'?'ביצים L מלסר':'eggs L Leser');
     await add(exact).waitFor();
     await search.press('Enter');

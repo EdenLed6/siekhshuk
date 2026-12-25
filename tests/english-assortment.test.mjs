@@ -4,6 +4,35 @@ import {displayName,sourceQuery} from '../dist/english-data.mjs';
 import {browseProducts,indexItem,searchIndexed,searchSuggestion} from '../dist/catalog-search.mjs';
 import assortment from '../dist/data/assortment.json' with {type:'json'};
 
+test('singular berry searches use the same source and pack filters as plural searches',()=>{
+  const records=[
+    ['1230000292009','אוכמניות 125 גרם'],['10000002','אוכמניות 200 גרם'],
+    ['10000003','פטל 125 גרם'],['10000004','חמוציות 125 גרם']
+  ].map(([id,name])=>indexItem({id,name}));
+  for(const [fruit,source,id] of [['blueberry','אוכמניות','1230000292009'],['raspberry','פטל','10000003'],['cranberry','חמוציות','10000004']]){
+    assert.equal(sourceQuery(fruit+' 125'),source+' 125');
+    for(const name of [fruit,fruit.slice(0,-1)+'ies',source]){
+      assert.deepEqual(searchIndexed(records,[],name+' 125').map(p=>p.id),[id]);
+    }
+  }
+});
+
+test('English egg grades distinguish L and XL while milk still uses litres',()=>{
+  const ids=['7290001201572','7290001201589','7290001201596'];
+  const records=Array.from(browseProducts(assortment)).filter(p=>ids.includes(p.id)).map(indexItem);
+  for(const [grade,id] of [['extra large',ids[0]],['extra-large',ids[0]],['large',ids[1]],['medium',ids[2]],['L',ids[1]],['M',ids[2]]]){
+    assert.deepEqual(searchIndexed(records,[],grade+' eggs').map(p=>p.id),[id],grade);
+  }
+  assert.equal(sourceQuery('eggs L'),'ביצים l');
+  assert.equal(sourceQuery('eggs M'),'ביצים m');
+  assert.equal(sourceQuery('milk 1 L'),'חלב 1 ליטר');
+  assert.equal(sourceQuery('7290001201589'),'7290001201589');
+  assert.equal(displayName('12 ביצי משק טריות L לסר'),'Leser fresh farm eggs (L), 12 pack');
+  assert.equal(displayName('ביצים אומגה3 12יחידות L'),'Eggs Omega 3 12 units L');
+  assert.equal(displayName('טבעונית'),'Vegan');
+  assert.equal(displayName('טבעוניות'),'Vegan');
+});
+
 test('a spelling suggestion requires matching eggs, leaves the query alone and retains the exact grade',()=>{
   const records=Array.from(browseProducts(assortment)).filter(p=>p.id==='7290001201589').map(indexItem);
   assert.deepEqual(searchIndexed(records,[],'Malsar eggs L'),[]);
