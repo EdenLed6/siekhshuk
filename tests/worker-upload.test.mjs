@@ -15,6 +15,7 @@ test('Worker upload retains the saved basket database, variables and secrets wit
     bindings: [
       {type:'ratelimit',name:'LOGIN_LIMIT',namespace_id:'819201',simple:{limit:20,period:60}},
       {type:'ratelimit',name:'BASKET_WRITE_LIMIT',namespace_id:'819202',simple:{limit:120,period:60}},
+      {type:'ratelimit',name:'SHOPPING_LIMIT',namespace_id:'819203',simple:{limit:180,period:60}},
     ],
   });
   const module = form.get(metadata.main_module);

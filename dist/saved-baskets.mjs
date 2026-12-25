@@ -21,6 +21,12 @@ export function connectSavedBaskets(panel,{
   let message = loginFailed ? ui('ההתחברות לא הושלמה. אפשר לנסות שוב.','Sign-in did not finish. Try again.') : '';
   let blocked = false;
   const text = value => escapeHtml(value);
+  const privacyLink = '<a href="' + ui('/privacy/','/en/privacy/') + '" target="_blank" rel="noopener noreferrer">' +
+    ui('פרטיות, עיון ותיקון (חלון חדש)','Privacy, access and correction (new window)') + '</a>';
+  const storageNotice = '<p class="saved-notice">' +
+    ui('שיקשוק שומרת את הסל ופרטיו בחשבון ב־Cloudflare. הימנעו מפרטים אישיים.',
+      'ChicShuk stores the basket and its details in your account on Cloudflare. Leave out personal information.') +
+    ' ' + privacyLink + '</p>';
   const button = (action,label,id = '',{kind='secondary',disabled=false}={}) =>
     '<button type="button" class="' + kind + '" data-saved-action="' + action + '" data-saved-id="' + text(id) + '"' +
     (busy || disabled ? ' disabled' : '') + '>' + label + '</button>';
@@ -36,6 +42,7 @@ export function connectSavedBaskets(panel,{
       (name === 'name' ? ' required' : '') + ' value="' + text(editor[name] ?? '') +
       '" dir="auto"' + (busy ? ' disabled' : '') + '>';
     return '<form class="saved-editor" data-saved-form="edit" data-saved-id="' + text(editor.id) + '">' +
+      storageNotice +
       field('name',ui('שם הסל','Basket name'),80) +
       '<label for="saved-editor-description">'+ui('תיאור','Description')+'</label>'+
       '<textarea name="description" id="saved-editor-description" rows="2" dir="auto" maxlength="240"'+
@@ -70,7 +77,7 @@ export function connectSavedBaskets(panel,{
   function createMarkup() {
     const canCopy = !getActiveId() && Object.keys(getBasket()).length > 0;
     const disabled = busy || editor ? ' disabled' : '';
-    return '<form class="saved-create" data-saved-form="create"><label for="new-saved-basket-name">' +
+    return '<form class="saved-create" data-saved-form="create">' + storageNotice + '<label for="new-saved-basket-name">' +
       ui('שם לסל החדש','Name for the new basket') + '</label><input required maxlength="80" id="new-saved-basket-name" name="name" value="' +
       text(saveName) + '" dir="auto"' + disabled + '><div class="saved-actions"><button class="primary" type="submit" data-saved-create="empty"' +
       disabled + '>' + ui('יצירת סל ריק','Create empty basket') + '</button>' +
@@ -99,8 +106,9 @@ export function connectSavedBaskets(panel,{
     }
     if (!state.signedIn) {
       panel.innerHTML = status + '<p class="dialog-copy">' +
-        ui('התחברו עם Google כדי לשמור סלים ולהשתמש בהם במכשירים נוספים. הסל הפעיל במכשיר הזה יישמר.',
-          'Sign in with Google to save and reuse baskets across devices. The active basket on this device is kept.') + '</p>' +
+        ui('ההתחברות היא רשות. להשוואה כאורחים מספיק הסל במכשיר הזה. לסנכרון בין מכשירים, שיקשוק מקבלת מזהה חשבון מ־Google ושומרת ב־Cloudflare את המזהה לאחר גיבוב ואת הסלים שבחרתם לשמור.',
+          'Sign-in is optional. Guests can compare prices with the basket on this device. To sync across devices, ChicShuk receives an account identifier from Google and stores a hashed version and your saved baskets on Cloudflare.') +
+        ' ' + privacyLink + '</p>' +
         button('sign-in',ui('התחברות עם Google','Sign in with Google'),'',{kind:'primary'});
       return;
     }

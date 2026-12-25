@@ -16,11 +16,11 @@ export function isEnglish() {
 }
 export const ui = (he, en) => isEnglish() ? en : he;
 export const displayName = value => isEnglish() ? englishName(value) : String(value ?? '');
-export const displayCity = value => isEnglish() ? englishCity(value) : String(value ?? '');
+export const displayCity = value => isEnglish() ? englishCity(value) : String(value ?? '').replace(/^תל אביב\s*-\s*יפו$/,'תל אביב-יפו');
 
 /** Display known retail brands without changing source IDs, branch names or price evidence. */
 export function storeHeading(store){
-  const chain=String(store.chain||''),name=String(store.name||'');
+  const chain=String(store.chain||''),name=String(store.name||'').replace(/^AMPM(?=[א-ת])/i,'AMPM ').replace(/^שופרסלאקספרס/,'שופרסל אקספרס');
   if(store.chainId==='cerberus:paz_bo'||/^cerberus:paz_bo[|/]/.test(store.id||'')||chain==='פז קמעונאות ואנרגיה בע"מ'){
     return ['Yellow',ui('חנות נוחות','Convenience store'),!store.address?displayName(name||store.city):''].filter(Boolean).join(' · ');
   }

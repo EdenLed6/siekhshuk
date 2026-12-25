@@ -68,6 +68,46 @@ const fixture=(await import('siekhshuk:assets')).default;
 Object.assign(fixture,{'/index.html':page,'/en/index.html':page,'/data/catalog.json':page});
 const site=(await import('../server/site-worker.mjs').finally(()=>hooks.deregister())).default;
 
+test('unknown pages recover in either language without echoing the requested URL',async()=>{
+  for(const [prefix,lang] of [['/','he'],['/en/','en']]){
+    const path=host+prefix+'missing-private?name=customer';
+    const response=await site.fetch(new Request(path));
+    assert.equal(response.status,404);
+    const body=await response.text();
+    assert.ok(body.includes('lang="'+lang+'"'));
+    assert.ok(body.includes('href="'+prefix+'#search"'));
+    assert.ok(body.includes('href="'+prefix+'"'));
+    assert.doesNotMatch(body,/missing-private|customer/);
+    assert.ok(response.headers.has('content-security-policy'));
+    assert.equal((await site.fetch(new Request(path,{method:'HEAD'}))).body,null);
+  }
+});
+
+test('site protects documents and private API responses with HTTPS policy',async()=>{
+  for(const path of ['/','/api/saved-baskets','/api/nonexistent']){
+    const response=await site.fetch(new Request(host+path));
+    assert.equal(response.headers.get('Strict-Transport-Security'),'max-age=86400');
+    assert.equal(response.headers.get('X-Content-Type-Options'),'nosniff');
+  }
+});
+
+test('shopping limits apply before external services without affecting account or asset reads',async()=>{
+  const keys=[];
+  const env={SHOPPING_LIMIT:{limit:async({key})=>{keys.push(key);return {success:false};}},
+    PRICES:{fetch:()=>{throw Error('should not forward');}}};
+  for(const path of ['products','basket','online','geocode','area-services','photo','product-range']){
+    const r=await site.fetch(new Request(host+'/api/'+path,{headers:{'CF-Connecting-IP':'192.0.2.99'}}),env);
+    assert.equal(r.status,429);
+    assert.equal(r.headers.get('Retry-After'),'60');
+    assert.equal(r.headers.get('Cache-Control'),'no-store');
+  }
+  assert.equal(keys.length,7);
+  assert.ok(keys.every(key=>key.length>=40&&!key.includes('192.0.2.99')));
+  assert.equal((await site.fetch(new Request(host+'/api/saved-baskets'),env)).status,200);
+  assert.equal((await site.fetch(new Request(host+'/'),env)).status,200);
+  assert.equal(keys.length,7);
+});
+
 test('public domain redirects preserve path and query without redirecting to an arbitrary host',async()=>{
   for(const source of ['http://chicshuk.net','http://www.chicshuk.net','https://www.chicshuk.net']){
     for(const path of ['/en/basket/?a=1&b=%2F','//example.org/?next=https://other.test','/api/saved-baskets']){

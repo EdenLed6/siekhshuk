@@ -4,7 +4,7 @@ On November 24, 2026 the team documented 13 businesses and found public ordering
 
 ## Netiv HaAsara and surroundings
 
-**Amit and Afik Grocery** appears in Yellow Pages for Netiv HaAsara under business phone 08-6891813. We checked both spellings of the name, locality and phone across ordering sites, directories, social networks and the community site. We found no current public list of product prices attributable to the store. The bread prices in the B144 locality directory are general recommended prices. Listed hours and contact records can outlast changes in business activity. [Grocery listing](https://www.d.co.il/80007034/35760/) · [B144 locality directory](https://www.b144.co.il/רשתות-מזון-ומכולות/נתיב-העשרה/) · [Netiv HaAsara community site](https://www.netiv10.com/http_new/index.asp)
+**Amit and Afik Grocery** appears in Yellow Pages for Netiv HaAsara. We checked both spellings of the name, locality and phone across ordering sites, directories, social networks and the community site. We found no current public list of product prices attributable to the store. The bread prices in the B144 locality directory are general recommended prices. Listed hours and contact records can outlast changes in business activity. [Grocery listing](https://www.d.co.il/80007034/35760/) · [B144 locality directory](https://www.b144.co.il/רשתות-מזון-ומכולות/נתיב-העשרה/) · [Netiv HaAsara community site](https://www.netiv10.com/http_new/index.asp)
 
 | Locality | Places in the guide | What the evidence supports |
 | --- | --- | --- |

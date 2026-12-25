@@ -3,6 +3,16 @@ import {validGeoPoint} from './location.mjs';
 import {reviewedBranches,reviewedBusinesses,withReviewedAddress} from './reviewed-store-locations.mjs';
 import {reviewedDuplicateBranches} from './reviewed-branch-location-data.mjs';
 export const storeMapId=id=>String(id??'').replaceAll('/','|');
+
+export function labelStoreMarker(node,...parts){
+  node.setAttribute('role','button');
+  node.setAttribute('aria-label',parts.filter(Boolean).join(' · '));
+}
+export function reservePriceLabel(accepted,point,width){
+  if(accepted.some(p=>Math.abs(p.x-point.x)<(p.width+width)/2+4&&Math.abs(p.y-point.y)<32))return false;
+  accepted.push({x:point.x,y:point.y,width});
+  return true;
+}
 export function mapCoverage(rows=[],locations=[]){
   const status=new Map(locations.map(s=>[storeMapId(s.id),'none']));
   for(const row of rows){
@@ -62,6 +72,13 @@ export function nearbyStoreMap(branches,localStores,{origin,city='',radiusKm=5,c
     }else if(key&&cityKey(s.city)===key)unmapped.push(record);
   }
   mapped.sort((a,b)=>a.distanceKm-b.distanceKm||a.id.localeCompare(b.id));
+  // Two directories describe the same shop at this address. Keep price identities separate.
+  if(reviewedLocations){
+    const matches=s=>s.name==='סופר יודה כיכר רבין'&&s.address==='פרישמן 77'&&cityKey(s.city)===cityKey('תל אביב')&&s.verified;
+    const store=mapped.find(s=>s.id==='cerberus:yuda_ho|1|217'&&matches(s));
+    const duplicate=store?mapped.findIndex(s=>s.id==='cerberus:freshmarket|1|330'&&matches(s)&&distanceKm(store,s)<0.002):-1;
+    if(duplicate>=0)mapped.splice(duplicate,1);
+  }
   unmapped.sort((a,b)=>String(a.name).localeCompare(String(b.name),'he'));
   return {mapped,unmapped};
 }

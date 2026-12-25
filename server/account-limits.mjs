@@ -1,7 +1,8 @@
 // Distinct namespaces keep shared connections and authenticated edits independent.
 export const accountLimits = [
   {type:'ratelimit',name:'LOGIN_LIMIT',namespace_id:'819201',simple:{limit:20,period:60}},
-  {type:'ratelimit',name:'BASKET_WRITE_LIMIT',namespace_id:'819202',simple:{limit:120,period:60}}
+  {type:'ratelimit',name:'BASKET_WRITE_LIMIT',namespace_id:'819202',simple:{limit:120,period:60}},
+  {type:'ratelimit',name:'SHOPPING_LIMIT',namespace_id:'819203',simple:{limit:180,period:60}}
 ];
 
 const buckets = new Map();
@@ -10,7 +11,7 @@ const checks = new WeakMap();
 
 export async function accountHealth(env,db,now) {
   const response=ok=>new Response(null,{status:ok?204:503,headers:{'Cache-Control':'no-store'}});
-  if (accountLimits.some(rule=>typeof env[rule.name]?.limit!=='function')) return response(false);
+  if (accountLimits.slice(0,2).some(rule=>typeof env[rule.name]?.limit!=='function')) return response(false);
   const cached=checks.get(db);
   if (cached && now >= cached.time && now-cached.time < 60) return response(cached.ok);
   let ok=false;
@@ -42,6 +43,18 @@ function localLimit(key,limit,now) {
 export async function allowAccountAction(env,request,owner,now) {
   const rule = accountLimits[owner ? 1 : 0];
   const identity = owner ? owner.id : request.headers.get('CF-Connecting-IP') || 'unknown';
+  return allow(rule,env,identity,now);
+}
+
+const shoppingRoutes=new Set(['products','basket','online','geocode','area-services','photo','product-range']);
+export async function shoppingDenied(env,request,path) {
+  if(!path.startsWith('/api/')||!shoppingRoutes.has(path.slice(5)))return;
+  const identity=request.headers.get('CF-Connecting-IP')||'unknown';
+  if(await allow(accountLimits[2],env,identity,Math.floor(Date.now()/1000)))return;
+  return Response.json({error:'rate_limited'},{status:429,headers:{'Retry-After':'60','Cache-Control':'no-store'}});
+}
+
+async function allow(rule,env,identity,now){
   // Never put an address, account id or cookie in telemetry or limiter keys.
   const bytes = encoder.encode([rule.name,Math.floor(now/86400),identity].join('/'));
   const key = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))));

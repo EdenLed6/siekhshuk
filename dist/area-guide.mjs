@@ -1,4 +1,5 @@
 import {ui,isEnglish,displayName,displayCity,storeHeading} from './locale.mjs';
+import {recentDeliveryReview} from './online.mjs';
 
 const deliveryNotes=new Map([
   ['בחירת אזור המשלוח באתר הרשת כוללת את היישוב. זמינות לכתובת ודמי משלוח נקבעים בקופה.', 'The retailer lists this town. Confirm your address and delivery fee at checkout.'],
@@ -27,9 +28,12 @@ export function deliveryText(note){
 
 export function merchantOptions(offers,esc,link,action=()=> '') {
   return offers.map(s=>{
-    const fee=Number.isSafeInteger(s.deliveryFeeAgorot)?ui('משלוח '+s.deliveryFeeAgorot/100+' ₪','Delivery ₪'+s.deliveryFeeAgorot/100):'';
-    const minimum=Number.isSafeInteger(s.minimumAgorot)?ui('הזמנה מ־'+s.minimumAgorot/100+' ₪','Minimum order ₪'+s.minimumAgorot/100):'';
-    const details=[displayName(s.category),deliveryText(s.coverageNote||s.deliveryNote),fee,minimum].filter(Boolean).join(' · ');
+    const recent=recentDeliveryReview(s.verifiedAt);
+    const fee=recent&&Number.isSafeInteger(s.deliveryFeeAgorot)?ui('משלוח '+(s.deliveryFeeAgorot/100).toFixed(2)+' ₪','Delivery ₪'+(s.deliveryFeeAgorot/100).toFixed(2)):'';
+    const minimum=recent&&Number.isSafeInteger(s.minimumAgorot)?ui('הזמנה מ־'+(s.minimumAgorot/100).toFixed(2)+' ₪','Minimum order ₪'+(s.minimumAgorot/100).toFixed(2)):'';
+    const terms=s.coverageNote||s.deliveryNote||'';
+    const note=recent?terms:terms.replace(/ מחיר המשלוח המרבי ליישוב הוא [\d.]+ ₪, לפי הכתובת\.$/,'');
+    const details=[displayName(s.category),deliveryText(note),fee,minimum].filter(Boolean).join(' · ');
     const verification=s.coverageUrl&&s.coverageUrl!==s.orderUrl?' · '+link(s.coverageUrl,ui('אזורי משלוח','Delivery areas')):'';
     return '<li><strong>'+esc(displayName(s.name))+'</strong>'+(details?'<span>'+esc(details)+'</span>':'')+'<div>'+link(s.orderUrl||s.coverageUrl,ui('לאתר ההזמנות','Shop online'))+verification+'</div>'+action(s)+'</li>';
   }).join('');
@@ -52,8 +56,7 @@ export function guideMarkup(data,mode,esc,link,money) {
       const channel=menu?ui('המחירים אינם מוצגים עד לבירור הרשאה','Menu prices are withheld pending permission review'):
         s.status==='catalog-unmatched'?ui('אתר הזמנות זמין · אין עדיין מחירים בני השוואה','Online catalog available · no matched prices yet'):
         ui('פרטי עסק · לא אותר מחירון פומבי','Business listing · no public price list found');
-      const phone=s.phone && /^[0-9+() -]+$/.test(s.phone)?' · <a href="tel:'+esc(s.phone.replace(/[^+0-9]/g,''))+'"><bdi>'+esc(s.phone)+'</bdi></a>':'';
-      return '<li><strong>'+esc(displayName(s.name))+'</strong><span>'+esc([s.address?displayName(s.address):'',displayCity(s.city)].filter(Boolean).join(' · ')+distance(s)+' · '+channel)+'</span><div>'+link(s.sourceUrl,menu?ui('לתפריט העסק','View menu'):ui('לפרטי העסק','Business listing'))+(s.orderUrl?' · '+link(s.orderUrl,ui('לאתר ההזמנות','Shop online')):'')+phone+'</div></li>';
+      return '<li><strong>'+esc(displayName(s.name))+'</strong><span>'+esc([s.address?displayName(s.address):'',displayCity(s.city)].filter(Boolean).join(' · ')+distance(s)+' · '+channel)+'</span><div>'+link(s.sourceUrl,menu?ui('לתפריט העסק','View menu'):ui('לפרטי העסק','Business listing'))+(s.orderUrl?' · '+link(s.orderUrl,ui('לאתר ההזמנות','Shop online')):'')+'</div></li>';
     }).join('');
     groups.push('<section><h3>'+ui('קיוסקים ומכולות','Kiosks and grocers')+'</h3><ul>'+stores+'</ul></section>');
   }

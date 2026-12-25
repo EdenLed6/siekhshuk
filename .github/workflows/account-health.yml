@@ -3,6 +3,13 @@ on:
   schedule:
     - cron: '4,14,24,34,44,54 * * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/account-health.yml']
+  workflow_run:
+    workflows: ["Nightly price refresh"]
+    types: [completed]
+    branches: [main]
 permissions: {}
 jobs:
   accounts:
@@ -12,11 +19,25 @@ jobs:
       - name: Check public service without credentials or test accounts
         shell: bash
         run: |
-          set -euo pipefail
-          for site in https://chicshuk.net https://siekhshuk.edenledom6.workers.dev; do
-            code=$(curl -qsS --max-time 15 -o /dev/null -w '%{http_code}' "$site/api/saved-baskets/health")
-            if [[ "$code" != 204 ]]; then
-              echo "::error::Check $site account availability, rate limit bindings and unusual pending sign-in volume (HTTP $code)."
-              exit 1
-            fi
-          done
+          node --input-type=module <<'NODE'
+          const sites=['https://chicshuk.net','https://siekhshuk.edenledom6.workers.dev'];
+          const checks=await Promise.allSettled(sites.map(async site=>{
+            for(const path of ['/api/saved-baskets/health','/api/saved-baskets']){
+              const r=await fetch(site+path,{redirect:'error',signal:AbortSignal.timeout(15000)});
+              if(!r.headers.get('cache-control')?.includes('no-store')||r.headers.has('set-cookie'))throw Error();
+              if(path.endsWith('/health')){
+                if(r.status!==204||r.body!==null)throw Error();
+              }else{
+                if(r.status!==200)throw Error();
+                const guest=await r.json();
+                if(guest.enabled!==true||guest.signedIn!==false||Object.keys(guest).length!==2)throw Error();
+              }
+            }
+          }));
+          checks.forEach((check,i)=>{
+            if(check.status==='rejected'){
+              console.error('::error::Check account health, access limits, and anonymous response for '+sites[i]);
+              process.exitCode=1;
+            }else console.log('Account health and guest isolation passed on '+sites[i]);
+          });
+          NODE

@@ -150,11 +150,13 @@ export function searchIndexed(local,remote,query) {
       !names.every(w=>p.nameKey.includes(w)))return;
     const title=p.titleKey;
     let score=numeric || title===q?50:title.startsWith(q)?40:title.includes(q)?30:words.every(w=>title.includes(w))?20:10;
-    if(skuInfo(p.id)){
+    // A reviewed family is relevant only when the match goes beyond the department name.
+    if(skuInfo(p.id)&&(eggs||intent||names.every(w=>p.nameKey.includes(w)))){
       score+=60;
       if(!/אומגה|חופש|אורגני|קפוא/.test(skuInfo(p.id).he))score+=10;
       if(/(?:^|\D)12(?:\D|$)/.test(title))score+=5;
     }
+    if(title===q)score+=100;
     if(intent && !intent.rest.length){
       const facet=productFacet(p);
       if(p.id==='produce:'+intent.family.id)score+=1200;
