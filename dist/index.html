@@ -92,8 +92,14 @@
           <small id="local-info"></small>
         </div>
         <details id="product-filters" class="product-filters" hidden>
-          <summary>מותג, גודל ומחיר</summary>
+          <summary>מיון וסינון לפי מותג, גודל ומחיר</summary>
           <div class="product-filter-fields">
+            <label>מיון לפי<select id="catalog-sort" aria-describedby="sort-scope">
+              <option value="relevance">התאמה</option>
+              <option value="name">שם המוצר</option>
+              <option value="ascending">מהזול ליקר</option>
+              <option value="descending">מהיקר לזול</option>
+            </select></label>
             <label>מותג או יצרן<select id="brand-filter"></select></label>
             <label>גודל אריזה<select id="size-filter"></select></label>
             <label>תקרה למחיר הנמוך בסניפים<select id="price-filter" aria-describedby="price-filter-note">
@@ -107,6 +113,7 @@
           </div>
         </details>
         <p class="catalog-status" id="price-filter-note" hidden>הסינון לפי אומדן שמור מסניפים בארץ לאריזה או לק״ג. מוצרים בלי אומדן מוסתרים. המחיר באזור שלך עשוי להיות שונה.</p>
+        <p class="catalog-status" id="sort-scope" hidden></p>
         <div class="catalog-status" id="catalog-status" role="status"></div>
         <p class="image-notice"><strong>התמונות להמחשה בלבד.</strong> המוצר בפועל, המותג והאריזה עשויים להיראות אחרת.</p>
         <div id="cards" class="cards" aria-busy="true"><div class="loading">טוענים את הקטלוג…</div></div>

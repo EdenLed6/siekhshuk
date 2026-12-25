@@ -114,11 +114,63 @@ function latinSearchKey(product) {
   }
   return latinSearchKeys.get(product);
 }
+const suggestionWords=new WeakMap();
+function catalogWords(local,english){
+  if(!suggestionWords.has(local))suggestionWords.set(local,{});
+  const cache=suggestionWords.get(local),key=english?'en':'he';
+  if(cache[key])return cache[key];
+  const words=new Map();
+  for(const item of local){
+    const title=english?displayName(item.name):item.name;
+    for(const word of new Set(catalogText(title).split(' '))){
+      if(!(english?/^[a-z]{3,24}$/:/^[א-ת]{3,24}$/).test(word))continue;
+      words.set(word,(words.get(word)||0)+1);
+    }
+  }
+  return cache[key]=words;
+}
+function singleTypo(a,b){
+  if(Math.abs(a.length-b.length)>1)return false;
+  if(a.length>b.length)return singleTypo(b,a);
+  let i=0;
+  while(i<a.length&&a[i]===b[i])i++;
+  if(a.length!==b.length)return a.slice(i)===b.slice(i+1);
+  return a.slice(i+1)===b.slice(i+1)||
+    a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2);
+}
 // Offer an alternate spelling only when the full query still matches a catalog item.
 export function searchSuggestion(query,local) {
-  if(!/\beggs?\b|ביצים/i.test(query)||/\d{7}/.test(query))return '';
-  const suggestion=query.replace(/(^|\s)m[ae]lsar(?=\s|$)/i,'$1Leser');
-  return suggestion!==query&&searchIndexed(local,[],suggestion).length?suggestion:'';
+  if(/\d{7}/.test(query))return '';
+  if(/\beggs?\b|ביצים/i.test(query)){
+    const suggestion=query.replace(/(^|\s)m[ae]lsar(?=\s|$)/i,'$1Leser');
+    if(suggestion!==query)return searchIndexed(local,[],suggestion).length?suggestion:'';
+  }
+  const term=query.trim().toLowerCase();
+  if(!/^(?:[a-z]{4,24}|[א-ת]{4,24})$/.test(term))return '';
+  const words=catalogWords(local,/^[a-z]/.test(term));
+  if(words.has(term))return '';
+  let candidate='',best=0;
+  for(const [word,count] of words){
+    if(count>best&&term[0]===word[0]&&singleTypo(term,word)){
+      candidate=word;best=count;
+    }
+  }
+  return candidate&&searchIndexed(local,[],candidate).length?candidate:'';
+}
+
+export function sortCatalogCards(cards,order,nameOf,priceOf,collator){
+  if(!['ascending','descending','name'].includes(order))return cards;
+  const keyed=cards.map(card=>{
+    if(order==='name')return {card,key:nameOf(card)};
+    const amount=priceOf(card);
+    return {card,key:Number.isSafeInteger(amount)&&amount>0?amount:null};
+  });
+  keyed.sort((a,b)=>{
+    if(order==='name')return collator.compare(a.key,b.key);
+    if(a.key===null||b.key===null)return Number(a.key===null)-Number(b.key===null);
+    return order==='ascending'?a.key-b.key:b.key-a.key;
+  });
+  return keyed.map(entry=>entry.card);
 }
 export function searchIndexed(local,remote,query) {
   // In an egg query L denotes a grade. The general translator converts it to litres.

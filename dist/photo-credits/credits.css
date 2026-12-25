@@ -11,3 +11,9 @@ ul{padding-inline-start:1.4rem}
 li{padding-block:.28em;overflow-wrap:anywhere}
 a{color:#194d39;text-underline-offset:.16em}
 a:focus-visible{outline:3px solid #8d6315;outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;column-gap:1.25rem;align-items:center}
+nav a{display:inline-flex;align-items:center;min-height:44px}
+footer{border-top:1px solid #b8cbbb;margin-top:2rem;padding-block:.75rem}
+bdi{font-variant-numeric:tabular-nums}
+li:target{background:#fff0c6;outline:2px solid #8d6315;outline-offset:2px}
+li[id],h2[id]{scroll-margin-top:1rem}
