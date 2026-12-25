@@ -52,7 +52,9 @@ try {
       await context.route('**/api/**',async route=>{
         const request=route.request(), url=new URL(request.url()), path=url.pathname, method=request.method();
         if(path==='/api/basket'||path==='/api/online'){
-          const items=method==='POST'?request.postDataJSON().items:JSON.parse(url.searchParams.get('items'));
+          assert.equal(method,'POST');
+          assert.equal(url.search,'','basket details must not appear in request URLs');
+          const items=request.postDataJSON().items;
           if(request.headers()['x-price-mode']==='snapshot'){
             assert.equal(path,'/api/online','physical checks must not issue a fallback request');
             assert.deepEqual(items,{[code]:expectedQuantity});

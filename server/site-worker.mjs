@@ -11,7 +11,7 @@ const publicAPI=new Map([
   ['/api/products',['q','cursor']],['/api/photo',['barcode','info']],['/api/product-range',['id']],
   ['/api/online-directory',[]],['/api/area-services',[]],['/api/geocode',[]]
 ]);
-const acceptsBody=new Set(['/api/basket','/api/online','/api/area-services','/api/geocode']);
+const acceptsBody=new Set(['/api/products','/api/basket','/api/online','/api/area-services','/api/geocode']);
 
 function assetBytes(data){
   if(Uint8Array.fromBase64)return Uint8Array.fromBase64(data);
@@ -28,7 +28,7 @@ async function forward(request,url,service){
   if(!service)return unavailable();
   // Construct a fresh request so account cookies, credentials and referrers stay on this Worker.
   const target=new URL('https://prices.internal'+url.pathname);
-  for(const key of publicAPI.get(url.pathname)||[]){
+  for(const key of request.method==='POST'?[]:publicAPI.get(url.pathname)||[]){
     if(url.searchParams.has(key))target.searchParams.set(key,url.searchParams.get(key));
   }
   const headers=new Headers();

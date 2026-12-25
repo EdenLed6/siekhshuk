@@ -63,7 +63,9 @@ try {
         if(path==='/data/assortment.json')return route.fulfill({json:{rows,updated:'2026-12-13'}});
         if(!path.startsWith('/api/'))return route.continue();
         if(path==='/api/products'){
-          const q=url.searchParams.get('q');
+          assert.equal(route.request().method(),'POST');
+          assert.equal(url.search,'');
+          const {q}=route.request().postDataJSON();
           const products=mobile?[]:charges.filter(([id,name])=>id===q||name.includes(q)).map(rowProduct);
           if(mobile&&q==='רחפן')products.push({id:fee,name:'רחפן מצלמה וויפי',size:'1 יחידות'});
           for(const p of products)returned.add(p.id);

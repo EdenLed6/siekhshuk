@@ -303,6 +303,10 @@ function quoteDetails(p){
       ui('אין הצעה מקומית להצגה. אפשר לבדוק עכשיו מול הסניפים.','No local quote to show. Check stores now.'))+'</p>'+
     '<button class="secondary" data-action="check-local" data-id="'+escapeHtml(p.id)+'"'+(localState.pending===p.id?' disabled':'')+'>'+ui('בדיקת מחיר באזור','Check local price')+'</button>'+list+'</section>';
 }
+// Keep the basket and location out of request URLs, including city-only checks.
+function postShoppingRequest(path,fields,headers,signal){
+  return fetch(path,{method:'POST',credentials:'omit',headers:{...headers,'content-type':'application/json'},signal,body:JSON.stringify(fields)});
+}
 async function checkLocal(id){
   if(!localState||localState.pending===id||!/^(?:\d+|produce:[a-z-]+)$/.test(id)||cachedProduct(id).review==='changed')return;
   const state=localState;
@@ -320,9 +324,8 @@ async function checkLocal(id){
     const point=area.physicalScope==='city'?null:physicalPoint();
     const fields={city:area.city,items:{[id]:1}};
     const headers={'X-Price-Wait':'extended'},signal=AbortSignal.any([state.request.signal,AbortSignal.timeout(30000)]);
-    const res=point?await fetch('/api/basket',{method:'POST',signal,headers:{...headers,'content-type':'application/json'},
-      body:JSON.stringify({...fields,lat:point.lat,lon:point.lon,...(area.physicalScope==='nearest'?{searchMode:'nearest'}:{radiusKm:area.radiusKm})})}):
-      await fetch('/api/basket?'+new URLSearchParams({city:area.city,items:JSON.stringify(fields.items)}),{headers,signal});
+    if(point)Object.assign(fields,{lat:point.lat,lon:point.lon},area.physicalScope==='nearest'?{searchMode:'nearest'}:{radiusKm:area.radiusKm});
+    const res=await postShoppingRequest('/api/basket',fields,headers,signal);
     if(!res.ok)throw Error('Price check failed');
     const data=await res.json();
     if(!Array.isArray(data.results))throw Error('Missing results');
@@ -655,10 +658,10 @@ function renderCatalog(){
 async function loadSearchPage(epoch,cursor){
   const controller=new AbortController();searchController=controller;
   const timer=setTimeout(()=>controller.abort(),22000);
-  const params=new URLSearchParams({q:query});
-  if(cursor!==null)params.set('cursor',cursor);
+  const params={q:query};
+  if(cursor!==null)params.cursor=String(cursor);
   try{
-    const resp=await fetch('/api/products?'+params,{signal:controller.signal});
+    const resp=await postShoppingRequest('/api/products',params,{},controller.signal);
     if(!resp.ok)throw Error();
     const data=await resp.json();
     if(!Array.isArray(data.products))throw Error();
@@ -1839,9 +1842,9 @@ async function fetchChannel(channel,epoch,scope,city,extended=false){
   async function request(snapshot=false,signal=controller.signal){
     const path=channel==='online'?'/api/online':'/api/basket';
     const headers=snapshot?{'X-Price-Mode':'snapshot'}:extended?{'X-Price-Wait':'extended'}:{};
-    const res=point ? await fetch(path,{method:'POST',headers:{...headers,'content-type':'application/json'},signal,
-      body:JSON.stringify({city,items:scope,lat:point.lat,lon:point.lon,...(nearest?{searchMode:'nearest'}:nearby?{radiusKm}:{})})})
-      : await fetch(path+'?'+new URLSearchParams({city,items:JSON.stringify(scope)}),{headers,signal});
+    const fields={city,items:scope};
+    if(point)Object.assign(fields,{lat:point.lat,lon:point.lon},nearest?{searchMode:'nearest'}:nearby?{radiusKm}:{});
+    const res=await postShoppingRequest(path,fields,headers,signal);
     if(!snapshot)offerRetry=!extended&&res.headers.get('X-Price-Retry')==='extended';
     if(!res.ok)throw Error();
     const data=await res.json();

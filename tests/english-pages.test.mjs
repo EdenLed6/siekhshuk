@@ -59,6 +59,7 @@ test('storefront links to bilingual notices and never points customers at intern
       if(name==='accessibility') assert.ok(html.includes(prefix?'request an accommodation':'בקשת התאמה'));
       if(name==='privacy') for(const term of ['Cloudflare','OpenStreetMap','Google Maps',prefix?'correction':'תיקון',
         prefix?'Western Europe':'מערב אירופה',prefix?'Sign out and clear shopping data':'יציאה וניקוי נתוני הקנייה',
+        prefix?'search term or its translation':'מונח החיפוש או תרגומו',
         prefix?'backups':'גיבוי']) assert.ok(html.includes(term),term);
     }
   }
