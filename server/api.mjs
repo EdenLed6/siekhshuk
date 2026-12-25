@@ -382,7 +382,7 @@ export async function onlineBasket(city,items,fetcher,config=onlineConfig,point=
 
 export async function api(request,fetcher = fetch) {
   const url = new URL(request.url);
-  if (url.pathname === '/api/products' || url.pathname === '/api/photo') return catalogAPI(request,fetcher);
+  if (url.pathname === '/api/products') return catalogAPI(request,fetcher);
   if (url.pathname === '/api/area-services') return areaServicesAPI(request);
   if (url.pathname === '/api/online-directory') return onlineDirectoryAPI(request);
   if (url.pathname === '/api/product-range') return productRangeAPI(request,fetcher);

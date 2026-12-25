@@ -6,9 +6,9 @@
 .flexible .product-actions{flex-wrap:wrap;gap:5px;padding-top:6px}
 .flexible .product-actions:has(.stepper){flex-direction:column;align-items:stretch}
 .flexible .stepper{align-self:end}
-.variant-row .variant-art{width:73px;height:70px;flex:none}
-.variant-row .sku-caption{font-size:10px}
-.variant-row .sku-art{inset:3px 5% 20px}
+.variant-row .variant-art{width:73px;min-height:70px;aspect-ratio:auto;flex:none;grid-template-rows:minmax(44px,1fr) auto;place-items:stretch}
+.variant-row .sku-caption{position:static;font-size:10px}
+.variant-row .sku-art{position:relative;inset:auto;margin:3px 5% 1px;min-height:0}
 .catalog{overflow-anchor:none}
 .estimated-range.grouped-price{margin:7px 0 10px;align-items:stretch}
 .grouped-price .sample-count{font-weight:600;color:#78471e}

@@ -46,7 +46,7 @@ export async function allowAccountAction(env,request,owner,now) {
   return allow(rule,env,identity,now);
 }
 
-const shoppingRoutes=new Set(['products','basket','online','geocode','area-services','photo','product-range']);
+const shoppingRoutes=new Set(['products','basket','online','geocode','area-services','product-range']);
 export async function shoppingDenied(env,request,path) {
   if(!path.startsWith('/api/')||!shoppingRoutes.has(path.slice(5)))return;
   const identity=request.headers.get('CF-Connecting-IP')||'unknown';

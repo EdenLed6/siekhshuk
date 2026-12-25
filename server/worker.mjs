@@ -5,6 +5,7 @@ import ranges from '../dist/data/price-ranges.json' with {type:'json'};
 import branches from '../dist/data/branches.json' with {type:'json'};
 import branchPrices from '../dist/data/branch-prices.json' with {type:'json'};
 import {publicOnlineData} from './public-online-data.mjs';
+import {isPhotoArchive} from '../scripts/public-assets.mjs';
 import {shopShell} from '../dist/shop-routes.mjs';
 import {documentHeaders,missingPage,protectSite} from './security-headers.mjs';
 import {shoppingDenied} from './account-limits.mjs';
@@ -66,6 +67,7 @@ export default protectSite({
     const redirect = publicRedirect(url);
     if (redirect) return redirect;
     const path = url.pathname.replace(/\/+$/, '');
+    if(isPhotoArchive(path))return missingPage(path,request.method);
     const snapshot=path==='/data/local-offers.json'||path==='/data/branch-prices.json'||
       (path==='/api/basket'&&request.headers.get('X-Price-Mode')==='snapshot');
     if(snapshot && !['ok','partial'].includes(priceHealth(report).state)){

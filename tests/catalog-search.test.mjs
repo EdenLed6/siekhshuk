@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
 import {catalogAPI,packagedGtin} from '../server/catalog.mjs';
 import {browseProducts,cleanBrand,indexItem,searchIndexed} from '../dist/catalog-search.mjs';
 
@@ -30,35 +29,18 @@ test('Exact barcodes tolerate omitted UPC leading zeroes and cannot match a diff
   assert.equal(cleanBrand('---'),'');
   assert.equal(cleanBrand(', '),'');
 });
-test('Known supplier mismatch never provides that image for the ciabatta barcode',async()=>{
+test('Photo bytes and source metadata are unavailable without any provider requests',async()=>{
   const used=[];
-  const res=await catalogAPI(request('photo',{barcode:'7290000093031'}),async url=>{
-    used.push(String(url));return missing();
-  });
-  assert.equal(res.status,404);
-  assert.ok(used.length);
-  assert.ok(!used.some(url=>url.includes('zoozola')));
-});
-test('A package image requires usable bytes, matching GTIN metadata and trusted origin',async()=>{
-  const id='036000291452';
-  const photo=await readFile(new URL('../dist/assets/products/7290000066134.jpg',import.meta.url));
-  const url='https://images.zoozola.co.il/images/products/full/'+id+'.webp?v=42';
-  const meta=JSON.stringify({'@type':'Product',sku:id,image:url});
-  const res=await catalogAPI(request('photo',{barcode:id}),async upstream=>{
-    if(String(upstream).startsWith('https://zoozola.co.il'))return new Response('<script type="application/ld+json">'+meta+'</script>');
-    if(upstream===url)return new Response(photo,{headers:{'Content-Type':'image/jpeg'}});
-    if(String(upstream).includes('rami-levy'))return new Response('<html>not a photograph</html>',{headers:{'Content-Type':'image/jpeg'}});
-    return missing();
-  });
-  assert.equal(res.status,200);
-  assert.equal(res.headers.get('content-type'),'image/jpeg');
-  const info=await (await catalogAPI(request('photo',{barcode:id,info:'1'}))).json();
-  assert.equal(info.source,'Zoozola');
-  assert.equal(info.url,url);
-  const other='4006381333931';
-  const negative=await catalogAPI(request('photo',{barcode:other}),async upstream=>String(upstream).startsWith('https://zoozola.co.il')?
-    new Response('<script type="application/ld+json">'+meta+'</script>'):missing());
-  assert.equal(negative.status,404);
+  const feed=async url=>{used.push(String(url));return missing();};
+  for(const barcode of ['7290000093031','036000291452','4006381333931','7296073641803','7290019322429','invalid']){
+    for(const info of ['0','1']){
+      const res=await catalogAPI(request('photo',{barcode,info}),feed);
+      assert.equal(res.status,404,barcode);
+      assert.equal(res.headers.get('X-Packshot-Source'),null);
+      assert.deepEqual(await res.json(),{error:'not_found'});
+    }
+  }
+  assert.deepEqual(used,[]);
 });
 test('A positive national cursor advances over raw rows and returns distinct packaged items',async()=>{
   const id='7290001246979';
@@ -73,19 +55,4 @@ test('A positive national cursor advances over raw rows and returns distinct pac
   assert.equal(page.products[0].category,'לבית ולניקיון');
   assert.equal(page.products[0].size,'1 ליטר');
   assert.equal(page.nextCursor,'653');
-});
-test('The Shufersal fallback checks the official page and retailer-owned packshot path',async()=>{
-  const id='7296073641803',badId='7290019322429';
-  const lookup=(code,src)=>'<meta property="og:url" content="https://www.shufersal.co.il/online/he/super/p/P_'+code+'"><meta property="og:image" content="'+src+'">';
-  const src='https://res.cloudinary.com/shufersal/image/upload/v1551800922/prod/product_images/products_medium/OVK56_M_P_'+id+'_1.png';
-  const bytes=await readFile(new URL('../dist/assets/products/7290000066134.jpg',import.meta.url));
-  const feed=async url=>{
-    if(String(url).includes('shufersal.co.il/'))return new Response(lookup(String(url).split('_').at(-1),src));
-    if(String(url)===src)return new Response(bytes,{headers:{'Content-Type':'image/jpeg'}});
-    return missing();
-  };
-  const valid=await catalogAPI(request('photo',{barcode:id,info:'1'}),feed);
-  assert.equal((await valid.json()).source,'שופרסל');
-  const wrongCode=await catalogAPI(request('photo',{barcode:badId}),feed);
-  assert.equal(wrongCode.status,404);
 });
