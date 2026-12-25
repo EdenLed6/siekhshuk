@@ -24,7 +24,9 @@ test('ה-API מגביל אורך חיפוש, כמות ושיטת גישה, וד�
     [request('/api/basket', { city: 'אילת', items: JSON.stringify({ [codes[0]]: -1 }) }), 400],
     [request('/api/basket', { city: 'אילת', items: JSON.stringify({ '7290000066319': 1 }) }), 400],
     [request('/api/basket', { city: 'אילת', items: JSON.stringify(Object.fromEntries(Array.from({length:81}, (_,i) => [validTestGtin(i),1]))) }), 400],
-    [request('/api/products', { q: 'חלב' }, 'POST'), 405],
+    [request('/api/products', { q: 'חלב' }, 'POST'), 400],
+    [request('/api/products', { q: 'חלב' }, 'PUT'), 405],
+    [request('/api/photo', { barcode:codes[0] }, 'POST'), 405],
     [request('/api/missing', {}), 404],
   ];
   for (const [req, expected] of bad) assert.equal((await api(req, unavailable)).status, expected);
@@ -42,6 +44,33 @@ test('כשל מקור נשמר ככשל בר-שחזור והתאוששות אי�
   const res = await api(req, fetcher);
   assert.equal(res.status, 200);
   assert.deepEqual((await res.json()).products.map(x => x.id), [codes[0]]);
+});
+
+test('product POST searches by text, cursor and exact barcode without accepting URL overrides',async()=>{
+  const calls=[];
+  const product={item_code:codes[0],names:['מוצר בדיקה 80 גרם'],manufacturer:'בדיקה',quantity:80,unit_qty:'גרם',is_weighted:'0'};
+  const fetcher=async url=>{
+    calls.push([url.searchParams.get('q'),url.searchParams.get('offset')]);
+    return Response.json(url.searchParams.has('offset')?{rows:[],has_more:false}:
+      {items:[product,{...product,item_code:codes[1]}],truncated:true});
+  };
+  const post=body=>api(new Request('https://qa.example/api/products?q=ignored&cursor=3',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
+  }),fetcher);
+  const q='מוצר בדיקת עימוד';
+  for(const invalid of [null,{}, {q:['abc']},{q:'a'.repeat(101)},{q,cursor:['0']},{q,cursor:'100001'}])
+    assert.equal((await post(invalid)).status,400);
+  assert.deepEqual(calls,[]);
+  const first=await post({q});
+  assert.equal(first.status,200);
+  assert.equal(first.headers.get('Cache-Control'),'no-store');
+  const cursor=(await first.json()).nextCursor;
+  assert.equal(cursor,'0');
+  assert.equal((await (await post({q,cursor})).json()).nextCursor,null);
+  const exact=await (await post({q:codes[0]})).json();
+  assert.deepEqual(exact.products.map(p=>p.id),[codes[0]]);
+  assert.equal(exact.nextCursor,null);
+  assert.deepEqual(calls,[[q,null],[q,'0'],[codes[0],null]]);
 });
 
 function store(id, city, other={}) {
@@ -111,7 +140,7 @@ test('תיקון שיוך שגוי של סניף במקור חל על הצירו
 });
 
 test('POST routes reject oversized JSON bytes before contacting sources, including streamed input',async()=>{
-  const routes=[['/api/basket',24000],['/api/online',24000],['/api/geocode',4096],['/api/area-services',4096]];
+  const routes=[['/api/basket',24000],['/api/online',24000],['/api/geocode',4096],['/api/area-services',4096],['/api/products',2048]];
   let upstreamCalls=0;
   const unexpected=async()=>{upstreamCalls++;throw Error('unexpected upstream');};
   for(const [path,limit] of routes){

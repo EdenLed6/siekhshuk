@@ -129,6 +129,10 @@ test('only public comparison input and approved headers reach PRICES',async()=>{
   assert.equal(calls[1].headers['x-price-wait'],'extended');
   await ask('/api/products?q=milk&cursor=2&code=PRIVATE');
   assert.equal(calls[2].query,'?q=milk&cursor=2');
+  const searchBody=JSON.stringify({q:'milk',cursor:'0'});
+  await ask('/api/products?q=PRIVATE&cursor=9',{method:'POST',body:searchBody});
+  assert.equal(calls[3].query,'');
+  assert.equal(calls[3].body,searchBody);
   for(const path of ['/data/local-offers.json','/data/catalog.json','/equivalence-data.mjs',
     '/reviewed-branch-location-data.mjs','/api/online','/api/area-services','/api/geocode',
     '/api/photo','/api/product-range','/api/online-directory']){

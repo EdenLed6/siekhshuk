@@ -43,7 +43,9 @@ try {
         if(path==='/data/price-ranges.json')return route.fulfill({json:ranges});
         if(!path.startsWith('/api/'))return route.continue();
         if(path==='/api/products'){
-          queries.push(url.searchParams.get('q'));
+          assert.equal(route.request().method(),'POST');
+          assert.equal(url.search,'');
+          queries.push(route.request().postDataJSON().q);
           return route.fulfill({json:{products:[],nextCursor:null}});
         }
         if(path==='/api/area-services')return route.fulfill({json:{stores:[],kiosks:[],deliveryOptions:[]}});

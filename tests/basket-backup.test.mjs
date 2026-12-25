@@ -25,7 +25,7 @@ function fixture(t){
     assert.match(sql,/^SELECT /);
     assert.doesNotMatch(sql,/basket_sessions|basket_login_flows|;|SELECT \*/i);
     const results=source.prepare(sql).all();
-    return Response.json({success:true,result:[{success:true,results,meta:{rows_written:0}}]});
+    return Response.json({success:true,result:[{success:true,results,meta:{rows_written:0,served_by_primary:true}}]});
   };
   const owner=()=>randomBytes(32).toString('base64url');
   const one=owner(),removed=owner(),empty=owner();
@@ -89,6 +89,21 @@ test('unverified inventory, truncated response, wrong key, tampering and wrong s
   assert.deepEqual(readdirSync(config.directory).length,1);
 });
 
+test('backup and recovery require positive evidence of a current primary read',async t=>{
+  const {config,fetcher,output}=fixture(t);
+  const {path}=await backup(config,fetcher,at);
+  for(const flag of [false,undefined,null,'true']){
+    const unverified=async(...args)=>{
+      const body=await (await fetcher(...args)).json();
+      body.result[0].meta.served_by_primary=flag;
+      return Response.json(body);
+    };
+    await assert.rejects(backup(config,unverified,at+1),/primary/);
+    await assert.rejects(restore(config,path,output,unverified),/primary/);
+  }
+  assert.equal(readdirSync(config.directory).length,1);
+});
+
 test('rotation only prunes eligible authenticated archives',async t=>{
   const {config,fetcher}=fixture(t);
   const first=await backup(config,fetcher,at);
@@ -111,8 +126,20 @@ test('an explicit empty inventory after the last deletion is safe, missing respo
   assert.equal((await backup(config,fetcher,at+day)).count,0);
   assert.deepEqual(await restore(config,path,output,fetcher),{restored:0,excluded:4});
   await assert.rejects(backup(config,async()=>Response.json({success:true,result:[
-    {meta:{rows_written:0},success:true,results:[]}
+    {meta:{rows_written:0,served_by_primary:true},success:true,results:[]}
   ]}),at+day));
+});
+
+test('offline maintenance verifies a prepared snapshot and expires it without a cloud token',async t=>{
+  const {maintain}=await import('../scripts/basket-backup.mjs');
+  const {config,fetcher}=fixture(t);
+  const {path}=await backup(config,fetcher,at);
+  const offline={...config,token:undefined};
+  assert.deepEqual(maintain(offline,at+day),{verifiedCopies:1,skipped:0});
+  assert.deepEqual(maintain({...offline,key:randomBytes(32).toString('hex')},at+7*day),{verifiedCopies:0,skipped:1});
+  assert.ok(readFileSync(path).length);
+  assert.deepEqual(maintain(offline,at+7*day),{verifiedCopies:0,skipped:0});
+  assert.deepEqual(readdirSync(config.directory),[]);
 });
 
 test('outages preserve recent verified copies and expire old data at seven days',async t=>{

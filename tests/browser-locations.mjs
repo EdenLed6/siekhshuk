@@ -23,7 +23,9 @@ async function check(browser,origin,lang,width){
   await context.route('**/api/**',async route=>{
     const req=route.request(),url=new URL(req.url()),path=url.pathname;
     if(path==='/api/basket'||path==='/api/online'){
-      const body=req.method()==='POST'?req.postDataJSON():{city:url.searchParams.get('city'),items:JSON.parse(url.searchParams.get('items'))};
+      assert.equal(req.method(),'POST');
+      assert.equal(url.search,'','basket details must not appear in request URLs');
+      const body=req.postDataJSON();
       if(req.headers()['x-price-mode']!=='snapshot')requests.push({path,body});
       const online=path==='/api/online';
       const store={...point,id:online?'test-online':'test|1|1',chain:'Test',name:'Test',address:'Test 1',city:'תל אביב-יפו',

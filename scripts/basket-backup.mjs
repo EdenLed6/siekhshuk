@@ -12,9 +12,9 @@ const magic=Buffer.from('CSB1');
 const fields=['id','owner_id','version','created_at','updated_at','name','description','tag','items_json'];
 const identity=fields.slice(0,5);
 
-function validate(config){
+function validate(config,remote=true){
   if(!/^[0-9a-f]{32}$/i.test(config.account)||!uuid.test(config.database)||
-    !/^[0-9a-f]{64}$/i.test(config.key)||!config.token)throw Error('Invalid backup configuration');
+    !/^[0-9a-f]{64}$/i.test(config.key)||(remote&&!config.token))throw Error('Invalid backup configuration');
 }
 
 async function readCurrent(config,columns,fetcher){
@@ -37,7 +37,7 @@ async function readCurrent(config,columns,fetcher){
   const data=JSON.parse(Buffer.concat(chunks).toString('utf8'));
   const result=data.result?.[0],rows=result?.results;
   if(data.success!==true||data.result?.length!==1||result?.success!==true||result.meta?.rows_written!==0||
-     result.meta?.served_by_primary===false||!Array.isArray(rows)||!rows.length||rows.length>10000){
+     result.meta?.served_by_primary!==true||!Array.isArray(rows)||!rows.length||rows.length>10000){
     throw Error('Missing or incomplete primary inventory');
   }
   if(rows.length===1&&rows[0].total===0&&columns.every(c=>rows[0][c]===null))return [];
@@ -99,25 +99,30 @@ function reconstruct(rows,output){
   }finally{db.close();}
 }
 
-function prune(config,time){
-  let skipped=0;
+export function maintain(config,time=Date.now(),verify=true){
+  validate(config,false);
+  let skipped=0,verifiedCopies=0;
   for(const name of readdirSync(config.directory)){
     const match=/^csb-(\d{13})-[0-9a-f]{16}\.enc$/.exec(name);
-    if(!match||Number(match[1])>time-retention)continue;
+    if(!match||(!verify&&Number(match[1])>time-retention))continue;
     const path=join(config.directory,name);
     let snapshot;
     try{snapshot=unseal(config,path);}
     catch{skipped++;continue;} // Corrupt and foreign archives need explicit review.
     if(snapshot.time!==Number(match[1])){skipped++;continue;}
-    unlinkSync(path);
+    if(snapshot.time<=time-retention)unlinkSync(path);
+    else {
+      reconstruct(snapshot.rows);
+      verifiedCopies++;
+    }
   }
-  return skipped;
+  return {skipped,verifiedCopies};
 }
 
 export async function backup(config,fetcher=fetch,time=Date.now()){
   validate(config);
   // Retention applies even if the upcoming D1 request fails.
-  const skipped=prune(config,time);
+  const {skipped}=maintain(config,time,false);
   const rows=await readCurrent(config,fields,fetcher);
   const path=join(config.directory,'csb-'+time+'-'+randomBytes(8).toString('hex')+'.enc');
   const bytes=seal(config,{time,rows});
@@ -144,7 +149,11 @@ if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.u
   const env=process.env;
   const config={account:env.CSB_ACCOUNT,database:env.CSB_DATABASE,token:env.CSB_TOKEN,key:env.CSB_KEY,directory};
   try{
-    if(command==='backup'&&directory&&!file){
+    if(command==='maintain'&&directory&&!file){
+      const check=maintain(config);
+      console.log(JSON.stringify(check));
+      if(check.skipped)process.exitCode=2;
+    }else if(command==='backup'&&directory&&!file){
       const {count,skipped}=await backup(config);
       console.log(JSON.stringify({verified:count,retentionWarnings:skipped}));
       if(skipped)process.exitCode=2;

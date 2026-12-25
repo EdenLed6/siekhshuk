@@ -1,4 +1,5 @@
-// Search metadata and photos use public product identifiers. Prices always come from a branch pricebook.
+// Catalog searches use text or barcodes. Photos use public product identifiers.
+import {BodyTooLarge,readBoundedJSON} from './request-json.mjs';
 import departments from './departments.json' with {type:'json'};
 import {checkoutLine} from '../dist/shopping-eligibility.mjs';
 import {sourceQuery} from '../dist/english-data.mjs';
@@ -229,11 +230,19 @@ async function findPackshot(id,fetcher) {
 }
 export async function catalogAPI(request,fetcher=fetch) {
   const url=new URL(request.url);
-  if(request.method!=='GET') return Response.json({error:'method'},{status:405});
+  const postedSearch=url.pathname==='/api/products'&&request.method==='POST';
+  if(request.method!=='GET'&&!postedSearch) return Response.json({error:'method'},{status:405});
   if(url.pathname==='/api/products') {
-    const q=(url.searchParams.get('q')||'').trim(),cursor=url.searchParams.get('cursor');
-    if(q.length<2||q.length>100 || (cursor!==null && (!/^\d{1,6}$/.test(cursor)||Number(cursor)>100000))) return Response.json({error:'query'},{status:400});
-    try{return Response.json(await searchCatalog(sourceQuery(q),cursor,fetcher),{headers:{'Cache-Control':'private, max-age=90'}});}
+    let params;
+    try{
+      params=postedSearch?await readBoundedJSON(request,2048):{q:url.searchParams.get('q'),cursor:url.searchParams.get('cursor')};
+    }catch(error){
+      if(error instanceof BodyTooLarge)return Response.json({error:'size'},{status:413});
+      return Response.json({error:'query'},{status:400});
+    }
+    const q=typeof params?.q==='string'?params.q.trim():'',cursor=params?.cursor??null;
+    if(q.length<2||q.length>100 || (cursor!==null && (typeof cursor!=='string'||!/^\d{1,6}$/.test(cursor)||Number(cursor)>100000))) return Response.json({error:'query'},{status:400});
+    try{return Response.json(await searchCatalog(sourceQuery(q),cursor,fetcher),{headers:{'Cache-Control':postedSearch?'no-store':'private, max-age=90'}});}
     catch{return Response.json({error:'source_unavailable'},{status:503});}
   }
   if(url.pathname==='/api/photo') {

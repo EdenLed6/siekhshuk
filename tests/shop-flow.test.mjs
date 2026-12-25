@@ -62,9 +62,11 @@ async function mount(savedMode, onlineFails=false, settings={}) {
     if(url.pathname==='/data/photos.json') return Response.json({});
     if(url.pathname==='/data/product-identities.json')return Response.json(settings.identities||{rows:{}});
     if(url.pathname==='/data/assortment.json')return Response.json({rows:settings.assortmentRows || [],preserved:settings.preserved});
-    if(url.pathname==='/api/products' && settings.productSearch)return Response.json(await settings.productSearch());
+    if(url.pathname==='/api/products' && settings.productSearch)return Response.json(await settings.productSearch(url,options));
     if(url.pathname==='/data/localities.json'||url.pathname.startsWith('/data/places/')) return new Response(await readFile(new URL('../dist'+url.pathname,import.meta.url)));
-    if(options.body)url.searchParams.set('posted',String(options.body));
+    url.method=options.method||'GET';
+    url.credentials=options.credentials;
+    url.body=options.body;
     calls.push(url);
     if(url.pathname==='/api/basket'&&settings.branchRequest)return settings.branchRequest();
     if(url.pathname==='/api/online' && onlineFails) return Response.json({error:'upstream'},{status:503});
@@ -230,6 +232,13 @@ test('online comparison starts before resolving the branch location',async()=>{
   assert.equal(calls.filter(url=>url.pathname==='/api/basket').length,1);
 });
 
+function cityBasket(request,city){
+  assert.equal(request.credentials,'omit');
+  assert.equal(request.method,'POST');
+  assert.equal(request.search,'');
+  assert.deepEqual(JSON.parse(request.body),{city,items:{[code]:2}});
+}
+
 test('סניפים, אונליין וגם וגם פונים רק לערוצים שנבחרו, עם אותו סל ואותו יישוב',async()=>{
   for (const [mode, expected] of [['physical',['/api/basket']],['online',['/api/online']],['both',['/api/basket','/api/online']]]) {
     const {get,calls,gpsRequests,localRequests}=await mount(mode);
@@ -237,7 +246,7 @@ test('סניפים, אונליין וגם וגם פונים רק לערוצים 
     assert.ok(!get('#dialog').open);
     await get('#nav-compare').emit('click');
     assert.deepEqual(calls.map(u=>u.pathname).sort(),expected);
-    assert.ok(calls.every(u=>u.searchParams.get('city')===city && JSON.parse(u.searchParams.get('items'))[code]===2));
+    for(const request of calls)cityBasket(request,city);
     assert.equal(gpsRequests(),0);
     if(mode!=='online') assert.match(get('#physical-results').innerHTML,/סניף ידוע/);
     if(mode!=='physical') {
@@ -308,13 +317,13 @@ test('מסלול GPS מאושר עם נקודה מוזרקת עובר דרך ג�
   assert.equal(pref.radiusKm,2);
   assert.equal(pref.useRadius,true);
   await get('#nav-compare').emit('click');
-  const nearby=calls.find(u=>u.pathname==='/api/basket'&&u.searchParams.has('posted'));
+  const nearby=calls.find(u=>u.pathname==='/api/basket'&&u.method==='POST');
   assert.ok(nearby);
-  const payload=JSON.parse(nearby.searchParams.get('posted'));
+  const payload=JSON.parse(nearby.body);
   assert.deepEqual([payload.lat,payload.lon,payload.radiusKm],[device.latitude,device.longitude,2]);
   assert.equal(payload.items[code],2);
   const online=calls.find(u=>u.pathname==='/api/online');
-  const deliveryPlace=JSON.parse(online.searchParams.get('posted'));
+  const deliveryPlace=JSON.parse(online.body);
   assert.ok(deliveryPlace.city.includes('תל אביב'));
   assert.deepEqual([deliveryPlace.lat,deliveryPlace.lon],[device.latitude,device.longitude]);
   assert.equal('radiusKm' in deliveryPlace,false);
@@ -399,12 +408,11 @@ test('הזנת שם מושב בלבד מובילה להשוואת הסניפים
   assert.equal(chosen.position,undefined);
   await get('#nav-compare').emit('click');
   const physical=calls.find(u=>u.pathname==='/api/basket'),online=calls.find(u=>u.pathname==='/api/online');
-  const payload=JSON.parse(physical.searchParams.get('posted'));
+  const payload=JSON.parse(physical.body);
   assert.equal(payload.searchMode,'nearest');
   assert.equal(payload.radiusKm,undefined);
   assert.equal(payload.lat,chosen.settlementAnchor.lat);
-  assert.equal(online.searchParams.get('city'),'נתיב העשרה');
-  assert.equal(online.searchParams.has('posted'),false);
+  cityBasket(online,'נתיב העשרה');
 });
 
 test('בחירת סניפים בתוך המושב בלבד מכבדת את גבולות היישוב, ורדיוס של 50 ק״מ נשמר לבקשה נפרדת',async()=>{
@@ -418,10 +426,9 @@ test('בחירת סניפים בתוך המושב בלבד מכבדת את גב�
     await get('#nav-compare').emit('click');
     const req=calls.find(u=>u.pathname==='/api/basket');
     if(mode==='city'){
-      assert.equal(req.searchParams.get('city'),'גן הדרום');
-      assert.equal(req.searchParams.has('posted'),false);
+      cityBasket(req,'גן הדרום');
     }else{
-      const body=JSON.parse(req.searchParams.get('posted'));
+      const body=JSON.parse(req.body);
       assert.equal(body.radiusKm,50);
       assert.equal(body.searchMode,undefined);
       assert.ok(body.lat>31.80&&body.lat<31.81);
@@ -434,13 +441,18 @@ test('מסנן פירות טריים נשאר פעיל כשמגיע משקה מ�
   const pending=new Promise(resolve=>{finishSearch=resolve;});
   const fresh={id:'produce:orange',name:'תפוזים בתפזורת',category:'פירות וירקות',size:'לפי ק״ג',unit:'kg',kind:'weighed'};
   const drink=['7290000000042','מיץ תפוזים 1 ליטר','מותג א','1 ליטר','משקאות'];
-  const {get,doc}=await mount('physical',false,{produce:[fresh],assortmentRows:[drink],productSearch:()=>pending});
+  const searches=[];
+  const {get,doc}=await mount('physical',false,{produce:[fresh],assortmentRows:[drink],productSearch:(url,options)=>{
+    searches.push([url.search,options.method,options.body]);
+    return pending;
+  }});
   get('#search').value='תפוז';await get('#search').emit('input');
   await clickAction(doc,'filter-intent',{intent:'fresh'});
   assert.match(get('#cards').innerHTML,/תפוזים בתפזורת/);
   assert.doesNotMatch(get('#cards').innerHTML,/מיץ תפוזים/);
   finishSearch({products:[{id:'7290000000001',name:'קריסטל מוגז תפוזים 2 ליטר פיקדון',category:'פירות וירקות',brand:'קריסטל',size:'2 ליטר'}],nextCursor:null});
   await pause(330);
+  assert.deepEqual(searches,[['','POST',JSON.stringify({q:'תפוז'})]]);
   assert.match(get('#product-intents').innerHTML,/data-intent="fresh" aria-pressed="true"/);
   assert.doesNotMatch(get('#cards').innerHTML,/קריסטל/);
   await clickAction(doc,'filter-intent',{intent:'drinks'});
@@ -496,10 +508,9 @@ test('English shopping preferences accept an English village name and compare th
   assert.equal(preference.physicalScope,'nearest');
   await get('#nav-compare').emit('click');
   const physical=calls.find(request=>request.pathname==='/api/basket');
-  assert.equal(JSON.parse(physical.searchParams.get('posted')).items[code],2);
+  assert.equal(JSON.parse(physical.body).items[code],2);
   const online=calls.find(request=>request.pathname==='/api/online');
-  assert.equal(online.searchParams.get('city'),'נתיב העשרה');
-  assert.deepEqual(JSON.parse(online.searchParams.get('items')),{[code]:2});
+  cityBasket(online,'נתיב העשרה');
   for(const panel of ['#physical-results','#online-results']){
     const text=displayedText(get(panel).innerHTML);
     assert.ok(text.length>50);
@@ -596,8 +607,8 @@ test('precise location is used in this visit but not persisted without opt-in',a
   await get('#city-form').emit('submit');
   const pref=JSON.parse(saved.get(savedKey));assert.equal(pref.position,undefined);assert.equal(pref.locationLabel,undefined);assert.equal(pref.houseNumber,undefined);
   await get('#nav-compare').emit('click');
-  const near=calls.find(u=>u.pathname==='/api/basket'&&u.searchParams.has('posted'));
-  assert.equal(JSON.parse(near.searchParams.get('posted')).lat,device.latitude);
+  const near=calls.find(u=>u.pathname==='/api/basket'&&u.method==='POST');
+  assert.equal(JSON.parse(near.body).lat,device.latitude);
   await clickAction(doc,'forget-location');
   assert.equal(JSON.parse(saved.get(savedKey)).position,undefined);
   assert.deepEqual(JSON.parse(saved.get('sal-katan:basket:v1')),{[code]:2});
@@ -661,8 +672,8 @@ test('full-address search requires a selection and editing can explicitly restor
     assert.equal(JSON.parse(saved.get(savedKey)).position,undefined);
     assert.equal(JSON.parse(saved.get(savedKey)).houseNumber,undefined);
     await get('#nav-compare').emit('click');
-    const request=calls.find(url=>url.pathname==='/api/basket'&&url.searchParams.has('posted'));
-    const nearby=JSON.parse(request.searchParams.get('posted'));
+    const request=calls.find(url=>url.pathname==='/api/basket'&&url.method==='POST');
+    const nearby=JSON.parse(request.body);
     assert.ok(nearby.lat>32&&nearby.lat<33);
     assert.ok(nearby.lon>34&&nearby.lon<35);
   }
