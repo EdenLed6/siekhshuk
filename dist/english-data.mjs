@@ -1567,8 +1567,11 @@ export function eggGradeWords(text){
 }
 export function sourceQuery(query){
   const raw=String(query??'').trim();
-  if(!/[a-z]/i.test(raw))return raw;
-  const clean=fold(raw);
+  // The supplier indexes this egg brand as לסר. Leave unrelated names intact.
+  const normalized=/(?:^|\s)(?:eggs?|ביצים|ביצי)(?=\s|$)/i.test(raw)
+    ?raw.replace(/(^|\s)(?:leser|מ\.?\s*לסר)(?=\s|$)/gi,'$1לסר'):raw;
+  if(!/[a-z]/i.test(normalized))return normalized;
+  const clean=fold(normalized);
   if(sourceTerms.has(clean))return sourceTerms.get(clean);
   // A milk carton is קרטון. The generic carton alias refers to tobacco packs.
   const milk=/\bmilk\b/.test(clean);
