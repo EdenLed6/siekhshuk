@@ -1,6 +1,8 @@
 import {catalogText} from './catalog-search.mjs';
 import {classifyProduct} from './departments.mjs';
 import {productShape} from './product-shapes.mjs';
+import {packFacts} from './pack-facts.mjs';
+import {reviewedPacks} from './pack-library.mjs';
 import {visualKind} from './visual-library.mjs';
 
 const rules=[
@@ -38,11 +40,41 @@ function photo(t,category){
 
 const fresh=new Set('blueberry strawberry orange banana apple avocado cucumber tomato carrot onion purpleOnion potato pear lemon'.split(' '));
 const specific=new Set(['whiteCheese','hummus','slices','tahini','pretzel','cottage','ptitim','couscous','strawberry','potato','purpleOnion','onion','pear','lemon']);
-function single(item){
+const reviewed=new Map(reviewedPacks.map(row=>[row[0],row]));
+function packFor(item,category){
+  if(!item.id||item.review||item.kind==='weighed'||category==='smoking')return;
+  const row=reviewed.get(String(item.id));
+  if(row){
+    const [,name,size,brand,key,mark]=row;
+    if(item.name===name&&item.size===size&&(item.brand??'')===brand){
+      return {kind:'render',key,pack:'reviewed',mark};
+    }
+    return;
+  }
+  const form=packFacts(item)?.form;
+  if(!form)return;
+  const name=catalogText(item.name);
+  let shape=form;
+  if(form==='can'&&category!=='drinks')shape='tin';
+  if(form==='bottle'&&name.includes('זכוכית'))shape='glass';
+  if(form==='spray'){
+    if(/אף|נזלת/.test(name))shape='nasal';
+    else if(/שמן|אפייה|בישול/.test(name)&&category==='pantry')shape='cooking';
+    else if(/דאו|דיאו|אירוסול|לשיער|אנטי פרספירנט/.test(name))shape='aerosol';
+    else if(category!=='cleaning')shape='mist';
+  }
+  if(form==='pack'&&/פחיות|שישיית בקבוקים/.test(name))shape='wrap';
+  const key='form-'+shape;
+  if(visualKind(key))return {kind:'render',key,pack:'form'};
+}
+
+function single(item,individual=true){
   const title=catalogText(item.name||item.titleKey||'').replace(/^(?:מארז |סלסלת |סלסילת |שקית |אריזת |רשת )/,'');
   const category=classifyProduct(item).id;
   let art=rules.find(([pattern])=>pattern.test(title))?.[1]||category;
   if(fresh.has(art)&&(!['fruit','vegetables'].includes(category)||/מיובש|קפוא|מצופה|בטעם|dried|frozen|yogurt/.test(title)))art=category;
+  const pack=individual&&packFor(item,category);
+  if(pack)return {...pack,art,category};
   const key=photo(title,category)||(!specific.has(art)&&productShape(item));
   const kind=visualKind(key);
   return kind?{kind,key,art,category}:{kind:'illustration',key:'art-'+art,art,category};
@@ -51,8 +83,10 @@ function single(item){
 export function productVisual(product){
   const items=product?.choices;
   if(!items?.length)return single(product||{});
-  const first=single(items[0]);
-  if(items.every(item=>single(item).key===first.key))return first;
+  if(items.length===1)return single(items[0]);
+  // A family card must not advertise one particular manufacturer's package.
+  const first=single(items[0],false);
+  if(items.every(item=>single(item,false).key===first.key))return first;
   const category=items.every(item=>classifyProduct(item).id===first.category)?first.category:'other';
   return {kind:'illustration',key:'art-'+category,art:category,category};
 }

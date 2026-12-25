@@ -70,7 +70,7 @@ test('single and grouped images have a shared frame and readable milk variant na
   const before=globalThis.location;
   try{
     globalThis.location=new URL('https://example.invalid/');
-    assert.equal(productLabel('חלב נטול לקטז2% 1ל תנובה'),'חלב נטול לקטוז 2% 1 ליטר תנובה');
+    assert.equal(productLabel('חלב נטול לקטז2% 1ל תנובה'),'חלב נטול לקטוז 2% · 1 ליטר תנובה');
     globalThis.location=new URL('https://example.invalid/en/');
     assert.match(productLabel('חלב נטול לקטז2% 1ל תנובה'),/Lactose-free milk 2% 1 L Tnuva/i);
     assert.match(productLabel('חלב נטו.לקטוז מועשר2% 1ל'),/Lactose-free milk/i);

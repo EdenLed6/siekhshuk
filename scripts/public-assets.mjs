@@ -9,7 +9,7 @@ export function isPublicAsset(path) {
   if (isPhotoArchive(path)) return false;
   if (path.includes('\\') || path.split('/').some(part=>part.startsWith('.'))) return false;
   if(/^\/assets\/visuals\//i.test(path)){
-    const match=/^\/assets\/visuals\/([a-z-]+)\.webp$/.exec(path);
+    const match=/^\/assets\/visuals\/([a-z0-9-]+)\.webp$/.exec(path);
     return path==='/assets/visuals/credits.txt'||!!(match&&visualKind(match[1]));
   }
   return /^\/(?:en\/)?(?:(?:privacy|terms|accessibility|photo-credits)\/)?index\.html$/.test(path)

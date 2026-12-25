@@ -76,7 +76,7 @@ export function auditVisuals(data,match){
   const skus=counter(),cards=counter(),grouped=counter(),departments=new Map();
   const assets=Object.fromEntries(kinds.map(k=>[k,new Set()]));
   const summary={input,excluded,review:0,packaged:0,loose:0,exactPackShotsMissing:0,currentPackShotsMissing:0,
-    skus:skus.counts,cards:cards.counts,grouped:grouped.counts,automaticGroups:0};
+    packageIllustrations:{reviewed:0,form:0,unmatched:0},skus:skus.counts,cards:cards.counts,grouped:grouped.counts,automaticGroups:0};
   const rows=[];
   for(const card of groupCards(products,true)){
     const cover=match(card);
@@ -97,6 +97,7 @@ export function auditVisuals(data,match){
       if(loose)summary.loose++;
       else{
         summary.packaged++;
+        summary.packageIllustrations[visual.pack||'unmatched']++;
         if(visual.kind!=='exact'){
           summary.exactPackShotsMissing++;
           if(!item.review)summary.currentPackShotsMissing++;
@@ -104,7 +105,7 @@ export function auditVisuals(data,match){
       }
       const gap=visual.kind==='exact'||(loose&&visual.kind==='photo')?'':loose?'produce-photo':'pack-shot';
       rows.push({id:item.id,name:item.name,fullName:item.fullName||'',brand:item.brand,size:item.size,
-        department,sub,review:item.review||'',group,kind:visual.kind,key:visual.key,cardKind:cover.kind,gap});
+        department,sub,review:item.review||'',group,kind:visual.kind,key:visual.key,cardKind:cover.kind,gap,pack:visual.pack||'',mark:visual.mark||''});
     }
   }
   if(!rows.length||rows.length+Object.values(excluded).reduce((a,b)=>a+b,0)!==input.raw)
@@ -158,6 +159,9 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
       table.push('|'+[scope,c.total,...kinds.map(k=>c[k]),c.noPhoto,c.distinctAssets].join('|')+'|');
     }
     appendFileSync(process.env.GITHUB_STEP_SUMMARY,'## Catalog visuals\n\n'+table.join('\n')+
-      '\n\nPackaged SKUs without an exact photo: '+summary.exactPackShotsMissing+' of '+summary.packaged+'.\n');
+      '\n\nPackaged SKUs without an exact photo: '+summary.exactPackShotsMissing+' of '+summary.packaged+'.\n'+
+      '\nReviewed color and form: '+summary.packageIllustrations.reviewed+
+      '. Form only: '+summary.packageIllustrations.form+
+      '. No matched package: '+summary.packageIllustrations.unmatched+'.\n');
   }
 }
