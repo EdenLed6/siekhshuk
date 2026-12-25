@@ -1,0 +1,24 @@
+ChicShuk | תמונות להמחשה בלבד | Representative images only
+Original unbranded illustrations generated for ChicShuk with OpenAI ImageGen.
+Wikimedia Commons photos and their resized WebP versions retain the license listed below.
+צילומים מוויקישיתוף הוקטנו והומרו לפורמט WebP. כל צילום מופץ באותו רישיון שמופיע לצדו.
+
+fresh-avocado.webp | Avocado.png | Tiia Monto
+https://commons.wikimedia.org/wiki/File:Avocado.png
+CC-BY-SA-4.0 https://creativecommons.org/licenses/by-sa/4.0/
+
+fresh-broccoli.webp | Broccoli.png | Tiia Monto
+https://commons.wikimedia.org/wiki/File:Broccoli.png
+CC-BY-SA-3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+fresh-zucchini.webp | Zucchini2.png | Tiia Monto
+https://commons.wikimedia.org/wiki/File:Zucchini2.png
+CC-BY-SA-3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+fresh-blueberry.webp | Blueberries-In-Pack.jpg | Evan-Amos
+https://commons.wikimedia.org/wiki/File:Blueberries-In-Pack.jpg
+CC0-1.0 https://creativecommons.org/publicdomain/zero/1.0/
+
+fresh-apple.webp | Honeycrisp-Apple.jpg | Evan-Amos
+https://commons.wikimedia.org/wiki/File:Honeycrisp-Apple.jpg
+CC0-1.0 https://creativecommons.org/publicdomain/zero/1.0/

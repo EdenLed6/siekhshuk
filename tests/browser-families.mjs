@@ -68,6 +68,9 @@ try{
     assert.equal(await add(id).count(),1);
     if(!live){
       const card=page.locator('.flexible').filter({has:page.locator('[data-id="'+id+'"]')});
+      await card.locator('.sku-art[data-visual="eggs"].visual-loaded').waitFor();
+      const cover=await card.locator('.sku-art').evaluate(el=>getComputedStyle(el).backgroundImage);
+      assert.ok(cover.includes(origin+'/assets/visuals/eggs.webp'));
       await card.locator('[data-high="2450"] + small + [data-low="950"]').waitFor();
       assert.match(await card.innerText(),/סניפים ואונליין לפני משלוח|In store and online before delivery/);
       await card.locator('.pick-brand').click();
