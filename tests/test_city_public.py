@@ -1,5 +1,8 @@
 from datetime import date
 import gzip
+import json
+import os
+import tempfile
 import sys
 from pathlib import Path
 import unittest
@@ -30,6 +33,36 @@ def book(xml=XML, name=NAME, saved=EMPTY):
 
 
 class CityPublicTests(unittest.TestCase):
+    def test_branch_listing_diagnostics_are_specific_and_never_export_supplier_content(self):
+        cases = [
+            (ROW.replace('029-', '002-'), 'prefix_not_seen'),
+            (ROW.replace('<td>', '<th>'), 'prefix_unparsed'),
+            (ROW.replace('20261220', '20261219'), 'invalid_filename_or_date'),
+            (ROW.replace('<td>870.4</td>', ''), 'column_count'),
+            (ROW.replace('00:40', '00:39'), 'timestamp_mismatch'),
+            (ROW.replace('65', 'private-label'), 'label_mismatch'),
+            (ROW.replace('Prices', 'Promo'), 'not_full_prices'),
+            (ROW.replace(LINK, 'https://example.org/private'), 'invalid_link'),
+            (ROW + ROW.replace('828c', '828d'), 'ambiguous_latest'),
+        ]
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, PRICE_DIAGNOSTICS=folder,
+                                                                  PRICE_BLOCKED_STORES='[]'):
+            path = Path(folder) / 'discovery-citymarket.json'
+            for html, reason in cases:
+                with self.subTest(reason=reason), patch.object(city,'download',return_value=(html.encode(),None)) as fetch:
+                    self.assertEqual(city.publications(DAY,{SID}),{})
+                    fetch.assert_called_once()
+                    text = path.read_text(encoding='utf8')
+                    audit = json.loads(text)
+                    self.assertNotIn(SID,audit['files'])
+                    self.assertEqual(audit['selectionIssues'][SID],reason)
+                    self.assertNotIn('private',text)
+                    self.assertNotIn(LINK,text)
+            city._discover(DAY,ROW)
+            audit = json.loads(path.read_bytes())
+            self.assertEqual(audit['files'][SID],NAME+'.xml.gz')
+            self.assertNotIn(SID,audit['selectionIssues'])
+
     def test_backoff_applies_to_the_entire_shared_directory(self):
         for code, headers in [(429, {}), (503, {'Retry-After':'60'})]:
             failure=HTTPError(city.BASE,code,'busy',headers,None)

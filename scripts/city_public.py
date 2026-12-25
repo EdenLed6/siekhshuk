@@ -45,6 +45,10 @@ def select(html, day, sid=SID):
     return _select(html, day, prefix, BRANCHES[sid])
 
 
+class ListingIssue(ValueError):
+    """Only fixed reason codes may enter the public discovery artifact."""
+
+
 def _select(html, day, prefix, label):
     candidates = set()
     for row in re.findall(r'<tr\b[^>]*>(.*?)</tr>', html, re.S):
@@ -53,18 +57,28 @@ def _select(html, day, prefix, label):
         if len(fields) < 3 or not fields[2].startswith(prefix):
             continue
         name = fields[2] + '.xml.gz'
-        _validate_name(prefix, name, directory(day), day)
-        stamp = datetime.strptime(fields[2][len(prefix):], '%Y%m%d%H%M')
+        try:
+            _validate_name(prefix, name, directory(day), day)
+            stamp = datetime.strptime(fields[2][len(prefix):], '%Y%m%d%H%M')
+        except ValueError as exc:
+            raise ListingIssue('invalid_filename_or_date') from exc
         paths = re.findall(r'href="(/downloadFile/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})"', cells[-1])
-        if (len(fields) != 7 or fields[0] != stamp.strftime('%d-%m-%Y %H:%M')
-                or fields[1] != label or fields[3:5] != ['Prices', 'מלא'] or len(paths) != 1):
-            raise ValueError('Ambiguous City Market listing')
+        if len(fields) != 7:
+            raise ListingIssue('column_count')
+        if fields[0] != stamp.strftime('%d-%m-%Y %H:%M'):
+            raise ListingIssue('timestamp_mismatch')
+        if fields[1] != label:
+            raise ListingIssue('label_mismatch')
+        if fields[3:5] != ['Prices', 'מלא']:
+            raise ListingIssue('not_full_prices')
+        if len(paths) != 1:
+            raise ListingIssue('invalid_link')
         candidates.add((name, paths[0]))
     if not candidates:
-        raise ValueError('Missing City Market publication')
+        raise ListingIssue('prefix_unparsed' if prefix in html else 'prefix_not_seen')
     latest = max(candidates)
     if sum(name == latest[0] for name, path in candidates) != 1:
-        raise ValueError('Multiple latest City Market publications')
+        raise ListingIssue('ambiguous_latest')
     return latest
 
 
@@ -79,7 +93,7 @@ def _discover(day, listing):
         stores = [s for s in json.loads(path.read_bytes())['stores'] if s['id'].startswith(chain+'|')]
         # The filename has no subchain. Require a unique directory number and exact label.
         numbers = [s['id'].rsplit('|', 1)[-1] for s in stores]
-        files = {}
+        files, issues = {}, {}
         for store, key in zip(stores, numbers):
             sid, label = store['id'], store.get('name')
             if (not label or numbers.count(key) != 1 or sid != f'{chain}|1|{key}' or sid in blocked
@@ -87,10 +101,17 @@ def _discover(day, listing):
                 continue
             try:
                 files[sid] = _select(listing, day, f'PriceFull{EDI}-{key.zfill(3)}-', label)[0]
+            except ListingIssue as exc:
+                if sid in BRANCHES:
+                    issues[sid] = str(exc)
             except ValueError:
-                continue
+                if sid in BRANCHES:
+                    issues[sid] = 'invalid_listing'
+        report = dict(chain=chain, date=str(day), files=files)
+        if issues:
+            report['selectionIssues'] = issues
         (Path(root)/'discovery-citymarket.json').write_text(
-            json.dumps(dict(chain=chain, date=str(day), files=files), sort_keys=True), encoding='utf8')
+            json.dumps(report, sort_keys=True), encoding='utf8')
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
         print('::warning::City Market discovery unavailable', type(exc).__name__, flush=True)
 
@@ -123,7 +144,8 @@ def publications(day, ids):
                 raise ValueError('City Market attachment mismatch')
             results[sid] = (name, url, payload)
         except (ValueError, OSError, HTTPException) as exc:
-            print('::warning::City Market file unavailable', sid, type(exc).__name__, flush=True)
+            reason = str(exc) if isinstance(exc, ListingIssue) else type(exc).__name__
+            print('::warning::City Market file unavailable', sid, reason, flush=True)
             if getattr(exc, 'code', None) == 429 or (getattr(exc, 'headers', None) or {}).get('Retry-After'):
                 break
     return results
