@@ -35,7 +35,10 @@ export function nearbyStoreMap(branches,localStores,{origin,city='',radiusKm=5,c
   const byAddress=reviewedLocations?new Map(reviewedBusinesses.map(s=>[keyFor(s),s])):null;
   const branchLocations=physical.map(s=>{
     const byId=reviewedLocations&&reviewedBranches.get(storeMapId(s.id));
-    const matchesIdentity=byId&&(!byId.sourceName||(s.name===byId.sourceName&&s.address===byId.sourceAddress));
+    // Strictly matched additions never replace an incoming coordinate or a town-only address lookup.
+    const strictMatch=!byId?.sourceChain||(hasOrigin&&s.chain===byId.sourceChain&&s.city===byId.city&&
+      s.lat==null&&s.lon==null&&!s.coordinateSource);
+    const matchesIdentity=byId&&strictMatch&&(!byId.sourceName||(s.name===byId.sourceName&&s.address===byId.sourceAddress));
     const reviewedBranch=matchesIdentity?byId:null;
     const evidence=reviewedBranch||(byAddress&&byAddress.get(keyFor(s)));
     const branchCity=cityKey(s.city);
