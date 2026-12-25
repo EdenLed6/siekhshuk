@@ -43,13 +43,13 @@ async function token(claims) {
   return prefix + '.' + base64url(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',keyPair.privateKey,encoder.encode(prefix)));
 }
 
-function apiFor(db) {
-  const env = {SAVED_BASKETS_DB:db,GOOGLE_CLIENT_ID:clientId,GOOGLE_CLIENT_SECRET:'synthetic',SAVED_BASKETS_ORIGIN:origin};
-  return (suffix = '',{method = 'GET',body,cookie,siteOrigin = origin,fetcher,clock = now,binding = env} = {}) => {
+function apiFor(db, requestOrigin = origin, configuredOrigin = requestOrigin) {
+  const env = {SAVED_BASKETS_DB:db,GOOGLE_CLIENT_ID:clientId,GOOGLE_CLIENT_SECRET:'synthetic',SAVED_BASKETS_ORIGIN:configuredOrigin};
+  return (suffix = '',{method = 'GET',body,cookie,siteOrigin = requestOrigin,fetcher,clock = now,binding = env} = {}) => {
     const headers = {Origin:siteOrigin};
     if (body !== undefined) headers['Content-Type']='application/json';
     if (cookie) headers.Cookie=cookie;
-    return savedBasketsAPI(new Request(origin+path+suffix,{method,headers,body:body === undefined ? undefined : JSON.stringify(body)}),binding,fetcher,clock);
+    return savedBasketsAPI(new Request(requestOrigin+path+suffix,{method,headers,body:body === undefined ? undefined : JSON.stringify(body)}),binding,fetcher,clock);
   };
 }
 
@@ -60,6 +60,8 @@ async function login(api, sub, options = {}) {
   assert.equal(start.status,200);
   const flowCookie = start.headers.getSetCookie()[0].split(';')[0];
   const redirect = new URL((await start.json()).url);
+  const expectedCallback = (options.origin ?? origin)+path+'/auth/callback';
+  assert.equal(redirect.searchParams.get('redirect_uri'),expectedCallback);
   assert.equal(redirect.origin,'https://accounts.google.com');
   assert.equal(redirect.searchParams.get('scope'),'openid');
   assert.equal(redirect.searchParams.get('code_challenge_method'),'S256');
@@ -70,7 +72,7 @@ async function login(api, sub, options = {}) {
     if (url === 'https://www.googleapis.com/oauth2/v3/certs') return Response.json({keys:[jwk]});
     assert.equal(url,'https://oauth2.googleapis.com/token');
     assert.equal(req.redirect,'error');
-    assert.equal(req.body.get('redirect_uri'),origin+path+'/auth/callback');
+    assert.equal(req.body.get('redirect_uri'),expectedCallback);
     const challenge = base64url(await crypto.subtle.digest('SHA-256',encoder.encode(req.body.get('code_verifier'))));
     assert.equal(challenge,redirect.searchParams.get('code_challenge'));
     return Response.json({id_token:await token({nonce:key,sub,...options.claims})});
@@ -91,6 +93,31 @@ test('saved accounts are unavailable until configured and requests cannot mutate
   const bad = await login(api,'person',{claims:{aud:'other.apps.googleusercontent.com'}});
   assert.equal(bad.session,undefined);
   assert.equal(db.sql.prepare('SELECT count(*) AS total FROM basket_accounts').get().total,0);
+});
+
+test('production domains share saved baskets after independent Google logins but reject cross-origin writes',async t => {
+  const db=makeDb(t), legacy='https://siekhshuk.edenledom6.workers.dev', custom='https://chicshuk.net';
+  const oldSite=apiFor(db,legacy), newSite=apiFor(db,custom,legacy);
+  const oldLogin=await login(oldSite,'alice',{origin:legacy});
+  const body={name:'Weekly',items:{'7290000066318':3}};
+  assert.equal((await oldSite('',{method:'POST',body,cookie:oldLogin.session})).status,201);
+  const newLogin=await login(newSite,'alice',{origin:custom});
+  assert.ok(newLogin.session);
+  assert.notEqual(newLogin.session,oldLogin.session);
+  for (const [site,cookie,siteOrigin] of [[oldSite,oldLogin.session,custom],[newSite,newLogin.session,legacy],[newSite,newLogin.session,'https://unrelated.example']]) {
+    assert.equal((await site('',{method:'POST',body,cookie,siteOrigin})).status,403);
+  }
+  const listing=await (await newSite('',{cookie:newLogin.session})).json();
+  assert.deepEqual(listing.baskets.map(b=>b.items),[body.items]);
+});
+
+test('production domain aliases exclude insecure requests, lookalikes, www and staging',async t => {
+  const db=makeDb(t), legacy='https://siekhshuk.edenledom6.workers.dev';
+  const rejected=['http://chicshuk.net','https://chicshuk.net:8443','https://chicshuk.net.example','https://www.chicshuk.net','https://staging.chicshuk.net'];
+  for (const api of [...rejected.map(site=>apiFor(db,site,legacy)),apiFor(db,'https://chicshuk.net',origin)]) {
+    assert.deepEqual(await (await api()).json(),{enabled:false});
+    assert.equal((await api('/auth/start',{method:'POST',body:{}})).status,503);
+  }
 });
 
 test('Google authorization codes issue a short-lived opaque browser session once and cannot be replayed',async t => {

@@ -67,6 +67,19 @@ const fixture=(await import('siekhshuk:assets')).default;
 Object.assign(fixture,{'/index.html':page,'/en/index.html':page,'/data/catalog.json':page});
 const site=(await import('../server/site-worker.mjs').finally(()=>hooks.deregister())).default;
 
+test('public domain redirects preserve path and query without redirecting to an arbitrary host',async()=>{
+  for(const source of ['http://chicshuk.net','http://www.chicshuk.net','https://www.chicshuk.net']){
+    for(const path of ['/en/basket/?a=1&b=%2F','//example.org/?next=https://other.test','/api/saved-baskets']){
+      const response=await site.fetch(new Request(source+path));
+      assert.equal(response.status,308);
+      assert.equal(response.headers.get('location'),'https://chicshuk.net'+path);
+    }
+  }
+  for(const origin of ['https://chicshuk.net','https://siekhshuk.edenledom6.workers.dev','https://www.chicshuk.net.example']){
+    assert.equal((await site.fetch(new Request(origin+'/'))).status,200);
+  }
+});
+
 test('site handles navigation, account sessions and unknown routes without a price-service call',async()=>{
   const calls=[];
   const ask=(path,opts)=>site.fetch(new Request(host+path,opts),{PRICES:{fetch:r=>calls.push(r)}});

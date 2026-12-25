@@ -7,6 +7,7 @@ import branchPrices from '../dist/data/branch-prices.json' with {type:'json'};
 import {publicOnlineData} from './public-online-data.mjs';
 import {shopShell} from '../dist/shop-routes.mjs';
 import {documentHeaders} from './security-headers.mjs';
+import {publicRedirect} from './public-origins.mjs';
 import {priceHealth} from '../dist/price-health.mjs';
 import report from '../dist/data/price-refresh-status.json' with {type:'json'};
 
@@ -61,6 +62,8 @@ function regionResponse(format,method){
 export default {
   async fetch(request,env) {
     const url = new URL(request.url);
+    const redirect = publicRedirect(url);
+    if (redirect) return redirect;
     const path = url.pathname.replace(/\/+$/, '');
     const snapshot=path==='/data/local-offers.json'||path==='/data/branch-prices.json'||
       (path==='/api/basket'&&request.headers.get('X-Price-Mode')==='snapshot');
