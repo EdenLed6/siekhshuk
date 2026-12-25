@@ -18,11 +18,12 @@ export const ui = (he, en) => isEnglish() ? en : he;
 // Display-only normalization of documented abbreviations. Do not infer a dietary
 // claim from the visual, brand, barcode, search keywords or other family members.
 export function productLabel(value){
-  if(!/^חלב .*לקטו?ז/.test(value))return displayName(value);
+  if(!/^חלב /.test(value))return displayName(value);
   const name=String(value).replace(/נטו\s*\.\s*לקטוז/g,'נטול לקטוז')
     .replace(/נטול לקטז/g,'נטול לקטוז')
     .replace(/(לקטוז|מועשר|וניל)(?=\d)/g,'$1 ')
-    .replace(/(\d)\s*ל(?= |$)/g,'$1 ליטר');
+    .replace(/(\d)\s*ל(?:יטר)?(?= |$)/g,'$1 ליטר');
+  if(!isEnglish())return name.replace(/(\d%)\s*(?=\d+(?:[.,]\d+)?\s*ליטר)/g,'$1 · ');
   return displayName(name).replace(/^Milk Lactose-free\b/,'Lactose-free milk');
 }
 

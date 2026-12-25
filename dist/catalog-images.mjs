@@ -110,9 +110,10 @@ for(const [id,drawing] of Object.entries(art)){
   labels[id]='<svg viewBox="0 0 100 76" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="66" rx="37" ry="5" fill="#194d39" opacity=".14"/>'+drawing+'</svg>';
 }
 function illustration(product){
-  const {kind,key,art,category}=productVisual(product);
+  const {kind,key,art,category,pack,mark}=productVisual(product);
   const marker=kind==='illustration'?'':' data-visual="'+key+'"';
-  return '<span class="sku-art" aria-hidden="true" data-art="'+art+'"'+marker+'>'+(labels[art]||departmentArt(category))+'</span>';
+  const detail=pack?' data-pack="'+pack+'"'+(/^[0-9]{1,2}(?:\.[0-9])?%$/.test(mark)?' data-fat="'+mark+'"':''):'';
+  return '<span class="sku-art" aria-hidden="true" data-art="'+art+'"'+marker+detail+'>'+(labels[art]||departmentArt(category))+'</span>';
 }
 
 export function productImage(product){

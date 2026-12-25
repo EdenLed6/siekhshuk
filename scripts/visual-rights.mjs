@@ -1,3 +1,4 @@
+import {checkPackIndex} from './pack-index.mjs';
 import {createHash} from 'node:crypto';
 import {readFileSync,readdirSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -21,6 +22,7 @@ const approvedPhotos=new Map([
 // The ledger records a human review, not a license inferred from a host name.
 // A weekly job can use the reviewed bytes but cannot enroll a new resource.
 export function validateVisuals(ledger,folder=dir){
+  checkPackIndex(ledger);
   const {assets,sources,reviewed}=ledger;
   const files=new Set(readdirSync(folder));
   files.delete('credits.txt');

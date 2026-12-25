@@ -10,8 +10,8 @@ for(const lang of ['he','en']){
   const title=t('איורי מוצרים','Product illustrations');
   const sections=[
     ['featured','eggs',t('מוצרים ארוזים','Packaged goods'),
-      t('אותו איור יכול להופיע לצד כמה מותגים. בבחירת ביצים, למשל, כדאי לבדוק את גודל הביצה ואת מספר הביצים באריזה.',
-        'Several brands can share an illustration. For eggs, for example, check the egg size and the number of eggs in the carton.')],
+      t('חלק מהאיורים מבוססים על צורת האריזה וגווניה. אחרים משותפים למספר מותגים. בדקו את הברקוד, הכמות ופרטי המוצר על האריזה עצמה.',
+        'Some illustrations reflect the shape and colors of a specific pack. Others are shared across brands. Check the barcode, quantity and product information on the actual package.')],
     ['produce','fruit',t('פירות וירקות','Fruit and vegetables'),
       t('הדימוי עוזר לזהות את סוג הפרי או הירק. כדי להשוות מחירים, בדקו אם המחיר הוא לקילוגרם, ליחידה או לאריזה.',
         'The image helps identify the type of fruit or vegetable. When comparing prices, check whether the price is per kilogram, per item or per pack.')],
