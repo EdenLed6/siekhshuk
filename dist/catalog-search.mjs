@@ -76,7 +76,9 @@ function department(product,title) {
 function nameWords(text) {
   return catalogText(text).replace(/([א-ת])(?=[a-z0-9])|([a-z])(?=[א-ת0-9])|([0-9])(?=[א-תa-z])/g,'$& ')
     .replace(/(^| )מ[. ]*לסר(?= |$)/g,'$1מלסר')
-    .replace(/(^| )ביצי(?= |$)/g,'$1ביצים');
+    .replace(/(^| )ביצי(?= |$)/g,'$1ביצים')
+    .replace(/(^| )נטו\.\s*לקטוז(?= |$)/g,'$1נטול לקטוז')
+    .replace(/(^| )(נטול|דל|ללא|מופחת) לקטז(?= |$)/g,'$1$2 לקטוז');
 }
 // Some feeds label packaged goods as 1 kg even when the title gives grams.
 // Leave the raw field intact for identity checks and avoid inferring a replacement.
@@ -183,11 +185,13 @@ export function searchIndexed(local,remote,query) {
   const words=q.split(' '),intent=numeric||eggs?null:intentOf(q);
   const englishPhrase=/[a-z]/.test(catalogTextRaw)&&catalogTextRaw.includes(' ');
   const names=nameWords(q).split(' ');
+  const milkFat=words.includes('חלב')&&words.includes('לקטוז')&&words.find(w=>/^\d+(?:\.\d+)?%$/.test(w));
   const seen=new Set(),results=[];
   function add(product) {
     const id=skuIdentity(product.id);
     if(seen.has(id))return;
     const p=product.searchKey?product:indexItem(product);
+    if(milkFat&&!p.nameKey?.split(' ').includes(milkFat))return;
     if(numeric){
       if(id!==skuIdentity(q))return;
     }else if(englishPhrase&&p.review==='missing'&&p.alias&&catalogText(displayName(p.alias)).includes(catalogTextRaw)){

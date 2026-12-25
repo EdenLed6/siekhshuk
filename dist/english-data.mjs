@@ -1566,7 +1566,14 @@ export function eggGradeWords(text){
   return text.replace(/\bextra large\b/g,'xl').replace(/\blarge\b/g,'l').replace(/\bmedium\b/g,'m');
 }
 export function sourceQuery(query){
-  const raw=String(query??'').trim();
+  let raw=String(query??'').trim();
+  // Keep the two different milk variants intact in multi-word and brand searches.
+  if(/(?:^|\s)(?:milk|חלב)(?=\s|$)/i.test(raw)&&/(?:lactose|לקטוז)/i.test(raw)){
+    raw=raw.replace(/\blactose[- ]+free\b/gi,'נטול לקטוז')
+      .replace(/\b(?:low|reduced)[- ]+lactose\b/gi,'דל לקטוז')
+      .replace(/(^|\s)של(?=\s)/g,'$1').replace(/(\d)\s*(?:אחוזים|אחוז|percent)(?=\s|$)/gi,'$1%')
+      .replace(/\s+/g,' ').trim();
+  }
   // The supplier indexes this egg brand as לסר. Leave unrelated names intact.
   const normalized=/(?:^|\s)(?:eggs?|ביצים|ביצי)(?=\s|$)/i.test(raw)
     ?raw.replace(/(^|\s)(?:leser|מ\.?\s*לסר)(?=\s|$)/gi,'$1לסר'):raw;

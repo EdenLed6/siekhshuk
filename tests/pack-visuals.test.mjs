@@ -60,3 +60,19 @@ test('a changed review or swapped approved image cannot be silently published',(
     assert.throws(()=>checkPackIndex(altered),/Invalid package review/);
   }
 });
+
+import {indexItem,searchIndexed} from '../dist/catalog-search.mjs';
+import {groupCards} from '../dist/catalog-groups.mjs';
+test('a search for the displayed variant reaches the same artwork as its barcode',()=>{
+  const products=[milk,...dairyPacks.filter(p=>p.id!==milk.id),
+    {...milk,id:'12222222',name:'חלב נטול לקטוז 12%'},
+    {...milk,id:'13333333',name:'חלב נטול לקטוז 1.2%'},
+    {...milk,id:'14444444',name:'חלב דל לקטוז 2%'}].map(indexItem);
+  for(const query of ['חלב נטול לקטוז תנובה 2%','חלב נטול לקטוז של תנובה 2 אחוז',
+      'Tnuva lactose free milk 2%','Tnuva lactose-free milk 2%','7290116930695']){
+    const cards=groupCards(searchIndexed(products,[],query),true,query);
+    assert.deepEqual(cards.map(p=>p.id),[milk.id],query);
+    assert.match(productImage(cards[0]),/data-visual="item-7290116930695"/);
+  }
+  assert.ok(!searchIndexed(products,[],'Tnuva low lactose milk 2%').some(p=>p.id===milk.id));
+});
