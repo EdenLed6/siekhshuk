@@ -3,6 +3,29 @@ import assert from 'node:assert/strict';
 import {displayName,sourceQuery} from '../dist/english-data.mjs';
 import {browseProducts,indexItem,searchIndexed,searchSuggestion} from '../dist/catalog-search.mjs';
 import assortment from '../dist/data/assortment.json' with {type:'json'};
+import {catalogAPI} from '../server/catalog.mjs';
+
+test('Leser egg searches use the supplier spelling and share a single lookup',async()=>{
+  const queries=[];
+  const fetcher=async url=>{
+    const q=new URL(url).searchParams.get('q');
+    queries.push(q);
+    return Response.json({items:q==='ביצים l לסר'?
+      [{item_code:'7290001201589',item_name:'לסר ביצים L גדול 12',is_weighted:0,item_type:1}]:[]});
+  };
+  for(const q of ['eggs L Leser','ביצים L מלסר','ביצים L לסר','ביצים L מ. לסר','eggs large Leser']){
+    const r=await catalogAPI(new Request('https://example.org/api/products',{method:'POST',body:JSON.stringify({q})}),fetcher);
+    assert.equal(r.status,200);
+    assert.equal(r.headers.get('cache-control'),'no-store');
+    assert.deepEqual((await r.json()).products.map(p=>p.id),['7290001201589'],q);
+  }
+  assert.deepEqual(queries,['ביצים l לסר']);
+  assert.equal(sourceQuery('Leser eggs XL'),'לסר ביצים xl');
+  assert.equal(sourceQuery('ביצים מלסר'),'ביצים לסר');
+  assert.equal(sourceQuery('eggs medium Leser'),'ביצים m לסר');
+  assert.equal(sourceQuery('ביצים מלסרים'),'ביצים מלסרים');
+  assert.equal(sourceQuery('מלסר'),'מלסר');
+});
 
 test('singular berry searches use the same source and pack filters as plural searches',()=>{
   const records=[
