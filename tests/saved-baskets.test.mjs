@@ -8,6 +8,7 @@ const origin = 'https://shop.example.test';
 const path = '/api/saved-baskets';
 const now = 1796893200;
 const clientId = 'unit-test.apps.googleusercontent.com';
+let nextClient=10;
 const encoder = new TextEncoder();
 const base64url = data => Buffer.from(data).toString('base64url');
 const keyPair = await crypto.subtle.generateKey({
@@ -44,9 +45,10 @@ async function token(claims) {
 }
 
 function apiFor(db, requestOrigin = origin, configuredOrigin = requestOrigin) {
+  const address='192.0.2.'+(nextClient++);
   const env = {SAVED_BASKETS_DB:db,GOOGLE_CLIENT_ID:clientId,GOOGLE_CLIENT_SECRET:'synthetic',SAVED_BASKETS_ORIGIN:configuredOrigin};
   return (suffix = '',{method = 'GET',body,cookie,siteOrigin = requestOrigin,fetcher,clock = now,binding = env} = {}) => {
-    const headers = {Origin:siteOrigin};
+    const headers = {Origin:siteOrigin,'CF-Connecting-IP':address};
     if (body !== undefined) headers['Content-Type']='application/json';
     if (cookie) headers.Cookie=cookie;
     return savedBasketsAPI(new Request(requestOrigin+path+suffix,{method,headers,body:body === undefined ? undefined : JSON.stringify(body)}),binding,fetcher,clock);
@@ -82,6 +84,87 @@ async function login(api, sub, options = {}) {
   const session = callback.headers.getSetCookie().find(value => value.startsWith('__Host-siekhshuk-session='));
   return {session:session?.split(';')[0],callback,flowCookie,callbackPath,fetcher};
 }
+
+test('login rate limits precede flow writes, isolate clients and never consume a valid callback',async t=>{
+  const db=makeDb(t),keys=[];
+  const binding={SAVED_BASKETS_DB:db,SAVED_BASKETS_ORIGIN:origin,GOOGLE_CLIENT_ID:clientId,
+    GOOGLE_CLIENT_SECRET:'synthetic',LOGIN_LIMIT:{limit:async({key})=>{keys.push(key);return {success:false};}}};
+  const start=(ip,from=origin,body='{}')=>savedBasketsAPI(new Request(origin+path+'/auth/start',{
+    method:'POST',headers:{Origin:from,'Content-Type':'application/json','CF-Connecting-IP':ip},body
+  }),binding,fetch,now);
+  assert.equal((await start('192.0.2.1','https://other.test')).status,403);
+  assert.equal((await start('192.0.2.1',origin,'{')).status,400);
+  assert.deepEqual(keys,[]);
+  for(const ip of ['192.0.2.1','192.0.2.1','192.0.2.2']){
+    const res=await start(ip);
+    assert.equal(res.status,429);
+    assert.equal(res.headers.get('Retry-After'),'60');
+    assert.equal(res.headers.get('Cache-Control'),'no-store');
+    assert.equal(res.headers.get('Set-Cookie'),null);
+  }
+  assert.equal(keys[0],keys[1]);
+  assert.notEqual(keys[0],keys[2]);
+  assert(!keys.join('').includes('192.0.2.'));
+  assert.equal(db.sql.prepare('SELECT count(*) AS n FROM basket_login_flows').get().n,0);
+  let allowed=0;
+  binding.LOGIN_LIMIT.limit=async()=>{allowed++;return {success:true};};
+  const api=apiFor(db);
+  const {session}=await login((p,o)=>api(p,{...o,binding}),'test');
+  assert.ok(session);
+  assert.equal(allowed,1);
+});
+
+test('account monitor reveals no identifiers or counts and detects unavailable or excessive pending sign-ins',async t=>{
+  const db=makeDb(t),api=apiFor(db);
+  const limiter={limit:async()=>({success:true})};
+  const binding={SAVED_BASKETS_DB:db,SAVED_BASKETS_ORIGIN:origin,GOOGLE_CLIENT_ID:clientId,
+    GOOGLE_CLIENT_SECRET:'synthetic',LOGIN_LIMIT:limiter,BASKET_WRITE_LIMIT:limiter};
+  const health=clock=>api('/health',{binding,clock});
+  assert.equal((await api('/health')).status,503);
+  assert.equal((await health(now)).status,204);
+  const insert=db.sql.prepare('INSERT INTO basket_login_flows VALUES (?,?,?, ?,?)');
+  for(let n=0;n<100;n++)insert.run('key'+n,'nonce','verifier','en',now+600);
+  const alarm=await health(now+61);
+  assert.equal(alarm.status,503);
+  assert.equal(alarm.headers.get('Cache-Control'),'no-store');
+  assert.equal(await alarm.text(),'');
+  assert.equal((await health(now+601)).status,204);
+  assert.equal(db.sql.prepare('SELECT count(*) AS n FROM basket_login_flows').get().n,100);
+  assert.equal((await api('/health',{binding:{...binding,SAVED_BASKETS_DB:{prepare(){throw Error('failed');},batch(){}}}})).status,503);
+});
+
+test('limiter outage still caps new login writes and resets after one minute',async t=>{
+  const db=makeDb(t),api=apiFor(db);
+  const binding={SAVED_BASKETS_DB:db,SAVED_BASKETS_ORIGIN:origin,GOOGLE_CLIENT_ID:clientId,
+    GOOGLE_CLIENT_SECRET:'synthetic',LOGIN_LIMIT:{limit:async()=>{throw Error('Unavailable');}}};
+  const start=clock=>api('/auth/start',{binding,method:'POST',body:{},clock});
+  for(let i=0;i<20;i++)assert.equal((await start(now)).status,200);
+  assert.equal((await start(now+59)).status,429);
+  assert.equal(db.sql.prepare('SELECT count(*) AS n FROM basket_login_flows').get().n,20);
+  assert.equal((await start(now+60)).status,200);
+});
+
+test('account writes are limited per owner without preventing reads, logout or deletion',async t=>{
+  const db=makeDb(t),api=apiFor(db),seen=[];
+  const binding={SAVED_BASKETS_DB:db,SAVED_BASKETS_ORIGIN:origin,GOOGLE_CLIENT_ID:clientId,
+    GOOGLE_CLIENT_SECRET:'synthetic',BASKET_WRITE_LIMIT:{limit:async({key})=>{seen.push(key);return {success:false};}}};
+  const a=await login(api,'a'),b=await login(api,'b'),other=await login(api,'a');
+  const created=await (await api('',{cookie:a.session,method:'POST',body:{name:'One',items:{}}})).json();
+  const id='/'+created.basket.id;
+  for (const cookie of [a.session,other.session,b.session]){
+    const res=await api(id,{binding,cookie,method:'PATCH',body:{version:1,name:'Two'}});
+    assert.equal(res.status,429);
+    assert.equal(res.headers.get('Retry-After'),'60');
+  }
+  assert.equal(seen[0],seen[1]);
+  assert.notEqual(seen[0],seen[2]);
+  assert.equal((await api('',{binding,cookie:a.session,method:'POST',body:{name:'Two',items:{}}})).status,429);
+  assert.equal((await (await api('',{binding,cookie:a.session})).json()).baskets[0].name,'One');
+  assert.equal((await api(id,{binding,cookie:a.session,method:'DELETE',body:{version:1}})).status,200);
+  assert.equal((await api('/auth/logout',{binding,cookie:a.session,method:'POST'})).status,200);
+  assert.equal((await api('/auth/account',{binding,cookie:other.session,method:'DELETE'})).status,200);
+  assert.equal(seen.length,4);
+});
 
 test('saved accounts are unavailable until configured and requests cannot mutate across origins',async t => {
   const db=makeDb(t), api=apiFor(db);

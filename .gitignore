@@ -4,3 +4,10 @@ dist/.openai/
 node_modules/
 __pycache__/
 *.pyc
+.env
+.env.*
+!.env.example
+.dev.vars*
+csb-*.enc
+quarantine-*.sqlite*
+BasketRecovery/

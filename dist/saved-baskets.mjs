@@ -14,7 +14,7 @@ export async function savedBasketRequest(path = '', method = 'GET', body) {
 
 export function connectSavedBaskets(panel,{
   ui,escapeHtml,isEnglish,getBasket,loadBasket,loginFailed,
-  view='saved',compareBasket,getActiveId=()=>null,onSavedChange,onSavedRemove,onSignOut,onList,beforeAction,returnToBasket
+  view='saved',compareBasket,getActiveId=()=>null,onSavedChange,onSavedRemove,onSignOut,clearDevice,onList,beforeAction,returnToBasket
 }) {
   const account = view === 'account';
   let state, editor = null, pending = null, busy = false, saveName = '';
@@ -106,14 +106,20 @@ export function connectSavedBaskets(panel,{
     }
     if (account) {
       panel.innerHTML = status + '<section class="account-controls"><h2>' + ui('התחברות','Sign-in') + '</h2><p>' +
-        ui('החשבון מחובר באמצעות Google.','This account is signed in with Google.') + '</p>' +
-        button('logout',ui('יציאה מהחשבון','Sign out')) + '</section><section class="account-controls"><h2>' +
+        ui('החשבון מחובר באמצעות Google. יציאה רגילה משאירה את הסל הפעיל ואת המיקום השמור בדפדפן. במכשיר משותף מומלץ לצאת ולנקות את נתוני הקנייה.',
+          'Signed in with Google. Signing out keeps the active basket and saved location in this browser. On shared devices, choose sign out and clear shopping data.') + '</p>' +
+        '<div class="saved-actions">' + button('logout',ui('יציאה מהחשבון','Sign out')) +
+        button('logout-clear',ui('יציאה וניקוי נתוני הקנייה','Sign out and clear shopping data')) + '</div>' +
+        (pending?.action === 'logout-clear' ? confirmation('',ui(
+          'לצאת ולמחוק מהדפדפן בכתובת הזו את הסל המקומי, המיקום וכל שינוי שלא סונכרן? הסלים בחשבון יישמרו.',
+          'Sign out and erase the local basket, location and unsynced edits for this site in this browser? Saved baskets stay in your account.'),true) : '') +
+        '</section><section class="account-controls"><h2>' +
         ui('מחיקת חשבון','Delete account') + '</h2><p>' +
-        ui('מחיקת חשבון שיקשוק מסירה את הסלים השמורים. הסל הפעיל נשמר במכשיר הזה.',
-          'Deleting your ChicShuk account removes saved baskets. The active basket stays on this device.') + '</p>' +
+        ui('מחיקת חשבון שיקשוק מסירה את כל הסלים השמורים ומנקה גם את נתוני הקנייה בדפדפן הזה.',
+          'Deleting your ChicShuk account removes all saved baskets and clears shopping data in this browser.') + '</p>' +
         button('delete-account',ui('מחיקת החשבון והסלים','Delete account and baskets'),'',{kind:'secondary saved-danger'}) +
-        (pending?.action === 'delete-account' ? confirmation('',ui('למחוק את החשבון ואת כל הסלים השמורים?',
-          'Delete your account and all saved baskets?'),true) : '') + '</section>';
+        (pending?.action === 'delete-account' ? confirmation('',ui('למחוק את חשבון שיקשוק ואת כל הסלים? גם הסל המקומי, המיקום ושינויים שלא סונכרנו יימחקו.',
+          'Delete your ChicShuk account and all baskets? Your local basket, location and unsynced edits will also be erased.'),true) : '') + '</section>';
       return;
     }
     const list = state.baskets.length ? '<div class="saved-rows">' + state.baskets.map(itemMarkup).join('') + '</div>' :
@@ -157,6 +163,8 @@ export function connectSavedBaskets(panel,{
         editor = null;
         state = {enabled:true,signedIn:false};
         onSignOut?.();
+      } else if (error.status === 429) {
+        message = ui('בקשות רבות בזמן קצר. נסו שוב בעוד דקה.','Too many requests. Try again in a minute.');
       } else if (error.code === 'limit') {
         message = ui('אפשר לשמור עד 100 סלים.','You can save up to 100 baskets.');
       } else if (error.code === 'conflict' || error.code === 'not_found') {
@@ -260,7 +268,7 @@ export function connectSavedBaskets(panel,{
       void mutate(() => action === 'open' ? loadBasket(item) : compareBasket?.(item));
       return;
     }
-    if ((action === 'remove' && item) || action === 'delete-account') {
+    if ((action === 'remove' && item) || action === 'delete-account' || action === 'logout-clear') {
       pending = {action,id,version:item?.version};
       render();
       focusAction('confirm',id);
@@ -283,12 +291,20 @@ export function connectSavedBaskets(panel,{
         onSavedRemove?.(item.id);
         message = ui('הסל נמחק.','Basket deleted.');
       },() => panel.querySelector('#new-saved-basket-name')?.focus());
-    } else if (operation === 'delete-account') {
+    } else if (operation === 'delete-account' || operation === 'logout-clear') {
       void mutate(async () => {
-        await savedBasketRequest('/auth/account','DELETE');
+        if (operation === 'delete-account') await savedBasketRequest('/auth/account','DELETE');
+        else await savedBasketRequest('/auth/logout','POST');
         state = {enabled:true,signedIn:false};
         onSignOut?.();
-        message = ui('החשבון והסלים השמורים נמחקו.','The account and saved baskets were deleted.');
+        message = operation === 'delete-account'
+          ? ui('החשבון והסלים השמורים נמחקו.','The account and saved baskets were deleted.')
+          : ui('יצאתם מהחשבון.','Signed out.');
+        try { clearDevice(); }
+        catch {
+          message += ui(' לא הצלחנו לאמת את הניקוי. יש לנקות את נתוני האתר בהגדרות הדפדפן.',
+            ' Cleanup could not be confirmed. Clear site data in your browser settings.');
+        }
       },() => focusAction('sign-in'));
     }
   });

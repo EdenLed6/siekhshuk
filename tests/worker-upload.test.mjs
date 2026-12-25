@@ -12,6 +12,10 @@ test('Worker upload retains the saved basket database, variables and secrets wit
     compatibility_date: '2026-12-06',
     compatibility_flags: ['fetch_redirect_error'],
     keep_bindings: ['d1', 'plain_text', 'secret_text'],
+    bindings: [
+      {type:'ratelimit',name:'LOGIN_LIMIT',namespace_id:'819201',simple:{limit:20,period:60}},
+      {type:'ratelimit',name:'BASKET_WRITE_LIMIT',namespace_id:'819202',simple:{limit:120,period:60}},
+    ],
   });
   const module = form.get(metadata.main_module);
   assert.equal(module.name, 'index.js');

@@ -34,7 +34,7 @@ try {
       await context.exposeFunction('recordPolicyViolation',directive=>policyViolations.push(directive));
       await context.addInitScript(({code,lang})=>{
         document.addEventListener('securitypolicyviolation',event=>window.recordPolicyViolation(event.effectiveDirective));
-        if(!localStorage.getItem('sal-katan:area:v1')){
+        if(!localStorage.getItem('sal-katan:area:v1')&&!localStorage.getItem('siekhshuk:shopping-reset:v1')){
           localStorage.setItem('sal-katan:area:v1',JSON.stringify({city:'פתח תקווה',mode:'both'}));
           localStorage.setItem('sal-katan:basket:v1',JSON.stringify({[code]:1}));
           localStorage.setItem('siekhshuk:language',lang);
@@ -359,10 +359,30 @@ try {
       const approximateMarker=page.locator('#nearby-map-canvas [title$="'+approximate+'"]');
       await approximateMarker.click();
       await page.locator('#nearby-map-canvas .leaflet-popup').getByText(approximate).waitFor();
+      const accountPath=origin+(lang==='en'?'/en/account/':'/account/');
+      await page.goto(accountPath);
+      const clear=page.locator('#account [data-saved-action="logout-clear"]');
+      await clear.click();
+      await page.locator('#account [data-saved-action="cancel"]').click();
+      assert.ok(await page.evaluate(()=>localStorage.getItem('sal-katan:basket:v1')));
+      const cloudBefore=structuredClone(savedRows);
+      await page.route(origin+'/api/saved-baskets/auth/logout',route=>{
+        assert.equal(route.request().method(),'POST');
+        return route.fulfill({json:{signedIn:false}});
+      });
+      await page.route(origin+'/api/saved-baskets',route=>route.fulfill({json:{enabled:true,signedIn:false}}));
+      await clear.click();
+      await Promise.all([
+        page.waitForEvent('framenavigated',frame=>frame===page.mainFrame()&&frame.url()===accountPath),
+        page.locator('#account [data-saved-action="confirm"]').click()
+      ]);
+      await page.locator('#account [data-saved-action="sign-in"]').waitFor();
+      assert.deepEqual(savedRows,cloudBefore);
+      assert.deepEqual(await page.evaluate(()=>['sal-katan:area:v1','sal-katan:basket:v1','sal-katan:products:v1',
+        'siekhshuk:active-basket:v1'].map(key=>localStorage.getItem(key))),[null,null,null,null]);
       // Exercise the sign-in navigation under the real policy without contacting Google.
       const authorization='https://accounts.google.com/o/oauth2/v2/auth';
       await page.route(authorization,route=>route.fulfill({contentType:'text/html',body:'<p>Mock authorization page</p>'}));
-      await page.route(origin+'/api/saved-baskets',route=>route.fulfill({json:{enabled:true,signedIn:false}}));
       await page.route(origin+'/api/saved-baskets/auth/start',route=>{
         assert.equal(route.request().method(),'POST');
         assert.equal(route.request().postDataJSON().returnTo,'account');

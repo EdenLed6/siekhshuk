@@ -6,6 +6,27 @@ const first = {id:'12345678-1234-4abc-89ab-000000000001',name:'Weekly',items:{},
 const second = {...first,id:'12345678-1234-4abc-89ab-000000000002',name:'Empty'};
 const milk = {'7290000051352':2};
 
+test('rate-limited sync preserves edits and defers retries for one minute',async()=>{
+  let saved,requests=0,now=1000;
+  const sync=activeBasket({now:()=>now,persist:value=>saved=value,request:async(path,method,body)=>{
+    if(++requests===1)throw Object.assign(Error('limited'),{status:429});
+    return {basket:{...first,...body,version:2}};
+  }});
+  sync.open(first);
+  sync.edit({});
+  assert.equal(await sync.flush(),false);
+  sync.edit(milk);
+  assert.equal(sync.status,'limited');
+  assert.equal(await sync.flush(),false);
+  assert.deepEqual(saved.items,milk);
+  assert.equal(saved.dirty,true);
+  assert.equal(requests,1);
+  now+=60000;
+  assert.equal(await sync.flush(),true);
+  assert.equal(saved.dirty,false);
+  assert.equal(requests,2);
+});
+
 test('empty saved basket stays linked, rapid edits serialize and a switch waits for the correct version',async()=>{
   const sent=[], gate=Promise.withResolvers();
   let stored;

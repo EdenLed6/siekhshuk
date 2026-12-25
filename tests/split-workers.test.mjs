@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 import {gzipSync} from 'node:zlib';
 import {workerUpload} from '../scripts/worker-upload.mjs';
+import {accountLimits} from '../server/account-limits.mjs';
 import {snapshotModule,checkRetailIndex} from '../scripts/split-workers.mjs';
 
 test('the packed retailer lookup requires unique ordered codes and branch offsets',()=>{
@@ -49,7 +50,7 @@ test('the price upload inherits no credentials and the site retains its account 
   const meta=async options=>JSON.parse(await workerUpload('source','2026-12-06',options).get('metadata').text());
   const site=await meta({role:'site',service:'siekhshuk-prices'});
   assert.deepEqual(site.keep_bindings,['d1','plain_text','secret_text']);
-  assert.deepEqual(site.bindings,[{name:'PRICES',type:'service',service:'siekhshuk-prices'}]);
+  assert.deepEqual(site.bindings,[{name:'PRICES',type:'service',service:'siekhshuk-prices'},...accountLimits]);
   const prices=await meta({role:'prices'});
   assert(!prices.keep_bindings&&!prices.bindings);
   for(const options of [{role:'site'},{role:'site',service:'https://other'},{role:'wrong'},{role:'prices',service:'other'}]){

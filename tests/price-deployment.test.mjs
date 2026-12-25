@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {publishSplit,publishCombined} from '../scripts/price-deployment.mjs';
+import {accountLimits} from '../server/account-limits.mjs';
 
 function fixture(){
   const root='https://example.invalid/workers/scripts/siekhshuk';
@@ -83,7 +84,7 @@ test('a price refresh uploads only the private service, shell changes preserve s
   await publishSplit(options);
   assert.deepEqual(uploads,['-prices','']);
   assert(scripts.get('').tags.includes('production'));
-  assert.deepEqual(scripts.get('').bindings,[{type:'service',name:'PRICES',service:'siekhshuk-prices'}]);
+  assert.deepEqual(scripts.get('').bindings,[{type:'service',name:'PRICES',service:'siekhshuk-prices'},...accountLimits]);
   assert(scripts.get('').keep_bindings.includes('d1'));
   assert.equal(scripts.get('-prices').keep_bindings,undefined);
   uploads.length=0;
@@ -101,7 +102,7 @@ test('rolling back to the combined service clears the release tag before enablin
   await publishSplit(options);
   await publishCombined({...options,bytes:Buffer.from('combined')});
   assert.deepEqual(scripts.get('').tags,['production']);
-  assert.equal(scripts.get('').bindings,undefined);
+  assert.deepEqual(scripts.get('').bindings,accountLimits);
   await publishSplit(options);
   assert.deepEqual(uploads,['-prices','','','']);
 });
