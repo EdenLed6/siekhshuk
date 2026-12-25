@@ -56,18 +56,11 @@ function uniqueCatalogRows(rows) {
 }
 async function fetchCatalogJson(path,params,fetcher) {
   const u=new URL(path,catalogBase);u.search=new URLSearchParams(params);
-  const cached=searchCache.get(u.href);
-  if (cached && cached.until>Date.now()) return cached.value;
   const response=await fetcher(u,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(18000)});
   if (!response.ok) throw Error('Catalog source unavailable');
-  const value=await response.json();
-  if (searchCache.size>=36) searchCache.delete(searchCache.keys().next().value);
-  searchCache.set(u.href,{value,until:Date.now()+180000});
-  return value;
+  return response.json();
 }
-async function searchCatalog(query,cursor,fetcher) {
-  const digits=/^\d+$/.test(query);
-  if (digits&&!packagedGtin(query)) return {products:[],sourceUrl:catalogSource,truncated:false,nextCursor:null};
+async function catalogPage(query,cursor,fetcher,digits) {
   if (cursor===null) {
     const data=await fetchCatalogJson('products',{q:query,limit:'100'},fetcher);
     if (!Array.isArray(data.items)) throw Error('Invalid product response');
@@ -82,6 +75,31 @@ async function searchCatalog(query,cursor,fetcher) {
   const next=Number(cursor)+data.rows.length;
   const more=Boolean(data.has_more && data.rows.length && next<=100000);
   return {products:uniqueCatalogRows(data.rows),sourceUrl:catalogSource,truncated:more,nextCursor:more?String(next):null};
+}
+function freshPage(key) {
+  const hit=searchCache.get(key);
+  if(hit&&hit.until>Date.now())return hit.value;
+}
+async function searchCatalog(query,cursor,fetcher) {
+  const digits=/^\d+$/.test(query);
+  if (digits&&!packagedGtin(query)) return {products:[],sourceUrl:catalogSource,truncated:false,nextCursor:null};
+  const keyBytes=new TextEncoder().encode(JSON.stringify([query,cursor]));
+  const key=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',keyBytes))));
+  const cached=freshPage(key);
+  if(cached)return cached;
+  let value;
+  try{
+    value=await catalogPage(query,cursor,fetcher,digits);
+  }catch(error){
+    // A concurrent request may have completed while this request was waiting.
+    const concurrent=freshPage(key);
+    if(concurrent)return concurrent;
+    throw error;
+  }
+  // Keep only validated catalog pages, never raw upstream envelopes or search URLs.
+  if(searchCache.size>=36&&!searchCache.has(key))searchCache.delete(searchCache.keys().next().value);
+  searchCache.set(key,{value,until:Date.now()+180000});
+  return value;
 }
 // Accept only images large enough to identify an item. Read dimensions from the file format.
 function packFormat(b) {
@@ -243,7 +261,7 @@ export async function catalogAPI(request,fetcher=fetch) {
     const q=typeof params?.q==='string'?params.q.trim():'',cursor=params?.cursor??null;
     if(q.length<2||q.length>100 || (cursor!==null && (typeof cursor!=='string'||!/^\d{1,6}$/.test(cursor)||Number(cursor)>100000))) return Response.json({error:'query'},{status:400});
     try{return Response.json(await searchCatalog(sourceQuery(q),cursor,fetcher),{headers:{'Cache-Control':postedSearch?'no-store':'private, max-age=90'}});}
-    catch{return Response.json({error:'source_unavailable'},{status:503});}
+    catch{return Response.json({error:'source_unavailable'},{status:503,headers:{'Cache-Control':'no-store'}});}
   }
   if(url.pathname==='/api/photo') {
     const id=packagedGtin(url.searchParams.get('barcode'));
