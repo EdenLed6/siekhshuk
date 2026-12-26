@@ -23,7 +23,7 @@ import {onlineCosts,additionalDeliveryOptions,recentDeliveryReview} from './onli
 import {orderLink,orderPrompt,shoppingList} from './order-prompt.mjs';
 import {canonicalCity,canonicalStreet,cityNames,geoFailureMessage,locateDevice,localityAnchor,localityCenter,parseFullAddress,searchPlaces,suggestLocality,validGeoPoint} from './location.mjs';
 import {bestTwoStoresAsync} from './split.mjs';
-import {nearbyStoreMap,mapCoverage,storeMapId,labelStoreMarker,reservePriceLabel,storeSearchText,groupStorePins,offerPinLayout} from './store-map.mjs';
+import {nearbyStoreMap,mapCoverage,storeMapId,labelStoreMarker,reservePriceLabel,storeSearchText,groupStorePins,offerPinLayout,branchOffers} from './store-map.mjs';
 import {googleMapsDestination} from './directions.mjs';
 import {rankCompleteBaskets,basketChoices} from './comparison-ranking.mjs';
 import {areaForStorage,tabDrafts,shoppingStorage,basketKey,productKey,areaKey,activeKey} from './privacy.mjs';
@@ -393,9 +393,10 @@ function mountAtlas(host,atlas){
 
   const hasPoint=origin&&validGeoPoint(origin.lat,origin.lon);
   const located=(atlas?.rows||[]).filter(r=>validGeoPoint(r.store.lat,r.store.lon));
-  const offers=new Map(located.map(row=>[storeMapId(row.store.id),row]));
-  const range=hasPoint&&offers.size?Math.min(50,Math.max(3,area.radiusKm||5,...located.map(r=>Math.ceil(distanceKm(origin,r.store))))):atlasRadius??(atlasRanges.includes(area.radiusKm)?area.radiusKm:5);
-  const data=nearbyStoreMap(branches.value?.stores||[],kiosks.value?.stores||[],{origin,city:area.city,radiusKm:range,reviewedLocations:true});
+  const directory=branches.value?.stores||[];
+  const offers=branchOffers(atlas?.rows||[],directory);
+  const range=hasPoint&&located.length?Math.min(50,Math.max(3,area.radiusKm||5,...located.map(r=>Math.ceil(distanceKm(origin,r.store))))):atlasRadius??(atlasRanges.includes(area.radiusKm)?area.radiusKm:5);
+  const data=nearbyStoreMap(directory,kiosks.value?.stores||[],{origin,city:area.city,radiusKm:range,reviewedLocations:true});
   const matches=[];
   for(const branch of data.mapped){
    const row=offers.get(branch.id);
