@@ -3,6 +3,7 @@ import {once} from 'node:events';
 import {chromium} from 'playwright';
 import {previewServer} from '../scripts/preview.mjs';
 import {Pbf} from '../dist/assets/map/vector-tile.mjs';
+import {activeKey,areaKey} from '../dist/privacy.mjs';
 
 const city='תל אביב-יפו',point={lat:32.074,lon:34.792};
 const first='7290001201589',second='7290000066318';
@@ -299,6 +300,109 @@ async function run(browser,origin,lang,width){
     throw error;
   }finally{await context.close()}
 }
+async function savedAtlas(browser,origin,lang,width){
+  const mobile=width<600,errors=[],requests=[],writes=[],ids=[first,second],totals=['11.30','10.00'];
+  const baskets=['Alpha','Beta','Empty'].map((name,i)=>({
+    id:crypto.randomUUID(),name,version:1,items:ids[i]?{[ids[i]]:i+1}:{},tag:'',description:'',updatedAt:1
+  }));
+  const context=await browser.newContext({viewport:{width,height:844},serviceWorkers:'block',isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
+  const page=await context.newPage(),el=selector=>page.locator(selector);
+  page.setDefaultTimeout(15000);
+  page.on('pageerror',error=>errors.push(error.message));
+  const delayed=Promise.withResolvers();
+  let holdFirst=false;
+  const saved=async(i,action='open')=>{
+    if(!await el('#saved-baskets').isVisible())await go('saved-baskets');
+    await el('[data-saved-id="'+baskets[i].id+'"][data-saved-action="'+action+'"]').click();
+    if(action==='open')await el('#basket #active-sync[data-state=saved]').waitFor();
+  };
+  const go=async name=>{
+    if(mobile)await el('#dock-'+name).click();
+    else{await el('#shop-menu summary').click();await el('#nav-'+name).click()}
+    await el('#'+(name==='compare'?'comparison':name)).waitFor();
+  };
+  const blankMap=async()=>{
+    await go('nearby');
+    await el('#nearby-map-canvas .store-price-marker').first().waitFor();
+    assert.equal(await el('.atlas-basket,.marker-full,.marker-partial').count(),0,'another saved basket is still on the map');
+  };
+  const check=async i=>{
+    const marker=el('.store-price-marker.marker-full');
+    await marker.waitFor();
+    assert.deepEqual(requests.at(-1),baskets[i].items);
+    assert.equal(await el('.atlas-basket-head strong').innerText(),baskets[i].name);
+    assert.equal(await el('.atlas-basket li bdi').innerText(),'× '+(i+1));
+    assert.deepEqual(JSON.parse(await marker.getAttribute('data-stores')),[directory[i].id]);
+    await marker.click();
+    const sheet=el('#branch-sheet[open]');
+    await sheet.waitFor();
+    assert.equal(await sheet.getAttribute('data-store-id'),directory[i].id);
+    assert.deepEqual(await sheet.locator('[data-item]').evaluateAll(nodes=>nodes.map(node=>node.dataset.item)),[ids[i]]);
+    assert((await sheet.locator('[data-branch-total]').innerText()).includes(totals[i]));
+    await page.keyboard.press('Escape');
+    await sheet.waitFor({state:'hidden'});
+  };
+  try{
+    await context.addInitScript(({areaKey,city})=>{
+      localStorage.setItem('siekhshuk:install-offer:v1','dismissed');
+      localStorage.setItem(areaKey,JSON.stringify({city,mode:'physical',physicalScope:'city'}));
+    },{areaKey,city});
+    await context.route('**/*',async route=>{
+      const req=route.request(),url=new URL(req.url()),path=url.pathname;
+      if(url.origin===mapOrigin){
+        const headers={'access-control-allow-origin':'*'};
+        return path==='/planet'?route.fulfill({headers,json:{tiles:[mapOrigin+'/planet/test/{z}/{x}/{y}.pbf']}}):
+          route.fulfill({headers,body:tile,contentType:'application/x-protobuf'});
+      }
+      if(url.origin!==origin){errors.push('Unexpected origin '+url.origin);return route.abort()}
+      if(path==='/data/branches.json')return route.fulfill({json:{stores:directory}});
+      if(path==='/data/local-kiosks.json')return route.fulfill({json:{stores:[]}});
+      if(path==='/data/local-offers.json')return route.fulfill({json:{stores:{}}});
+      if(path.startsWith('/api/saved-baskets')){
+        if(req.method()!=='GET'){writes.push(req.method());return route.abort()}
+        return route.fulfill({json:{enabled:true,signedIn:true,baskets,draftScope:'test-session'}});
+      }
+      if(path==='/api/basket'){
+        const {items}=req.postDataJSON(),i=items[first]?0:1;
+        requests.push(items);
+        if(holdFirst&&i===0)await delayed.promise;
+        const prices={[ids[i]]:i?500:1130};
+        const results=[{store:{...directory[i],prices,asOf,dataMode:'live',sourceUrl:'https://example.org/prices'}}];
+        return route.fulfill({json:{results,totalStores:1,locations:directory,asOf,dataMode:'live'}});
+      }
+      if(path.startsWith('/api/'))return route.fulfill({json:{enabled:false,stores:[],kiosks:[],products:[],deliveryOptions:[]}});
+      return route.continue();
+    });
+    await page.goto(origin+(lang==='he'?'/':'/en/')+'saved-baskets/?lang='+lang);
+    await saved(0);await go('compare');await check(0);
+    await saved(1);await blankMap();await go('compare');await check(1);
+    await page.reload();await check(1);
+    // A direct comparison is independent until the user explicitly returns to the active basket.
+    for(const viaList of [true,false]){
+      await saved(0,'compare');await check(0);
+      if(viaList){await page.reload();await check(0)}
+      await go('nearby');await check(0);
+      assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).id,activeKey),baskets[1].id);
+      if(viaList)await saved(1);else await go('basket');
+      await blankMap();await go('compare');await check(1);
+    }
+    await saved(1,'compare');await check(1);await go('basket');await go('nearby');await check(1);
+    holdFirst=true;
+    const alpha=req=>new URL(req.url()).pathname==='/api/basket'&&req.postDataJSON().items[first]===1;
+    await Promise.all([page.waitForRequest(alpha),saved(0,'compare')]);
+    await saved(1,'compare');await check(1);
+    const late=page.waitForResponse(response=>alpha(response.request()));
+    delayed.resolve();
+    await (await late).finished();
+    await check(1);await go('nearby');await check(1);
+    await saved(2);await blankMap();
+    const count=requests.length;
+    await go('compare');await el('.empty-atlas').waitFor();
+    assert.equal(requests.length,count);
+    assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+    console.log('PASS saved atlas',lang,width);
+  }finally{delayed.resolve();await context.close()}
+}
 let browser;
 try{
   previewServer.listen(0,'127.0.0.1');
@@ -311,6 +415,7 @@ try{
     if(process.env.ATLAS_WIDTH&&Number(process.env.ATLAS_WIDTH)!==width)continue;
     if(process.env.ATLAS_LANG&&process.env.ATLAS_LANG!==lang)continue;
     await run(browser,origin,lang,width);
+    if((width===390&&lang==='he')||(width===1280&&lang==='en'))await savedAtlas(browser,origin,lang,width);
   }
 }finally{
   await browser?.close();
