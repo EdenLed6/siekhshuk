@@ -12,3 +12,17 @@
 .notice-page .notice-contact bdi{min-width:0}
 .notice-page h2{font-size:1.3rem;color:var(--green-dark);margin:1.75rem 0 .45rem}
 .notice-page p{font-size:1.08rem;margin:0}
+.notice-page .notice-return::before{content:"";width:34px;height:34px;background:url(/assets/brand.svg) center/contain no-repeat}
+.notice-page .notice-toc{gap:.4rem;margin:0 0 1.5rem;padding:0;border:0}
+.notice-page .notice-toc a{padding:.35rem .85rem;font-size:.94rem;background:#e7f2e9;color:#124631;border-radius:20px;text-decoration:none}
+.notice-page .notice-toc a:hover{text-decoration:underline}
+.notice-page section{scroll-margin-top:1.2rem}
+.notice-page section:focus-visible{outline:3px solid var(--green);outline-offset:5px;border-radius:8px}
+.notice-page section:target h2{text-decoration:underline;text-underline-offset:.25em}
+.notice-page section p+p{margin-block-start:.75rem}
+.notice-page main>a[href="#top"]{margin-top:1.25rem}
+.notice-page .intro{margin-bottom:1.5rem}
+.notice-page .art-example{display:grid;grid-template-columns:clamp(4rem,14vw,6.5rem) minmax(0,1fr);align-items:center;gap:clamp(1rem,4vw,2rem);padding-block:1.5rem;border-top:1px solid var(--line)}
+.notice-page .art-example svg{width:100%;height:auto}
+.notice-page .art-example h2{margin-top:0}
+@media(max-width:26rem){.notice-page .art-example{grid-template-columns:1fr;gap:.75rem}.notice-page .art-example svg{width:5rem}}

@@ -1,8 +1,40 @@
 import {cityKey,distanceKm} from './compare.mjs';
+import {displayName as englishName,displayCity as englishCity} from './english-data.mjs';
+import {storeLabels} from './locale.mjs';
 import {validGeoPoint} from './location.mjs';
 import {reviewedBranches,reviewedBusinesses,withReviewedAddress} from './reviewed-store-locations.mjs';
 import {reviewedDuplicateBranches} from './reviewed-branch-location-data.mjs';
 export const storeMapId=id=>String(id??'').replaceAll('/','|');
+
+// Keep search independent of the language of the page and of action labels.
+export function storeSearchText(store){
+  const {chain,name,yellow}=storeLabels(store);
+  const fields=[chain,name,store.address].filter(Boolean);
+  const aliases=[yellow?'Yellow ילו':'',/^AM[: -]?PM$/i.test(chain)?'AMPM AM:PM AM-PM':''];
+  return [store.chain,store.name,...fields,...fields.map(englishName),store.city,store.city&&englishCity(store.city),...aliases]
+    .filter(Boolean).join(' ').toLowerCase().replace(/\s+/g,' ');
+}
+
+// Check adjacent cells too so markers that straddle a grid edge do not overlap.
+export function groupStorePins(stores,project){
+  const cells=new Map(),groups=[],size=38;
+  for(const store of stores){
+    const point=project(store);
+    const x=Math.floor(point.x/size),y=Math.floor(point.y/size);
+    let owner;
+    for(let i=x-1;i<=x+1&&!owner;i++)for(let j=y-1;j<=y+1&&!owner;j++){
+      const candidate=cells.get(i+','+j);
+      if(candidate&&Math.abs(candidate.point.x-point.x)<size&&Math.abs(candidate.point.y-point.y)<size)owner=candidate;
+    }
+    if(!owner){
+      owner={point,stores:[]};
+      cells.set(x+','+y,owner);
+      groups.push(owner.stores);
+    }
+    owner.stores.push(store);
+  }
+  return groups;
+}
 
 export function labelStoreMarker(node,...parts){
   node.setAttribute('role','button');

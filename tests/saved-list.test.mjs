@@ -17,7 +17,7 @@ async function mount(t,options = {},inventory = {enabled:true,signedIn:true,bask
     const data = body && JSON.parse(body);
     requests.push({path,method,data});
     return Response.json(method==='GET' ? inventory
-      : {basket:{...row,...data,version:3}});
+      : {basket:{...row,...data,version:method==='POST'?1:3}});
   };
   connectSavedBaskets(panel,{
     ui:(_,en)=>en,isEnglish:()=>true,escapeHtml:String,getBasket:()=>({old:1}),
@@ -57,7 +57,9 @@ test('new basket metadata fields disclose cloud storage and link to privacy befo
     const form=panel.innerHTML.split('data-saved-form="'+kind+'"')[1]?.split('</form>')[0];
     assert.ok(form?.includes('Cloudflare') && form.includes('href="/en/privacy/"'),kind);
   };
+  await click('create-active','');
   checkForm('create');
+  await click('create-cancel','');
   await click('edit');
   checkForm('edit');
 });
@@ -148,8 +150,12 @@ test('editing details never sends a product list or offers quantity controls',as
 
 test('creating an empty basket activates the server result with its identity and version',async t=>{
   const view = await mount(t);
+  await view.click('create-empty','');
   await view.submit('create',{name:'Weekend'});
-  assert.deepEqual(view.opened,[{...row,version:3}]);
+  assert.equal(view.requests.length,1);
+  assert.match(view.panel.innerHTML,/Save another copy/);
+  await view.submit('create',{name:'Weekend'});
+  assert.deepEqual(view.opened,[{...row,version:1,requestId:view.requests[1].data.requestId}]);
 });
 
 test('unfinished saves block navigation to a different basket and expose recovery',async t=>{
@@ -163,4 +169,102 @@ test('unfinished saves block navigation to a different basket and expose recover
   await view.click('refresh');
   await view.click('open');
   assert.deepEqual(view.opened,[row]);
+});
+
+test('Enter in the save flow cannot create an empty basket, even without submitter',async t=>{
+  const v=await mount(t,{initialIntent:'active'});
+  await v.submit('create',{name:'  '});
+  assert.equal(v.requests.length,1);
+  await v.submit('create',{name:' Buy '});
+  assert.deepEqual(v.requests[1].data.items,{old:1});
+  assert.equal(v.requests[1].data.name,'Buy');
+  assert.ok(v.requests[1].data.requestId);
+});
+test('unavailable draft storage requires explicit choice before opening empty',async t=>{
+  const v=await mount(t,{preserveDraft:()=>false});
+  await v.click('open');
+  assert.deepEqual(v.opened,[]);
+  assert.match(v.panel.innerHTML,/save-switch/);
+  await v.click('cancel','');
+  assert.deepEqual(v.opened,[]);
+  await v.click('open');
+  await v.click('discard-switch','');
+  assert.deepEqual(v.opened,[row]);
+});
+
+test('the tab draft fails closed on wrong session, copy collision and silent write failure',()=>{
+  const map=new Map(),d=privacy.tabDrafts(()=>({getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)}));
+  const items={'swap:sku:milk':2};
+  assert.equal(d.preserve('alice',items),true);
+  assert.equal(d.preserve('alice',{b:5}),false);
+  assert.deepEqual(d.get('alice'),items);
+  assert.equal(d.get('bob'),null);assert.equal(d.get('alice'),null);
+  assert.equal(d.login('Home',items),true);
+  assert.equal(d.resume(items),'Home');assert.equal(d.resume(items),null);
+  const silent=privacy.tabDrafts(()=>({getItem:()=>null,setItem(){}}));
+  assert.equal(silent.preserve('a',items),false);
+});
+
+test('a new page in the same tab reuses the outstanding create only until success',async()=>{
+  const map=new Map(),tab=()=>privacy.tabDrafts(()=>({getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)}));
+  const first=await tab().begin('alice','a');
+  assert.equal(await tab().begin('alice','a'),first);
+  assert.notEqual(await tab().begin('alice','b'),first);
+  const second=await tab().begin('bob','b');
+  tab().finish(second);
+  assert.notEqual(await tab().begin('bob','b'),second);
+  assert.equal(tab().clear(),true);
+  assert.equal(map.size,0);
+});
+test('cleanup never acknowledges a silently rejected local delete',()=>{
+  const map=new Map([['sal-katan:basket:v1','old']]);
+  const local={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v),removeItem(){}};
+  assert.throws(()=>privacy.shoppingStorage(()=>local).clear());
+});
+test('account response arriving after leaving the pane does not detach the active basket',async t=>{
+  let calls=0;
+  await mount(t,{currentPage:()=>false,onSignOut(){calls++;}},{enabled:true,signedIn:false});
+  assert.equal(calls,0);
+});
+
+test('the current summary must be reconfirmed when contents change under a save form',async t=>{
+  const items={a:2};
+  const v=await mount(t,{getBasket:()=>items,initialIntent:'active'});
+  items.b=1;
+  await v.submit('create',{name:'Home'});
+  assert.equal(v.requests.length,1);
+  await v.submit('create',{name:'Home'});
+  assert.deepEqual(v.requests.at(-1).data.items,items);
+});
+test('an exact name and contents match can be opened without a duplicate create',async t=>{
+  const v=await mount(t,{initialIntent:'active'},{enabled:true,signedIn:true,baskets:[{...row,items:{old:1}}]});
+  await v.submit('create',{name:row.name});
+  assert.equal(v.requests.length,1);
+  await v.click('use-existing','');
+  assert.equal(v.opened[0].id,row.id);
+});
+test('reject accidental duplicate submissions during a pending save and keep invalid responses closed',async t=>{
+  const v=await mount(t,{initialIntent:'active'});
+  const gate=Promise.withResolvers();
+  let calls=0;
+  globalThis.fetch=async()=>{calls++;await gate.promise;return Response.json({basket:{...row,name:'Home',version:1,items:{different:1}}});};
+  await v.submit('create',{name:'Home'});
+  await v.submit('create',{name:'Home'});
+  gate.resolve();await setImmediate();
+  assert.equal(calls,1);assert.deepEqual(v.opened,[]);
+  assert.match(v.panel.innerHTML,/value="Home"/);
+});
+
+test('Enter after asking to delete a basket defaults to cancel and returns to the next row only after confirmation',async t=>{
+  const other={...row,id:'id-2'};
+  const v=await mount(t,{}, {enabled:true,signedIn:true,baskets:[row,other]});
+  let focused;
+  const controls=[['cancel',''],['confirm',row.id],['open',row.id],['open',other.id]].map(([savedAction,savedId])=>({
+    dataset:{savedAction,savedId},closest:()=>null,focus:()=>{focused=[savedAction,savedId];}
+  }));
+  v.panel.querySelectorAll=selector=>selector.includes('saved-action')?controls:[];
+  await v.click('remove');
+  assert.deepEqual(focused,['cancel','']);
+  await v.click('confirm');
+  assert.deepEqual(focused,['open',other.id]);
 });

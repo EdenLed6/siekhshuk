@@ -1,3 +1,4 @@
+import {reviewRow,summarizeReview,artworkIdentity} from './visual-review.mjs';
 import {appendFileSync,mkdirSync,readFileSync,realpathSync,writeFileSync} from 'node:fs';
 import {dirname,isAbsolute,join,relative,resolve,sep} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -71,7 +72,7 @@ function counter(){
   return {counts,add};
 }
 
-export function auditVisuals(data,match){
+export function auditVisuals(data,match,{render=false}={}){
   const {input,excluded,excludedRows,products}=listings(data);
   const skus=counter(),cards=counter(),grouped=counter(),departments=new Map();
   const assets=Object.fromEntries(kinds.map(k=>[k,new Set()]));
@@ -80,6 +81,7 @@ export function auditVisuals(data,match){
   const rows=[];
   for(const card of groupCards(products,true)){
     const cover=match(card);
+    const cardHash=render?artworkIdentity(card,cover):null;
     cards.add(cover);
     assets[cover.kind].add(cover.key);
     if(card.choices)grouped.add(cover);
@@ -105,7 +107,8 @@ export function auditVisuals(data,match){
       }
       const gap=visual.kind==='exact'||(loose&&visual.kind==='photo')?'':loose?'produce-photo':'pack-shot';
       rows.push({id:item.id,name:item.name,fullName:item.fullName||'',brand:item.brand,size:item.size,
-        department,sub,review:item.review||'',group,kind:visual.kind,key:visual.key,cardKind:cover.kind,gap,pack:visual.pack||'',mark:visual.mark||''});
+        department,sub,review:item.review||'',group,kind:visual.kind,key:visual.key,cardKind:cover.kind,gap,pack:visual.pack||'',mark:visual.mark||'',
+        ...(render?reviewRow(item,visual,cover.key,cardHash):{})});
     }
   }
   if(!rows.length||rows.length+Object.values(excluded).reduce((a,b)=>a+b,0)!==input.raw)
@@ -115,6 +118,7 @@ export function auditVisuals(data,match){
   summary.assetsByKind=Object.fromEntries(kinds.map(k=>[k,assets[k].size]));
   summary.distinctAssets=Object.values(summary.assetsByKind).reduce((a,b)=>a+b,0);
   summary.departments=Object.fromEntries([...departments].map(([id,report])=>[id,report.counts]));
+  if(render)summary.reviewReport=summarizeReview(rows);
   return {summary,rows,excludedRows};
 }
 
@@ -147,11 +151,14 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const {productVisual}=await import('../dist/product-visuals.mjs');
   const read=name=>JSON.parse(readFileSync(new URL('../dist/data/'+name+'.json',import.meta.url),'utf8'));
   const audit=auditVisuals({catalog:read('catalog'),produce:read('produce'),assortment:read('assortment'),
-    identities:read('product-identities')},productVisual);
+    identities:read('product-identities')},productVisual,{render:true});
   if(args.length)writePrivateAudit(audit,args[1]);
   const {summary}=audit;
   console.log(JSON.stringify(summary,null,2));
+  if(summary.reviewReport.statuses.conflict)throw Error('Visual conflicts require review');
   if(process.env.GITHUB_STEP_SUMMARY){
+    const data=summary.reviewReport;
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY,'## Artwork checks\n\n'+data.scanned+' SKUs checked, '+data.distinctDrawings+' different drawings before size captions, '+data.singleUse+' used for one SKU, '+(data.statuses.neutral||0)+' neutral fallbacks.\n\n');
     const table=['|Scope|Total|Exact photos|Representative photos|Renders|Illustrations|Without photos|Distinct assets|',
       '|---|---:|---:|---:|---:|---:|---:|---:|'];
     for(const scope of ['skus','cards','grouped']){

@@ -1,8 +1,26 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {bestTwoStores,bestTwoStoresAsync} from '../dist/split.mjs';
+import {distanceKm} from '../dist/compare.mjs';
 
 const store = (id,prices,extra={}) => ({id,prices,...extra});
+
+test('nearby split filters pairs before optimizing; radius is between branches, inclusive and unrounded',async()=>{
+  const a=store('a',{x:500},{lat:32,lon:34.8});
+  const b=store('b',{y:300},{lat:32.006,lon:34.8});
+  const c=store('c',{y:200},{lat:32.0092,lon:34.8});
+  const basket={x:1,y:2},signal=new AbortController().signal;
+  const stores=[a,b,c,store('unknown',{y:1}),store('invalid',{x:1},{lat:null,lon:34.8})];
+  for(const [radius,total] of [[.5,null],[distanceKm(a,b),1100],[1,1100],[1.5,900]]){
+    const plan=bestTwoStores(stores,basket,radius);
+    assert.equal(plan?.totalAgorot??null,total);
+    if(plan)verifyTotals(plan,basket);
+    assert.deepEqual(await bestTwoStoresAsync(stores,basket,signal,radius),plan);
+  }
+  for(const radius of [0,-1,null,NaN,Infinity,'1'])assert.equal(bestTwoStores(stores,basket,radius),null);
+  assert.equal(bestTwoStores([a,c],basket,1),null);
+  assert.equal(bestTwoStores([a,b,{...c,prices:b.prices}],basket,1).tieCount,1);
+});
 
 function verifyTotals(plan,basket) {
   const delivered = {};

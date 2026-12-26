@@ -3,20 +3,22 @@ const sameItems = (left,right) => Object.keys(left).length === Object.keys(right
 
 // One queue per opened basket. A late response can never write to a new selection.
 export function activeBasket({request,persist,changed=()=>{},now=Date.now}) {
-  let current = null;
+  let current = null, detached='temporary';
 
   function publish(state,status) {
     if (current !== state) return;
     state.status = status;
     const {id,version,items,dirty} = state;
-    persist({id,version,items,dirty});
+    persist({id,version,items,dirty,...(state.retryAt>now()?{retryAt:state.retryAt}:{})});
     changed(status);
   }
-  function detach() {
-    if (!current) return;
+  function detach(reason='temporary') {
+    if (!current && detached===reason) return;
+    detached=reason;
+    const previous=current;
     current = null;
-    persist(null);
-    changed('temporary');
+    persist(null,previous);
+    changed(reason);
   }
   function open({id,name,version,items}) {
     current = {id,name,version,items:{...items},dirty:false};
@@ -26,11 +28,12 @@ export function activeBasket({request,persist,changed=()=>{},now=Date.now}) {
     const state=current;
     if (!state) return;
     const remote=rows.find(row=>row.id===state.id);
-    if (!remote) {detach();return;}
+    if (!remote) {detach('missing');return;}
     if (state.version > remote.version || state.writing) return;
     state.name=remote.name;
     if (state.dirty && !sameItems(state.items,remote.items)) {
       if (remote.version!==state.version) publish(state,'conflict');
+      else if(state.retryAt>now())publish(state,'limited');
       return;
     }
     open(remote);
@@ -49,9 +52,9 @@ export function activeBasket({request,persist,changed=()=>{},now=Date.now}) {
         if (!state.dirty) publish(state,'saved');
       } catch (error) {
         if (current!==state) return false;
-        if (error.status===401 || error.status===404) detach();
+        if (error.status===401 || error.status===404) detach(error.status===401?'signed-out':'missing');
         else if(error.status===429){
-          state.retryAt=now()+60000;
+          state.retryAt=now()+(error.retryIn||60000);
           publish(state,'limited');
         }
         else publish(state,error.status===409?'conflict':'offline');
@@ -83,9 +86,13 @@ export function activeBasket({request,persist,changed=()=>{},now=Date.now}) {
         !Number.isSafeInteger(saved.version) || saved.version<1 || !saved.items || typeof saved.items!=='object' ||
         Array.isArray(saved.items) || typeof saved.dirty!=='boolean') return;
     const {id,version,items,dirty}=saved;
-    const state=current={id,version,items,dirty,status:'loading'};
+    const state=current={id,version,items,dirty,status:'loading',retryAt:Number.isSafeInteger(saved.retryAt)?saved.retryAt:0};
+    changed('loading');
     state.loading=request().then(result=>{
-      if (current===state) reconcile(result.signedIn?result.baskets:[]);
+      if(current!==state)return;
+      if(result.signedIn===false)detach('signed-out');
+      else if(result.signedIn)reconcile(result.baskets);
+      else publish(state,'offline');
     }).catch(()=>{
       if (current===state) publish(state,'offline');
     });
@@ -93,7 +100,8 @@ export function activeBasket({request,persist,changed=()=>{},now=Date.now}) {
     if (current===state && state.dirty && state.status!=='offline') await flush();
   }
   return {open,edit,flush,restore,reconcile,detach,
-    get status(){return current?.status??'temporary';},
+    get status(){return current?.status??detached;},
+    get retryAt(){return current?.retryAt||0;},
     get id(){return current?.id??null;},
     get items(){return current?.items;},
     get name(){return current?.name;}

@@ -38,3 +38,42 @@
 .local-sources li{padding:9px 0;line-height:1.55;border-top:1px solid #d8e5de}
 .local-sources a{color:#105640;text-decoration:underline}
 
+/* Keep the increase target under the same fingertip when its neighbours appear. */
+#cards .product{--quantity-edge:10px}
+#cards .product.flexible .add,#cards .product .stepper{position:absolute;top:var(--quantity-edge);z-index:1}
+#cards .product.flexible .add{inset-inline-end:var(--quantity-edge);border:2px solid white}
+#cards .product .stepper{right:var(--quantity-edge);border:0;border-radius:24px;background:white;box-shadow:0 2px 8px #12442b29;max-width:calc(100% - 2 * var(--quantity-edge))}
+html[dir=rtl] #cards .product .stepper{left:var(--quantity-edge);right:auto;flex-direction:row-reverse}
+#cards .product .stepper button,.variant-row .stepper button,.product-footer .stepper button{width:44px;height:44px;flex:none;border-radius:50%}
+#cards .product .stepper span{flex:1 1 auto;padding-inline:3px;min-width:24px;overflow-wrap:anywhere;line-height:1.05}
+#cards .product .stepper [data-action=increase]{background:var(--green-dark);color:white;border:2px solid white}
+#cards .product .stepper button:focus-visible,.product-footer button:focus-visible{outline:3px solid #a85200;outline-offset:2px}
+#cards .product:has(.stepper) .sku-art{inset-block-start:48px}
+#cards .flexible .product-actions{align-items:start;flex-direction:row}
+#cards .flexible .pick-brand{min-height:44px}
+#cards .product .ceiling{text-align:start;min-height:44px}
+@media(max-width:760px){#cards .product{--quantity-edge:6px}}
+
+/* The detail body scrolls separately so no action covers a focused link. */
+#dialog-content:has(.product-overview){max-height:min(85dvh,740px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0}
+#dialog .product-body{overflow:auto;overscroll-behavior:contain;padding:0 18px 14px;scroll-padding:10px}
+#dialog-content:has(.product-overview) .dialog-header{padding:14px 18px 8px;margin:0;max-height:30dvh;overflow:auto}
+#dialog-content:has(.product-overview) h2{font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+.product-overview{display:grid;grid-template-columns:38% minmax(0,1fr);gap:12px;align-items:center;margin-block:10px 14px;overflow-wrap:anywhere}
+.product-overview .variant-art{width:100%;aspect-ratio:1;min-height:112px;border-radius:14px}
+.product-overview .estimated-range{display:grid;gap:5px;color:var(--green-dark);line-height:1.4}
+.product-overview .extremes{font-size:17px}
+.product-body details{border-top:1px solid #dce5dd}
+.product-body summary,.back-choices,.product-body .ceiling{display:flex;align-items:center;min-height:44px;color:var(--green-dark);font-weight:600;cursor:pointer;text-align:start}
+.product-body summary{display:list-item;padding-block:12px}
+.product-body .ceiling{display:block;padding-block:10px}
+.product-body .back-choices{text-decoration:underline;text-underline-offset:4px}
+.product-footer{display:flex;align-items:center;justify-content:center;padding:10px 18px max(12px,env(safe-area-inset-bottom));border-top:1px solid #dce5dd}
+.product-footer .dialog-action{margin:0}
+.product-footer .stepper{gap:14px;border-radius:28px}
+.product-footer .stepper button{color:var(--green-dark)}
+.product-footer .dialog-action:has(.primary){width:100%}
+.product-footer .primary{width:100%;min-height:46px}
+.product-footer .stepper span{min-width:32px}
+.product-body .illustration-link{display:inline-flex;align-items:center;min-height:44px;color:var(--green-dark);text-decoration:underline}
+

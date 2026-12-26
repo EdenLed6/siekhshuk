@@ -1,4 +1,4 @@
-import {barcode,validBasketItem} from './basket-items.mjs';
+import {barcode,conflictingSwaps,validBasketItem} from './basket-items.mjs';
 import {familyById} from '../dist/equivalents.mjs';
 import {BodyTooLarge,readBoundedJSON} from './request-json.mjs';
 import {recentEstimateDate} from '../dist/price-ranges.mjs';
@@ -48,9 +48,41 @@ function bare(code) {
   return String(code).replace(/^0+(?=\d)/,'');
 }
 
+// A cheaper pack must not disqualify an otherwise orderable basket. Undo only
+// approved substitutions, never add units or upgrade to more expensive alternatives.
+function meetDeliveryMinimum(store,items,lines,lookup){
+  const minimum=knownCost(store.minimumAgorot);
+  if(store.channel!=='online'||!minimum||!store.originalQuotes||lines.length!==Object.keys(items).length)return;
+  const gap=minimum-lines.reduce((n,[id,sku])=>n+store.prices[sku]*items[id],0);
+  if(gap<=0)return;
+  const candidates=lines.filter(([id])=>store.originalQuotes[id]);
+  const delta=([id,sku])=>(store.originalQuotes[id].amount-store.prices[sku])*items[id];
+  let best=candidates.reduce((n,line)=>n+delta(line),0),keep=candidates;
+  if(best<gap)return;
+  // Bound subtotal combinations on large baskets, keeping a feasible result throughout.
+  const reachable=new Map([[0,[]]]);
+  for(const line of candidates){
+    if(best===gap||reachable.size>1024)break;
+    for(const [sum,chosen] of [...reachable]){
+      const next=sum+delta(line);
+      if(next>=best||reachable.has(next))continue;
+      if(next>=gap){best=next;keep=[...chosen,line];}
+      else reachable.set(next,[...chosen,line]);
+    }
+  }
+  for(const line of keep){
+    const id=line[0],sku=familyById(id).original;
+    line[1]=lookup.get(bare(sku));
+    store.selectedSkus[id]=sku;
+    delete store.originalQuotes[id];
+    (store.keptForMinimum??=[]).push(id);
+  }
+}
+
 // Expand only server-approved families. An explicit SKU remains its own basket line
 // even when the same upstream code is also eligible for a flexible line.
 function productPlan(items) {
+  if(conflictingSwaps(items))return null;
   const lookup=new Map(), families=[];
   for(const id of Object.keys(items)) {
     if(isProduce(id)) continue;
@@ -73,15 +105,26 @@ function productPlan(items) {
         for(const sku of family.ids) {
           const amount=store.prices[lookup.get(bare(sku))];
           if(!Number.isSafeInteger(amount) || amount<=0) continue;
-          if(amount<price || (amount===price && sku<winner)) {
+          if(amount<price || (amount===price && winner!==family.original && (sku===family.original||sku<winner))) {
             winner=sku;
             price=amount;
           }
         }
         if(!winner) continue;
+        if(family.original&&winner!==family.original){
+          const requested=lookup.get(bare(family.original)),amount=store.prices[requested];
+          if(Number.isSafeInteger(amount)&&amount>0){
+            (store.originalQuotes??={})[family.id]={
+              amount,date:store.priceDates?.[requested]||(store.dataMode==='snapshot'?store.asOf:null),
+              source:store.priceSourceUrls?.[requested]||store.sourceUrl,
+              mode:store.priceModes?.[requested]||store.dataMode
+            };
+          }
+        }
         lines.push([family.id,lookup.get(bare(winner))]);
         (store.selectedSkus??={})[family.id]=winner;
       }
+      meetDeliveryMinimum(store,items,lines,lookup);
       // Project the source, date and mode from the same accepted row as the price.
       for(const field of ['prices','priceDates','priceModes','priceSourceUrls','priceSourceCodes']) {
         const values=store[field];

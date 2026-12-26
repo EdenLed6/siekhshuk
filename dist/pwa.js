@@ -41,7 +41,8 @@
 
   function updateInstall() {
     menuInstall.hidden = installed || standalone.matches || navigator.standalone === true;
-    offer.hidden = menuInstall.hidden || dismissed;
+    offer.hidden = menuInstall.hidden || dismissed || document.documentElement.dataset.shopView !== 'catalog'
+      || Boolean(document.querySelector('dialog[open]'));
     if (promptEvent) {
       inline.hidden = true;
       install.removeAttribute('aria-expanded');
@@ -71,14 +72,14 @@
   window.addEventListener('offline', updateConnection);
   window.addEventListener('online', updateConnection);
 
-  const dialog = document.getElementById('dialog');
-  dialog.addEventListener('close', () => {
-    if (!dialog.open) document.getElementById('pwa-home').append(offer);
-  });
+  const visibility = new MutationObserver(updateInstall);
+  visibility.observe(document.documentElement, {attributes:true, attributeFilter:['data-shop-view']});
+  for (const dialog of document.querySelectorAll('dialog')) {
+    visibility.observe(dialog, {attributes:true, attributeFilter:['open']});
+  }
   dismiss.addEventListener('click', () => {
     remember('dismissed');
-    const next = dialog.open ? dialog.querySelector('.dialog-language') : document.querySelector('#shop-menu summary');
-    next?.focus({preventScroll:true});
+    document.querySelector('#shop-menu summary')?.focus({preventScroll:true});
   });
   async function requestInstall(event) {
     const fromMenu = event.currentTarget === menuInstall;

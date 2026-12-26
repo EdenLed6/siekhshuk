@@ -107,3 +107,19 @@ test('offline changes retry against the saved version, and metadata edits advanc
   assert.equal(stored.dirty,false);
   assert.deepEqual(stored.items,milk);
 });
+
+test('429 survives reload and rejected access explains detach',async()=>{
+  let stored,calls=0,clock=0;
+  const row={id:'01234567-1234-4000-8000-123456789012',name:'A',version:2,items:{}};
+  const create=()=>activeBasket({persist:v=>stored=v,now:()=>clock,request:async path=>{
+    if(!path)return {signedIn:true,baskets:[row]};
+    throw Object.assign(Error('failed'),{status:++calls===1?429:404});
+  }});
+  const first=create();first.open(row);first.edit({a:2});await first.flush();
+  const second=create();await second.restore(stored);
+  assert.equal(calls,1);
+  assert.equal(second.retryAt,60000);
+  clock=61000;await second.flush();
+  assert.equal(second.status,'missing');
+  assert.equal(second.id,null);
+});

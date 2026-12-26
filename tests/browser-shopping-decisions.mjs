@@ -58,7 +58,8 @@ export async function checkShoppingDecisions(browser,origin,lang,viewport){
     const totals=he?'3 מוצרים · 4 יחידות':'3 items · 4 units';
     await page.locator('#basket .basket-summary').waitFor();
     assert.equal(await page.locator('#basket .basket-summary').innerText(),totals);
-    assert.equal(await page.locator('#basket-count').innerText(),'4');
+    assert.equal(await page.locator('#basket-count').textContent(),'4');
+    assert.equal(await page.locator(mobile?'#dock-count':'#nav-count').innerText(),'4');
     await page.locator('#basket [data-action="compare"]').click();
     const ranked=page.locator('#ranked-physical .result'),online=page.locator('#online-results');
     const retry=online.locator('.comparison-note button');
@@ -70,12 +71,28 @@ export async function checkShoppingDecisions(browser,origin,lang,viewport){
     assert.doesNotMatch(partialText,/אף הצעת אונליין באזור|No online store in the area/);
     assert.match(partialText,he?/הבדיקה חלקית/:/check is incomplete/i);
     await retry.click();
+    const settings=page.locator('#near-tools > summary');
+    await settings.waitFor();
+    const offers=page.locator('#simple-best .offer');
+    assert.equal(await offers.count(),2,'exclude partial baskets and unverified delivery from complete offers');
+    assert.equal(await offers.locator('summary:visible').count(),2);
+    for(const [kind,index,price] of [['budget',0,/27[.,]20/],['closest',1,/29[.,]20/]]){
+      const pick=page.locator('.near-highlights .'+kind);
+      assert.match(await pick.innerText(),price);
+      await pick.click();
+      assert.equal(await offers.nth(index).evaluate(card=>card.open),true);
+      assert.match(await offers.nth(index).locator('summary').innerText(),price);
+      assert.ok(await offers.nth(index).locator('summary').evaluate(node=>document.activeElement===node));
+      await offers.nth(index).locator('.item-prices tbody tr').first().waitFor();
+    }
+    await settings.click();
     const recovered=online.locator('.result:visible').first();
     await recovered.waitFor();
     assert.match(await recovered.locator('summary').innerText(),/27[.,]20/);
     await checkMoneyCells(recovered);
     assert.equal(await page.locator('#comparison-radius').inputValue(),'1');
-    assert.ok((await page.locator('.comparison-summary').innerText()).startsWith(totals));
+    await page.locator('.atlas-basket-head').waitFor();
+    assert.equal(await page.locator('.atlas-basket-head small').innerText(),totals);
     assert.match(await page.locator('.pick-note').innerText(),/2[.,]00/);
     for(const [weight,price] of [[100,/27[.,]20/],[0,/29[.,]20/]]){
       const pick=page.locator('.comparison-picks button[data-weight="'+weight+'"]');

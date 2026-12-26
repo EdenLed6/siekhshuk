@@ -60,7 +60,7 @@ test('marker names include the address, overlapping labels collapse, list remain
   assert.equal(map.reservePriceLabel(accepted,{x:100,y:100},110),true);
   assert.equal(map.reservePriceLabel(accepted,{x:150,y:112},110),false);
   assert.equal(map.reservePriceLabel(accepted,{x:220,y:100},110),true);
-  assert.match(app,/labelStoreMarker\(marker.getElement\(\)/);
+  assert.match(app,/const node=marker.getElement\(\);node.dataset.grade=grade;\s*node.dataset.stores=[^;]+;\s*labelStoreMarker\(node,/);
   assert.match(app,/type="search"[^>]+aria-controls=/);
 });
 test('display names normalize spacing without editing store evidence',()=>{

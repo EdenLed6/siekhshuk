@@ -1,9 +1,12 @@
+import {careRecipe} from './care-art.mjs';
+import {pantryRecipe} from './pantry-art.mjs';
 import {catalogText} from './catalog-search.mjs';
 import {classifyProduct} from './departments.mjs';
 import {productShape} from './product-shapes.mjs';
 import {packFacts} from './pack-facts.mjs';
 import {reviewedPacks} from './pack-library.mjs';
 import {visualKind} from './visual-library.mjs';
+import {studioRecipe,studioKey} from './studio-art.mjs';
 
 const rules=[
   [/^(?:תה(?: |$)(?!קר(?: |$))|tea(?: |$))/,'tea'],
@@ -71,9 +74,12 @@ function packFor(item,category){
 function single(item,individual=true){
   const title=catalogText(item.name||item.titleKey||'').replace(/^(?:מארז |סלסלת |סלסילת |שקית |אריזת |רשת )/,'');
   const category=classifyProduct(item).id;
-  let art=rules.find(([pattern])=>pattern.test(title))?.[1]||category;
-  if(fresh.has(art)&&(!['fruit','vegetables'].includes(category)||/מיובש|קפוא|מצופה|בטעם|dried|frozen|yogurt/.test(title)))art=category;
+  let art=rules.find(([pattern])=>pattern.test(title))?.[1]||'neutral';
+  if(fresh.has(art)&&(!['fruit','vegetables'].includes(category)||/מיובש|קפוא|מצופה|בטעם|dried|frozen|yogurt/.test(title)))art='neutral';
   const pack=individual&&packFor(item,category);
+  if(pack?.pack==='reviewed')return {...pack,art,category};
+  const studio=studioRecipe(title,category)||pantryRecipe(title,category)||careRecipe(title,category);
+  if(studio)return {kind:'illustration',key:studioKey(studio),studio,art,category};
   if(pack)return {...pack,art,category};
   const key=photo(title,category)||(!specific.has(art)&&productShape(item));
   const kind=visualKind(key);
@@ -84,9 +90,13 @@ export function productVisual(product){
   const items=product?.choices;
   if(!items?.length)return single(product||{});
   if(items.length===1)return single(items[0]);
+  // A reviewed egg family can include trays with different colors and arrangements.
+  if(product.family?.id?.startsWith('family:eggs-')&&items.every(item=>classifyProduct(item).id==='eggs')){
+    return {kind:'render',key:'eggs',category:'eggs',art:'eggs'};
+  }
   // A family card must not advertise one particular manufacturer's package.
   const first=single(items[0],false);
   if(items.every(item=>single(item,false).key===first.key))return first;
   const category=items.every(item=>classifyProduct(item).id===first.category)?first.category:'other';
-  return {kind:'illustration',key:'art-'+category,art:category,category};
+  return {kind:'illustration',key:'art-neutral',art:'neutral',category};
 }

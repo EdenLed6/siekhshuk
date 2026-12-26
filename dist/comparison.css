@@ -1,0 +1,66 @@
+.comparison-settings summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 650;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--green-dark);
+}
+.comparison-settings summary::-webkit-details-marker {display: none}
+.comparison-settings[open] summary .icon {transform: rotate(180deg)}
+.stop-summary {display: flex; align-items: center; gap: 10px; margin-block: 8px; color: var(--green-dark)}
+.stop-summary span {overflow-wrap: anywhere}
+.stop-summary bdi {display: block; font-weight: 700}
+.directory-link {display: flex; align-items: center; justify-content: space-between; gap: 10px}
+.directory-link h3 {margin: 0; overflow-wrap: anywhere}
+.directory-entry :is(summary, a) {display: inline-flex; align-items: center; min-height: 44px; color: var(--green-dark); cursor: pointer}
+.directory-entry summary::after {content: '+'; margin-inline-start: 6px}
+.directory-entry details[open] summary::after {content: '-'}
+.directory-link a {flex-shrink: 0}
+.directory-entry p {font-size: 14px}
+.swap-change .chip {display: block}
+#comparison .partial-offers > summary {text-wrap: pretty}
+#comparison .partial-offers {margin-block-start: 12px}
+#comparison .compare-empty + button {margin-block-start: 6px}
+#comparison .comparison-settings [hidden] {display: none}
+#comparison .comparison-heading-copy h2 {overflow-wrap: anywhere}
+#comparison .comparison-secondary summary {overflow-wrap: anywhere}
+#comparison .result-group > h3 {font-size: 16px}
+#comparison .line-saving {display: block; color: var(--green-dark)}
+#comparison .swap-change {padding: 8px; margin-top: 4px; background: var(--pale); border-radius: 10px}
+#comparison tr[data-item]:focus {outline: 2px solid var(--green); outline-offset: 1px}
+#comparison :is([data-action="reject-swap"],[data-action="undo-original"]) {
+  min-height: 44px;
+  margin-top: 6px;
+  white-space: normal;
+  max-inline-size: 100%;
+  font-size: 13px;
+  padding: 6px;
+}
+#assistant-mode {min-height: 44px; white-space: normal}
+#assistant-mode[aria-pressed=true] {background: var(--green-dark); color: var(--white)}
+#assistant-options {background: var(--pale); padding: 12px; border-radius: 10px}
+#assistant-options label {display: flex; gap: 8px; align-items: center; min-height: 44px}
+#assistant-options input {width: 20px; height: 20px}
+#preview-label {display: block; font-weight: 650; margin-block: 14px 5px}
+@media(max-width: 700px) {
+  #comparison .comparison-head {display: grid; gap: 8px; padding: 12px}
+  #comparison .comparison-head-actions {gap: 6px}
+  #comparison .comparison-head-actions .chip {font-size: 13px; padding-inline: 9px}
+  #comparison .comparison-heading-copy h2 {font-size: 21px}
+  #comparison .comparison-summary {margin-block-start: 2px}
+  #comparison .channel-nav, #comparison .comparison-channels {margin-block-start: 8px}
+  #comparison .channel-result {padding-block-start: 10px}
+  #comparison .channel-heading {margin-block-end: 6px}
+  #comparison .comparison-picks {margin-top: 6px}
+  #comparison .comparison-picks button {gap: 1px; padding: 8px 10px}
+  #comparison .comparison-picks button > span:last-child {grid-column: 2; grid-row: 1; justify-self: end}
+  #comparison .comparison-picks button > :is(strong,.pick-name) {grid-column: 1 / -1}
+  #comparison .pick-note {margin-block: 6px 0}
+  #comparison .pricing-terms {margin-block: 2px; font-size: 13px}
+  #comparison .result-group {margin-block-start: 8px}
+  #comparison .result-group > h3 {margin-block-end: 6px}
+  #comparison .result summary {padding: 10px; gap: 6px}
+}

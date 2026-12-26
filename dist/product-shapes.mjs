@@ -31,7 +31,7 @@ const english=[
   ['apple',/^(?:fresh )?apples?$/],['banana',/^(?:fresh )?bananas?$/],['orange',/^(?:fresh )?oranges?$/],
   ['tomato',/^(?:fresh )?(?:cherry )?tomato(?:es)?$/],['cucumber',/^(?:fresh )?cucumbers?$/],['mushroom',/^(?:fresh )?mushrooms?$/],
   ['bread',/^(?:white |brown |sourdough |whole wheat )?bread$/],['cookie',/^(?:chocolate |chocolate chip |butter )?(?:biscuits?|cookies?)$/],['chocolate',/^(?:milk |dark |white )?chocolate(?: bar)?$/],
-  ['chips',/^(?:potato |corn )?chips$/],['juice',/ juice$/],['coffee',/^(?:instant |ground )?coffee$/],['tea',/^(?:green |black |herbal )?tea$/],
+  ['chips',/^potato chips$/],['juice',/ juice$/],['coffee',/^(?:instant |ground )?coffee$/],['tea',/^(?:green |black |herbal )?tea$/],
   ['shampoo',/shampoo$/],['cleaner',/^dish soap$/],['soap',/(?:soap|body wash)$/],['dental',/toothbrush$/],['toothpaste',/toothpaste$/],
   ['mascara',/^mascara$/],['nail-polish',/^nail polish$/],['makeup',/^lipstick$/],['pacifier',/^pacifiers?$/],['pads',/^(?:baby |wet )wipes$/],
   ['diaper',/diapers$/],['laundry',/laundry detergent$/],['pet',/(?:cat|dog) food$/],
@@ -58,10 +58,11 @@ function pantry(t,sub){
   if(sub==='sauces'){
     if(/^(?:שמן |תרסיס שמן)/.test(t))return /זית|קנולה|חמני|סויה|תירס|אבוקדו|שומשום|זרעי ענבים|לטיגון/.test(t)?'oil':'';
     if(/רוטב|קטשופ|צילי מתוק|טבסקו|טריאקי/.test(t))return 'sauce';
-    if(/תבלין|מלח|פפריקה|פלפל|כמון|אגוז מוסקט|קינמון|כורכום|תיבול|כורכם|זעתר|טחון|מיובש|אבקת שום|טימין|אורגנו|בהרט|קארי|סומק/.test(t))return 'spice';
+    if(/לורפק|חמאה|ממרח|גרעיני|שימור|מלפ|במי מלח|ציפס|כעכ|קרקר|חטיף|בוטנים/.test(t))return '';
+    if(/תבלין|^(?:מלח |מטחנ[תה] מלח)|פפריקה|פלפל|כמון|אגוז מוסקט|קינמון|כורכום|תיבול|כורכם|זעתר|טחון|אבקת שום|טימין|אורגנו|בהרט|קארי|סומק/.test(t))return 'spice';
   }
   if(sub==='spreads')return /שוקולד|חמאת בוטנים|ממרח אגוזים|נוטלה|ממרח תמרים/.test(t)?'spread':'';
-  if(sub==='preserves')return 'can';
+  if(sub==='preserves')return /שימור|פחית/.test(t)?'can':'';
   if(sub==='breakfast')return 'cereal';
   if(/אגוז|שקד|פיסטוק|פקאן|בוטנ|קשיו|מקדמיה/.test(t)&&sub==='nuts')return 'nuts';
   if(/^קמח(?: |$)/.test(t))return 'flour';
@@ -77,7 +78,8 @@ function snacks(t,sub){
   if(/^שוקולד למריחה/.test(t))return 'spread';
   if(/^קרואסון/.test(t))return 'pastry';
   if(/פתי בר|ביסקוו?יט|עוגי|קוקיז/.test(t))return 'cookie';
-  if(/במבה|ביסלי|תפוציפס|ציפס|דוריטוס|פרינגלס|נאצוס/.test(t))return 'chips';
+  if(/תפוציפס|ציפס תפוחי אדמה/.test(t)&&!/שוקו|עוג|מאפין|קפוא|מיקס|במבה|ביסלי|מתוק|בטטה|מקלות|חישוק|ירקות|פופס/.test(t))return 'chips';
+  if(/ציפס/.test(t))return '';
   if(sub==='salty'||/פופקורן|קרקר|בייגלה|פריכיות/.test(t))return 'pantry-pack';
   if(/סוכרי|טופי/.test(t))return 'candy';
   if(/^(?:שוקולד|שוקולדה|טבלת שוקולד|פרה שוקולד)/.test(t))return 'chocolate';
@@ -87,6 +89,7 @@ function snacks(t,sub){
 }
 
 function care(t,sub){
+  if(/אבקת קרם|פודינג|עוגיו|וופלים|בטעם קרם|קרם סויה|פחזני|קרם ציפוי|קרם וניל|קרם פטיסי|מלית/.test(t))return '';
   if(/מגבונ|מטליות לחות|מגב מסירי/.test(t))return 'pads';
   if(sub==='teeth'){
     if(/קיסמי/.test(t))return '';
@@ -100,17 +103,16 @@ function care(t,sub){
     if(/שפתון|אודם/.test(t))return 'makeup';
     if(/מסקרה|מסקארה/.test(t))return 'mascara';
     if(/(?:^| )לק(?: |$)|לקה לציפורניים/.test(t)&&!/מסיר/.test(t))return 'nail-polish';
-    return 'cosmetics';
+    return /פודרה|פלטת איפור/.test(t)?'cosmetics':'';
   }
   if(sub==='hygiene'&&/תחבוש|פדים|מג[ןנ]י? תחתו|אולוויז|קרפרי|קוטקס|תחתונית/.test(t)&&!/טמפון|תחתונים/.test(t))return 'hygiene';
   if(sub==='shaving'&&/סכי[נן]|תער|גילט|מכשיר גילוח/.test(t))return 'razor';
   if(/שמפו|מרכך|מתיר קשרים/.test(t))return 'shampoo';
   if(/רחצה|סבון|אל סבון|שמפו גוף/.test(t))return 'soap';
   if(sub==='hair'&&/מסכה|מסיכה|מסכת|סרום|קרטין|קרם|שמן |תרסיס|עיצוב|צבע לשיער/.test(t)&&!/מברשת|מכשיר/.test(t))return 'hair-care';
-  if(/קרם|קמטים/.test(t)&&!t.includes('צבע'))return 'cream';
+  if(/קרם|קמטים/.test(t)&&!/צבע|פודינג|ביסקו|עוג|מילוי|שוקו/.test(t))return 'cream';
   if(/לחות|מסכה|מסיכה|מסכת|תחליב|סרום|משחה|הגנה מהשמש|אולטרסול|לפנים/.test(t))return 'skincare';
   if(/שפתון/.test(t))return 'makeup';
-  if(/תוחם|איפור|מסקרה|קונסילר/.test(t))return 'cosmetics';
   if(sub==='bath'&&/גוף|רחיצ|ידיים|לעור|שמן|פילינג|ניוואה|דאב/.test(t))return 'body-care';
   return '';
 }
@@ -128,7 +130,7 @@ function home(t,sub){
   if(sub==='clean'&&/סבון כלים|נוזל|תרסיס|ספריי|אקונומיקה|מסיר |מבשם|מרסס|חומר ניקוי|מנקה|קצף|גל |לניקוי.*מל/.test(t))return 'cleaner';
   if(sub==='clean'&&/ניקוי|שטיפה|ניקיון|מגב |מטאטא|קרצוף|דלי|מדיח|חיטוי|לכלים|רצפה|אסלה|אבנית/.test(t))return 'cleaning';
   if(/קער[יתהו]|מרקי[יה]|לפתני|צלוחי/.test(t))return 'bowl';
-  if(/צלח[תו]|מגש|אובלי/.test(t))return 'plate';
+  if(/צלח[תו]|מגש|אובלי/.test(t)&&!/מראה|מטפח|מתקן|צעצוע|מעופפת|מתלה|מעמד|מכסה|חבק|סבון|נוזל|מברשת/.test(t))return 'plate';
   if(/גביע(?:י)? (?:יין|שמפניה)|כוס(?:ות)? .*(?:זכוכית|יין |יין$|בירה|וויסקי|ויסקי|שמפניה|שוט|ליקר)/.test(t))return 'glass';
   if(/כוס(?: |ות|$)|ספל/.test(t)&&!/חלוקה|מחזיק/.test(t))return /ספל|מאג|לקפה|חמה/.test(t)?'cup':'glass';
   if(/^(?:סט )?(?:סיר(?:ים)? |סירי |קלחת|סוטאז)/.test(t)&&!/אורז|חשמל/.test(t))return 'pot';
@@ -164,7 +166,7 @@ export function productShape(product){
       return '';
     case 'cheese':return sub==='hard'&&!/טבעונ|צמחי|מהצומח|תחליף|ללא חלב/.test(t)?'cheese':'';
     case 'drinks':
-      if(/^תה קר(?: |$)|חוואי|תבלין לקפה/.test(t))return '';
+      if(/^תה קר(?: |$)|חוואי|תבלין לקפה|מלבין קפה|מכונת קפה/.test(t))return '';
       if(sub==='hot')return /תה |חליט|ליפטון|פומפדור|צמחים/.test(t)?'tea':/קפה|קפסול|אספרסו|קפוצינו|נספרסו|טורקי/.test(t)?'coffee':'';
       if(/בירה|הייניקן|קרלסברג|טובורג|גולדסטאר/.test(t))return 'beer';
       if(sub==='alcohol')return /יין |יינות|קברנה|למברוסקו|מרלו|שמפניה|סוביניון|ריזלינג|שרדונה|רוזה|שיראז|פרוסקו/.test(t)?'wine':'spirit';

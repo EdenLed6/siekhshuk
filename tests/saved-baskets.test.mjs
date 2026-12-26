@@ -256,6 +256,43 @@ test('exact quantities and identifiers survive another session, with account iso
   assert.equal(wrongQuantity.status,400);
 });
 
+test('opt-in swaps persist independently and never merge two choices in one family',async t=>{
+  const api=apiFor(makeDb(t));
+  const cookie=(await login(api,'alice')).session;
+  const sku='723098308338',other='7290001988114',key='swap:'+sku+':eggs-l-12';
+  const create=items=>api('',{cookie,method:'POST',body:{name:'Weekly',items}});
+  assert.equal((await create({[key]:1,[sku]:1})).status,400);
+  assert.equal((await create({['swap:'+sku+':eggs-m-12']:2})).status,400);
+  const items={[key]:2,[other]:1};
+  const {basket}=await (await create(items)).json();
+  const otherDevice=(await login(api,'alice')).session;
+  const read=async()=>(await (await api('',{cookie:otherDevice})).json()).baskets[0].items;
+  assert.deepEqual(await read(),items);
+  const exact={[sku]:2,[other]:1};
+  const response=await api('/'+basket.id,{cookie,method:'PATCH',body:{version:1,items:exact}});
+  assert.equal(response.status,200);
+  assert.deepEqual(await read(),exact);
+});
+
+test('milk opt-ins survive a fresh session, preserve protected cartons and can be revoked',async t=>{
+  const api=apiFor(makeDb(t));
+  const cookie=(await login(api,'alice')).session;
+  const original='7290000042411',carton='7290004131074',key='swap:'+original+':milk-regular-3-1l';
+  const items={[key]:2,[carton]:1};
+  const response=await api('',{cookie,method:'POST',body:{name:'Milk',items}});
+  assert.equal(response.status,201);
+  const {basket}=await response.json();
+  const device=(await login(api,'alice')).session;
+  const read=async()=>(await (await api('',{cookie:device})).json()).baskets[0].items;
+  assert.deepEqual(await read(),items);
+  const patch=next=>api('/'+basket.id,{cookie,method:'PATCH',body:{version:basket.version,items:next}});
+  assert.equal((await patch({['swap:'+carton+':milk-regular-3-1l']:1})).status,400);
+  assert.deepEqual(await read(),items);
+  const exact={[original]:2,[carton]:1};
+  assert.equal((await patch(exact)).status,200);
+  assert.deepEqual(await read(),exact);
+});
+
 test('creating an empty basket and modifying its items preserves optimistic concurrency',async t => {
   const api=apiFor(makeDb(t));
   const alice=(await login(api,'alice')).session;
@@ -365,4 +402,20 @@ test('sign-out revokes one session and account deletion revokes all account data
   assert.equal((await (await api('',{cookie:second})).json()).signedIn,false);
   assert.equal((await (await api('',{cookie:b})).json()).signedIn,true);
   assert.equal(db.sql.prepare('SELECT count(*) AS total FROM saved_baskets').get().total,0);
+});
+
+test('retrying a create is scoped to one owner and immutable content',async t=>{
+  const api=apiFor(makeDb(t)),a=(await login(api,'alice')).session,b=(await login(api,'bob')).session;
+  const body={name:'Home',items:{7290000066318:2},requestId:crypto.randomUUID()};
+  const create=(cookie,extra={})=>api('',{cookie,method:'POST',body:{...body,...extra}});
+  const first=(await (await create(a)).json()).basket;
+  assert.deepEqual((await (await create(a)).json()).basket,first);
+  assert.equal((await create(a,{items:{}})).status,409);
+  assert.equal((await create(a,{requestId:'x'})).status,400);
+  assert.notEqual((await (await create(b)).json()).basket.id,first.id);
+  const list=async cookie=>(await api('',{cookie})).json();
+  const state=await list(a);
+  assert.equal(state.baskets.length,1);
+  assert.ok(state.draftScope && state.draftScope!==(await list(b)).draftScope);
+  assert.equal(state.draftScope,(await list(a)).draftScope);
 });
