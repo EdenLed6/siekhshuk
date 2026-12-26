@@ -8,10 +8,65 @@ on:
 permissions:
   contents: read
 jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [shopping, location, catalog, basket]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Install pinned browser QA tooling (CI only)
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.65.2
+          npx --no-install playwright install --with-deps chromium
+      - name: Test shopping in both languages
+        if: matrix.suite == 'shopping'
+        run: |
+          node tests/browser-shopping-flow.mjs
+          node tests/browser-notices.mjs
+          node tests/browser-notice-navigation.mjs
+          node tests/browser-nonproducts.mjs
+          node tests/browser-pwa.mjs
+      - name: Test location in both languages
+        if: matrix.suite == 'location'
+        run: |
+          node tests/browser-locations.mjs
+          node tests/browser-nearby.mjs
+          node tests/browser-atlas.mjs
+      - name: Test catalog in both languages
+        if: matrix.suite == 'catalog'
+        run: |
+          node tests/browser-brands.mjs
+          node tests/browser-departments.mjs
+          node tests/browser-families.mjs
+          node tests/browser-catalog-options.mjs
+          node tests/browser-catalog-controls.mjs
+          node tests/browser-shopper.mjs
+      - name: Test basket in both languages
+        if: matrix.suite == 'basket'
+        run: |
+          node tests/browser-basket-recovery.mjs
+          node tests/browser-comparison-ux.mjs
+          node tests/browser-swaps.mjs
+
+  # Local recovery also checks this exact job. Failed or skipped groups must block it.
   test-and-build:
+    needs: browser
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Require every browser group
+        run: test "${{ needs.browser.result }}" = "success"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -33,39 +88,6 @@ jobs:
         run: node --test tests/basket-status.powershell.mjs
       - name: Test refresh safeguards, row isolation and Markdown rendering
         run: python -m unittest discover -s tests -p 'test_*.py'
-      - name: Install pinned browser QA tooling (CI only)
-        run: |
-          npm install --no-save --package-lock=false --ignore-scripts playwright@1.65.2
-          npx --no-install playwright install --with-deps chromium
-      - name: Test real browser navigation and comparison
-        run: node tests/browser-shopping-flow.mjs
-      - name: Check keyboard navigation and privacy notices in both languages
-        run: node tests/browser-notices.mjs
-      - name: Test catalog sorting, delayed prices and undo in the original basket
-        run: node tests/browser-catalog-options.mjs
-      - name: Test shopping areas and bilingual address lookup on mobile and desktop
-        run: node tests/browser-locations.mjs
-      - name: Test department shopping and exact barcode selection
-        run: node tests/browser-departments.mjs
-      - name: Check checkout exclusions and legacy baskets without retailer requests
-        run: node tests/browser-nonproducts.mjs
-      - name: Test brand search and flexible basket items
-        run: node tests/browser-families.mjs
-      - name: Check filter, substitution and controlled-price flows in both languages
-        run: |
-          node tests/browser-brands.mjs
-          node tests/browser-swaps.mjs
-          node tests/browser-shopper.mjs
-      - name: Test basket recovery, catalog controls, comparisons, maps and information pages
-        run: |
-          node tests/browser-basket-recovery.mjs
-          node tests/browser-catalog-controls.mjs
-          node tests/browser-comparison-ux.mjs
-          node tests/browser-nearby.mjs
-          node tests/browser-atlas.mjs
-          node tests/browser-notice-navigation.mjs
-      - name: Test install metadata and offline storefront in Chromium
-        run: node tests/browser-pwa.mjs
       - run: npm run build
       - name: Verify regional offer coverage and freshness
         run: node scripts/check-regional-delivery.mjs
