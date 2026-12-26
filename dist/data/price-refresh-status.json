@@ -1,5 +1,5 @@
 {
-  "runId": "51914255848-1",
+  "runId": "51935737205-1",
   "attemptedAt": "2026-12-26T07:16:24.820038+00:00",
   "localDate": "2026-12-26",
   "pendingWeekly": [],
@@ -53,21 +53,21 @@
       "source": "retailer-shufersal",
       "status": "partial",
       "history": "physical-shufersal/d95f3566037cbba39aac2998d2e451d636ee1f5d77f6f2b3a60a61222aeda2f6.json.gz",
-      "metadataChanged": true,
-      "changedPriceFacts": 52072,
-      "removedPriceFacts": 108,
+      "metadataChanged": false,
+      "changedPriceFacts": 0,
+      "removedPriceFacts": 0,
       "candidateCoverage": {
         "barcodes": {
-          "previous": 73689,
+          "previous": 73695,
           "candidate": 73695,
-          "missing": 4,
-          "added": 10
+          "missing": 0,
+          "added": 0
         },
         "observations": {
-          "previous": 477577,
+          "previous": 477657,
           "candidate": 477657,
-          "missing": 108,
-          "added": 188
+          "missing": 0,
+          "added": 0
         },
         "branches": [
           {
@@ -317,59 +317,59 @@
           },
           {
             "id": "shufersal:shufersal|2|114",
-            "previous": 7465,
+            "previous": 7480,
             "candidate": 7480,
-            "missing": 28,
-            "added": 43
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "shufersal:shufersal|2|118",
-            "previous": 7875,
+            "previous": 7881,
             "candidate": 7881,
-            "missing": 9,
-            "added": 15
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "shufersal:shufersal|2|159",
-            "previous": 6836,
+            "previous": 6835,
             "candidate": 6835,
-            "missing": 9,
-            "added": 8
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "shufersal:shufersal|2|226",
-            "previous": 6068,
+            "previous": 6079,
             "candidate": 6079,
-            "missing": 18,
-            "added": 29
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "shufersal:shufersal|2|229",
-            "previous": 7689,
+            "previous": 7704,
             "candidate": 7704,
-            "missing": 11,
-            "added": 26
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "shufersal:shufersal|2|248",
-            "previous": 6867,
+            "previous": 6871,
             "candidate": 6871,
-            "missing": 14,
-            "added": 18
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "shufersal:shufersal|2|92",
-            "previous": 6124,
+            "previous": 6148,
             "candidate": 6148,
-            "missing": 16,
-            "added": 40
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "shufersal:shufersal|7|380",
-            "previous": 3068,
+            "previous": 3074,
             "candidate": 3074,
-            "missing": 3,
-            "added": 9
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "shufersal:shufersal|8|269",
@@ -440,7 +440,7 @@
       "stores": 44,
       "oldestPublication": "2026-12-22",
       "latestPublication": "2026-12-26",
-      "staleAttempts": 15
+      "staleAttempts": 16
     },
     {
       "source": "api-online",
@@ -493,5 +493,7 @@
   ],
   "historyBytes": 61288471,
   "historyLimitBytes": 268435456,
-  "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct"
+  "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct",
+  "verification": "direct-retailer-only",
+  "verifiedAt": "2026-12-26T10:38:12.246790+00:00"
 }
