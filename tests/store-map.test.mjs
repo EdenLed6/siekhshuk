@@ -1,6 +1,28 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {nearbyStoreMap,mapCoverage,storeSearchText,groupStorePins,offerPinLayout} from '../dist/store-map.mjs';
+import {nearbyStoreMap,mapCoverage,storeSearchText,groupStorePins,offerPinLayout,branchOffers} from '../dist/store-map.mjs';
+
+test('a city quote can open on a reviewed pin without adding coordinates to price ranking',()=>{
+  const branch={id:'shufersal:shufersal|1|11',status:'physical',name:'שלי ת"א- נורדאו',city:'תל אביב -יפו',address:'אבן גבירול157'};
+  const row={matched:1,complete:true,store:{...branch,id:branch.id.replaceAll('|','/'),prices:{'12345':650}}};
+  const {mapped}=nearbyStoreMap([branch],[],{origin:{lat:32.09,lon:34.78},radiusKm:2,reviewedLocations:true});
+  const pin=mapped.find(s=>s.id===branch.id);
+  assert.ok(pin?.verified);
+  assert.notEqual(pin.address,branch.address);
+  const lookup=(changes={},source=branch)=>branchOffers([{...row,store:{...row.store,...changes}}],[source]).get(pin.id);
+  assert.equal(branchOffers([row],[branch]).get(pin.id),row);
+  const partial={...row,complete:false,missing:['54321']};
+  assert.equal(branchOffers([partial],[branch]).get(pin.id),partial);
+  assert.equal(row.store.lat,undefined);
+  assert.equal(branch.lat,undefined);
+  for(const mismatch of [{id:'shufersal:shufersal|2|11'},{address:'אבן גבירול 1'},{city:'חיפה'},
+    {status:'online'},{channel:'online'},{retainedAsOf:'2026-11-21'},{address:''}]){
+    assert.equal(lookup(mismatch),undefined);
+  }
+  assert.equal(lookup({},{...branch,retainedAsOf:'2026-11-21'}),undefined);
+  assert.equal(branchOffers([{...row,matched:0}],[branch]).size,0);
+  assert.equal(branchOffers([row],[]).size,0);
+});
 
 test('both spellings find the same chain, address and city without indexing controls',()=>{
   const row={id:'test',chain:'קרפור',name:'קרפור סיטי TLV',address:'מרמורק 10',city:'תל אביב-יפו',orderUrl:'https://example.com/directions'};

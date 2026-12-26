@@ -117,6 +117,24 @@ export function mapCoverage(rows=[],locations=[]){
 }
 const hasStorePoint=store=>(store.verified||store.locationPrecision==='approximate'&&store.coordinateSource)&&validGeoPoint(store.lat,store.lon);
 
+// Match an existing quote to the original directory row, before its display address
+// is corrected. Coordinates added by map review never feed price selection or ranking.
+export function branchOffers(rows,directory){
+  const offers=new Map(),sources=new Map(directory.map(s=>[storeMapId(s.id),s]));
+  for(const row of rows){
+    const store=row.store,id=storeMapId(store.id);
+    if(!id||!(row.matched>0)||store.channel==='online'||store.retainedAsOf)continue;
+    if(!validGeoPoint(store.lat,store.lon)){
+      const source=sources.get(id);
+      if(store.status!=='physical'||source?.status!=='physical'||source.retainedAsOf||
+        !store.address?.trim()||!store.city?.trim()||store.address.trim()!==source.address?.trim()||
+        cityKey(store.city)!==cityKey(source.city))continue;
+    }
+    offers.set(id,row);
+  }
+  return offers;
+}
+
 // Directory membership is independent of price availability. Locations require reviewed evidence.
 export function nearbyStoreMap(branches,localStores,{origin,city='',radiusKm=5,coverage=new Map(),reviewedLocations=false}={}){
   const radius=Number(radiusKm);
