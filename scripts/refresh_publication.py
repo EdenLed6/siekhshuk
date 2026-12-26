@@ -22,7 +22,9 @@ HISTORY = re.compile(
 )
 PRESENTATION = {
     "dist/styles.css", "dist/location.css", "dist/pwa.css", "dist/notices.css",
-    "dist/search.css", "docs/release.md", "docs/en/release.md",
+    "dist/search.css", "dist/shopping-flow.css", "dist/basket.css", "dist/comparison.css",
+    "dist/shopper.css", "dist/brands.css", "dist/departments.css", "dist/catalog-images.css",
+    "dist/product-choice.css", "docs/release.md", "docs/en/release.md",
 }
 
 
