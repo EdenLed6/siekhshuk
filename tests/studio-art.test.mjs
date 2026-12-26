@@ -77,3 +77,22 @@ test('other snack formats never inherit jars or the wrong type of crisp',()=>{
   }
   assert.notEqual(productVisual({name:'גולון שוקוציפס ללתס'}).key,'pantry-pack');
 });
+
+test('cream tableware is separate from skincare and food',()=>{
+  for(const [name,model] of Object.entries({
+    'כוס מרוקאי קרם (40יח':'tumbler','מזלג קרם 40 יחידות':'fork','סכינים חד"פ קרם 50יחידות':'table-knife',
+    'כפות חדפ פרימיום קרם50':'spoon','ניו יורק כפית קרם (1':'teaspoon','8לפתניות נוגה קרם בראבו':'dessert-bowl',
+    'מפה פירנצה אלבד קרם':'cloth','מגש אובלי עמוק קרם 12 יח פאלאס':'oval'
+  })){
+    const visual=productVisual({name});
+    assert.equal(visual.category,'occasion',name);
+    assert.equal(visual.studio?.model,model,name);
+    assert.deepEqual(visual.studio.shades,['cream']);
+  }
+  for(const name of ['כף אשפה','כף איסוף לכלוך','כף טיגון','כף הגשה','מזלג הגשה']){
+    assert.ok(!['spoon','fork'].includes(productVisual({name}).studio?.model),name);
+  }
+  for(const name of ['קרם לכפות הרגליים','סכין גילוח עם קרם','כוס קרם וניל','מזלג קרמיקה','כף קרם שוקולד']){
+    assert.notEqual(productVisual({name}).studio?.shades?.[0],'cream',name);
+  }
+});

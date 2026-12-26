@@ -1,3 +1,4 @@
+import {creamTableware} from './departments.mjs';
 // In-house product drawings. Keys describe geometry, contents and explicit variants,
 // never the barcode, supplier, title, marketing aliases or an unverified retail label.
 const shadeNames=[
@@ -77,6 +78,21 @@ function snacks(t){
     return recipe('slab',{finish:/לבן/.test(t)?'cream':/מריר/.test(t)?'dark':'cocoa',flavours:tone(t,flavours).filter(f=>f!=='cocoa')});
 }
 function kitchen(t){
+  const ivoryWare=creamTableware(t);
+  const ware=model=>ivoryWare?recipe(model,{shades:['cream']}):coloured(model,t);
+  if(ivoryWare){
+    if(/^מפה /.test(t))return ware('cloth');
+    if(/^כוס /.test(t))return ware('tumbler');
+    if(/^מגש /.test(t))return ware('oval');
+    if(/לפתני/.test(t))return ware('dessert-bowl');
+  }
+  if(!/אשפה|איסוף|גלידה|הגשה|טיגון|מסננת|ענקית|גילוח|שיער|רגל|ידיים|תינוק|שף|מטבח|קולפן|לחם|שוקולד|וניל|מדידה|צבע לשיער/.test(t)){
+    const utensil=t.replace(/^(?:מיני |ניו יורק )/,'');
+    if(/^מזלג(?:ות)? /.test(utensil))return ware('fork');
+    if(/^כפ(?:ית|יות) /.test(utensil))return ware('teaspoon');
+    if(/^(?:כף|כפות) /.test(utensil))return ware('spoon');
+    if(/^(?:סכין|סכינים) /.test(utensil)&&/חדפ|חד פעמי|יחידות|מהודר|פרימיום|קרם/.test(t))return ware('table-knife');
+  }
   if(/מעופפת|צעצוע|מראה |מתקן ל|מברשת ל|פלטת שבת|חבקי|מסיר שומנים/.test(t))return;
   if(/^בקבוק (?:שתיה|שתייה|ספורט|מים|אלומיניום|נירוסטה)/.test(t))return coloured('flask',t);
   if(/^תבנית (?:מלבנית|אפיה|אינגליש|מרובעת)/.test(t))return recipe('tin');
@@ -423,6 +439,15 @@ function draw(spec){
     case 'hairbrush':return G(56,44,32,pill('#875344',-8,-21,16,65,7)+pill('#bf8764',-20,-38,40,52,17)+repeat(20,i=>E(ink,i%4*8-12,Math.floor(i/4)*8-29,2.8)));
     case 'pads':return repeat(5,i=>G(i*2,70-i*12,0,top('#fdf8ef',54,0,32,11)));
     case 'tray':case 'square':case 'round':case 'oval':return (stack?G(0,8,0,saucer(c,edge,model)):'')+saucer(c,edge,model);
+    case 'cloth':return G(60,47,6,R(edge,-40,-23,74,55,4)+R(c,-39,-28,76,53,4)+P(ink,'M-39 17H37V21H-39Z',.17)+L(white,3,'M-34-25V12H34M-27-25V10'));
+    case 'tumbler':return P(edge,'M32 17H88L80 78Q60 88 40 78Z')+P(c,'M34 16H86L78 75Q60 84 42 75Z')+top(edge,60,17,28,7)+shine('M42 29L47 70');
+    case 'dessert-bowl':return E(edge,60,78,24,5)+pill(c,54,49,12,29)+P(c,'M16 27Q24 62 60 64Q96 62 104 27Z')+top(edge,60,28,44,11)+shine('M28 42Q32 51 44 55');
+    case 'fork':case 'teaspoon':case 'spoon':case 'table-knife':{
+      const head=model==='fork'?P(c,'M-11-39H-7V-20H-2V-39H2V-20H7V-39H11V-17Q10-6 0-4Q-10-6-11-17Z'):
+        model==='table-knife'?P(c,'M-5-39Q11-39 10-6L6 1H-5Z'):E(c,0,-22,13,18)+E(ink,1,-22,10,14,.14)+shine('M-6-29L-8-21',2);
+      const piece=pill(c,-5,-9,10,49,5)+head;
+      return repeat(3,i=>G(35+25*i,47,(i-1)*9,G(1,2,0,'<g opacity=".22">'+piece.replaceAll(c,ink)+'</g>')+piece,model==='teaspoon' ? .69 : .93));
+    }
     case 'napkin':return G(60,47,5,R(edge,-32,-32,64,68,2)+R(c,-32,-32,64,63,2)+P(white,'M-32 30L32-32V30Z',.27)+L(white,2,'M-26 18V-26H26',.7));
     case 'balloon':return L(edge,2,'M60 56Q46 68 63 91')+P(c,'M60 65C14 34 36 7 60 7S106 34 60 65L65 71H55Z')+shine('M43 30Q44 22 51 19');
     case 'candle':return pill(c,35,38,50,42,6)+top(edge,60,39,25,6)+E(cream,60,39,20,4)+L(ink,3,'M60 37V28')+P(honey,'M60 31Q43 23 62 4Q78 29 60 31')+E('#fff0ad',60,23,5,7);

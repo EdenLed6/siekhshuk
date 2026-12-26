@@ -173,7 +173,13 @@ function initialShelf(product){
   return evidence||fallback||expandedPath;
 }
 
+export function creamTableware(t){
+  if(!/קרם(?=$| |\d)/.test(t))return false;
+  return /^(?:מיני |ניו יורק )?(?:כף|כפות|כפית|כפיות|מזלג(?:ות)?|סכין|סכינים) (?:חדפ |פרימיו(?:ם)? |מהודר )*קרם *\(?\d/.test(t)||
+    /^(?:סכין מהודר קרם רמי |כוס מרוקאי קרם |מפה .*אלבד קרם|\d*לפתני(?:ה|ות) (?:נוגה )?קרם |מגש אובלי .*קרם \d)/.test(t);
+}
 function explicitType(t,brand){
+  if(creamTableware(t))return 'occasion/table';
   if(/^סוללות(?: |$)/.test(t))return 'electronics/power';
   if(/^מגבוני(?:ם)? (?:ל)?הסרת איפור/.test(t))return 'care/beauty';
   if(/^צלחות נייר(?: |$)/.test(t))return 'occasion/table';
