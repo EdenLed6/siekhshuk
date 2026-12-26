@@ -113,10 +113,14 @@ async function run(lang,width,swap=false){
  assert.match(await cheap.innerText(),/27\.20/);
  assert.match(await nearest.innerText(),/29\.20/);
  assert.equal(await page.locator('.near-list .offer').count(),2);
+ const summary=page.locator('#simple-best');
+ assert.doesNotMatch(await summary.innerText(),/Market C|Market D|72\.80|2 חסרים|2 missing/);
+ assert.equal(await summary.locator('.near-alerts').count(),0);
  const rect=await cheap.boundingBox();
  if(mobile)assert.ok(rect.y+rect.height<780,frag+' first recommendation bottom '+(rect.y+rect.height));
  await hit('#near-tools > summary');
  await wait('#online-results .comparison-secondary > summary');
+ assert.match(await page.locator('#near-tools #physical-results .partial-offers > summary').innerText(),/2 חסרים|2 missing/);
  const first=page.locator('#ranked-physical summary').first();
  assert.match(await first.innerText(),/27\.20/);
  const before=calls.length;
@@ -142,6 +146,7 @@ async function run(lang,width,swap=false){
  await hit('#dialog [data-action="close"]');
  await hit('#nav-basket');state='partial';await hit(compare);await wait('#physical-results .compare-empty');await snap('partial');
  assert.equal(await page.locator('#ranked-physical').count(),0);
+ assert.equal(await summary.locator('.near-alerts').count(),0);
  assert.match(await page.locator('#physical-results .partial-offers > summary').innerText(),/2\.00/);
  await hit('#physical-results .partial-offers summary');await hit('#physical-results .partial-offers .result summary');await snap('missing','#physical-results .partial-offers .result-body');
  await hit('#nav-basket');state='outage';await hit(compare);await wait('#physical-results .compare-empty button');await wait(online);await snap('error');

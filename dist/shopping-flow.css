@@ -162,9 +162,7 @@ body .price-brief{font-size:12px;line-height:1.2;color:#486355}
 .near-card.budget{background:#124a39;color:white}
 .near-card.budget bdi{color:#ffe09b}
 .near-card.closest{background:#eaf2e5;color:#164337;border:1px solid #cee1cb}
-.near-note,.near-alerts{font-size:13px;color:#50665f;margin:9px 0;line-height:1.45}
-.near-alerts{background:#f5f2e9;border-radius:12px;padding:10px 12px}
-.near-alerts p{margin:3px 0}
+.near-note{font-size:13px;color:#50665f;margin:9px 0;line-height:1.45}
 #comparison .near-title{margin:20px 0 10px;display:flex;align-items:center;gap:7px;font-size:18px}
 .near-title span{font-size:14px;color:#486755}
 .near-title small{font-weight:450;font-size:13px;margin-inline-start:auto}
