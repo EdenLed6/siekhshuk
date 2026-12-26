@@ -28,13 +28,14 @@ for(const lang of ['he','en']){
 <head><meta charset="utf-8"><script src="/language.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} · ${brand}</title>
-<link rel="icon" href="/assets/brand.svg"><link rel="stylesheet" href="/photo-credits/credits.css">
-</head><body id="top">
-<header><a href="${home}">${t('חזרה לשיקשוק','Back to ChicShuk')}</a>${toggle}</header>
+<link rel="icon" href="/assets/brand.svg"><link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/notices.css"><script defer src="/notices.js"></script>
+</head><body id="top" class="notice-page">
+<header><a class="notice-return" href="${home}?lang=${lang}">${t('חזרה לשיקשוק','Back to ChicShuk')}</a>${toggle}</header>
 <main><h1>${title}</h1>
 <p class="intro"><strong>${t('להמחשה בלבד','For illustration only')}.</strong> ${t('שיקשוק מציג צילומים מייצגים, הדמיות שנוצרו בבינה מלאכותית ואיורים לפי סוג המוצר. המוצר והאריזה בפועל עשויים להיראות אחרת.','ChicShuk uses representative photos, AI-generated renderings and illustrations by product type. The actual product and packaging may look different.')}</p>
-<nav aria-label="${t('חלקי העמוד','On this page')}">${sections.map(([id,,label])=>'<a href="#'+id+'">'+label+'</a>').join('')}</nav>
-${sections.map(([id,art,label,description])=>`<section id="${id}">
+<nav class="notice-toc" aria-label="${t('בעמוד זה','On this page')}">${sections.map(([id,,label])=>'<a href="#'+id+'">'+label+'</a>').join('')}<a href="/assets/visuals/credits.txt">${t('מקורות ורישיונות','Sources and licenses')}</a></nav>
+${sections.map(([id,art,label,description])=>`<section id="${id}" class="art-example" tabindex="-1">
 ${departmentArt(art)}
 <div><h2>${label}</h2><p>${description}</p></div>
 </section>`).join('\n')}

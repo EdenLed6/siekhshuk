@@ -1,5 +1,6 @@
 import {ui,isEnglish,displayName,displayCity} from './locale.mjs';
 import {validItems} from './compare.mjs';
+import {originalSku,skuInfo,familyById} from './equivalents.mjs';
 
 export function orderLink(value) {
   try {
@@ -11,22 +12,39 @@ export function orderLink(value) {
 const oneLine=value=>String(value??'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]+/g,' ').trim();
 const amount=value=>ui((value/100).toFixed(2)+' ₪','₪'+(value/100).toFixed(2));
 
-export function orderPrompt(store,city,basket,getProduct) {
-  const url=orderLink(store?.orderUrl), items=validItems(basket);
-  if(!url || !items.length)return '';
-  const merchant=oneLine(displayName(store.name||store.chain))||ui('החנות שנבחרה','the selected store');
-  const lines=items.map(([id,qty])=>{
-    const chosen=id.startsWith('family:')?store.selectedSkus?.[id]:null;
-    const code=chosen||id;
+function productLines(store,basket,getProduct,brief) {
+  return validItems(basket).map(([id,qty])=>{
+    const original=originalSku(id);
+    const chosen=original||id.startsWith('family:')?store.selectedSkus?.[id]:null;
+    const code=chosen||original||id;
     const p=getProduct(code)||getProduct(id)||{};
     const weighed=id.startsWith('produce:')||p.unit==='kg';
-    const name=oneLine(displayName(p.alias||p.fullName||p.name))||id;
-    const description=[name,oneLine(displayName(p.brand)),weighed?'':oneLine(displayName(p.size))].filter(Boolean);
+    const known=brief&&(skuInfo(code)||familyById(code));
+    const name=known&&!known.warning?oneLine(ui(known.he,known.en)):oneLine(displayName(p.alias||p.fullName||p.name))||id;
+    const size=oneLine(displayName(p.size));
+    const brand=oneLine(displayName(p.brand));
+    const description=[name,known?.he?.includes(' · ')||name.includes(brand)?'':brand,
+      weighed||(brief&&(/^1 (?:יחידה|יחידות|units?)$/i.test(size)||name.includes(size)))?'':size].filter(Boolean);
+    const quantity=weighed?qty+ui(' ק״ג',' kg'):qty===1?ui('אריזה אחת','1 pack'):qty+ui(' אריזות',' packs');
+    const product=[...new Set(description)].join(' · ');
+    if(brief)return '• '+product+' · '+quantity;
     const identifyingCode=!weighed&&/^\d{8,14}$/.test(code)?ui(' · ברקוד ',' · barcode ')+code:'';
     const unit=store.prices?.[id];
     const quote=Number.isSafeInteger(unit)&&unit>0?ui(' · מחיר שדווח בהשוואה ',' · reported price ')+amount(unit)+(weighed?ui(' לק״ג',' per kg'):ui(' לאריזה',' per pack')):'';
-    return '• '+[...new Set(description)].join(' · ')+identifyingCode+ui(' · כמות ',' · quantity ')+(weighed?qty+ui(' ק״ג',' kg'):qty===1?ui('אריזה אחת','1 pack'):qty+ui(' אריזות',' packs'))+quote;
+    return '• '+product+identifyingCode+ui(' · כמות ',' · quantity ')+quantity+quote;
   });
+}
+
+export function shoppingList(store,basket,getProduct) {
+  return productLines(store,basket,getProduct,true).join('\n');
+}
+
+export function orderPrompt(store,city,basket,getProduct) {
+  const url=orderLink(store?.orderUrl);
+  if(!url)return '';
+  const lines=productLines(store,basket,getProduct,false);
+  if(!lines.length)return '';
+  const merchant=oneLine(displayName(store.name||store.chain))||ui('החנות שנבחרה','the selected store');
   const minimum=store.minimumAgorot, fee=store.deliveryFeeAgorot;
   const terms=[];
   if(Number.isSafeInteger(minimum)&&minimum>=0)terms.push(ui('מינימום הזמנה ','minimum order ')+amount(minimum));

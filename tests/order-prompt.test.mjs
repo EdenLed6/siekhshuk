@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {orderLink,orderPrompt} from '../dist/order-prompt.mjs';
+import {orderLink,orderPrompt,shoppingList} from '../dist/order-prompt.mjs';
+
+test('the short list uses the chosen package and omits duplicate units and checkout details',()=>{
+  const key='swap:7290001988114:eggs-l-12';
+  const store={selectedSkus:{[key]:'723098308338'},orderUrl:'https://shop.example',prices:{[key]:1234}};
+  const list=shoppingList(store,{[key]:2},()=>({name:'ביצים',brand:'א.ב',size:'1 יחידות'}));
+  assert.match(list,/12/);
+  assert.match(list,/אברהם ביטון/);
+  assert.match(list,/2 אריזות/);
+  assert.doesNotMatch(list,/1 יחידות|shop\.example|12\.34|Computer Use|723098308338/);
+});
 
 test('the prompt describes exact packages and loose weights, quotes observed prices and leaves checkout to the shopper',()=>{
   const id='0012345678905',produce='produce:orange';

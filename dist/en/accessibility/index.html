@@ -6,39 +6,49 @@
   <title>Accessibility statement | ChicShuk</title>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/notices.css">
+  <script defer src="/notices.js"></script>
   <link rel="icon" href="/assets/brand.svg" type="image/svg+xml">
 </head>
-<body class="notice-page">
+<body class="notice-page" id="top">
   <header>
-    <a href="/en/?lang=en"><img src="/assets/brand.svg" width="34" height="34" alt="">Back to ChicShuk</a>
+    <a class="notice-return" href="/en/?lang=en">Back to ChicShuk</a>
     <a href="/accessibility/" hreflang="he" lang="he">עברית</a>
   </header>
   <main>
     <h1>Accessibility statement</h1>
-    <p class="notice-date">Updated 25 December 2026</p>
+    <p class="notice-date">Updated 26 December 2026</p>
+    <nav class="notice-toc" aria-label="On this page">
+      <a href="#contact">Report a barrier</a>
+      <a href="#stores">Map alternative</a>
+      <a href="#keyboard">Keyboard</a>
+      <a href="#testing">Testing scope</a>
+      <a href="#limits">Limitations</a>
+    </nav>
     <p>ChicShuk operates online only and has no walk-in service. This statement covers the website and the version installed on your home screen. The listed stores are operated independently.</p>
-    <section>
+    <section id="keyboard" tabindex="-1">
       <h2>Navigation and keyboard use</h2>
       <p>Use Tab to move through links and controls and Shift + Tab to go back. Press Enter to open links. The home page includes a skip link to the catalog. Switch between Hebrew and English from the menu or zoom using browser settings.</p>
     </section>
-    <section>
+    <section id="stores" tabindex="-1">
       <h2>Alternatives to maps and location</h2>
+      <a href="/en/nearby/">Open the store list without a map</a>
       <p>Choose a town manually instead of sharing precise location. On the nearby stores page you can use the store list and available addresses without selecting a map marker. Ask the retailer directly about physical access at a branch.</p>
     </section>
-    <section>
+    <section id="testing" tabindex="-1">
       <h2>Scope of testing</h2>
       <p>Our accessibility target for the website is Israeli Standard 5568 Part 1, level AA. On 25 December 2026, automated checks in Chrome covered forward and reverse tab order and horizontal overflow on the privacy, terms and accessibility pages in Hebrew and English at widths of 360 and 1280 pixels. These limited checks did not include a screen reader or a physical phone.</p>
     </section>
-    <section>
+    <section id="limits" tabindex="-1">
       <h2>Limitations and reporting a barrier</h2>
       <p>Nearby markers may be hard to distinguish in crowded areas. You can zoom in or use the store list.</p>
       <p>Maps, navigation and external ordering sites may behave differently with assistive technology. This statement does not certify full conformance. When reporting a barrier, describe the page URL, the action you tried and your device or browser. Please omit home addresses and medical information.</p>
     </section>
-    <section class="notice-contact" id="contact">
+    <section class="notice-contact" id="contact" tabindex="-1">
       <h2>Contact ChicShuk</h2>
       <p>Email us to report an accessibility barrier or request an accommodation for the online service.</p>
       <a href="mailto:chic.shuk.inquiries@gmail.com"><bdi dir="ltr">chic.shuk.inquiries@gmail.com</bdi></a>
     </section>
+    <a href="#top">Back to top</a>
   </main>
   <nav aria-label="Site information">
     <a href="/en/privacy/">Privacy and device storage</a>

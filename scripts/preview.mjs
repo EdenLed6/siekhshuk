@@ -1,3 +1,5 @@
+import {families,optInGroups} from '../dist/equivalents.mjs';
+import {auditEquivalents} from './equivalence-audit.mjs';
 import http from 'node:http';
 import {Readable} from 'node:stream';
 import {readFile, stat} from 'node:fs/promises';
@@ -13,6 +15,11 @@ import {documentHeaders,missingPage} from '../server/security-headers.mjs';
 import {isPublicAsset} from './public-assets.mjs';
 import {branchModulePath,publicBranchModule} from './public-branch-module.mjs';
 
+// The server imports reviewed families directly, while the browser gets the
+// audited module. Apply the same exclusions to the preview process at startup.
+const reviewed=auditEquivalents();
+const excluded=new Set(reviewed.stats.excluded);
+for(const family of [...families,...optInGroups])family.ids=family.ids.filter(id=>!excluded.has(id));
 const root = resolve('dist');
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.mjs':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2'};
 const portArg = process.argv.indexOf('--port');
@@ -35,6 +42,11 @@ export const previewServer=http.createServer(async (req,res) => {
     let path = resolve(root,'.'+decodeURIComponent(shopShell(url.pathname)));
     if (path !== root && !path.startsWith(root+sep)) {res.writeHead(404).end();return;}
     const assetPath='/'+path.slice(root.length+1).split(sep).join('/').toLowerCase();
+    if(assetPath==='/equivalence-data.mjs'){
+      res.writeHead(200,{'Content-Type':types['.mjs'],'Cache-Control':'no-cache'});
+      res.end(req.method==='HEAD'?null:reviewed.source);
+      return;
+    }
     if(assetPath===branchModulePath){
       res.writeHead(200,{'Content-Type':types['.mjs'],'Cache-Control':'no-cache'});
       res.end(req.method==='HEAD'?null:publicBranchModule());

@@ -83,7 +83,7 @@ try{
     assert.deepEqual(await order(),[a,b,c]);
     await page.click('#cards .product-name[data-id="'+c+'"]');
     delayed.resolve();
-    await page.locator('[data-range-id="'+c+'"] strong').waitFor({state:'attached'});
+    await page.locator('[data-range-id="'+c+'"] .pair-price [data-low="700"]').first().waitFor({state:'attached'});
     await page.click('#dialog-content .close');
     assert.deepEqual(await order(),[a,c,b]);
     await page.selectOption('#catalog-sort','relevance');

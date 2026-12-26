@@ -6,6 +6,39 @@ a.store-directions:focus-visible{outline:3px solid #194d39;outline-offset:2px}
 .loc-method select,.pin-entry input{padding:9px;border:1px solid var(--line);border-radius:9px;background:white}
 #city-form :is(input:not([type=checkbox],[type=radio]),select){font-size:16px;min-height:44px}
 #city-form [hidden]{display:none!important}
+#area-options summary,#nearby-map-list summary{cursor:pointer;min-height:44px;line-height:1.4;padding-block:12px;color:var(--green-dark);font-weight:600}
+#city-form .field-error{margin:6px 0 0;font-size:14px;color:#962b22}
+#remember-note{display:block;color:var(--muted);line-height:1.5}
+#city-form+.hint{display:block;margin-top:16px}
+html[dir=rtl] #nearby-map-search:placeholder-shown{text-align:right}
+#nearby-store-map [hidden],.store-price-marker[hidden]{display:none!important}
+#nearby-store-map button{min-height:44px}
+.nearby-area,.find-pin,#skip-nearby{display:inline-flex;gap:5px;align-items:center;background:none;padding:5px;border:none;color:var(--green-dark);font-weight:600}
+.nearby-area bdi{overflow-wrap:anywhere}
+.nearby-area svg,.find-pin svg{width:18px;height:18px;flex:none}
+.nearby-filter{display:flex;gap:10px;align-items:center;background:white;border:1px solid #8fa698;border-radius:14px;padding-inline:12px;margin-block:6px 12px;color:var(--green-dark)}
+.nearby-filter svg{width:20px;height:20px;flex:none}
+.nearby-filter:focus-within{outline:3px solid var(--green);outline-offset:2px}
+#nearby-map-search{width:100%;min-width:0;min-height:46px;font-size:16px;background:none;color:var(--ink);border:none;padding:0;outline:none}
+.nearby-toolbar{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;font-weight:600;margin-block:8px}
+.nearby-switch{display:flex;background:#ecf3ed;border-radius:14px;padding:3px}
+.nearby-switch button{border:0;background:none;font-weight:600;padding-inline:20px;color:var(--green-dark);border-radius:11px}
+.nearby-switch button[aria-pressed=true]{background:var(--green-dark);color:white}
+.nearby-switch button:disabled{opacity:.55}
+#nearby-map-list li{padding-block:14px 8px;font-size:15px;line-height:1.55;scroll-margin-block:100px;overflow-wrap:anywhere}
+#nearby-map-list li strong{font-size:17px}
+#nearby-map-list li .store-directions{display:inline-flex;vertical-align:middle}
+#nearby-map-list li a:not(.store-directions){display:block;font-size:13px}
+#nearby-map-list .selected-store{background:var(--pale);border-radius:12px;padding-inline:10px}
+#nearby-map-list li .find-pin{margin-inline-start:6px;vertical-align:middle}
+#nearby-map-canvas .store-price-marker span{border-radius:50%;display:grid;place-items:center;width:34px;height:34px;font-size:16px;padding:0;border:2px solid white}
+#nearby-map-canvas .store-price-marker:focus-visible{outline:3px solid #213284;outline-offset:2px;z-index:9999!important;border-radius:50%}
+.pin-detail+.pin-detail{border-top:1px solid var(--line);padding-top:8px}
+#skip-nearby{display:flex;text-decoration:underline}
+#skip-nearby:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
+#nearby-store-map #nearby-map-canvas{isolation:isolate;height:clamp(240px,calc(100dvh - 558px),465px)}
+#stores-map-canvas{isolation:isolate}
+#reset-nearby{margin-block:12px}
 #city-form .location-section{border:0;margin-top:16px;padding-top:0;grid-template-columns:minmax(0,1fr)}
 .dialog-header .dialog-language{font-size:14px;font-weight:600;color:var(--green);min-height:44px;display:grid;align-items:center}
 #city-form .location-section+button{margin-top:12px}

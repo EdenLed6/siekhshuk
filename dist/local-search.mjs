@@ -1,5 +1,5 @@
 import {cityKey,compareBasket} from './compare.mjs';
-import {familyById} from './equivalents.mjs';
+import {familyById,originalSku} from './equivalents.mjs';
 import {mappedBranches} from './physical-scope.mjs';
 import {proof,recentEstimateDate} from './price-ranges.mjs';
 import {skuIdentity} from './catalog-search.mjs';
@@ -88,7 +88,9 @@ export function pendingEstimate(state,scope,product,now=new Date()){
         if(!branches.has(store.id))branches.set(store.id,{...store,prices:{},evidence:{}});
         const branch=branches.get(store.id);
         const previous=branch.evidence[id];
-        if(previous&&(previous.amount<amount||previous.amount===amount&&previous.sku<=sku))continue;
+        const original=originalSku(id);
+        if(previous&&(previous.amount<amount||previous.amount===amount&&
+          (previous.sku===original||sku!==original&&previous.sku<=sku)))continue;
         branch.prices[id]=amount;
         branch.evidence[id]={amount,date,url,sku};
       }
@@ -97,9 +99,37 @@ export function pendingEstimate(state,scope,product,now=new Date()){
   return compareBasket([...branches.values()],scope)[0];
 }
 
-// The comparison has already validated these exact offers. Never borrow a family member's quote.
+// A family response is keyed by basket line, not by barcode. Invalidate all
+// candidates, but reinsert only the selected SKU and any separate original quote.
+function projectedQuote(store,line,id,source){
+  const family=familyById(line);
+  const selected=store.selectedSkus?.[line];
+  const code=store.priceSourceCodes?.[line];
+  if(!family.ids.includes(selected)||!Object.hasOwn(store.prices,line)||
+     (code!=null&&skuIdentity(code)!==skuIdentity(selected)))return;
+  if(id===selected){
+    if(store.priceModes?.[line]==='snapshot')return;
+    return {amount:store.prices[line],date:store.priceDates?.[line],url:source(store,line)};
+  }
+  if(id!==family.original)return;
+  const quote=store.originalQuotes?.[line];
+  if(!quote||quote.mode==='snapshot')return;
+  const branchLink=quote.source===store.sourceUrl&&quote.source?.startsWith('https://www.over.org.il/api/prices/store/');
+  const url=branchLink?source({...store,priceDates:{[id]:quote.date}},id):quote.source;
+  return {amount:quote.amount,date:quote.date,url};
+}
+
 export function updatePrices(state,ids,data,source,now=new Date()){
-  for(const id of ids){
+  const projections=new Map(),exact=new Set();
+  for(const line of ids){
+    const family=familyById(line);
+    if(!family){exact.add(line);continue;}
+    for(const member of family.ids){
+      if(!projections.has(member))projections.set(member,[]);
+      projections.get(member).push(line);
+    }
+  }
+  for(const id of new Set([...exact,...projections.keys()])){
     if(!/^(?:\d+|produce:[a-z-]+)$/.test(id))continue;
     const key=skuIdentity(id);
     const offers=new Map();
@@ -109,13 +139,21 @@ export function updatePrices(state,ids,data,source,now=new Date()){
     for(const {store} of data.results){
       if(data.dataMode==='snapshot'||store.dataMode==='snapshot'||store.priceModes?.[id]==='snapshot')continue;
       const known=state.stores.get(store.id);
-      if(!known||!Object.hasOwn(store.prices,id))continue;
-      const amount=store.prices[id],date=store.priceDates?.[id],url=source(store,id);
-      if(usable(amount,date,url,now))offers.set(store.id,{store:known,amount,date,url,saved:false});
+      if(!known)continue;
+      if(exact.has(id)){
+        if(!Object.hasOwn(store.prices,id))continue;
+        const amount=store.prices[id],date=store.priceDates?.[id],url=source(store,id);
+        if(usable(amount,date,url,now))offers.set(store.id,{store:known,amount,date,url,saved:false});
+      }else for(const line of projections.get(id)){
+        const quote=projectedQuote(store,line,id,source);
+        if(!quote||!usable(quote.amount,quote.date,quote.url,now))continue;
+        offers.set(store.id,{store:known,...quote,saved:false});
+        break;
+      }
     }
     if(offers.size)state.prices.set(key,[...offers.values()]);
     else state.prices.delete(key);
-    if(!offers.size&&!data.truncated&&data.dataMode==='live')state.noQuote.add(key);
+    if(exact.has(id)&&!offers.size&&!data.truncated&&data.dataMode==='live')state.noQuote.add(key);
     else state.noQuote.delete(key);
   }
 }

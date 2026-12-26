@@ -13,8 +13,8 @@ export const documentHeaders = {
     // Product colours and map markers use style attributes.
     "style-src-attr 'unsafe-inline'",
     "font-src 'self'",
-    "img-src 'self' data: https://tile.openstreetmap.org",
-    "connect-src 'self'",
+    "img-src 'self' data:",
+    "connect-src 'self' https://tiles.openfreemap.org",
     "worker-src 'self'",
     "manifest-src 'self'"
   ].join('; '),

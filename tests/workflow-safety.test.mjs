@@ -102,3 +102,21 @@ test('only the two bounded price pushes receive the explicit repository token',(
   assert.match(file,/needs: refresh/);
   assert.match(file,/steps: \*refresh_steps/);
 });
+
+test('all browser entrypoints gate the exact CI job required by local price recovery',()=>{
+  const ci=read('ci.yml');
+  const [matrix,gate]=ci.split('\n  test-and-build:\n');
+  assert.ok(gate&&matrix.includes('\n  browser:\n'));
+  assert.match(gate,/needs: browser\n    if: always\(\)/);
+  assert.match(gate,/run: test "\$\{\{ needs.browser.result \}\}" = "success"/);
+  assert.match(gate,/run: node scripts\/deploy-cloudflare\.mjs --dry-run/);
+  assert.doesNotMatch(ci,/continue-on-error|fail-fast: true/);
+  const groups=matrix.match(/suite: \[([^\]]+)\]/)[1].split(', ');
+  const sections=[...matrix.matchAll(/if: matrix\.suite == '([a-z]+)'\n        run: \|\n((?:          node tests\/browser-[\w-]+\.mjs\n)+)/g)];
+  assert.deepEqual(sections.map(m=>m[1]),groups);
+  const files=readdirSync(new URL('../../tests/',root)).filter(f=>/^browser-.*\.mjs$/.test(f));
+  const nested='browser-shopping-decisions.mjs';
+  assert.ok(readFileSync(new URL('../../tests/browser-shopping-flow.mjs',root),'utf8').includes(nested));
+  const commands=sections.flatMap(m=>[...m[2].matchAll(/node tests\/(browser-[\w-]+\.mjs)/g)].map(x=>x[1]));
+  assert.deepEqual(commands.sort(),files.filter(f=>f!==nested).sort());
+});

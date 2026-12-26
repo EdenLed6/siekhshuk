@@ -1,6 +1,25 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {nearbyStoreMap,mapCoverage} from '../dist/store-map.mjs';
+import {nearbyStoreMap,mapCoverage,storeSearchText,groupStorePins} from '../dist/store-map.mjs';
+
+test('both spellings find the same chain, address and city without indexing controls',()=>{
+  const row={id:'test',chain:'קרפור',name:'קרפור סיטי TLV',address:'מרמורק 10',city:'תל אביב-יפו',orderUrl:'https://example.com/directions'};
+  const text=storeSearchText(row);
+  for(const term of ['קרפור','carrefour','מרמורק','marmorek','תל אביב','tel aviv','tlv'])assert.ok(text.includes(term),term);
+  assert.ok(!text.includes('directions'));
+  assert.match(storeSearchText({id:'cerberus:paz_bo|1|3'}),/yellow/);
+  assert.match(storeSearchText({chain:'שופרסלאקספרס',name:'אקספרס ת"א- מרמורק'}),/shufersal express/);
+  assert.match(storeSearchText({chain:'AM:PM'}),/ampm/);
+});
+
+test('overlapping pins have one owner, split on zoom, and stay discoverable at identical points',()=>{
+  const stores=[{id:'a',x:31},{id:'b',x:32},{id:'c',x:33},{id:'d',x:33},{id:'e',x:98}];
+  const group=zoom=>groupStorePins(stores,s=>({x:s.x*zoom,y:10}));
+  assert.deepEqual(group(1).map(g=>g.map(s=>s.id)),[['a','b','c','d'],['e']]);
+  assert.deepEqual(group(64).map(g=>g.length),[1,1,2,1]);
+  assert.deepEqual(group(1).flat(),stores);
+  assert.deepEqual(groupStorePins([],()=>{}),[]);
+});
 import {cityKey} from '../dist/compare.mjs';
 import {validGeoPoint} from '../dist/location.mjs';
 import {additionalReviewedBranches} from '../dist/reviewed-branch-location-data.mjs';

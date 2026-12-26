@@ -1,4 +1,4 @@
-import {validItems} from './compare.mjs';
+import {distanceKm,validItems} from './compare.mjs';
 
 function candidates(stores, items) {
   const seen = new Set();
@@ -66,7 +66,9 @@ function planStops(pair, items) {
   });
 }
 
-function* search(stores, basket) {
+function* search(stores, basket, maxDistanceKm) {
+  const nearby = maxDistanceKm !== undefined;
+  if (nearby && (!Number.isFinite(maxDistanceKm) || maxDistanceKm <= 0)) return null;
   const items = validItems(basket);
   const quantities = items.map(([,quantity]) => quantity);
   if (quantities.reduce((sum,n) => sum+n,0) < 2) return null;
@@ -76,6 +78,8 @@ function* search(stores, basket) {
     const first = branches[i];
     for (let j = i+1; j < branches.length; j++) {
       const second = branches[j];
+      // Invalid or missing coordinates yield Infinity. Never round before filtering.
+      if (nearby && distanceKm(first.store, second.store) > maxDistanceKm) continue;
       const cost = pairCost(first.prices, second.prices, quantities, best);
       if (!Number.isFinite(cost)) continue;
       if (cost < best) {
@@ -89,15 +93,15 @@ function* search(stores, basket) {
   return bestPair ? {totalAgorot:best, tieCount, stops:planStops(bestPair,items)} : null;
 }
 
-export function bestTwoStores(stores, basket) {
-  const searcher = search(stores,basket);
+export function bestTwoStores(stores, basket, maxDistanceKm) {
+  const searcher = search(stores,basket,maxDistanceKm);
   let next = searcher.next();
   while (!next.done) next = searcher.next();
   return next.value;
 }
 
-export async function bestTwoStoresAsync(stores, basket, signal) {
-  const searcher = search(stores,basket);
+export async function bestTwoStoresAsync(stores, basket, signal, maxDistanceKm) {
+  const searcher = search(stores,basket,maxDistanceKm);
   let deadline = performance.now() + 12;
   while (!signal.aborted) {
     const next = searcher.next();

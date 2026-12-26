@@ -27,11 +27,12 @@ function verifyDocument(response){
   for(const name of ['default-src','base-uri','frame-ancestors','object-src','frame-src','script-src-attr']){
     assert.deepEqual(rules.get(name),["'none'"],name);
   }
-  for(const name of ['script-src','connect-src','font-src','worker-src','manifest-src','style-src','form-action']){
+  for(const name of ['script-src','font-src','worker-src','manifest-src','style-src','form-action']){
     assert.deepEqual(rules.get(name),["'self'"],name);
   }
   assert.deepEqual(rules.get('style-src-attr'),["'unsafe-inline'"]);
-  assert.deepEqual(rules.get('img-src'),["'self'",'data:','https://tile.openstreetmap.org']);
+  assert.deepEqual(rules.get('img-src'),["'self'",'data:']);
+  assert.deepEqual(rules.get('connect-src'),["'self'",'https://tiles.openfreemap.org']);
   assert.equal(response.headers.get('x-frame-options'),'DENY');
   assert.equal(response.headers.get('x-content-type-options'),'nosniff');
   assert.match(response.headers.get('permissions-policy'),/geolocation=\(self\)/);

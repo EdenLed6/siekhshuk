@@ -71,9 +71,12 @@ try{
       await card.locator('.sku-art[data-visual="eggs"].visual-loaded').waitFor();
       const cover=await card.locator('.sku-art').evaluate(el=>getComputedStyle(el).backgroundImage);
       assert.ok(cover.includes(origin+'/assets/visuals/eggs.webp'));
-      await card.locator('[data-high="2450"] + small + [data-low="950"]').waitFor();
-      assert.match(await card.innerText(),/סניפים ואונליין לפני משלוח|In store and online before delivery/);
+      await card.locator('[data-low="950"] + small + [data-high="2450"]').waitFor();
+      const [low,high]=await card.locator('.pair-price bdi').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().x));
+      assert.ok(lang==='he'?low>high:low<high,'The minimum starts the range in the reading direction');
+      assert.match(await card.innerText(),/סניפים ואונליין|Stores \+ online/);
       await card.locator('.pick-brand').click();
+      assert.match(await page.locator('.group-estimate').innerText(),/אונליין לפני משלוח|Online before delivery/);
       const variants=page.locator('.variant-row .variant-art');
       assert.ok(await variants.count());
       assert.ok(await variants.evaluateAll(items=>items.every(item=>{
@@ -111,6 +114,7 @@ try{
     assert.equal(await page.locator('#cards .product').first().locator('[data-action="add"]').getAttribute('data-id'),exact);
     assert.doesNotMatch(await page.locator('#cards').innerText(),/XL/);
     await page.locator('#cards .product-name[data-id="'+exact+'"]').click();
+    await page.locator('#dialog details:has(.detail-grid) summary').click();
     assert.match(await page.locator('#dialog').innerText(),/יצרן מדווח|Reported manufacturer/);
     await page.keyboard.press('Escape');
     await page.locator('#dialog').waitFor({state:'hidden'});
@@ -122,8 +126,18 @@ try{
     await page.locator('#basket [data-action="increase"][data-id="'+id+'"]').waitFor();
     assert.deepEqual(await basket(),items);
     await page.locator('#basket [data-action="compare"]').click();
+    const physical=page.locator('#simple-best details.offer').first();
+    await physical.locator('summary').click();
+    assert.ok((await physical.locator('.chosen-pack').innerText()).includes(winner));
+    const advanced=page.locator('#near-tools');
+    if(!await advanced.evaluate(details=>details.open))await advanced.locator(':scope > summary').click();
     for(const channel of ['physical','online']){
       const result=page.locator('#'+channel+'-results .result').first();
+      assert.ok(await result.locator('summary').isVisible(),await result.evaluate(el=>{
+        const nodes=[];
+        for(let p=el;p;p=p.parentElement)nodes.push([p.localName,p.id,p.className,p.open,p.hidden,getComputedStyle(p).display]);
+        return JSON.stringify(nodes);
+      }));
       await result.locator('summary').click();
       await result.locator('.chosen-pack').waitFor();
       assert.ok((await result.locator('.chosen-pack').innerText()).includes(winner));

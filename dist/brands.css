@@ -1,0 +1,23 @@
+.brand-picker{max-width:100%;min-width:0;margin-block:.45rem;color:#174738;font-size:.9rem}
+.brand-picker>summary{display:flex;align-items:center;gap:.55rem;width:fit-content;max-width:100%;cursor:pointer;min-height:42px;border:1px solid #cbd9cd;border-radius:2rem;background:white;padding:.4rem .85rem;font-weight:600;list-style:none}
+.brand-picker>summary::-webkit-details-marker{display:none}
+.brand-picker>summary::after{content:"";width:.38rem;height:.38rem;flex:none;transform:rotate(45deg);border:solid currentColor;border-width:0 1.7px 1.7px 0;margin-bottom:.2rem}
+.brand-picker[open]>summary,.brand-picker.active>summary{background:#164c3b;color:#fff;border-color:#164c3b}
+.brand-picker[open]>summary::after{transform:rotate(225deg);margin-block:.2rem 0}
+#brand-picker-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brand-picker-body{border:1px solid #d8e1d9;background:#fff;border-radius:16px;margin-top:.4rem;padding:.7rem;max-width:39rem}
+#brand-picker-name{display:block;width:100%;min-width:0;min-height:44px;border:1px solid #a8bcae;border-radius:10px;background:#fff;color:#163b31;font:inherit;font-size:1rem;padding:.45rem .8rem}
+#brand-picker-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));column-gap:.8rem;max-height:min(35vh,19rem);overflow:auto;overscroll-behavior:contain;margin-block:.4rem;padding:.12rem}
+#brand-picker-options label{display:flex;gap:.55rem;align-items:center;padding:.35rem .3rem;min-height:44px;cursor:pointer;border-bottom:1px solid #edf1ee}
+#brand-picker-options label:has(input:checked){background:#eff7e9;border-radius:8px}
+#brand-picker-options input{flex:none;accent-color:#15523f;inline-size:1.1rem;block-size:1.1rem;margin:0;cursor:pointer}
+#brand-picker-options span{overflow-wrap:anywhere}
+#brand-picker-options small{margin-inline-start:auto;color:#446053;font-variant-numeric:tabular-nums}
+.brand-picker-actions{display:flex;align-items:center;gap:.55rem;justify-content:space-between}
+.brand-picker-actions button{background:transparent;color:#154837;border:0;cursor:pointer;font:inherit;font-weight:600;min-height:44px;padding:.4rem .6rem}
+.brand-picker-actions button:disabled{color:#63756e;cursor:default}
+#brand-picker-done{background:#164c3b;color:white;border-radius:10px;padding-inline:1rem}
+.brand-picker :is(summary,input,button):focus-visible{outline:3px solid #86530b;outline-offset:2px}
+#active-filters:not([hidden]){display:flex;gap:6px;flex-wrap:wrap;margin-block:6px}
+#active-filters button{display:flex;gap:7px;align-items:center;padding:6px 11px;min-height:44px;background:#e5f3ec;color:#104735;border:1px solid #b9d8c7;border-radius:24px;overflow-wrap:anywhere;font-size:14px}
+#active-filters button .icon{width:15px;flex:none}
