@@ -208,13 +208,8 @@ function showBestPrice(scope,channels){
   const cost=fee===undefined?'':'<p class="breakdown">'+ui('מוצרים ','Items ')+money(r.totalAgorot)+ui(' · משלוח ',' · Delivery ')+money(fee)+'</p>';
   return '<details class="offer" data-result="'+index+'" id="offer-'+i+'"><summary>'+icon(fee===undefined?'store':'truck')+'<span><strong>'+escapeHtml(storeHeading(r.store))+'</strong><small>'+info(o)+meta+'</small></span><bdi>'+money(total)+'</bdi>'+icon('chevron-down')+'</summary>'+cost+'<div class="result-body"></div></details>';
  }).join('');
- const alerts=all.filter(r=>!r.complete||r.store.channel==='online'&&!eligible.some(o=>o.r===r)).map(r=>{
-  const reason=!r.complete?missingLabels(r,scope):onlineCosts(r).belowMinimum?minimumGap(r):ui('עלות או כתובת לא מאומתת','Delivery cost or address unconfirmed');
-  return '<p><b>'+escapeHtml(storeHeading(r.store))+'</b> · '+escapeHtml(reason)+'</p>';
- });
  best.innerHTML=quick+intro+(rows?'<h3 class="near-title">'+ui('סלים מלאים','Complete baskets')+' <span>'+eligible.length+'</span><small>'+ui('לפי מחיר כולל','By total price')+'</small></h3><div class="near-list">'+rows+'</div>':'')+
- (channels.some(c=>!simplePrices.has(c))?'<p role="alert">'+ui('חלק מהבדיקה נכשל','Some checks failed')+'</p>':'')+
- (alerts.length?'<div class="near-alerts">'+alerts.join('')+'</div>':'');
+ (channels.some(c=>!simplePrices.has(c))?'<p role="alert">'+ui('חלק מהבדיקה נכשל','Some checks failed')+'</p>':'');
  for(const button of best.querySelectorAll('[data-offer]'))button.onclick=()=>{
   const card=$('#offer-'+button.dataset.offer);card.open=true;card.querySelector('summary').focus({preventScroll:true});card.scrollIntoView({block:'center',behavior:'instant'});
  };
