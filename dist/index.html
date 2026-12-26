@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="/departments.css">
   <link rel="stylesheet" href="/catalog-images.css">
   <link rel="stylesheet" href="/product-choice.css">
+  <link rel="stylesheet" href="/brands.css">
+  <link rel="stylesheet" href="/shopper.css">
   <script src="/pwa.js" defer></script>
 </head>
 <body>
@@ -69,8 +71,6 @@
       </div>
       <div class="hero-visual" aria-hidden="true"><div class="hero-disc"></div><span class="hero-spark spark-one">✳</span><span class="hero-spark spark-two">✳</span><img src="/assets/design/grocery-hero.webp" alt="" fetchpriority="high" width="920" height="613"></div>
     </section>
-    <section class="shopping-intro" aria-label="איך מתחילים"><ol class="shopping-steps"><li>בחרו אזור ואופן קנייה</li><li>הוסיפו את המוצרים המדויקים לסל</li><li>השוו את מחירי הסל הזמינים</li></ol><p class="coverage-disclaimer">ההשוואה כוללת רק מוצרים וסניפים עם מחירים שפורסמו. המחירים והזמינות עשויים להשתנות בקופה.</p></section>
-    <section id="area-guide" class="area-guide" hidden aria-label="אפשרויות קנייה באזור"></section>
     <div class="workspace">
       <section class="catalog" id="catalog" aria-labelledby="catalog-title" tabindex="-1">
         <div class="section-header"><h2 id="catalog-title">קטלוג המוצרים</h2><span id="result-count" class="section-stat"></span></div>
@@ -80,19 +80,26 @@
           <button id="search-clear" type="button" aria-label="ניקוי החיפוש" hidden><i data-icon="x"></i></button>
           <button type="submit" class="search-submit" aria-label="הצגת תוצאות החיפוש"><i data-icon="arrow-left"></i></button>
         </form>
-        <nav class="department-browser" id="department-browser" aria-label="קנייה לפי מחלקה">
-          <button type="button" data-action="all-departments" id="all-departments" hidden><i data-icon="grid"></i>כל המחלקות</button>
-          <div id="departments"></div>
-          <div id="subdepartments" role="group" aria-label="תתי קטגוריות" hidden></div>
-        </nav>
-        <div id="product-intents" class="product-intents" role="group" aria-label="סוג המוצר שחיפשת" hidden></div>
-        <div id="categories" class="categories" aria-label="סינון לפי קטגוריה"></div>
+        <div class="shop-filters">
+        <button type="button" data-action="regulated" id="regulated" aria-pressed="false">בפיקוח</button>
         <div class="local-filter" id="local-filter" hidden>
-          <label><input type="checkbox" id="local-only" aria-describedby="local-info"> רק מוצרים עם מחיר באזור שלי</label>
+          <label><input type="checkbox" id="local-only" aria-describedby="local-info"> מחיר באזור</label>
           <small id="local-info"></small>
         </div>
+        <details id="brand-picker" class="brand-picker" hidden>
+          <summary><span id="brand-picker-title">מותגים</span></summary>
+          <div class="brand-picker-body">
+            <input type="search" id="brand-picker-name" autocomplete="off" maxlength="80" placeholder="חיפוש מותג" aria-label="חיפוש מותג">
+            <div id="brand-picker-options" role="group" aria-label="בחירת מותגים"></div>
+            <div class="brand-picker-actions">
+              <button type="button" id="brand-picker-clear">ניקוי</button>
+              <small id="brand-picker-status" aria-live="polite"></small>
+              <button type="button" id="brand-picker-done">סיום</button>
+            </div>
+          </div>
+        </details>
         <details id="product-filters" class="product-filters" hidden>
-          <summary>מיון וסינון לפי מותג, גודל ומחיר</summary>
+          <summary>סינון ומיון</summary>
           <div class="product-filter-fields">
             <label>מיון לפי<select id="catalog-sort" aria-describedby="sort-scope">
               <option value="relevance">התאמה</option>
@@ -100,7 +107,7 @@
               <option value="ascending">מהזול ליקר</option>
               <option value="descending">מהיקר לזול</option>
             </select></label>
-            <label>מותג או יצרן<select id="brand-filter"></select></label>
+            <label>מותג או יצרן שדווח<select id="brand-filter"></select></label>
             <label>גודל אריזה<select id="size-filter"></select></label>
             <label>תקרה למחיר הנמוך בסניפים<select id="price-filter" aria-describedby="price-filter-note">
               <option value="">כל המחירים</option>
@@ -112,10 +119,19 @@
             <button type="button" data-action="reset-filters" id="reset-product-filters" hidden>ניקוי הסינון</button>
           </div>
         </details>
+        </div>
+        <p id="control-note" hidden></p>
+        <nav class="department-browser" id="department-browser" aria-label="קנייה לפי מחלקה">
+          <button type="button" data-action="all-departments" id="all-departments" hidden><i data-icon="grid"></i>כל המחלקות</button>
+          <div id="departments"></div>
+          <div id="subdepartments" role="group" aria-label="תתי קטגוריות" hidden></div>
+        </nav>
+        <div id="product-intents" class="product-intents" role="group" aria-label="סוג המוצר שחיפשת" hidden></div>
+        <div id="categories" class="categories" aria-label="סינון לפי קטגוריה"></div>
         <p class="catalog-status" id="price-filter-note" hidden>הסינון לפי אומדן שמור מסניפים בארץ לאריזה או לק״ג. מוצרים בלי אומדן מוסתרים. המחיר באזור שלך עשוי להיות שונה.</p>
         <p class="catalog-status" id="sort-scope" hidden></p>
         <div class="catalog-status" id="catalog-status" role="status"></div>
-        <p class="image-notice"><strong>התמונות להמחשה בלבד.</strong> המוצר בפועל, המותג והאריזה עשויים להיראות אחרת.</p>
+        <p class="image-notice"><strong>התמונות להמחשה בלבד.</strong></p>
         <div id="cards" class="cards" aria-busy="true"><div class="loading">טוענים את הקטלוג…</div></div>
         <button class="load-more" id="load-more" hidden>הצגת מוצרים נוספים <i data-icon="chevron-down"></i></button>
       </section>
@@ -125,6 +141,8 @@
         <div id="basket-body"></div>
       </aside>
     </div>
+    <section class="shopping-intro" aria-label="איך מתחילים"><ol class="shopping-steps"><li>בחרו אזור ואופן קנייה</li><li>הוסיפו את המוצרים המדויקים לסל</li><li>השוו את מחירי הסל הזמינים</li></ol><p class="coverage-disclaimer">ההשוואה כוללת רק מוצרים וסניפים עם מחירים שפורסמו. המחירים והזמינות עשויים להשתנות בקופה.</p></section>
+    <section id="area-guide" class="area-guide" hidden aria-label="אפשרויות קנייה באזור"></section>
     <section id="comparison" class="comparison" hidden tabindex="-1"></section>
     <section id="saved-baskets" class="account-workspace" hidden tabindex="-1" aria-labelledby="saved-baskets-heading">
       <header class="workspace-title"><i data-icon="basket"></i><h1 id="saved-baskets-heading">ניהול סלים</h1></header>
@@ -142,6 +160,12 @@
       <small id="data-update" hidden>עדכון נתונים <time dir="ltr"></time></small>
     </footer>
   </main>
+  <nav class="shop-dock" aria-label="קיצורי דרך">
+    <a id="dock-catalog" href="/" data-shop-page="catalog"><i data-icon="grid"></i><span>קנייה</span></a>
+    <a id="dock-nearby" href="/nearby/" data-shop-page="nearby"><i data-icon="map-pin"></i><span>מפה</span></a>
+    <a id="dock-saved-baskets" href="/saved-baskets/" data-shop-page="saved-baskets"><i data-icon="basket"></i><span>שמורים</span></a>
+    <a id="dock-basket" href="/basket/" data-shop-page="basket"><i data-icon="bag"></i><span>הסל שלי</span><b id="dock-count" hidden></b></a>
+  </nav>
   <button id="mobile-basket" class="mobile-basket" hidden><i data-icon="basket"></i><span id="mobile-count"></span><i data-icon="arrow-left"></i></button>
   <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
   <dialog id="pwa-help" aria-labelledby="pwa-help-title">

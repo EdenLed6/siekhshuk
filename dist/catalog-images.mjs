@@ -1,6 +1,10 @@
+import {renderCare} from './care-art.mjs';
+import {renderPantry} from './pantry-art.mjs';
+import {illustrationFacts,drawDetails} from './pack-details.mjs';
 import {visualKind} from './visual-library.mjs';
 import {ui} from './locale.mjs';
 import {productVisual} from './product-visuals.mjs';
+import {renderStudio} from './studio-art.mjs';
 import {departmentArt} from './department-art.mjs';
 
 // Local, unbranded illustrations. No product text is interpolated into an SVG.
@@ -37,6 +41,9 @@ const chocolateSquares=Array.from({length:6},(_,i)=>{
   return path('#9a5130',start+'h13v13h-13Z')+path('#c87f52',start+'h13l-3 3h-7l-3 3Z');
 }).join('');
 const art={
+  neutral:path('#abc4ba','M21 23H79L84 67H16Z')+path('#538472','M23 24H65L70 67H18Z')+
+    path('#285e50','M65 24L73 58L82 64H70Z')+line('#285e50','M35 29V19A10 10 0 0 1 55 19V29',4)+
+    path('#ffdc8c','M44 34Q46 43 54 44Q46 46 44 54Q42 46 34 44Q42 43 44 34'),
   tea:path('#1a6850','M67 28H85C101 30 86 55 67 54V48Q82 47 82 34H67Z')+
     path('#39875f','M14 24H73Q72 63 51 63H36Q17 62 14 24')+
     path('#68b77f','M14 25H65Q61 60 45 60Q18 60 14 25')+
@@ -109,15 +116,17 @@ const labels={};
 for(const [id,drawing] of Object.entries(art)){
   labels[id]='<svg viewBox="0 0 100 76" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="50" cy="66" rx="37" ry="5" fill="#194d39" opacity=".14"/>'+drawing+'</svg>';
 }
-function illustration(product){
-  const {kind,key,art,category,pack,mark}=productVisual(product);
+function illustration(visual){
+  const {kind,key,art,category,pack,mark,studio}=visual;
+  if(studio)return '<span class="sku-art" aria-hidden="true" data-art="'+art+'" data-studio="'+key+'">'+(studio.model.startsWith('pantry-')?renderPantry(studio):studio.model.startsWith('care-')?renderCare(studio):renderStudio(studio))+'</span>';
   const marker=kind==='illustration'?'':' data-visual="'+key+'"';
   const detail=pack?' data-pack="'+pack+'"'+(/^[0-9]{1,2}(?:\.[0-9])?%$/.test(mark)?' data-fat="'+mark+'"':''):'';
   return '<span class="sku-art" aria-hidden="true" data-art="'+art+'"'+marker+detail+'>'+(labels[art]||departmentArt(category))+'</span>';
 }
 
 export function productImage(product){
-  return illustration(product)+'<small class="sku-caption">'+ui('להמחשה בלבד','For illustration only')+'</small>';
+  const visual=productVisual(product);
+  return illustration(visual)+drawDetails(illustrationFacts(product,visual))+'<small class="sku-caption">'+ui('להמחשה בלבד','For illustration only')+'</small>';
 }
 export {productImage as variantImage};
 

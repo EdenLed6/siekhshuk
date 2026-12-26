@@ -1,5 +1,5 @@
 import aliases from './produce-aliases.json' with {type:'json'};
-import {familyById} from '../dist/equivalents.mjs';
+import {familyById,originalSku} from '../dist/equivalents.mjs';
 
 export function barcode(code) {
   if (!/^\d{8}$|^\d{12,14}$/.test(code)) return false;
@@ -10,4 +10,11 @@ export function barcode(code) {
 
 export function validBasketItem(id,n) {
   return (barcode(id) || Object.hasOwn(aliases,id) || Boolean(familyById(id))) && Number.isSafeInteger(n) && n >= 1 && n <= 999;
+}
+
+export function conflictingSwaps(items){
+  return Object.keys(items).some(id=>{
+    const sku=originalSku(id);
+    return sku&&Object.hasOwn(items,sku);
+  });
 }

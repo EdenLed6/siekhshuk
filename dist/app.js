@@ -1,3 +1,4 @@
+import {regulatedPrice,controlSource,verifiedOn,validThrough} from './regulated-shop.mjs';
 import {ui,isEnglish,displayName,displayCity,storeHeading,productLabel} from './locale.mjs';
 import {loadPriceRanges,getSavedRange,validRange} from './price-ranges.mjs';
 import {basketEstimate} from './estimates.mjs';
@@ -9,11 +10,12 @@ import {loadOfferDirectory,loadAreaIndex} from './region-loader.mjs';
 import {compareBasket,validItems,distanceKm,cityKey} from './compare.mjs';
 import {icon} from './icons.mjs';
 import {renderDepartments} from './department-browser.mjs';
+import {brandEvidence,createBrandPicker} from './brand-picker.mjs';
 import {departmentLabel,departments} from './departments.mjs';
 import {checkoutLine,inactiveBasketLine} from './shopping-eligibility.mjs';
 import {identityFor} from './product-identities.mjs';
 import {productImage,variantImage,loadVisuals} from './catalog-images.mjs';
-import {familyById,familyForSku,skuInfo} from './equivalents.mjs';
+import {familyById,familyForSku,skuInfo,swapKey,originalSku,packSwaps,unpackSwaps,swapSummary} from './equivalents.mjs';
 import {combinedRange,comparablePack,groupCards,priceMatches,splitChoices} from './catalog-groups.mjs';
 import {browseProducts,facetCounts,indexItem,isIngredientSearch,packSizeConflict,productFacet,searchIndexed,searchSuggestion,skuIdentity,sortCatalogCards} from './catalog-search.mjs';
 import {onlineCosts,additionalDeliveryOptions,recentDeliveryReview} from './online.mjs';
@@ -54,7 +56,12 @@ function reloadIfCleared(){
 }
 window.addEventListener?.('storage',reloadIfCleared);
 window.addEventListener?.('pageshow',reloadIfCleared);
-let basket=Object.fromEntries(validItems(readSaved(basketKey,{})));
+let basket,allowedSwaps;
+function loadItems(items){
+  ({items:basket,allowed:allowedSwaps}=unpackSwaps(Object.fromEntries(validItems(items))));
+}
+function basketPayload(){return packSwaps(basket,allowedSwaps);}
+loadItems(readSaved(basketKey,{}));
 let removedItem=null;
 function canUndoRemoval(){
   return removedItem&&removedItem.basket===basket&&removedItem.link===linked.id&&
@@ -64,9 +71,9 @@ const linked=activeBasket({
   request:savedBasketRequest,
   persist:value=>save(activeKey,value),
   changed(status){
-    if(status==='saved' && JSON.stringify(basket)!==JSON.stringify(linked.items)){
+    if(status==='saved' && JSON.stringify(basketPayload())!==JSON.stringify(linked.items)){
       removedItem=null;
-      basket=Object.fromEntries(validItems(linked.items));
+      loadItems(linked.items);
       rememberBasket();
       storePriceCoverage=new Map();
       renderCatalog();
@@ -82,6 +89,7 @@ const products=new Map((Array.isArray(savedProducts)?savedProducts:[]).filter(p=
 const disputedKeys=new Set();
 let catalog={products:[],stores:[]}, area={city:'',mode:''}, category='', query='', limit=18;
 let selectedIntent='',selectedBrand='',selectedSize='';
+const brandPicker=createBrandPicker($,ui,()=>{limit=18;renderCatalog();});
 let departmentId='',subId='',ceiling='',catalogScroll=0;
 let foldedSource,foldedCards,activeChoices;
 let networkProducts=[], searchState='idle', searchEpoch=0, searchTimer, searchController;
@@ -146,6 +154,7 @@ function choiceTitle(info){
   return ui(he,info.en);
 }
 function cachedProduct(id){
+  id=originalSku(id)||id;
   const family=familyById(id);
   if(family)return {id,name:choiceTitle(family),flexible:true};
   return products.get(id)||{id,name:id,category:'',size:'',brand:''};
@@ -164,7 +173,19 @@ function selectedPack(store,id){
   const code=store.selectedSkus?.[id];
   if(!code||!familyById(id))return '';
   const p=cachedProduct(code);
-  return '<small class="chosen-pack">'+(p.name===code?'':escapeHtml(productTitle(p))+' · ')+ui('ברקוד ','Barcode ')+'<bdi>'+escapeHtml(code)+'</bdi></small>';
+  const original=originalSku(id);
+  if(original===code){
+    const label=store.keptForMinimum?.includes(id)?ui('המקורי נשמר כדי להגיע למינימום הזמנה','Original kept to meet order minimum'):ui('ללא החלפה','Original item');
+    return '<small class="chosen-pack">'+label+' · <bdi>'+escapeHtml(code)+'</bdi></small>';
+  }
+  const quote=store.originalQuotes?.[id];
+  const before=quote?.date&&quote.amount>0?ui('מחיר מקורי ליחידה ','Original unit price ')+money(quote.amount)+' · '+dateFmt(quote.date):
+    ui('אין מחיר מקורי להשוואה','Original price unavailable');
+  const source=quote?.source&&safeUrl(quote.source)?sourceLink(quote.source,ui('מקור','Source')):'';
+  const note=original?'<small class="price-date">'+before+(source?' · '+source:'')+'</small>':'';
+  const label=original?ui('חלופה: ','Substitute: '):'';
+  const undo=original&&!savedComparison&&allowedSwaps.has(original)?'<button type="button" class="chip" data-action="reject-swap" data-id="'+escapeHtml(original)+'">'+ui('רק המקורי','Keep original')+'</button>':'';
+  return note+'<small class="chosen-pack">'+label+(p.name===code&&!skuInfo(code)?'':escapeHtml(productTitle(p))+' · ')+ui('ברקוד ','Barcode ')+'<bdi>'+escapeHtml(code)+'</bdi></small>'+undo;
 }
 function packLabel(product){
   return packSizeConflict(product)?ui('דיווחי משקל סותרים. בדקו את האריזה','Conflicting weights. Check the pack'):displayName(product.size);
@@ -208,7 +229,7 @@ function stepper(id, quantity, name){
   return '<div class="stepper" dir="ltr"><button data-action="decrease" data-id="'+key+'" aria-label="'+ui('הפחתת ','Remove ')+step+ui(' של ',' of ')+label+'">'+icon('minus')+'</button><span>'+quantity+(weighedItem(id)?ui(' ק״ג',' kg'):'')+'</span><button data-action="increase" data-id="'+key+'" aria-label="'+ui('הוספת ','Add ')+step+ui(' של ',' of ')+label+'">'+icon('plus')+'</button></div>';
 }
 function rememberBasket(){
-  save(basketKey,basket);
+  save(basketKey,basketPayload());
   save(productKey,validItems(basket).map(([id])=>cachedProduct(id)));
 }
 function showNotice(message){
@@ -221,9 +242,9 @@ function updateQuantity(id,delta,allowUndo=true){
   if (count>999) {showNotice(ui('אפשר להוסיף עד 999 יחידות מאותו מוצר.','You can add up to 999 units of one product.'));return;}
   if(delta>0&&!basket[id]&&validItems(basket).length>=80){showNotice(ui('אפשר להשוות עד 80 מוצרים שונים בסל.','You can compare up to 80 different products in one basket.'));return;}
   removedItem=allowUndo&&count===0&&basket[id]&&!inactiveBasketLine(cachedProduct(id))&&linked.status!=='conflict'
-    ?{basket,link:linked.id,id,quantity:basket[id]}:null;
-  if (count>0) basket[id]=count; else delete basket[id];
-  rememberBasket();linked.edit(basket);storePriceCoverage=new Map();
+    ?{basket,link:linked.id,id,quantity:basket[id],allowed:allowedSwaps.has(id)}:null;
+  if (count>0) basket[id]=count; else {delete basket[id];allowedSwaps.delete(id);}
+  rememberBasket();linked.edit(basketPayload());storePriceCoverage=new Map();
   const focused=document.activeElement, parentScope=focused?.closest('dialog,.catalog,.basket');
   const oldAction=focused?.dataset?.action;
   renderCatalog();renderBasket();
@@ -513,6 +534,15 @@ async function refreshGuide(){
     node.innerHTML=guideMarkup(data,area.mode,escapeHtml,sourceLink,money);node.hidden=activeView!=='catalog'||!node.innerHTML;
   }catch{}
 }
+let regulatedOnly=false;
+function priceCeiling(product){
+  const rate=regulatedPrice(product);
+  if(!rate)return '';
+  const date=dateFmt(rate.effective);
+  return '<a class="ceiling" href="'+controlSource+'" target="_blank" rel="noopener noreferrer">'+
+    ui('תקרת מחיר','Price cap')+' <bdi>'+money(rate.agorot)+'</bdi> · '+ui('באילת','Eilat')+
+    ' <bdi>'+money(rate.eilat)+'</bdi><small>'+ui('בתוקף מ־','Effective ')+date+' ↗</small></a>';
+}
 function buildCard(product,index){
   if(product.choices){
     const choices=product.choices,added=choices.reduce((n,p)=>n+(basket[p.id]||0),0);
@@ -536,7 +566,7 @@ function buildCard(product,index){
   const [art,,bg]=artFor(product);
   const image=productImage(product);
   const price='<span class="price-from estimated-range" data-range-id="'+escaped+'">'+rangeLabel(id)+'</span>';
-  return '<article class="product"><button class="product-art" style="--art-bg:'+bg+'" data-action="product" data-id="'+escaped+'" aria-label="'+ui('פרטים על ','Details for ')+name+'">'+image+'</button><div class="product-info"><button class="product-name" data-action="product" data-id="'+escaped+'">'+name+'</button><p class="product-meta">'+escapeHtml(skuInfo(id)||product.size||product.previousDate?detailsLine(product):[displayName(product.brand),ui('ברקוד ','Barcode ')+id].filter(Boolean).join(' · '))+'</p>'+(!product.manufacturer&&product.unit!=='kg'?'<span class="maker-status">'+ui('היצרן לא אומת','Manufacturer unverified')+'</span>':'')+'<div class="product-actions">'+price+(basket[id]?stepper(id,basket[id],product.name):'<button class="add" data-action="add" data-id="'+escaped+'" aria-label="'+ui('הוספת ','Add ')+name+ui(' לסל',' to basket')+'">'+icon('plus')+'</button>')+'</div></div></article>';
+  return '<article class="product"><button class="product-art" style="--art-bg:'+bg+'" data-action="product" data-id="'+escaped+'" aria-label="'+ui('פרטים על ','Details for ')+name+'">'+image+'</button><div class="product-info"><button class="product-name" data-action="product" data-id="'+escaped+'">'+name+'</button><p class="product-meta">'+escapeHtml(skuInfo(id)||product.size||product.previousDate?detailsLine(product):[displayName(product.brand),ui('ברקוד ','Barcode ')+id].filter(Boolean).join(' · '))+'</p>'+(!product.manufacturer&&product.unit!=='kg'?'<span class="maker-status">'+ui('היצרן לא אומת','Manufacturer unverified')+'</span>':'')+priceCeiling(product)+'<div class="product-actions">'+price+(basket[id]?stepper(id,basket[id],product.name):'<button class="add" data-action="add" data-id="'+escaped+'" aria-label="'+ui('הוספת ','Add ')+name+ui(' לסל',' to basket')+'">'+icon('plus')+'</button>')+'</div></div></article>';
 }
 function showChoices(choices,open=true){
   activeChoices=choices;
@@ -617,7 +647,7 @@ function renderCatalog(){
   const browser=$('#department-browser');
   const loadingIndex=!extraCatalog.length&&!expandedFailed;
   const loading=loadingIndex||searchState==='loading';
-  browser.hidden=!!query||loadingIndex;
+  browser.hidden=!!query||loadingIndex||regulatedOnly&&!departmentId;
   const section=query?{list:listProducts(),title:''}:renderDepartments(listProducts(),departmentId,subId);
   const base=section.list;
   const hasIntent=Boolean(query && isIngredientSearch(query));
@@ -632,10 +662,20 @@ function renderCatalog(){
   const cats=query?[...new Set(group.map(departmentLabel))]:[];
   if(category&&!cats.includes(category))category='';
   $('#categories').innerHTML=['',...cats].map(cat=>'<button class="chip" aria-pressed="'+(category===cat)+'" data-action="category" data-category="'+escapeHtml(cat)+'">'+icon(cat?artFor({category:cat})[0]:'grid')+escapeHtml(localizedDepartment(cat)||ui('הכול','All'))+'</button>').join('');
-  const department=category?group.filter(p=>departmentLabel(p)===category):group;
+  const byCategory=category?group.filter(p=>departmentLabel(p)===category):group;
+  const scanDay=new Date().toISOString().slice(0,10);
+  const current=scanDay<=validThrough&&scanDay>=verifiedOn;
+  $('#regulated').hidden=!current;
+  if(!current)regulatedOnly=false;
+  const department=regulatedOnly?byCategory.filter(p=>regulatedPrice(p,scanDay)):byCategory;
+  $('#regulated').setAttribute('aria-pressed',String(regulatedOnly));
+  const note=$('#control-note');
+  note.hidden=!regulatedOnly;
+  if(regulatedOnly)note.innerHTML=ui('אריזות שאומתו בלבד. התקרה אינה מחיר בחנות. ','Verified packs only. The cap is not a store price. ')+
+    '<a href="'+controlSource+'" target="_blank" rel="noopener noreferrer">'+ui('מקור ממשלתי','Official source')+' · '+dateFmt(verifiedOn)+' ↗</a>';
   $('#product-filters').hidden=!(query||departmentId) || !department.length;
   if(query||departmentId){
-    selectedBrand=filterOptions($('#brand-filter'),department,'brand',selectedBrand,ui('כל המותגים','All brands'));
+    selectedBrand=filterOptions($('#brand-filter'),department,'brand',selectedBrand,ui('הכול','All'));
     const brands=selectedBrand?department.filter(p=>filterValue(p,'brand')===selectedBrand):department;
     selectedSize=filterOptions($('#size-filter'),brands,'size',selectedSize,ui('כל הגדלים','All sizes'));
     filteredSearchList=selectedSize?brands.filter(p=>!packSizeConflict(p)&&p.size===selectedSize):brands;
@@ -647,9 +687,10 @@ function renderCatalog(){
   if(onlyLocal)filteredSearchList=filteredSearchList.filter(p=>nearbyQuotes(p).some(x=>!ceiling||x.amount<=Number(ceiling)));
   else if(ceiling)filteredSearchList=filteredSearchList.filter(p=>p.review!=='changed'&&priceMatches(ceiling,getSavedRange(p.id)));
   if(onlyLocal)$('#price-filter-note').hidden=true;
+  filteredSearchList=brandPicker.filter(filteredSearchList);
   if(foldedSource!==filteredSearchList){
     foldedSource=filteredSearchList;
-    foldedCards=groupCards(filteredSearchList,!selectedBrand&&!selectedSize&&!ceiling&&!onlyLocal,query);
+    foldedCards=regulatedOnly?filteredSearchList.slice():groupCards(filteredSearchList,!brandPicker.active&&!selectedBrand&&!selectedSize&&!ceiling&&!onlyLocal,query);
     if(departmentId&&!query)foldedCards.sort((a,b)=>Number(!!b.family)-Number(!!a.family));
   }
   const sort=$('#catalog-sort');
@@ -659,10 +700,10 @@ function renderCatalog(){
   $('#sort-scope').textContent=onlyLocal?ui('לפי המחיר הנמוך באזור שנבחר.','Sorted by lowest price in your selected area.'):
     ui('לפי המחיר הנמוך באומדן הארצי, לפני משלוח. מוצרים ללא אומדן בסוף.','Sorted by lowest national estimate before delivery. Items without estimates appear last.');
   filteredSearchList=sortCatalogCards(foldedCards,sort.value,sortedCatalogName,card=>lowestCatalogPrice(card,onlyLocal),labelCollator);
-  $('#reset-product-filters').hidden=!selectedBrand && !selectedSize && !ceiling && !onlyLocal;
+  $('#reset-product-filters').hidden=!brandPicker.active && !selectedBrand && !selectedSize && !ceiling && !onlyLocal;
   const size=filteredSearchList.length;
   $('#result-count').textContent=loading?ui('טוענים…','Loading…'):size===1?ui('תוצאה אחת','1 result'):size.toLocaleString(locale)+ui(' תוצאות',' results');
-  $('#catalog-title').textContent=query?ui('תוצאות החיפוש','Search results'):section.title||ui('קנייה לפי מחלקה','Shop by department');
+  $('#catalog-title').textContent=regulatedOnly?ui('מוצרים בפיקוח','Price-controlled products'):query?ui('תוצאות החיפוש','Search results'):section.title||ui('קנייה לפי מחלקה','Shop by department');
   let status;
   if(loadingIndex)status=ui('טוענים את הקטלוג…','Loading the catalog…');
   else if(searchState==='loading')status=ui('מחפשים גם במאגר הארצי…','Searching the national catalog…');
@@ -673,6 +714,7 @@ function renderCatalog(){
   else if(expandedFailed)status=ui('הקטלוג המורחב לא נטען. מוצגים מוצרי הפתיחה. אפשר לחפש גם במאגר הארצי.','The full catalog could not be loaded. Showing featured products. You can also search the national catalog.');
   else status=catalog.products.length?ui('מוצרים לפי ברקוד ופירות וירקות לפי ק״ג. הסכום הסופי מוצג בהשוואת הסל.','Packaged products by barcode and fresh produce by kg. Compare your basket for store totals.'):'';
   $('#catalog-status').textContent=status;
+  $('#catalog-status').hidden=!loading&&searchState!=='error'&&!snapshotFailed&&!expandedFailed;
   const emptyTitle=loading?ui('מחפשים מוצרים…','Searching for products…'):onlyLocal&&department.length?ui('לא נמצאו מחירים באזור בסינון שנבחר','No matching local prices'):searchState==='error'?ui('החיפוש הארצי לא הושלם','The national search did not finish'):ui('לא נמצאו מוצרים','No products found');
   const emptyAction=onlyLocal?'<button data-action="reset-filters">'+ui('הצגת כל המוצרים','Show all products')+'</button>':searchState==='error'?'<button data-action="retry-search">'+ui('ניסיון חוזר','Try again')+'</button>':query?'<button data-action="clear-search">'+ui('חזרה לקטלוג','Back to catalog')+'</button>':'';
   $('#cards').innerHTML=size?filteredSearchList.slice(0,limit).map(buildCard).join('') : '<div class="empty-search">'+icon('search')+'<h3>'+emptyTitle+'</h3><p>'+ui('אפשר לנסות שם מותג, מילים אחרות או ברקוד מדויק.','Try a brand name, another search term or the full barcode.')+'</p>'+emptyAction+'</div>';
@@ -745,6 +787,19 @@ function showMoreProducts(){
 function clearSearch(){
   $('#search').value='';runSearch();$('#search').focus({preventScroll:true});
 }
+function swapControl(item){
+  if(item.review||!swapKey(item.id))return '';
+  const label=ui('אפשר להחליף מותג','Allow brand swaps');
+  return '<label class="chip"><input type="checkbox" data-action="allow-swap" data-id="'+escapeHtml(item.id)+'" aria-label="'+
+    escapeHtml(label+' · '+productTitle(item))+'"'+(allowedSwaps.has(item.id)?' checked':'')+'>'+label+'</label>';
+}
+function setSwap(id,allow){
+  if(!basket[id]||!swapKey(id)||allow&&cachedProduct(id).review)return;
+  if(allow)allowedSwaps.add(id);else allowedSwaps.delete(id);
+  rememberBasket();linked.edit(basketPayload());
+  $('#announcer').textContent=productTitle(cachedProduct(id))+' · '+(allow?ui('אפשר להחליף מותג','Brand swaps allowed'):ui('רק המוצר המקורי','Original item only'));
+  if(comparisonOpen&&!savedComparison){renderBasket();scheduleRecompare();}
+}
 function basketContent(){
   const items=shoppingItems();
   const undo=canUndoRemoval()?'<button type="button" class="secondary wide" data-action="undo-remove">'+ui('ביטול ההסרה האחרונה','Undo last removal')+'</button>':'';
@@ -756,7 +811,7 @@ function basketContent(){
     const p=cachedProduct(id);
     const estimate=rangeFor(id)||nearbyQuotes(p).length?'<span class="unit">'+rangeLabel(id)+'</span>':'';
     const remove='<button type="button" class="chip" data-action="remove-item" data-id="'+escapeHtml(id)+'" aria-label="'+escapeHtml(ui('הסרה מהסל של ','Remove ')+productTitle(p))+'">'+ui('הסרה','Remove')+'</button>';
-    return '<div class="basket-line"><div><strong>'+escapeHtml(productTitle(p))+'</strong><span class="unit">'+escapeHtml(detailsLine(p)||id)+'</span>'+estimate+remove+'</div>'+stepper(id,qty,p.name)+'</div>';
+    return '<div class="basket-line"><div><strong>'+escapeHtml(productTitle(p))+'</strong><span class="unit">'+escapeHtml(detailsLine(p)||id)+'</span>'+estimate+swapControl(p)+remove+'</div>'+stepper(id,qty,p.name)+'</div>';
   }).join('')+'</div>' : '<div class="empty-basket"><div class="basket-art">'+icon('basket')+'</div><h3>'+ui('הסל עדיין ריק','Your basket is empty')+'</h3><p>'+ui('לחיצה על הפלוס ליד מוצר תוסיף אותו לסל שלך.','Use the plus button next to a product to add it to your basket.')+'</p></div>';
   return notice+body+estimateBasket(items)+'<div class="basket-bottom"><button type="button" class="secondary wide" data-action="catalog-nav">'+ui('המשך קנייה','Continue shopping')+'</button><button class="primary wide basket-action" data-action="compare" '+(!items.length?'disabled':'')+'>'+icon('scale')+ui(' השוואת מחירי הסל',' Compare basket prices')+'</button>'+(!isolatedDemo?'<button type="button" class="secondary wide" data-action="saved-baskets">'+ui('סלים שמורים','Saved baskets')+'</button>':'')+'<button class="location-link" data-action="area">'+icon('map-pin')+escapeHtml(areaName())+'</button></div>';
 }
@@ -783,6 +838,7 @@ function renderSync(){
 function renderBasket(){
   const qty=quantities();
   $('#basket-count').textContent=qty;$('#nav-count').textContent=qty;
+  $('#dock-count').textContent=qty;$('#dock-count').hidden=!qty;
   $('#nav-basket').setAttribute('aria-label',ui('פתיחת סל הקניות, ','Open shopping basket, ')+basketQuantityLabel());
   $('#basket-body').innerHTML=basketContent();
   renderSync();
@@ -807,7 +863,7 @@ function renderAccountPage(view,loginFailed=false){
   panel.replaceChildren();
   const content=document.createElement('div');
   panel.append(content);
-  connectSavedBaskets(content,{ui,escapeHtml,isEnglish,getBasket:()=>({...basket}),loginFailed,
+  connectSavedBaskets(content,{ui,escapeHtml,isEnglish,getBasket:basketPayload,loginFailed,
     view:view==='account'?'account':'saved',
     getActiveId:()=>linked.id,
     beforeAction:linked.flush,
@@ -820,7 +876,7 @@ function renderAccountPage(view,loginFailed=false){
     compareBasket(item){void startComparison(true,item);},
     loadBasket(item){
       if(activeView!=='saved-baskets'||!content.isConnected)return;
-      basket=Object.fromEntries(validItems(item.items));
+      loadItems(item.items);
       linked.open(item);
       rememberBasket();
       clearComparison();
@@ -843,7 +899,7 @@ function orderButton(store) {
 function showOrderPrompt(key) {
   const store=orderStores.get(key);
   if(!store||area.mode==='physical')return;
-  const text=orderPrompt(store,area.city,Object.fromEntries(shoppingItems(savedComparison?.items??basket)),cachedProduct);
+  const text=orderPrompt(store,area.city,comparisonItems(savedComparison),cachedProduct);
   if(!text)return;
   showDialog('order-prompt',ui('הזמנה בחנות ','Order from ')+(displayName(store.name||store.chain)||ui('חנות','store')),'<p class="source-p">'+ui('הדביקו את ההנחיות בצ׳אט עם שליטה בדפדפן. הצ׳אט ירכיב את הסל ויבקש אישור לפני ביצוע ההזמנה.','Paste these instructions into a chat that can control a browser. It will prepare your basket and ask for approval before placing the order.')+'</p>'+
     '<label for="order-prompt-text">'+ui('רשימת המוצרים והנחיות להזמנה','Shopping list and ordering instructions')+'</label><textarea id="order-prompt-text" class="order-prompt-text" rows="8" readonly dir="'+ui('rtl','ltr')+'"></textarea>'+
@@ -869,7 +925,8 @@ function showProduct(id,open=true){
   let details=p.unit==='kg'?'<dt>'+ui('אופן השוואה','How prices are compared')+'</dt><dd>'+ui('מחיר לק״ג לפי סוג הפרי או הירק וקוד המוצר שפרסמה הרשת.','Price per kg for the same produce variety, using each retailer’s product code.')+'</dd>':'<dt>'+ui('ברקוד','Barcode')+'</dt><dd><bdi>'+escapeHtml(id)+'</bdi></dd>';
   if(p.previousDate)details+='<dt>'+ui('פרטים קודמים מיום','Previous listing from')+'</dt><dd>'+escapeHtml(dateFmt(p.previousDate))+'</dd>';
   const fields=[
-    [ui('מותג','Brand'),displayName(p.brand)],
+    [ui('מותג','Brand'),displayName(brandEvidence(p)?.brand||'')],
+    [ui('שם ספק בנתוני המקור','Source label'),p.brand!==brandEvidence(p)?.brand?displayName(p.brand):''],
     [ui('יצרן מדווח','Reported manufacturer'),p.unit==='kg'?'':displayName(p.manufacturer)||ui('לא אומת','Unverified')],
     [p.unit==='kg'?ui('יחידת תמחור','Pricing unit'):ui('גודל אריזה','Pack size'),packLabel(p)],
     [ui('קטגוריה','Department'),localizedDepartment(departmentLabel(p))],
@@ -878,7 +935,7 @@ function showProduct(id,open=true){
   ];
   for(const [label,value] of fields)if(value)details+='<dt>'+label+'</dt><dd>'+escapeHtml(value)+'</dd>';
   if(skuInfo(id)?.warning)details+='<dt>'+ui('שימו לב','Please check')+'</dt><dd>'+detailsLine(p)+'</dd>';
-  showDialog('product',productTitle(p),'<dl class="detail-grid">'+details+'</dl>'+quoteDetails(p)+estimateDetails(id)+reportPriceLink()+'<div class="dialog-action">'+button+'</div>',open);
+  showDialog('product',productTitle(p),'<dl class="detail-grid">'+details+'</dl>'+priceCeiling(p)+quoteDetails(p)+estimateDetails(id)+reportPriceLink()+'<div class="dialog-action">'+button+'</div>',open);
 }
 const commonCities=['תל אביב-יפו','ירושלים','חיפה','באר שבע','רמת גן','גבעתיים','פתח תקווה','ראשון לציון','נתניה','אשדוד','אשקלון','חולון','בת ים','הרצליה'];
 const modeLabels={physical:ui('בסניפים','In store'),online:ui('באונליין','Online'),both:ui('בסניפים ובאונליין','In store and online')};
@@ -1583,6 +1640,14 @@ function distanceReference(){
 function partialCoverage(rows){
   return rows.filter(r=>!r.complete).sort((a,b)=>b.matched-a.matched||labelCollator.compare(storeHeading(a.store),storeHeading(b.store)));
 }
+function swapsMarkup(row,scope){
+  const summary=swapSummary(row,scope);
+  if(!summary)return '';
+  const changed=ui('החלפות: ','Swaps: ')+summary.count;
+  const savings=summary.saved===null?'':ui(' · לפני החלפות ',' · Original subtotal ')+money(summary.before)+
+    ui(' · חיסכון במוצרים ',' · Item savings ')+money(summary.saved);
+  return '<small class="chosen-pack">'+changed+savings+'</small>';
+}
 function storeMarkup(row,bestLabel,scope){
   const {store,matched,complete,totalAgorot}=row;
   const heading=storeHeading(store);
@@ -1590,7 +1655,7 @@ function storeMarkup(row,bestLabel,scope){
   const online=store.channel==='online';
   const dist=!online?distanceKm(comparisonOrigin||physicalPoint(),store):Infinity;
   const extra=Number.isFinite(dist)?' · '+dist.toFixed(1)+ui(' ק״מ בקו אווירי ',' km straight-line distance ')+distanceReference():ui(' · מרחק לא ידוע',' · Distance unknown');
-  const items=validItems(scope), tally=complete?ui('סל מלא','Complete basket'):ui('מחיר ל־','Prices for ')+matched+ui(' מתוך ',' of ')+items.length+ui(' מוצרים',' items');
+  const items=validItems(scope), tally=(complete?ui('סל מלא','Complete basket'):ui('מחיר ל־','Prices for ')+matched+ui(' מתוך ',' of ')+items.length+ui(' מוצרים',' items'))+swapsMarkup(row,scope);
   const badge=bestLabel?'<span class="result-badge">'+escapeHtml(bestLabel)+'</span>':'';
   const index=resultDetails.size;
   resultDetails.set(index,{row,scope});
@@ -1905,7 +1970,7 @@ function pendingBranchMarkup(scope,completeOnly=false){
     comparisonDisclosure(ui('מחירים ומקורות','Prices and sources'),'<ul>'+lines+'</ul>');
 }
 async function fetchChannel(channel,epoch,scope,city,extended=false){
-  const physicalCodes=channel==='physical'?Object.keys(scope).flatMap(id=>familyById(id)?.ids||[id]):[];
+  const physicalCodes=channel==='physical'?Object.keys(scope):[];
   function applyLocal(data){
     // This response was current on arrival. If loading the index overlaps
     // another comparison, still invalidate old quotes in the original area.
@@ -2041,10 +2106,15 @@ function scheduleRecompare(){
   $('#comparison').innerHTML=renderComparisonHeading()+'<p class="comparison-note" role="status">'+ui('מעדכנים את ההשוואה…','Updating your comparison…')+'</p>';
   comparisonTimer=setTimeout(()=>startComparison(false),300);
 }
+function comparisonItems(selection){
+  const {items,allowed}=selection?unpackSwaps(Object.fromEntries(validItems(selection.items))):{items:basket,allowed:allowedSwaps};
+  const active=Object.fromEntries(shoppingItems(items));
+  return packSwaps(active,new Set([...allowed].filter(id=>!cachedProduct(id).review)));
+}
 async function startComparison(scroll=true,selection=savedComparison){
   clearTimeout(comparisonTimer);
   if(scroll)++savedComparisonRequest;
-  const scope=Object.fromEntries(shoppingItems(selection?.items??basket));
+  const scope=comparisonItems(selection);
   if(!Object.keys(scope).length){
     if(scroll||activeView==='comparison')navigate(selection?'saved-baskets':'basket');
     showNotice(ui('אין בסל מוצרים להשוואה','No products to compare in this basket'));
@@ -2203,7 +2273,7 @@ document.addEventListener('click',event=>{
     case 'keep-local':linked.detach();break;
     case 'new-temporary':
       if(linked.status==='saved'){
-        linked.detach();basket={};rememberBasket();storePriceCoverage=new Map();
+        linked.detach();loadItems({});rememberBasket();storePriceCoverage=new Map();
         clearComparison();renderCatalog();renderBasket();
       }
       break;
@@ -2215,7 +2285,8 @@ document.addEventListener('click',event=>{
       selectedIntent=btn.dataset.intent||'';category='';selectedBrand='';selectedSize='';limit=18;
       renderCatalog();[...$('#product-intents').querySelectorAll('button')].find(b=>b.dataset.intent===selectedIntent)?.focus({preventScroll:true});break;
     }
-    case 'reset-filters':selectedBrand='';selectedSize='';ceiling='';$('#local-only').checked=false;limit=18;renderCatalog();break;
+    case 'regulated':regulatedOnly=!regulatedOnly;limit=18;renderCatalog();$('#regulated').focus({preventScroll:true});$('#catalog').scrollIntoView({block:'start'});break;
+    case 'reset-filters':regulatedOnly=false;brandPicker.reset();selectedBrand='';selectedSize='';ceiling='';$('#local-only').checked=false;limit=18;renderCatalog();break;
     case 'department':browseDepartment(btn.dataset.dept);break;
     case 'all-departments':browseDepartment('');break;
     case 'subdepartment':browseDepartment(departmentId,btn.dataset.sub);break;
@@ -2225,9 +2296,12 @@ document.addEventListener('click',event=>{
       category=btn.dataset.category||'';selectedBrand='';selectedSize='';limit=18;renderCatalog();
       [...$('#categories').querySelectorAll('button')].find(b=>b.dataset.category===category)?.focus({preventScroll:true});break;
     }
+    case 'allow-swap':setSwap(id,btn.checked);break;
+    case 'reject-swap':if(!savedComparison)setSwap(id,false);break;
     case 'undo-remove':
       if(canUndoRemoval()){
-        const {id:restored,quantity}=removedItem;
+        const {id:restored,quantity,allowed}=removedItem;
+        if(allowed)allowedSwaps.add(restored);
         updateQuantity(restored,quantity);
         const control=[...document.querySelectorAll('#basket [data-action="remove-item"]')].find(button=>button.dataset.id===restored);
         control?.focus({preventScroll:true});
@@ -2310,6 +2384,7 @@ function followShopLink(event,view){
   return navigate(view);
 }
 for(const [id,view] of [['nav-catalog','catalog'],['nav-compare','comparison'],['nav-basket','basket'],
+  ['dock-basket','basket'],['dock-catalog','catalog'],['dock-nearby','nearby'],['dock-saved-baskets','saved-baskets'],
   ['nav-menu-basket','basket'],['nav-saved-baskets','saved-baskets'],['nav-nearby','nearby'],['nav-account','account']]){
   $('#'+id).addEventListener('click',event=>followShopLink(event,view));
 }

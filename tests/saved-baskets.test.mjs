@@ -256,6 +256,24 @@ test('exact quantities and identifiers survive another session, with account iso
   assert.equal(wrongQuantity.status,400);
 });
 
+test('opt-in swaps persist independently and never merge two choices in one family',async t=>{
+  const api=apiFor(makeDb(t));
+  const cookie=(await login(api,'alice')).session;
+  const sku='723098308338',other='7290001988114',key='swap:'+sku+':eggs-l-12';
+  const create=items=>api('',{cookie,method:'POST',body:{name:'Weekly',items}});
+  assert.equal((await create({[key]:1,[sku]:1})).status,400);
+  assert.equal((await create({['swap:'+sku+':eggs-m-12']:2})).status,400);
+  const items={[key]:2,[other]:1};
+  const {basket}=await (await create(items)).json();
+  const otherDevice=(await login(api,'alice')).session;
+  const read=async()=>(await (await api('',{cookie:otherDevice})).json()).baskets[0].items;
+  assert.deepEqual(await read(),items);
+  const exact={[sku]:2,[other]:1};
+  const response=await api('/'+basket.id,{cookie,method:'PATCH',body:{version:1,items:exact}});
+  assert.equal(response.status,200);
+  assert.deepEqual(await read(),exact);
+});
+
 test('creating an empty basket and modifying its items preserves optimistic concurrency',async t => {
   const api=apiFor(makeDb(t));
   const alice=(await login(api,'alice')).session;
