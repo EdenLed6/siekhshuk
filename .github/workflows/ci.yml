@@ -51,6 +51,11 @@ jobs:
         run: node tests/browser-nonproducts.mjs
       - name: Test brand search and flexible basket items
         run: node tests/browser-families.mjs
+      - name: Check filter, substitution and controlled-price flows in both languages
+        run: |
+          node tests/browser-brands.mjs
+          node tests/browser-swaps.mjs
+          node tests/browser-shopper.mjs
       - name: Test install metadata and offline storefront in Chromium
         run: node tests/browser-pwa.mjs
       - run: npm run build

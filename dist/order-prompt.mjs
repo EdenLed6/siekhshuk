@@ -1,5 +1,6 @@
 import {ui,isEnglish,displayName,displayCity} from './locale.mjs';
 import {validItems} from './compare.mjs';
+import {originalSku} from './equivalents.mjs';
 
 export function orderLink(value) {
   try {
@@ -16,8 +17,9 @@ export function orderPrompt(store,city,basket,getProduct) {
   if(!url || !items.length)return '';
   const merchant=oneLine(displayName(store.name||store.chain))||ui('החנות שנבחרה','the selected store');
   const lines=items.map(([id,qty])=>{
-    const chosen=id.startsWith('family:')?store.selectedSkus?.[id]:null;
-    const code=chosen||id;
+    const original=originalSku(id);
+    const chosen=original||id.startsWith('family:')?store.selectedSkus?.[id]:null;
+    const code=chosen||original||id;
     const p=getProduct(code)||getProduct(id)||{};
     const weighed=id.startsWith('produce:')||p.unit==='kg';
     const name=oneLine(displayName(p.alias||p.fullName||p.name))||id;

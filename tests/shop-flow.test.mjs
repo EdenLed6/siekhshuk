@@ -300,6 +300,35 @@ test('סלים חלקיים מוסתרים בשני הערוצים, ופתיחת
 
 const clickAction=(doc,action,data={})=>doc.emit('click',{target:{closest:()=>({dataset:{action,...data}})}});
 
+test('per-product swap consent survives undo and reload, and can be revoked without changing quantities',async()=>{
+  const id='723098308338',other='7290001988114',key='swap:'+id+':eggs-l-12';
+  const storage='sal-katan:basket:v1';
+  const first=await mount('physical',false,{basket:{[id]:2,[other]:1}});
+  assert.match(first.get('#basket-body').innerHTML,/data-action="allow-swap"/);
+  assert.doesNotMatch(first.get('#basket-body').innerHTML,/ checked/);
+  const change=(doc,checked)=>doc.emit('click',{target:{closest:()=>({dataset:{action:'allow-swap',id},checked})}});
+  await change(first.doc,true);
+  const expected={[key]:2,[other]:1};
+  assert.deepEqual(JSON.parse(first.saved.get(storage)),expected);
+  await clickAction(first.doc,'remove-item',{id});
+  assert.deepEqual(JSON.parse(first.saved.get(storage)),{[other]:1});
+  await clickAction(first.doc,'undo-remove');
+  assert.deepEqual(JSON.parse(first.saved.get(storage)),expected);
+  const store={id:'shop',name:'Test',city,chain:'QA',prices:{[key]:500,[other]:500},asOf:'2026-12-08',
+    originalQuotes:{[key]:{amount:800,date:'2026-12-08'}},selectedSkus:{[key]:other}};
+  const next=await mount('physical',false,{saved:first.saved,physicalResults:[store]});
+  assert.match(next.get('#basket-body').innerHTML,/data-action="allow-swap"[^>]+ checked/);
+  await next.get('#nav-compare').emit('click');
+  assert.deepEqual(JSON.parse(next.calls.find(x=>x.pathname==='/api/basket').body).items,expected);
+  const html=next.get('#physical-results').innerHTML;
+  assert.match(html,/חיסכון במוצרים/);
+  assert.match(html,/6\.00/);
+  assert.match(html,/21\.00/);
+  await next.get('#nav-basket').emit('click');
+  await change(next.doc,false);
+  assert.deepEqual(JSON.parse(first.saved.get(storage)),{[id]:2,[other]:1});
+});
+
 test('brand filters omit address records and group legal suffixes without dropping distinct SKUs',async()=>{
   const brands=['אופרה','אופרה בע"מ','היצרן: אופרה','דרך השוקולד 1, צפת 1340401','רחוב הדקל 3','מונדלז','מונדלייז','מונדלז אוקראינה'];
   const {get}=await mount('physical',false,{assortmentRows:brands.map((brand,i)=>[String(10000000+i),'ריבה '+i,brand,'','מזווה'])});

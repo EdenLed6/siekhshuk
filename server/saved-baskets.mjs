@@ -1,6 +1,6 @@
 import {BodyTooLarge, readBoundedJSON} from './request-json.mjs';
 import {basketConfig, basketOwner, completeBasketLogin, expireBasketSession, startBasketLogin} from './basket-auth.mjs';
-import {validBasketItem} from './basket-items.mjs';
+import {conflictingSwaps,validBasketItem} from './basket-items.mjs';
 import {accountHealth,allowAccountAction} from './account-limits.mjs';
 
 const root = '/api/saved-baskets';
@@ -45,7 +45,7 @@ function metadataFrom(body) {
 function validBasketItems(items) {
   if (!items || typeof items !== 'object' || Array.isArray(items)) return false;
   const entries = Object.entries(items);
-  return entries.length <= 80 && entries.every(([id, quantity]) => validBasketItem(id,quantity));
+  return entries.length <= 80 && !conflictingSwaps(items) && entries.every(([id, quantity]) => validBasketItem(id,quantity));
 }
 
 async function jsonBody(request) {
