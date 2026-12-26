@@ -1,6 +1,7 @@
 import {families} from '../dist/equivalents.mjs';
 import {auditEquivalents} from '../scripts/equivalence-audit.mjs';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {once} from 'node:events';
 import {chromium} from 'playwright';
 import {previewServer} from '../scripts/preview.mjs';
@@ -11,6 +12,8 @@ await once(previewServer,'listening');
 const origin='http://127.0.0.1:'+previewServer.address().port;
 let browser;
 try{
+  const directory=JSON.parse(readFileSync(new URL('../dist/data/branches.json',import.meta.url),'utf8'));
+  const branch=directory.stores.find(s=>s.city==='פתח תקווה'&&s.status==='physical'&&!s.retainedAsOf&&s.address);
   const build=auditEquivalents();
   assert.ok(families.every(group=>group.ids.every(id=>!build.stats.excluded.includes(id))),'Local API cannot compare changed family members');
   const preview=await fetch(origin+'/equivalence-data.mjs');
@@ -32,6 +35,10 @@ try{
     await page.route('**/*',route=>{
       const url=new URL(route.request().url());
       if(url.origin!==origin)return route.abort();
+      if(url.pathname==='/data/branches.json')return route.fulfill({json:{stores:[branch]}});
+      if(url.pathname==='/data/local-offers.json')return route.fulfill({json:{
+        stores:{[branch.id]:[['7290104508943',425,verifiedOn,'https://example.org/source']]}
+      }});
       if(url.pathname==='/data/assortment.json')return route.fulfill({json:{rows}});
       if(!url.pathname.startsWith('/api/'))return route.continue();
       const json=url.pathname==='/api/products'?{products:[],nextCursor:null}:{enabled:false};
@@ -55,9 +62,14 @@ try{
     const box=await first.boundingBox();
     assert.ok(box.y+box.height<760);
     if(width===390){
-      await first.click();
+      const result=page.locator('#cards .product').filter({has:page.locator('[data-studio^="studio-puffs"]')}).first();
+      await result.locator('.local-offer').waitFor();
+      await result.locator('.add').click();
       await page.locator('#dock-basket').click();
       await page.locator('#basket [data-action="increase"]').first().waitFor();
+      const badge=page.locator('#basket .local-offer').first();
+      await badge.waitFor();
+      assert.equal(await badge.evaluate(el=>el.querySelector('small').getBoundingClientRect().top>=el.querySelector('bdi').getBoundingClientRect().bottom),true,'Source must start below the amount');
       await page.locator('#dock-catalog').click();
       assert.equal(await page.locator('#search').inputValue(),'במבה');
     }

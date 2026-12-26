@@ -41,7 +41,7 @@ html[data-shop-view="catalog"] .shopping-intro{margin:26px 0 0;color:#54645e}
 #cards .product-actions{margin-top:auto;padding-top:6px;gap:6px}
 #cards .estimated-range{display:block;width:100%;line-height:1.36}
 #cards .local-offer{border-radius:9px;font-size:.86rem;background:#edf7f1;color:#15543f;padding:6px 8px}
-#cards .local-offer small{display:block;line-height:1.3;margin-top:3px;font-weight:400;color:#415b52;overflow-wrap:anywhere}
+#cards .local-offer small,#basket .local-offer small{display:block;line-height:1.3;margin-top:3px;font-weight:400;color:#415b52;overflow-wrap:anywhere}
 #cards .add{width:44px;height:44px;border-radius:50%;background:#154f3b;color:white;box-shadow:0 2px 4px #12442b21}
 #cards .product:not(.flexible) .add{position:absolute;inset-block-start:10px;inset-inline-end:10px;z-index:1;border:2px solid white}
 #cards .product:not(.flexible):has(.add) .sku-art{inset-inline-end:21%;inset-inline-start:3%}
