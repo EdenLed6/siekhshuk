@@ -24,6 +24,14 @@ async function run(browser,origin,lang,width){
     page.on('pageerror',err=>errors.push(err.message));
     page.setDefaultTimeout(10000);
     const el=s=>page.locator(s);
+    const aboveDock=async()=>{
+      if(!mobile)return;
+      const {bottom,dock}=await el('#nearby-map-canvas').evaluate(node=>({
+        bottom:node.getBoundingClientRect().bottom,
+        dock:document.querySelector('#dock-nearby').getBoundingClientRect().top
+      }));
+      assert(bottom<=dock,'map under mobile dock: '+bottom+' > '+dock);
+    };
     const shot=async name=>{
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow '+name);
       if(process.env.MAP_SHOTS)await page.screenshot({path:process.env.MAP_SHOTS+'/map-'+lang+'-'+width+'-'+name+'.png'});
@@ -61,8 +69,10 @@ async function run(browser,origin,lang,width){
     const search=el('#nearby-map-search'),pins=el('#nearby-map-canvas .store-price-marker');
     await pins.first().waitFor();
     assert(await el('#nearby-map-canvas').isVisible());
+    await aboveDock();
     assert.equal(await el('[data-action=enable-map-tiles]').count(),0);
     await el('.road-status button').waitFor();
+    await aboveDock();
     assert(external.includes('https://tiles.openfreemap.org/planet'));
     await shot('unavailable');
     await el('#show-nearby-list').click();
@@ -110,7 +120,7 @@ async function run(browser,origin,lang,width){
     assert.deepEqual(await pinIds(),all);
     assert(await pins.count()<all.length,'dense groups');
     await shot('pins');
-    if(mobile)assert(await el('#nearby-map-canvas').evaluate(node=>node.getBoundingClientRect().bottom<=document.querySelector('#dock-nearby').getBoundingClientRect().top),'map under mobile dock');
+    await aboveDock();
     await pin.focus();
     const first=await pin.getAttribute('aria-label');
     await page.keyboard.press('ArrowRight');

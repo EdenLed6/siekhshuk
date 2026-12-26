@@ -129,7 +129,7 @@ function attachRoads(map){
  const node=map.getContainer(),layer=streetLayer();
  map.streetLayer=layer;
  const status=document.createElement('div');status.className='road-status';status.setAttribute('role','status');
- node.before(status);
+ node.after(status);
  map.once('unload',()=>status.remove());
  const loading=()=>{status.hidden=false;status.textContent=ui('טוענים רחובות…','Loading streets…')};
  layer.on('loading',loading);
@@ -1646,6 +1646,7 @@ function bindNearby({origin,data,target,status,list,stillOpen,partial,atlas,rang
     toList.setAttribute('aria-pressed','true');toMap.setAttribute('aria-pressed','false');
     if(selected)list.querySelector('.selected-store')?.focus();
     else if(focus)list.focus({preventScroll:true});
+    if(!selected&&activeView==='nearby'&&input.getBoundingClientRect().top<78)input.scrollIntoView({block:'center',behavior:'instant'});
   }
   function focusMarker(i){
     for(const [j,marker] of markers.entries())marker.getElement().tabIndex=i===j?0:-1;
@@ -1704,12 +1705,17 @@ function bindNearby({origin,data,target,status,list,stillOpen,partial,atlas,rang
     }
     if(refocus&&markers.length)focusMarker(0);
   }
-  async function mapView(){
+  async function mapView(reveal=false){
     if(!origin)return;
     pane.hidden=false;list.hidden=true;
     updateCount();
     toList.setAttribute('aria-pressed','false');toMap.setAttribute('aria-pressed','true');
     target.hidden=false;
+    // Reframe only when opening Nearby. Filtering and switching comparison
+    // results must not move the user's scroll position while tiles arrive.
+    if(reveal&&activeView==='nearby'&&$('#dock-nearby').getClientRects().length){
+      target.scrollIntoView({block:'nearest',behavior:'instant'});
+    }
     if(loading)return;
     if(!storeMap){
       loading=true;
@@ -1776,15 +1782,15 @@ function bindNearby({origin,data,target,status,list,stillOpen,partial,atlas,rang
   }
   list.addEventListener('click',event=>{
     const button=event.target.closest('.find-pin');
-    if(button){select(stores[rows.indexOf(button.closest('li'))]);void mapView();}
+    if(button){select(stores[rows.indexOf(button.closest('li'))]);void mapView(true);}
   });
   input.addEventListener('input',filter);
   clear.addEventListener('click',()=>{input.value='';filter();input.focus();});
   toList.addEventListener('click',()=>listView(false));
-  toMap.addEventListener('click',mapView);
+  toMap.addEventListener('click',()=>void mapView(true));
   $('#skip-nearby').addEventListener('click',()=>listView(true));
   target.closest('.atlas-host').querySelector('.atlas-focus')?.addEventListener('click',()=>{input.value='';select(null);filter();if(pane.hidden)void mapView()});
-  filter();if(origin)void mapView();
+  filter();if(origin)void mapView(true);
 }
 async function showStoresMap(){if(activeView==='nearby')renderNearbyStores()}
 function removeMap(){if(locationMap){locationMap.remove();locationMap=null;mapPin=null;}}
