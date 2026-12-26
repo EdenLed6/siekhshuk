@@ -237,11 +237,24 @@ try {
       const pins=page.locator('#nearby-map-canvas .store-price-marker');
       await pins.first().waitFor();
       assert.ok(await pins.evaluateAll(nodes=>nodes.every(n=>n.getAttribute('role')==='button'&&n.getAttribute('aria-label')?.trim().length>1)));
-      await page.locator('#nearby-map-canvas .store-price-marker:not(.pin-group)').first().focus();
+      const singlePin=page.locator('#nearby-map-canvas .store-price-marker:not(.pin-group)').first();
+      const sheet=page.locator('dialog#branch-sheet[open]');
+      const closeSheet=async()=>{await sheet.locator('[data-close-branch]').first().click();await sheet.waitFor({state:'hidden'})};
+      const checkStoreLink=async(id,selector)=>{
+        const row=page.locator('#nearby-map-list > ul > li[data-store-id="'+id+'"]');
+        await row.locator('[data-branch-open]').click();
+        await sheet.waitFor();
+        assert.equal(await sheet.getAttribute('data-store-id'),id);
+        await sheet.locator(selector).first().waitFor();
+        await closeSheet();
+      };
+      await singlePin.focus();
       await page.keyboard.press('Enter');
-      await page.locator('#nearby-map-canvas .leaflet-popup').waitFor();
+      await sheet.waitFor();
+      assert.equal(await sheet.getAttribute('data-store-id'),JSON.parse(await singlePin.getAttribute('data-stores'))[0]);
+      await closeSheet();
       await page.locator('#show-nearby-list').click();
-      await page.locator('#nearby-map-list a[href*="hypermor.shopo.co.il"]').first().waitFor({timeout:10000});
+      await checkStoreLink('hyper-mor-petah-tikva','a[href*="hypermor.shopo.co.il"]');
       assert.match(await page.locator('#nearby-map-list').innerText(),/Yellow/);
       const mapSearch=page.locator('#nearby-map-search');
       const visibleStores=page.locator('#nearby-map-list li:visible');
@@ -382,10 +395,10 @@ try {
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),lang+' account has no horizontal overflow');
       await menu('nav-nearby');
       await page.locator('#show-nearby-list').click();
-      await page.locator('#nearby-map-list > ul a[href="https://www.tlvmall.com/stores/carrefour"]').waitFor();
+      await checkStoreLink('carrefour:carrefour|1|89','a[href="https://www.tlvmall.com/stores/carrefour"]');
       const victoryHaarbaaUrl=new URL('https://victory.co.il/branch/סניף-תל-אביב/').href;
-      await page.locator(`#nearby-map-list > ul a[href="${victoryHaarbaaUrl}"]`).waitFor();
-      await page.locator('#nearby-map-list > ul a[href*="saronamarket.co.il/"]').waitFor();
+      await checkStoreLink('laib:victory|1|9',`a[href="${victoryHaarbaaUrl}"]`);
+      await checkStoreLink('super-sarona-kalman-magen-3','a[href*="saronamarket.co.il/"]');
       const benZviAddress='דרך בן צבי 112';
       await page.locator('#nearby-map-list > ul > li').filter({
         hasText:lang==='en'?englishName(benZviAddress):benZviAddress
@@ -407,14 +420,17 @@ try {
       const approximate=lang==='he'?'מיקום משוער':'Approximate location';
       const street=lang==='he'?'אל-רשיד':englishName('אל-רשיד');
       await page.locator('#nearby-map-list > ul > li').filter({hasText:street}).getByText(approximate).waitFor();
-      await page.locator('#nearby-map-list > ul a[href="https://wolt.com/he/isr/hasharon/venue/king-store-qalansawe"]').waitFor();
+      await checkStoreLink('bina:kingstore|0|5','a[href="https://wolt.com/he/isr/hasharon/venue/king-store-qalansawe"]');
       await page.locator('#nearby-map-search').fill(street);
       await page.locator('#show-nearby-map').click();
       leaflet.resolve();
       assert.equal(await page.locator('#show-nearby-map').getAttribute('aria-pressed'),'true');
       const approximateMarker=page.locator('#nearby-map-canvas [title$="'+approximate+'"]');
       await approximateMarker.click();
-      await page.locator('#nearby-map-canvas .leaflet-popup').getByText(approximate).waitFor();
+      const addressParts=(await sheet.locator('.branch-address').innerText()).split(' · ');
+      assert(addressParts.includes(street)&&addressParts.includes(approximate),'flag approximate coordinates next to the street');
+      assert.equal(await sheet.getAttribute('data-store-id'),JSON.parse(await approximateMarker.getAttribute('data-stores'))[0]);
+      await closeSheet();
       const accountPath=origin+(lang==='en'?'/en/account/':'/account/');
       await page.goto(accountPath);
       const clear=page.locator('#account [data-saved-action="logout-clear"]');
