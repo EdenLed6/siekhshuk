@@ -104,8 +104,10 @@ try {
       await dept('dairy').click();
       await sub('milk').click();
       await add(otherMilk).waitFor();
-      await showFilters();
-      await page.locator('#brand-filter').selectOption('תנובה');
+      await page.locator('#brand-picker summary').click();
+      await page.locator('#brand-picker-name').fill('Tnuva');
+      await page.locator('#brand-picker-options input').check();
+      await page.locator('#brand-picker-done').click();
       assert.equal(await add(otherMilk).count(),0);
       await add(milk).click();
       assert.equal(await page.locator('#search').inputValue(),'');
@@ -113,6 +115,7 @@ try {
       const expected={[berries[1]]:1,[tomato]:1,[eggs]:1,[milk]:1};
       assert.deepEqual(await basket(),expected);
       await fits();
+      await page.locator('#active-filters [data-filter="brand"]').click();
       await page.locator('[data-action="all-departments"]').click();
       await dept('fruit').waitFor();
       await page.locator('#search').fill(berries[0]);

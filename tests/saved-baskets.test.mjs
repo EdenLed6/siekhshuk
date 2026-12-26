@@ -384,3 +384,19 @@ test('sign-out revokes one session and account deletion revokes all account data
   assert.equal((await (await api('',{cookie:b})).json()).signedIn,true);
   assert.equal(db.sql.prepare('SELECT count(*) AS total FROM saved_baskets').get().total,0);
 });
+
+test('retrying a create is scoped to one owner and immutable content',async t=>{
+  const api=apiFor(makeDb(t)),a=(await login(api,'alice')).session,b=(await login(api,'bob')).session;
+  const body={name:'Home',items:{7290000066318:2},requestId:crypto.randomUUID()};
+  const create=(cookie,extra={})=>api('',{cookie,method:'POST',body:{...body,...extra}});
+  const first=(await (await create(a)).json()).basket;
+  assert.deepEqual((await (await create(a)).json()).basket,first);
+  assert.equal((await create(a,{items:{}})).status,409);
+  assert.equal((await create(a,{requestId:'x'})).status,400);
+  assert.notEqual((await (await create(b)).json()).basket.id,first.id);
+  const list=async cookie=>(await api('',{cookie})).json();
+  const state=await list(a);
+  assert.equal(state.baskets.length,1);
+  assert.ok(state.draftScope && state.draftScope!==(await list(b)).draftScope);
+  assert.equal(state.draftScope,(await list(a)).draftScope);
+});

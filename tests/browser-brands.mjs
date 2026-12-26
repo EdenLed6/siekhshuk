@@ -58,6 +58,19 @@ try{
     await byId('10000003').waitFor();
     assert.equal(await byId('10000004').count(),0);
     await page.locator('#brand-picker-done').click();
+    assert.equal(await page.locator('#brand-filter').count(),0);
+    const chips=page.locator('#active-filters [data-filter="brand"]');
+    assert.equal(await chips.count(),2);
+    await page.locator('#cards .product-name[data-id="10000003"]').click();
+    await page.keyboard.press('Escape');
+    assert.equal(await chips.count(),2);
+    await chips.last().click();
+    assert.equal(await byId('10000003').count(),0);
+    assert.equal(await page.locator('#search').inputValue(),'משקה שוקו');
+    await page.locator('#brand-picker summary').click();
+    await search.fill('Tnuva');
+    await option.check();
+    await page.locator('#brand-picker-done').click();
     await byId('10000001').click();
     await page.locator('#nav-basket').click();
     await page.locator('#basket [data-action="increase"][data-id="10000001"]').waitFor();
@@ -75,6 +88,7 @@ try{
     await byId('10000004').waitFor();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await search.press('Escape');
+    if(process.env.CATALOG_SHOTS)await page.screenshot({path:process.env.CATALOG_SHOTS+'/cat-'+lang+width+'-brands.png'});
     assert.equal(await page.locator('#brand-picker[open]').count(),0);
     assert.deepEqual(errors,[]);
     console.log('Brand selection passed',lang,width);

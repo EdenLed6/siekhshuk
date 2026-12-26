@@ -18,6 +18,16 @@ function basket(row) {
     createdAt:row.created_at,updatedAt:row.updated_at};
 }
 
+// Domain-separated identifiers. No account or credential material reaches the client.
+async function opaqueId(domain,key,nonce='') {
+  const data=new TextEncoder().encode(JSON.stringify([domain,key,nonce]));
+  const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',data)).slice(0,16);
+  bytes[6]=(bytes[6]&15)|64;
+  bytes[8]=(bytes[8]&63)|128;
+  const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+}
+
 function slowDown() {
   return json({error:'rate_limited'},429,{'Retry-After':'60'});
 }
@@ -83,7 +93,7 @@ export async function savedBasketsAPI(request, env = {}, fetcher = fetch, now = 
       if (!owner) return json({enabled:true,signedIn:false});
       const {results} = await db.prepare('SELECT ' + fields + ' FROM saved_baskets WHERE owner_id = ? ORDER BY updated_at DESC, id')
         .bind(owner.id).all();
-      return json({enabled:true,signedIn:true,baskets:results.map(basket)});
+      return json({enabled:true,signedIn:true,draftScope:await opaqueId('tab-draft',owner.key),baskets:results.map(basket)});
     }
     if (!owner) return json({error:'sign_in'},401);
     if (path === '/auth/logout' && method === 'POST') {
@@ -102,10 +112,22 @@ export async function savedBasketsAPI(request, env = {}, fetcher = fetch, now = 
       if (!name || !validBasketItems(items)) return json({error:'basket'},400);
       const details = metadataFrom(body);
       if (details.error) return json(details,400);
+      if (body.requestId!==undefined && (typeof body.requestId!=='string'||!savedId.test('/'+body.requestId))) return json({error:'request_id'},400);
+      if (body.draftScope!==undefined && body.draftScope!==await opaqueId('tab-draft',owner.key)) return json({error:'session_changed'},401);
+      const id=body.requestId?await opaqueId('create',owner.id,body.requestId):crypto.randomUUID();
       const row = await db.prepare('INSERT INTO saved_baskets (id, owner_id, name, description, tag, items_json, created_at, updated_at) ' +
-        'SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE (SELECT count(*) FROM saved_baskets WHERE owner_id = ?) < 100 RETURNING ' + fields)
-        .bind(crypto.randomUUID(),owner.id,name,details.description ?? '',details.tag ?? '',JSON.stringify(items),now,now,owner.id).first();
-      return row ? json({basket:basket(row)},201) : json({error:'limit'},409);
+        'SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE (SELECT count(*) FROM saved_baskets WHERE owner_id = ?) < 100 ON CONFLICT(id) DO NOTHING RETURNING ' + fields)
+        .bind(id,owner.id,name,details.description ?? '',details.tag ?? '',JSON.stringify(items),now,now,owner.id).first();
+      if (row) return json({basket:basket(row)},201);
+      if (body.requestId) {
+        const prior=await db.prepare('SELECT '+fields+' FROM saved_baskets WHERE id = ? AND owner_id = ?').bind(id,owner.id).first();
+        if (prior) {
+          if (prior.version!==1 || prior.name!==name || prior.description!==(details.description??'') ||
+              prior.tag!==(details.tag??'') || prior.items_json!==JSON.stringify(items)) return json({error:'conflict'},409);
+          return json({basket:basket(prior)});
+        }
+      }
+      return json({error:'limit'},409);
     }
     const match = path.match(savedId);
     if (!match || (method !== 'PATCH' && method !== 'DELETE')) return json({error:'not_found'},404);

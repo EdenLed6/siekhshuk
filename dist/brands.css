@@ -18,3 +18,6 @@
 .brand-picker-actions button:disabled{color:#63756e;cursor:default}
 #brand-picker-done{background:#164c3b;color:white;border-radius:10px;padding-inline:1rem}
 .brand-picker :is(summary,input,button):focus-visible{outline:3px solid #86530b;outline-offset:2px}
+#active-filters:not([hidden]){display:flex;gap:6px;flex-wrap:wrap;margin-block:6px}
+#active-filters button{display:flex;gap:7px;align-items:center;padding:6px 11px;min-height:44px;background:#e5f3ec;color:#104735;border:1px solid #b9d8c7;border-radius:24px;overflow-wrap:anywhere;font-size:14px}
+#active-filters button .icon{width:15px;flex:none}

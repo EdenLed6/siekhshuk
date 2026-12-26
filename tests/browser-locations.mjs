@@ -40,6 +40,10 @@ async function check(browser,origin,lang,width){
   page.setDefaultTimeout(8000);
   const el=selector=>page.locator(selector);
   const kind=value=>el('#place-type').selectOption(value);
+  const scope=async value=>{
+    if(!await el('#physical-scope').isVisible())await el('#area-options summary').click();
+    await el('#physical-scope').selectOption(value);
+  };
   const channel=value=>el('.mode-option').filter({has:el('input[value="'+value+'"]')}).click();
   const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('sal-katan:area:v1')));
   const submit=async()=>{
@@ -95,12 +99,24 @@ async function check(browser,origin,lang,width){
   };
   try{
     await page.goto(origin+(he?'/':'/en/')+'?lang='+lang);
-    await el('#city-form').waitFor();
+    await el('#catalog .product').first().waitFor();
+    assert(!await el('#dialog').isVisible());
+    await open();
+    assert(!await el('#physical-scope').isVisible());
+    await el('#city').fill('Haifa');
+    await el('#city-form button[type=submit]').click();
+    assert(await el('#mode-error').isVisible());
+    assert(await el('input[name="shop-mode"]:focus').count());
+    assert.equal(await el('#city').inputValue(),'Haifa');
     assert.equal(await el('html').getAttribute('dir'),he?'rtl':'ltr');
     await channel('physical');
+    await el('#city').fill('');
+    await el('#city-form button[type=submit]').click();
+    assert(await el('#city:focus').count());
+    assert(await el('#city-error').isVisible());
     const city=he?'תל אביב':'Tel Aviv';
     await el('#city').fill(city);
-    await el('#physical-scope').selectOption('city');
+    await scope('city');
     await fits();
     const town=await submit();
     assert.equal(town.physicalScope,'city');
@@ -118,7 +134,7 @@ async function check(browser,origin,lang,width){
       await selectResult();
       await el('#pick-confirm').waitFor();
       assert(!await el('#house-number').isVisible());
-      await el('#physical-scope').selectOption('nearest');
+      await scope('nearest');
       await remember();
       await fits();
       const area=await submit();
@@ -168,6 +184,11 @@ async function check(browser,origin,lang,width){
     }
     await open();
     await kind('address');
+    await el('#full-address').fill(he?'מרמורק':'Marmorek');
+    await el('[data-action=search-full-address]').click();
+    await el('#use-town').waitFor();
+    assert(await el('#full-address:focus').count());
+    assert.equal(await el('#full-address').inputValue(),he?'מרמורק':'Marmorek');
     assert(!await el('#city').isVisible());
     assert(!await el('#house-number').isVisible());
     await el('#separate-address').click();
@@ -183,12 +204,11 @@ async function check(browser,origin,lang,width){
     await el('#change-address').click();
     await el('#full-address').fill(he?'מרמורק 10, תל אביב, ישראל':'10 Marmorek, Tel Aviv, Israel');
     await el('[data-action=search-full-address]').click();
-    await selectResult();
     await el('#chosen-address-card').waitFor();
     assert.equal(await chosen.innerText(),separate);
     await remember();
     await channel('both');
-    await el('#physical-scope').selectOption('radius');
+    await scope('radius');
     await el('#radius').selectOption('5');
     await fits();
     const address=await submit();
@@ -204,7 +224,7 @@ async function check(browser,origin,lang,width){
     assert.deepEqual((await saved()).position,address.position);
     assert.deepEqual(await compare(['/api/basket','/api/online']),before);
     await open();
-    await el('#physical-scope').selectOption('city');
+    await scope('city');
     const cityScope=await submit();
     assert.equal(cityScope.physicalScope,'city');
     const cityOnly=await compare(['/api/basket','/api/online']);
@@ -218,9 +238,10 @@ async function check(browser,origin,lang,width){
     await el('#area-error').filter({hasText:he?/No match/:/לא נמצאה התאמה/}).waitFor();
     assert(!await el('#chosen-address-card').isVisible());
     assert.equal(await el('#place-results [data-action=pick-place]').count(),0);
-    await kind('city');
+    await el('#use-town').click();
+    assert.equal(await el('#place-type').inputValue(),'city');
     await el('#city').fill(he?'Haifa':'חיפה');
-    await el('#physical-scope').selectOption('city');
+    await scope('city');
     const replacement=await submit();
     assert(!replacement.position);
     assert.equal(replacement.city,'חיפה');

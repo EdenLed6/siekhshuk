@@ -31,9 +31,17 @@ export const displayName = value => isEnglish() ? englishName(value) : String(va
 export const displayCity = value => isEnglish() ? englishCity(value) : String(value ?? '').replace(/^תל אביב\s*-\s*יפו$/,'תל אביב-יפו');
 
 /** Display known retail brands without changing source IDs, branch names or price evidence. */
+export function storeLabels(store){
+  const normalize=value=>String(value||'').replace(/^AM[: -]?PM(?=[א-ת])/i,'AMPM ').replace(/^שופרסלאקספרס/,'שופרסל אקספרס');
+  const chain=normalize(store.chain);
+  const yellow=store.chainId==='cerberus:paz_bo'||/^cerberus:paz_bo[|/]/.test(store.id||'')||chain==='פז קמעונאות ואנרגיה בע"מ';
+  let name=normalize(store.name);
+  if(chain==='שופרסל אקספרס')name=name.replace(/^אקספרס\s+/,'').replace(/^ת["״]א\s*-\s*/,'תל אביב - ');
+  return {name,chain,yellow};
+}
 export function storeHeading(store){
-  const chain=String(store.chain||''),name=String(store.name||'').replace(/^AMPM(?=[א-ת])/i,'AMPM ').replace(/^שופרסלאקספרס/,'שופרסל אקספרס');
-  if(store.chainId==='cerberus:paz_bo'||/^cerberus:paz_bo[|/]/.test(store.id||'')||chain==='פז קמעונאות ואנרגיה בע"מ'){
+  const {name,chain,yellow}=storeLabels(store);
+  if(yellow){
     return ['Yellow',ui('חנות נוחות','Convenience store'),!store.address?displayName(name||store.city):''].filter(Boolean).join(' · ');
   }
   if(store.pricebookScope==='reference'&&chain)return displayName(chain);

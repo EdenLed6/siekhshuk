@@ -74,6 +74,8 @@ try {
       await summary.click();
       const reject=page.locator('#physical-results [data-action="reject-swap"]').first();
       await reject.waitFor();
+      assert.match(await reject.innerText(),/בכל הסל|across basket/);
+      assert.match(await reject.locator('xpath=ancestor::tr').innerText(),/6\.00/);
       assert.ok((await page.locator('#physical-results .result-body').first().innerText()).includes(other));
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       await reject.click();
@@ -84,6 +86,11 @@ try {
       assert.deepEqual(calls.at(-1),{[sku]:2});
       assert.deepEqual(await saved(),{[sku]:2});
       assert.doesNotMatch(await summary.innerText(),/חיסכון במוצרים|Item savings/);
+      assert.match(await page.locator('#announcer').textContent(),/16\.00/);
+      assert.ok(await page.locator('#physical-results .item-prices tr:focus').count());
+      await page.locator('[data-action="undo-original"]').click();
+      await page.waitForFunction(()=>document.querySelector('#physical-results .result-total')?.textContent.includes('10.00'));
+      assert.deepEqual(await saved(),{[key]:2});
       assert.deepEqual(errors,[]);
       console.log('Basket substitutions passed',lang,width);
     } finally {await context.close();}

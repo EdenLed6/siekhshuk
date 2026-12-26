@@ -74,7 +74,7 @@ try {
         else if(path==='/api/product-range')payload={range:null};
         else if(path==='/api/products')payload={products:[],nextCursor:null};
         else if(path==='/api/saved-baskets') {
-          if(method==='GET')payload=savedRows?{enabled:true,signedIn:true,baskets:savedRows}:{enabled:false};
+          if(method==='GET')payload=savedRows?{enabled:true,signedIn:true,draftScope:'mock-session',baskets:savedRows}:{enabled:false};
           else {
             const basket={...request.postDataJSON(),id:randomUUID(),version:1,createdAt:1,updatedAt:1};
             savedRows.unshift(basket);
@@ -187,6 +187,7 @@ try {
       await page.locator('.map-list-details > summary').click();
       await page.locator('#stores-map-list a[href*="hypermor.shopo.co.il"]').first().waitFor({timeout:30000});
       assert.match(await page.locator('#stores-map-list').innerText(),/Yellow/);
+      await page.locator('.comparison-settings > summary').click();
       await page.locator('#comparison-weight').fill('100');
       await page.goBack();
       await checkView('basket');
@@ -213,21 +214,23 @@ try {
       assert.ok(await decrease.evaluate(el=>document.activeElement===el),lang+': focus after decrement');
       await page.keyboard.press('Enter');
       assert.equal(await page.locator('#basket-count').textContent(),'0');
-      assert.ok(await page.locator('#basket [data-action="compare"]').isDisabled());
+      assert.equal(await page.locator('#basket [data-action="compare"]').count(),0);
       assert.ok(await page.locator('#basket [data-action="catalog-nav"]').evaluate(el=>document.activeElement===el),lang+': focus after removing last item');
       await page.keyboard.press('Enter');
       await checkView('catalog');
       await menu('nav-nearby');
       await checkView('nearby');
-      await page.locator('#nearby-map-canvas').waitFor({state:'visible',timeout:10000});
       await page.locator('#nearby-map-list a[href*="hypermor.shopo.co.il"]').first().waitFor({timeout:10000});
+      await page.locator('#show-nearby-map').click();
+      await page.locator('#nearby-map-canvas').waitFor({state:'visible',timeout:10000});
       const pins=page.locator('#nearby-map-canvas .store-price-marker');
       await pins.first().waitFor();
       assert.ok(await pins.evaluateAll(nodes=>nodes.every(n=>n.getAttribute('role')==='button'&&n.getAttribute('aria-label')?.trim().length>1)));
-      await pins.first().focus();
+      await page.locator('#nearby-map-canvas .store-price-marker:not(.pin-group)').first().focus();
       await page.keyboard.press('Enter');
       await page.locator('#nearby-map-canvas .leaflet-popup').waitFor();
-      const mapSearch=page.locator('#nearby-map-list input[type="search"]');
+      await page.locator('#show-nearby-list').click();
+      const mapSearch=page.locator('#nearby-map-search');
       const visibleStores=page.locator('#nearby-map-list li:visible');
       const initialStores=await visibleStores.count();
       assert.ok(initialStores>1);
@@ -244,7 +247,6 @@ try {
       await fullAddress.fill(lang==='he'?'מרמורק 10, תל אביב':'10 Marmorek, Tel Aviv');
       await fullAddress.press('Enter');
       const matches=page.locator('#place-results [data-action="pick-place"]');
-      await matches.first().click();
       const chosen=page.locator('#chosen-address-card');
       await chosen.waitFor({state:'visible'});
       assert.match(await chosen.innerText(),lang==='he'?/מרמורק 10/:/Marmorek 10/);
@@ -270,12 +272,14 @@ try {
       await page.locator('#catalog [data-action="add"][data-id="'+code+'"]').click();
       await menu('nav-saved-baskets');
       const input=page.locator('#new-saved-basket-name');
+      await page.locator('[data-saved-action="create-active"]').click();
       await input.fill('QA active');
       await page.locator('[data-saved-create="active"]').click();
       await checkView('basket');
       assert.deepEqual(savedRows[0].items,{[code]:1});
       assert.equal(await page.locator('#basket-title').textContent(),'QA active');
       await menu('nav-saved-baskets');
+      await page.locator('[data-saved-action="create-empty"]').click();
       await input.waitFor();
       assert.equal(await page.locator('[data-saved-create="active"]').count(),0);
       await input.fill('QA empty');
@@ -286,7 +290,7 @@ try {
       await menu('nav-saved-baskets');
       const empty=page.locator('.saved-card').filter({hasText:'QA empty'});
       await empty.waitFor();
-      assert.equal(await empty.locator('[data-saved-action="compare"]').isDisabled(),true);
+      assert.equal(await empty.locator('[data-saved-action="compare"]').count(),0);
       assert.deepEqual(savedRows[0].items,{});
       const prior=page.locator('.saved-card').filter({hasText:'QA active'});
       await prior.locator('[data-saved-action="open"]').click();
@@ -316,6 +320,7 @@ try {
       assert.equal(await page.locator('#basket-title').textContent(),'QA empty');
       assert.deepEqual(savedRows.find(row=>row.name==='QA active').items,{[code]:1});
       await menu('nav-saved-baskets');
+      await empty.locator('.saved-tools summary').click();
       await empty.locator('[data-saved-action="edit"]').click();
       await page.locator('#saved-editor-name').fill('QA edited');
       assert.equal(await page.locator('[data-saved-search],[data-saved-quantity]').count(),0);
@@ -343,8 +348,16 @@ try {
       await page.locator('#physical-results .result').first().waitFor();
       assert.deepEqual(comparisons.at(-1),{[code]:3});
       await menu('nav-saved-baskets');
+      await edited.locator('.saved-tools summary').click();
+      await edited.locator('[data-saved-action="remove"]').click();
+      assert.equal(await page.evaluate(()=>document.activeElement.dataset.savedAction),'cancel');
+      assert.ok((await edited.locator('.saved-confirm').innerText()).includes('QA edited'));
+      await page.keyboard.press('Enter');
+      assert.equal(await edited.locator('.saved-confirm').count(),0);
+      assert.ok(await edited.locator('[data-saved-action="remove"]').evaluate(el=>document.activeElement===el));
       await edited.locator('[data-saved-action="remove"]').click();
       await edited.locator('[data-saved-action="confirm"]').click();
+      await page.waitForFunction(()=>document.activeElement.dataset.savedAction==='open');
       await edited.waitFor({state:'detached'});
       await menu('nav-account');
       await checkView('account');
@@ -372,6 +385,8 @@ try {
       const street=lang==='he'?'אל-רשיד':englishName('אל-רשיד');
       await page.locator('#nearby-map-list > ul > li').filter({hasText:street}).getByText(approximate).waitFor();
       await page.locator('#nearby-map-list > ul a[href="https://wolt.com/he/isr/hasharon/venue/king-store-qalansawe"]').waitFor();
+      await page.locator('#nearby-map-search').fill(street);
+      await page.locator('#show-nearby-map').click();
       const approximateMarker=page.locator('#nearby-map-canvas [title$="'+approximate+'"]');
       await approximateMarker.click();
       await page.locator('#nearby-map-canvas .leaflet-popup').getByText(approximate).waitFor();

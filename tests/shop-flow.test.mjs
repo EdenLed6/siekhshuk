@@ -108,9 +108,11 @@ test('בהפעלה ראשונה נדרשים אופן קנייה ויישוב. G
       return Response.json({stores:{}});
     }
   });
+  assert.ok(!get('#dialog').open);
+  await clickAction(doc,'area');
   assert.equal(get('#dialog').open,true);
   const html=get('#dialog-content').innerHTML;
-  assert.equal(get('#dialog-content .dialog-header').nextElementSibling,get('#pwa-offer'));
+  assert.notEqual(get('#dialog-content .dialog-header').nextElementSibling,get('#pwa-offer'));
   assert.deepEqual([...html.matchAll(/name="shop-mode" value="([^"]+)"/g)].map(x=>x[1]).sort(),['both','online','physical']);
   assert.match(html,/id="city"[^>]*required/);
   assert.equal(gpsRequests(),0);
@@ -329,18 +331,16 @@ test('per-product swap consent survives undo and reload, and can be revoked with
   assert.deepEqual(JSON.parse(first.saved.get(storage)),{[id]:2,[other]:1});
 });
 
-test('brand filters omit address records and group legal suffixes without dropping distinct SKUs',async()=>{
+test('brand picker omits supplier and address records without dropping distinct SKUs',async()=>{
   const brands=['אופרה','אופרה בע"מ','היצרן: אופרה','דרך השוקולד 1, צפת 1340401','רחוב הדקל 3','מונדלז','מונדלייז','מונדלז אוקראינה'];
   const {get}=await mount('physical',false,{assortmentRows:brands.map((brand,i)=>[String(10000000+i),'ריבה '+i,brand,'','מזווה'])});
   get('#search').value='ריבה';
   await get('#search').emit('input');
-  const menu=get('#brand-filter');
-  assert.doesNotMatch(menu.innerHTML,/1340401|רחוב|היצרן|בע&quot;מ/);
-  assert.match(menu.innerHTML,/מונדלז אוקראינה/);
-  assert.equal((menu.innerHTML.match(/value="מונדליי?ז"/g)||[]).length,1);
-  menu.value='אופרה';
-  await menu.emit('change');
-  assert.equal((get('#cards').innerHTML.match(/<article/g)||[]).length,3);
+  const picker=get('#brand-picker');picker.open=true;await picker.emit('toggle');
+  const menu=get('#brand-picker-options');
+  assert.equal(menu.innerHTML,'');
+  assert.doesNotMatch(get('#cards').innerHTML,/1340401|רחוב|היצרן|בע&quot;מ|אופרה|מונדל/);
+  for(const i of brands.keys())assert.match(get('#cards').innerHTML,new RegExp('data-id="'+(10000000+i)+'"'));
   get('#search').value='';
   await get('#search').emit('input');
 });
@@ -359,10 +359,12 @@ test('partial groups prioritize coverage then store name instead of basket sum',
 test('the first area choice allows browsing, discloses storage and still requires an area to compare',async()=>{
   for(const lang of ['he','en']){
     const {doc,get,calls,gpsRequests}=await mount(null,false,{pageUrl:'https://qa.example/?lang='+lang});
+    assert.ok(!get('#dialog').open);
+    await clickAction(doc,'area');
     const html=get('#dialog-content').innerHTML;
-    assert.match(html,/data-action="browse-first"/);
+    assert.match(html,/id="area-options"/);
     assert.ok(html.includes('href="'+(lang==='en'?'/en':'')+'/privacy/"'));
-    await clickAction(doc,'browse-first');
+    get('#dialog').close();
     assert.equal(get('#dialog').open,false);
     await get('#nav-compare').emit('click');
     assert.equal(get('#dialog').open,true);
@@ -413,6 +415,7 @@ async function until(predicate) {
 test('מסלול GPS מאושר עם נקודה מוזרקת עובר דרך גבולות הלמ״ס, בחירת רדיוס ובקשת חנויות עם הקואורדינטות בפועל',async()=>{
   const device={latitude:32.07148,longitude:34.78005,accuracy:11};
   const {get,doc,calls,saved}=await mount(null,false,{gpsPoint:device});
+  await clickAction(doc,'area');
   await clickAction(doc,'gps');
   await until(()=>get('#city').value.includes('תל אביב'));
   assert.match(get('#selection-info').textContent,/11/);
@@ -438,6 +441,7 @@ test('מסלול GPS מאושר עם נקודה מוזרקת עובר דרך ג�
 
 test('מסגרת שחוסמת GPS אינה מזמנת את החיישן ומציעה קישור נפרד והזנת עיר מידית',async()=>{
   const {get,doc,gpsRequests,saved}=await mount(null,false,{policyDenied:true});
+  await clickAction(doc,'area');
   await clickAction(doc,'gps');await setImmediate();
   assert.equal(gpsRequests(),0);
   assert.match(get('#area-error').textContent,/חלון/);
@@ -503,7 +507,8 @@ test('קישור ליד מחיר היחידה כולל את הברקוד, תת-�
 });
 
 test('הזנת שם מושב בלבד מובילה להשוואת הסניפים הקרובים, ואינה משתמשת בנקודת הייחוס בתור כתובת למשלוח',async()=>{
-  const {get,calls,saved}=await mount();
+  const {get,calls,saved,doc}=await mount();
+  await clickAction(doc,'area');
   get('#city').value='נתיב העשרה';
   get('input[name="shop-mode"]:checked').value='both';
   await get('#city-form').emit('submit');
@@ -523,7 +528,8 @@ test('הזנת שם מושב בלבד מובילה להשוואת הסניפים
 
 test('בחירת סניפים בתוך המושב בלבד מכבדת את גבולות היישוב, ורדיוס של 50 ק״מ נשמר לבקשה נפרדת',async()=>{
   for(const mode of ['city','radius']){
-    const {get,calls}=await mount();
+    const {get,calls,doc}=await mount();
+    await clickAction(doc,'area');
     get('#city').value='גן הדרום';
     get('input[name="shop-mode"]:checked').value='physical';
     get('#physical-scope').value=mode;
@@ -563,9 +569,60 @@ test('מסנן פירות טריים נשאר פעיל כשמגיע משקה מ�
   assert.doesNotMatch(get('#cards').innerHTML,/קריסטל/);
   await clickAction(doc,'filter-intent',{intent:'drinks'});
   assert.match(get('#cards').innerHTML,/קריסטל/);assert.match(get('#cards').innerHTML,/מיץ תפוזים/);
-  const brand=get('#brand-filter');brand.value='קריסטל';await brand.emit('change');
-  assert.match(get('#cards').innerHTML,/קריסטל/);assert.doesNotMatch(get('#cards').innerHTML,/מותג א/);
-  await clickAction(doc,'reset-filters');assert.match(get('#cards').innerHTML,/מותג א/);
+  const picker=get('#brand-picker');picker.open=true;await picker.emit('toggle');
+  const brand=get('#brand-picker-options');
+  assert.match(brand.innerHTML,/קריסטל/);
+  await brand.emit('change',{target:{value:'0',checked:true}});
+  assert.match(get('#cards').innerHTML,/קריסטל/);assert.doesNotMatch(get('#cards').innerHTML,/מיץ תפוזים/);
+  await clickAction(doc,'reset-filters');assert.match(get('#cards').innerHTML,/מיץ תפוזים/);
+});
+
+test('delivery savings require full price coverage, a known fee, a met minimum and a covered point',async()=>{
+  const id='723098308338',other='7290001988114',key='swap:'+id+':eggs-l-12';
+  const store={id:'online',name:'Market',city,chain:'Market',channel:'online',coverageMatch:'published-area',
+    prices:{[key]:500},asOf:'2026-12-08',deliveryFeeAgorot:1000,minimumAgorot:1000,
+    originalQuotes:{[key]:{amount:800,date:'2026-12-08'}},selectedSkus:{[key]:other}};
+  const results=async(overrides,basket={[key]:2})=>{
+    const {get}=await mount('online',false,{basket,onlineResults:[{...store,...overrides}]});
+    await get('#nav-compare').emit('click');
+    return get('#online-results').innerHTML.replaceAll('\u200f','');
+  };
+  const complete=await results({});
+  assert.match(complete,/חיסכון במוצרים 6\.00/);
+  assert.match(complete,/סה״כ כולל משלוח: 20\.00/);
+  const noFee=await results({deliveryFeeAgorot:null});
+  assert.match(noFee,/דמי משלוח: לא ידועים/);
+  assert.doesNotMatch(noFee,/חיסכון במוצרים|סה״כ כולל משלוח/);
+  const address=await results({coverageMatch:null});
+  assert.match(address,/נדרש אימות כתובת/);
+  assert.doesNotMatch(address,/חיסכון במוצרים/);
+  const minimum=await results({minimumAgorot:2500});
+  assert.match(minimum,/15\.00/);
+  assert.doesNotMatch(minimum,/חיסכון במוצרים|סה״כ כולל משלוח|סל מלא/);
+  const partial=await results({},{[key]:2,[code]:1});
+  assert.match(partial,/חסרים: במבה QA/);
+  assert.doesNotMatch(partial,/חיסכון במוצרים|סה״כ כולל משלוח|online-full/);
+});
+
+test('late prices from the previous basket cannot replace an edited comparison',async()=>{
+  const pending=Promise.withResolvers(),requested=Promise.withResolvers();
+  let count=0;
+  const response=name=>Response.json({results:[{store:{id:'test',name,city,prices:{[code]:300},asOf:'2026-12-08'}}]});
+  const {doc,get}=await mount('physical',false,{branchRequest(){
+    if(count++)return response('בדיקה חדשה');
+    requested.resolve();
+    return pending.promise;
+  }});
+  const original=get('#nav-compare').emit('click');
+  await requested.promise;
+  await get('#nav-basket').emit('click');
+  await clickAction(doc,'add',{id:code});
+  await get('#nav-compare').emit('click');
+  pending.resolve(response('בדיקה ישנה'));
+  await original;
+  assert.match(get('#physical-results').innerHTML,/בדיקה חדשה/);
+  assert.match(get('#physical-results').innerHTML,/9\.00/);
+  assert.doesNotMatch(get('#physical-results').innerHTML,/בדיקה ישנה/);
 });
 
 test('online prompt follows the selected order site and cart and supports both clipboard paths',async()=>{
@@ -580,10 +637,15 @@ test('online prompt follows the selected order site and cart and supports both c
   assert.doesNotMatch(get('#physical-results').innerHTML,/data-action="order-prompt"/);
   await click('order-prompt',{store:'0'});
   const text=get('#order-prompt-text');
+  assert.doesNotMatch(text.value,/shop\.example|Computer Use|4\.00 ₪/);
+  assert.match(text.value,/במבה QA/);
+  await click('assistant-prompt');
   assert.match(text.value,/shop\.example\/a/);
   assert.match(text.value,/במבה QA/);
   assert.match(text.value,/4\.00 ₪/);
   await click('order-prompt',{store:'1'});
+  assert.doesNotMatch(text.value,/shop\.example|Computer Use|4\.00 ₪/);
+  await click('assistant-prompt');
   assert.match(text.value,/shop\.example\/b/);
   assert.doesNotMatch(text.value,/shop\.example\/a|4\.00 ₪|info\.example/);
   let copied; navigator.clipboard={writeText:async value=>{copied=value;}};
@@ -602,7 +664,8 @@ const englishPage='https://qa.example/?lang=en';
 const displayedText=markup=>markup.replace(/<[^>]*>/g,' ').replace(/&[^; ]+;/g,' ').trim();
 
 test('English shopping preferences accept an English village name and compare the same basket in both channels',async()=>{
-  const {get,calls,saved}=await mount(null,false,{pageUrl:englishPage});
+  const {get,calls,saved,doc}=await mount(null,false,{pageUrl:englishPage});
+  await clickAction(doc,'area');
   const chooser=displayedText(get('#dialog-content').innerHTML).replaceAll('עברית','');
   assert.doesNotMatch(chooser,/[א-ת]/);
   assert.match(chooser,/online/i);
@@ -642,6 +705,11 @@ test('switching between Hebrew and English preserves the cart and selected retai
   assert.doesNotMatch(displayedText(en.get('#basket-body').innerHTML),/[א-ת]/);
   await en.get('#nav-compare').emit('click');
   await clickAction(en.doc,'order-prompt',{store:'0'});
+  const list=en.get('#order-prompt-text').value;
+  assert.doesNotMatch(list,/Computer Use|https:|approval|delivery town/i);
+  assert.match(list,/2 packs/);
+  assert.match(list,/1 kg/);
+  await clickAction(en.doc,'assistant-prompt');
   const prompt=en.get('#order-prompt-text').value;
   assert.ok(prompt.includes('https://shop.example/order'));
   assert.ok(prompt.includes(milk));
@@ -708,6 +776,7 @@ test('comparison separates grocery offers from unrelated specialties and duplica
 test('precise location is used in this visit but not persisted without opt-in',async()=>{
   const device={latitude:32.07148,longitude:34.78005,accuracy:11};
   const {get,doc,calls,saved}=await mount(null,false,{gpsPoint:device});
+  await clickAction(doc,'area');
   await clickAction(doc,'gps');await until(()=>get('#city').value.includes('תל אביב'));
   get('#radius').value='2';get('input[name="shop-mode"]:checked').value='both';
   await get('#city-form').emit('submit');
@@ -721,7 +790,8 @@ test('precise location is used in this visit but not persisted without opt-in',a
 });
 
 test('one-line address does not require a second city and switching methods clears obsolete fields',async()=>{
-  const {get}=await mount(null,false,{pageUrl:'https://qa.example/en/'});
+  const {get,doc}=await mount(null,false,{pageUrl:'https://qa.example/en/'});
+  await clickAction(doc,'area');
   const type=get('#place-type');
   type.value='address';await type.emit('change');
   assert.equal(get('#city').required,false);
@@ -739,22 +809,21 @@ test('one-line address does not require a second city and switching methods clea
   assert.equal(get('#city').required,false);
 });
 
-test('full-address search requires a selection and editing can explicitly restore the verified address',async()=>{
+test('a unique exact address is previewed, never saved automatically, and can be restored after editing',async()=>{
   for(const [pageUrl,fullAddress,unknownAddress,expected] of [
     ['https://qa.example/','מרמורק 10, תל אביב','מרמורק 98864, תל אביב',/מרמורק 10/],
     ['https://qa.example/en/','10 Marmorek, Tel Aviv','98864 Marmorek, Tel Aviv',/Marmorek 10/]
   ]){
     const {get,doc,saved,calls}=await mount(null,false,{pageUrl});
+    await clickAction(doc,'area');
     get('#place-type').value='address';
     await get('#place-type').emit('change');
     get('input[name="shop-mode"]:checked').value='physical';
     get('#full-address').value=fullAddress;
     await get('#full-address').emit('input');
     await get('#city-form').emit('submit');
-    assert.match(get('#place-results').innerHTML,/data-action="pick-place"/);
-    assert.equal(get('#chosen-address-card').hidden,true);
+    assert.equal(get('#place-results').innerHTML,'');
     assert.equal(saved.has(savedKey),false);
-    await clickAction(doc,'pick-place',{index:'0'});
     assert.equal(get('#location-editor').hidden,true);
     assert.equal(get('#chosen-address-card').hidden,false);
     assert.match(get('#chosen-address-label').textContent,expected);

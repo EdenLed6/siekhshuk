@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" dir="ltr">
 <head>
-  <meta charset="utf-8"><script src="/language.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="utf-8"><script src="/language.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
   <meta name="theme-color" content="#faf9f4">
   <meta name="description" content="Build a basket of the exact products you want and compare grocery prices nearby and online.">
   <title>ChicShuk | Compare grocery baskets</title>
@@ -19,6 +19,8 @@
   <link rel="stylesheet" href="/product-choice.css">
   <link rel="stylesheet" href="/brands.css">
   <link rel="stylesheet" href="/shopper.css">
+  <link rel="stylesheet" href="/comparison.css">
+  <link rel="stylesheet" href="/basket.css">
   <script src="/pwa.js" defer></script>
 </head>
 <body>
@@ -50,6 +52,7 @@
     </div>
     <p id="pwa-offline-notice" class="pwa-offline-notice" role="status" hidden>You’re offline. Prices on this page may be out of date.</p>
   </header>
+    <div id="catalog-switch" class="wrap" hidden><button type="button" data-action="saved-baskets" id="switch-name"></button><div id="catalog-sync" role="status"></div></div>
   <div id="pwa-home" class="wrap">
     <aside id="pwa-offer" aria-label="Install ChicShuk" hidden>
       <div class="pwa-row">
@@ -107,7 +110,6 @@
               <option value="ascending">Price low to high</option>
               <option value="descending">Price high to low</option>
             </select></label>
-            <label>Reported brand or maker<select id="brand-filter"></select></label>
             <label>Pack size<select id="size-filter"></select></label>
             <label>Maximum for lowest in-store price<select id="price-filter" aria-describedby="price-filter-note">
               <option value="">Any price</option>
@@ -120,6 +122,7 @@
           </div>
         </details>
         </div>
+        <div id="active-filters" role="group" aria-label="Active filters" hidden></div>
         <p id="control-note" hidden></p>
         <nav class="department-browser" id="department-browser" aria-label="Shop by department">
           <button type="button" data-action="all-departments" id="all-departments" hidden><i data-icon="grid"></i>All departments</button>
@@ -136,7 +139,7 @@
         <button class="load-more" id="load-more" hidden>Show more products <i data-icon="chevron-down"></i></button>
       </section>
       <aside id="basket" class="basket" aria-labelledby="basket-title" tabindex="-1">
-        <div class="basket-cap"><div class="basket-heading"><i data-icon="basket"></i><h2 id="basket-title">My basket</h2></div><span id="basket-count" class="oval">0</span></div>
+        <div class="basket-cap"><div class="basket-heading"><i data-icon="basket"></i><h2><button type="button" data-action="saved-baskets" id="basket-title">My basket</button><small id="basket-total" class="basket-summary"></small></h2></div><span id="basket-count" class="oval">0</span></div>
         <div id="active-sync" role="status" hidden></div>
         <div id="basket-body"></div>
       </aside>
@@ -156,7 +159,7 @@
       <header class="workspace-title"><i data-icon="account"></i><h1 id="account-heading">My account</h1></header>
       <div id="account-panel"></div>
     </section>
-    <footer><a class="logo footer-logo" href="#top"><img alt="" src="/assets/brand.svg" width="28" height="28">ChicShuk<span class="brand-dot">.</span></a><div class="footer-links"><button id="pwa-footer-install" type="button">Install the app</button><button data-action="about">Data sources</button><button data-action="online-directory">Online grocery sites</button><a href="/en/privacy/">Privacy and storage</a><button data-action="privacy-info">Privacy settings</button><a href="/en/photo-credits/">Product illustrations</a><a href="/en/terms/">Terms of use</a><a href="/en/accessibility/">Accessibility statement</a></div>
+    <footer><a class="logo footer-logo" href="#top"><img alt="" src="/assets/brand.svg" width="28" height="28">ChicShuk<span class="brand-dot">.</span></a><div class="footer-links"><button id="pwa-footer-install" type="button">Install the app</button><button data-action="sources">Data sources</button><button data-action="online-directory">Online grocery sites</button><a href="/en/privacy/">Privacy and storage</a><button data-action="privacy-info">Privacy settings</button><a href="/en/photo-credits/">Product illustrations</a><a href="/en/terms/">Terms of use</a><a href="/en/accessibility/">Accessibility statement</a></div>
       <small id="data-update" hidden>Data updated <time dir="ltr"></time></small>
     </footer>
   </main>

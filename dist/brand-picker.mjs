@@ -109,7 +109,7 @@ export function createBrandPicker($,ui,onChange){
   function draw(){
     const names=[...selected].map(label);
     picker.classList.toggle('active',names.length>0);
-    summary.textContent=names.length?names.slice(0,2).join(' · ')+(names.length>2?' +'+(names.length-2):''):ui('מותגים','Brands');
+    summary.textContent=ui('מותגים','Brands')+(names.length?' ('+names.length+')':'');
     if(!picker.open)return;
     if(indexed!==source){
       indexed=source;
@@ -163,6 +163,9 @@ export function createBrandPicker($,ui,onChange){
   $('#brand-picker-done').addEventListener('click',close);
   return {
     get active(){return selected.size>0;},
+    get chips(){return [...selected].map(key=>({key,name:label(key)}));},
+    remove(key){selected.delete(key);},
+    matches(item){return !selected.size||selected.has(brandOf(item));},
     reset,
     filter(items){
       source=items;

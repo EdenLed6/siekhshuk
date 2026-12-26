@@ -56,6 +56,13 @@ jobs:
           node tests/browser-brands.mjs
           node tests/browser-swaps.mjs
           node tests/browser-shopper.mjs
+      - name: Test basket recovery, catalog controls, comparisons, maps and information pages
+        run: |
+          node tests/browser-basket-recovery.mjs
+          node tests/browser-catalog-controls.mjs
+          node tests/browser-comparison-ux.mjs
+          node tests/browser-nearby.mjs
+          node tests/browser-notice-navigation.mjs
       - name: Test install metadata and offline storefront in Chromium
         run: node tests/browser-pwa.mjs
       - run: npm run build

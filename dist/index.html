@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
-  <meta charset="utf-8"><script src="/language.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="utf-8"><script src="/language.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
   <meta name="theme-color" content="#faf9f4">
   <meta name="description" content="בונים סל מהמוצרים המדויקים שאוהבים ומשווים מחירים בסניפי הסופר באזור.">
   <title>שיקשוק | השוואת מחירי הסל</title>
@@ -19,6 +19,8 @@
   <link rel="stylesheet" href="/product-choice.css">
   <link rel="stylesheet" href="/brands.css">
   <link rel="stylesheet" href="/shopper.css">
+  <link rel="stylesheet" href="/comparison.css">
+  <link rel="stylesheet" href="/basket.css">
   <script src="/pwa.js" defer></script>
 </head>
 <body>
@@ -50,6 +52,7 @@
     </div>
     <p id="pwa-offline-notice" class="pwa-offline-notice" role="status" hidden>אין חיבור לאינטרנט. ייתכן שהמחירים בעמוד הזה כבר אינם עדכניים.</p>
   </header>
+    <div id="catalog-switch" class="wrap" hidden><button type="button" data-action="saved-baskets" id="switch-name"></button><div id="catalog-sync" role="status"></div></div>
   <div id="pwa-home" class="wrap">
     <aside id="pwa-offer" aria-label="התקנת שיקשוק" hidden>
       <div class="pwa-row">
@@ -107,7 +110,6 @@
               <option value="ascending">מהזול ליקר</option>
               <option value="descending">מהיקר לזול</option>
             </select></label>
-            <label>מותג או יצרן שדווח<select id="brand-filter"></select></label>
             <label>גודל אריזה<select id="size-filter"></select></label>
             <label>תקרה למחיר הנמוך בסניפים<select id="price-filter" aria-describedby="price-filter-note">
               <option value="">כל המחירים</option>
@@ -120,6 +122,7 @@
           </div>
         </details>
         </div>
+        <div id="active-filters" role="group" aria-label="מסננים פעילים" hidden></div>
         <p id="control-note" hidden></p>
         <nav class="department-browser" id="department-browser" aria-label="קנייה לפי מחלקה">
           <button type="button" data-action="all-departments" id="all-departments" hidden><i data-icon="grid"></i>כל המחלקות</button>
@@ -136,7 +139,7 @@
         <button class="load-more" id="load-more" hidden>הצגת מוצרים נוספים <i data-icon="chevron-down"></i></button>
       </section>
       <aside id="basket" class="basket" aria-labelledby="basket-title" tabindex="-1">
-        <div class="basket-cap"><div class="basket-heading"><i data-icon="basket"></i><h2 id="basket-title">הסל שלי</h2></div><span id="basket-count" class="oval">0</span></div>
+        <div class="basket-cap"><div class="basket-heading"><i data-icon="basket"></i><h2><button type="button" data-action="saved-baskets" id="basket-title">הסל שלי</button><small id="basket-total" class="basket-summary"></small></h2></div><span id="basket-count" class="oval">0</span></div>
         <div id="active-sync" role="status" hidden></div>
         <div id="basket-body"></div>
       </aside>
@@ -156,7 +159,7 @@
       <header class="workspace-title"><i data-icon="account"></i><h1 id="account-heading">החשבון שלי</h1></header>
       <div id="account-panel"></div>
     </section>
-    <footer><a class="logo footer-logo" href="#top"><img alt="" src="/assets/brand.svg" width="28" height="28">שיקשוק<span class="brand-dot">.</span></a><div class="footer-links"><button id="pwa-footer-install" type="button">התקנת האפליקציה</button><button data-action="about">מקורות הנתונים</button><button data-action="online-directory">אתרי סופר באונליין</button><a href="/privacy/">פרטיות ואחסון</a><button data-action="privacy-info">הגדרות פרטיות</button><a href="/photo-credits/">איורי מוצרים</a><a href="/terms/">תנאי שימוש</a><a href="/accessibility/">הצהרת נגישות</a></div>
+    <footer><a class="logo footer-logo" href="#top"><img alt="" src="/assets/brand.svg" width="28" height="28">שיקשוק<span class="brand-dot">.</span></a><div class="footer-links"><button id="pwa-footer-install" type="button">התקנת האפליקציה</button><button data-action="sources">מקורות הנתונים</button><button data-action="online-directory">אתרי סופר באונליין</button><a href="/privacy/">פרטיות ואחסון</a><button data-action="privacy-info">הגדרות פרטיות</button><a href="/photo-credits/">איורי מוצרים</a><a href="/terms/">תנאי שימוש</a><a href="/accessibility/">הצהרת נגישות</a></div>
       <small id="data-update" hidden>עדכון נתונים <time dir="ltr"></time></small>
     </footer>
   </main>

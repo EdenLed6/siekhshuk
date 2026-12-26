@@ -6,54 +6,66 @@
   <title>Privacy and device storage | ChicShuk</title>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/notices.css">
+  <script defer src="/notices.js"></script>
   <link rel="icon" href="/assets/brand.svg" type="image/svg+xml">
 </head>
-<body class="notice-page">
+<body class="notice-page" id="top">
   <header>
-    <a href="/en/?lang=en"><img src="/assets/brand.svg" width="34" height="34" alt="">Back to ChicShuk</a>
+    <a class="notice-return" href="/en/?lang=en">Back to ChicShuk</a>
     <a href="/privacy/" hreflang="he" lang="he">עברית</a>
   </header>
   <main>
     <h1>Privacy and device storage</h1>
-    <p class="notice-date">Updated 25 December 2026</p>
+    <p class="notice-date">Updated 26 December 2026</p>
+    <nav class="notice-toc" aria-label="On this page">
+      <a href="#storage">Device storage</a>
+      <a href="#delete">Deletion and backups</a>
+      <a href="#contact">Contact</a>
+      <a href="#comparison">Search and prices</a>
+      <a href="#maps">Maps</a>
+      <a href="#security">Sign-in and security</a>
+      <a href="#rights">Access and correction</a>
+    </nav>
     <p>Using ChicShuk as a guest is voluntary. You have no legal obligation to provide information. Regional comparison requires a town and selected products. You can choose a town without sharing an address or exact location. Distances will then be based on the area you choose instead of your personal starting point.</p>
-    <section>
+    <section id="storage" tabindex="-1">
       <h2>On your device</h2>
+      <p>Each browser tab can keep one temporary basket for recovery in sessionStorage. Signing out, clearing shopping data or changing accounts removes that recovery copy. If you start signing in to save a basket, your request is held temporarily until you return. Saving it to your account requires your explicit confirmation.</p>
       <p>The site code contains no advertising or analytics trackers. Local storage keeps your basket and preferences on this device.</p>
       <p>Your browser uses local storage for the active basket, product details, language, town, shopping settings and installation preference. An address or precise point is saved for future visits only if you opt in. Data remains on the device until changed, deleted or cleared by the browser. Other people using a shared device may see your basket.</p>
     </section>
-    <section>
+    <section id="comparison" tabindex="-1">
       <h2>Search and comparison</h2>
       <p>When you search for a product, we may send your search term or its translation to OVER. Enter just a product name or barcode and leave out personal information.</p>
       <p>Cloudflare hosts the site. Depending on the action, the service receives a search, items and quantities or the chosen area to find shops and compare prices. The area may include an exact point. Price providers including OVER receive product IDs, branch IDs or a town as needed. They do not receive your GPS point. Only a separate request to use the external address register sends the town, street and house number to OVER.</p>
     </section>
-    <section>
+    <section id="maps" tabindex="-1">
       <h2>Maps and external sites</h2>
       <p>When a street map opens, OpenStreetMap may receive your IP address and the map area. Following a Google Maps link sends Google the store destination or branch search details. The link omits your starting location. Google’s use of device location depends on your permissions. Retailers and other external sites have their own policies.</p>
     </section>
-    <section>
+    <section id="security" tabindex="-1">
       <h2>Sign-in and security</h2>
       <p>The <bdi dir="ltr">__Host-siekhshuk-auth-state</bdi> cookie matches your sign-in request to Google's reply for up to 10 minutes. The <bdi dir="ltr">__Host-siekhshuk-session</bdi> cookie identifies your session for up to seven days. The server rejects expired sessions and clears expired records when the next sign-in starts.</p>
       <p>To prevent abuse, ChicShuk limits search, comparison and sign-in requests and basket updates over one-minute periods. It uses a daily identifier derived from an IP address or account identifier. Infrastructure providers have separate retention policies for operational and security data.</p>
       <p>Guests can compare prices. To access saved baskets across devices, you can sign in with Google. ChicShuk receives an account identifier from Google. We do not request your name, email address, phone number or password for sign-in.</p>
       <p>Our Cloudflare D1 database runs in Western Europe. It stores a hashed account identifier, temporary sign-in records and the baskets you choose to save. After you open a saved basket, changes to products and quantities save automatically to your account. We store your basket name, description and tag with it. Avoid entering personal details in these fields. Your device also stores the active basket ID, version and pending edits. Infrastructure providers may process IP addresses, operational and security data, including outside Israel.</p>
     </section>
-    <section>
+    <section id="delete" tabindex="-1">
       <h2>Sign-out, deletion and backups</h2>
       <p>Regular sign-out keeps the active basket and saved location in your browser. On a shared device, choose “Sign out and clear shopping data” on the account page. This erases your local basket, product details, area settings and unsynced edits. Your language, installation preference and baskets saved in your account stay intact. This only clears the current site in this browser. Clear other browsers and the previous site address separately.</p>
       <p>We keep saved baskets until you delete them or your ChicShuk account. Deleting the account removes it and all its baskets from the active database and clears shopping data in this browser. Cloudflare backups can retain deleted data for up to seven days. When enabled, encrypted external backups exclude sign-in credentials and are scheduled for deletion after seven days. A backup failure may delay deletion.</p>
     </section>
-    <section>
+    <section id="rights" tabindex="-1">
       <h2>Your choices, access and correction</h2>
       <p>Under Israel’s Privacy Protection Law, subject to its provisions, you have the right to access your personal information and request correction or deletion of inaccurate, incomplete, unclear or outdated information. Privacy settings let you remove a precise location while keeping your basket. You can also revoke location access and clear site data in your browser. Clearing the browser does not delete baskets saved in an account.</p>
     </section>
-    <section class="notice-contact" id="contact">
+    <section class="notice-contact" id="contact" tabindex="-1">
       <h2>Contact ChicShuk</h2>
       <p>ChicShuk is run by a private individual who decides how personal information is used. Only the operator has administrative access to saved baskets on behalf of ChicShuk. Cloudflare hosts the service and stores saved baskets. Google handles sign-in and the contact mailbox.</p>
       <p>If you contact us, ChicShuk receives your email address and message in its Gmail inbox to review and answer your request. Deleting your ChicShuk account does not automatically delete this separate correspondence. Never send passwords or verification codes.</p>
       <p>Email us about privacy, access to your personal information or a correction. Please omit identification documents, home addresses and basket screenshots from your initial message.</p>
       <a href="mailto:chic.shuk.inquiries@gmail.com"><bdi dir="ltr">chic.shuk.inquiries@gmail.com</bdi></a>
     </section>
+    <a href="#top">Back to top</a>
   </main>
   <nav aria-label="Site information">
     <a href="/en/terms/">Terms of use</a>

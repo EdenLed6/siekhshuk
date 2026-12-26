@@ -111,6 +111,7 @@ try{
     assert.equal(await page.locator('#cards .product').first().locator('[data-action="add"]').getAttribute('data-id'),exact);
     assert.doesNotMatch(await page.locator('#cards').innerText(),/XL/);
     await page.locator('#cards .product-name[data-id="'+exact+'"]').click();
+    await page.locator('#dialog details:has(.detail-grid) summary').click();
     assert.match(await page.locator('#dialog').innerText(),/יצרן מדווח|Reported manufacturer/);
     await page.keyboard.press('Escape');
     await page.locator('#dialog').waitFor({state:'hidden'});
