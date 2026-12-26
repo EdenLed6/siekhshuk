@@ -2901,6 +2901,7 @@ function viewUrl(view,english=isEnglish()){
   return shopPath(view,english)+(params.size?'?'+params:'');
 }
 function showView(view,{historyMode='push',focus=true,replace=false,loginFailed=false}={}){
+  if(view==='basket'&&atlasLast?.selection&&atlasLast.selection.id!==linked.id)invalidateAtlas();
   const returning=view==='catalog'&&activeView!=='catalog';
   if(activeView==='catalog'&&view!=='catalog')catalogScroll=globalThis.scrollY||0;
   removeStoreMap();

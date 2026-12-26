@@ -181,14 +181,6 @@ jobs:
         id: health
         if: steps.due.outputs.collect == 'true'
         run: node scripts/check-price-health.mjs --candidate
-      - name: Install pinned browser QA tooling (CI only)
-        if: steps.due.outputs.collect == 'true'
-        run: |
-          npm install --no-save --package-lock=false --ignore-scripts playwright@1.65.2
-          npx --no-install playwright install --with-deps chromium
-      - name: Test real browser navigation and comparison
-        if: steps.due.outputs.collect == 'true'
-        run: node tests/browser-shopping-flow.mjs
       - if: steps.due.outputs.collect == 'true'
         run: npm run build
       - if: steps.due.outputs.collect == 'true'
@@ -231,7 +223,6 @@ jobs:
           python -m unittest discover -s tests -p 'test_*.py'
           npm test
           node scripts/check-price-health.mjs --candidate
-          node tests/browser-shopping-flow.mjs
           npm run build
           node scripts/deploy-cloudflare.mjs --dry-run
           echo "commit=$approved" >> "$GITHUB_OUTPUT"
@@ -263,7 +254,7 @@ jobs:
       - name: Partial update published. Check retained prices and interrupted sources
         if: steps.due.outputs.collect == 'true' && steps.health.outputs.partial == 'true'
         run: echo "::warning title=Partial price update::Verified changes are live. See the job summary for incomplete sources."
-      - name: Pin the verified daily publication for weekly work
+      - name: Pin the verified publication for downstream checks
         id: revision
         if: steps.due.outputs.collect == 'true'
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -272,4 +263,37 @@ jobs:
     if: needs.refresh.outputs.weekly == 'true' && needs.refresh.outputs.revision != ''
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    outputs:
+      revision: ${{ steps.revision.outputs.sha }}
     steps: *refresh_steps
+  # A storefront failure stays visible without preventing either price publication.
+  daily-storefront:
+    needs: refresh
+    if: needs.refresh.outputs.revision != ''
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps: &storefront_steps
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ needs.refresh.outputs.revision || needs.weekly.outputs.revision }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Install pinned browser QA tooling
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.65.2
+          npx --no-install playwright install --with-deps chromium
+      - name: Test real browser navigation and comparison
+        run: node tests/browser-shopping-flow.mjs
+  weekly-storefront:
+    needs: weekly
+    if: needs.weekly.outputs.revision != ''
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps: *storefront_steps

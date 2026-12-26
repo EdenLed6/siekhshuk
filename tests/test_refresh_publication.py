@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/refresh_publication.py"
 REPORT = "dist/data/price-refresh-status.json"
 ARCHIVE = "price-history/physical-national/" + "a" * 64 + ".json.gz"
+SHOP_STYLES = ("shopping-flow.css", "basket.css", "comparison.css", "shopper.css",
+               "brands.css", "departments.css", "catalog-images.css", "product-choice.css")
 
 
 class PublicationTests(unittest.TestCase):
@@ -47,6 +49,10 @@ class PublicationTests(unittest.TestCase):
         self.worker = self.root / "runner"
         self.bundle = self.root / "recovery"
         self.git(self.root, "init", "-b", "main", "main")
+        (self.upstream / "dist").mkdir()
+        for name in (*SHOP_STYLES, "unreviewed.css", "app.js", "store-map.mjs"):
+            (self.upstream / "dist" / name).write_bytes(b"/* original */")
+        self.git(self.upstream, "add", "--", "dist")
         self.commit(self.upstream, "dist/styles.css", b"body {}")
         self.commit(self.upstream, REPORT, b"{}")
         self.git(self.root, "clone", "--no-local", "--depth=1", "main", "runner")
@@ -126,6 +132,34 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(self.git(self.worker, "diff", "--name-only", "HEAD^", "HEAD").decode().splitlines(),
                          [REPORT, ARCHIVE])
 
+    def test_recover_prices_after_storefront_style_edits(self):
+        self.helper("archive")
+        for name in SHOP_STYLES:
+            (self.upstream / "dist" / name).write_bytes(b"body {color:green}")
+        self.git(self.upstream, "commit", "-am", "change storefront styles")
+        self.helper("retry")
+        for name in SHOP_STYLES:
+            self.assertEqual((self.worker / "dist" / name).read_bytes(), b"body {color:green}")
+        self.assertEqual((self.worker / REPORT).read_bytes(), b'{"validated":true}')
+        self.assertEqual((self.worker / ARCHIVE).read_bytes(), b"\0public history")
+        self.assertEqual(self.git(self.worker, "diff", "--name-only", "HEAD^", "HEAD").decode().splitlines(),
+                         [REPORT, ARCHIVE])
+
+    def test_style_replay_rejects_scripts_unreviewed_styles_and_new_files(self):
+        self.helper("archive")
+        head = self.git(self.worker, "rev-parse", "HEAD")
+        patch = (self.bundle / "verified.patch").read_bytes()
+        self.commit(self.upstream, "dist/shopping-flow.css", b"body {color:green}")
+        for name in ("app.js", "store-map.mjs", "unreviewed.css", "search.css"):
+            with self.subTest(name=name):
+                self.commit(self.upstream, "dist/" + name, b"/* changed */")
+                result = self.helper("retry", check=False)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(b"No safe presentation-only change", result.stderr)
+                self.assertEqual(self.git(self.worker, "rev-parse", "HEAD"), head)
+                self.assertEqual((self.bundle / "verified.patch").read_bytes(), patch)
+                self.git(self.upstream, "revert", "--no-edit", "HEAD")
+
     def test_block_code_and_data_changes_without_losing_patch(self):
         self.helper("archive")
         self.assertNotEqual(self.helper("retry", check=False).returncode, 0)
@@ -170,8 +204,27 @@ class PublicationTests(unittest.TestCase):
         self.assertNotIn("--force", workflow)
         self.assertLess(workflow.index("refresh_publication.py archive"), workflow.index("git push origin HEAD:main"))
         retry = workflow.split("refresh_publication.py retry", 1)[1].split("git push origin HEAD:main", 1)[0]
-        for command in ("python -m unittest", "npm test", "--candidate", "browser-shopping-flow.mjs",
+        for command in ("python -m unittest", "npm test", "--candidate",
                         "npm run build", "--dry-run"):
             self.assertIn(command, retry)
+        # Every verified revision, including a replay, must receive independent browser QA.
+        daily, checks = workflow.split("\n  daily-storefront:\n")
+        self.assertNotIn("playwright", daily)
+        self.assertNotIn("browser-shopping-flow.mjs", daily)
+        self.assertEqual(daily.count("revision: ${{ steps.revision.outputs.sha }}"), 2)
+        self.assertLess(daily.index("--verify-published"), daily.index("id: revision"))
+        self.assertIn('echo "sha=$(git rev-parse HEAD)"', daily)
+        self.assertIn("needs: refresh", checks)
+        self.assertIn("if: needs.refresh.outputs.revision != ''", checks)
+        self.assertIn("steps: &storefront_steps", checks)
+        weekly = checks.split("\n  weekly-storefront:\n")[1]
+        self.assertIn("needs: weekly", weekly)
+        self.assertIn("if: needs.weekly.outputs.revision != ''", weekly)
+        self.assertIn("steps: *storefront_steps", weekly)
+        self.assertIn("ref: ${{ needs.refresh.outputs.revision || needs.weekly.outputs.revision }}", checks)
+        self.assertEqual(checks.count("contents: read"), 2)
+        self.assertIn("run: node tests/browser-shopping-flow.mjs", checks)
+        for unsafe in ("continue-on-error", "GH_TOKEN", "secrets.", "git push", "contents: write"):
+            self.assertNotIn(unsafe, checks)
         self.assertIn("steps.publish.outcome == 'failure'", workflow)
         self.assertIn("retention-days: 7", workflow)
