@@ -75,15 +75,23 @@ export async function checkShoppingDecisions(browser,origin,lang,viewport){
     await settings.waitFor();
     const offers=page.locator('#simple-best .offer');
     assert.equal(await offers.count(),2,'exclude partial baskets and unverified delivery from complete offers');
-    assert.equal(await offers.locator('summary:visible').count(),2);
+    assert.equal(await offers.locator('button[aria-haspopup="dialog"]:visible').count(),2);
     for(const [kind,index,price] of [['budget',0,/27[.,]20/],['closest',1,/29[.,]20/]]){
       const pick=page.locator('.near-highlights .'+kind);
       assert.match(await pick.innerText(),price);
       await pick.click();
-      assert.equal(await offers.nth(index).evaluate(card=>card.open),true);
-      assert.match(await offers.nth(index).locator('summary').innerText(),price);
-      assert.ok(await offers.nth(index).locator('summary').evaluate(node=>document.activeElement===node));
-      await offers.nth(index).locator('.item-prices tbody tr').first().waitFor();
+      const sheet=page.locator('#branch-sheet[open]');
+      await sheet.waitFor();
+      assert.equal(await sheet.getAttribute('data-store-id'),index?'near':'cheap');
+      assert.match(await offers.nth(index).innerText(),price);
+      assert.match(await sheet.locator('[data-branch-total]').innerText(),price);
+      assert.equal(await sheet.locator('[data-priced=true]').count(),3);
+      await page.keyboard.press('Escape');
+      assert.ok(await pick.evaluate(node=>document.activeElement===node));
+      await offers.nth(index).locator('button').click();
+      assert.equal(await sheet.getAttribute('data-store-id'),index?'near':'cheap');
+      await sheet.locator('[data-close-branch]').click();
+      assert.ok(await offers.nth(index).locator('button').evaluate(node=>document.activeElement===node));
     }
     await settings.click();
     const recovered=online.locator('.result:visible').first();

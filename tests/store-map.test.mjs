@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {nearbyStoreMap,mapCoverage,storeSearchText,groupStorePins} from '../dist/store-map.mjs';
+import {nearbyStoreMap,mapCoverage,storeSearchText,groupStorePins,offerPinLayout} from '../dist/store-map.mjs';
 
 test('both spellings find the same chain, address and city without indexing controls',()=>{
   const row={id:'test',chain:'קרפור',name:'קרפור סיטי TLV',address:'מרמורק 10',city:'תל אביב-יפו',orderUrl:'https://example.com/directions'};
@@ -12,6 +12,47 @@ test('both spellings find the same chain, address and city without indexing cont
   assert.match(storeSearchText({chain:'AM:PM'}),/ampm/);
 });
 
+const pricePin=(id,x,y,complete=true)=>({id,lon:x,lat:y,offerRow:{complete}});
+function layout(stores,width=360,height=310){
+  const map={getSize:()=>({x:width,y:height}),latLngToContainerPoint:([y,x])=>({x,y})};
+  const pins=offerPinLayout(map,{lat:height/2,lon:width/2},stores);
+  assert.deepEqual(pins.flatMap(p=>p.group.map(s=>s.id)).sort(),stores.map(s=>s.id).sort());
+  const boxes=[{x:26,y:44,w:50,h:85}];
+  for(const {group,dx,dy,width:w} of pins){
+    const s=group[0],x=s.lon+dx,y=s.lat+dy;
+    assert.ok(group.every(m=>m.offerRow.complete===s.offerRow.complete));
+    assert.equal(w,group.length>1?44:s.offerRow.complete?78:51);
+    if(s.lon<0||s.lon>width||s.lat<0||s.lat>height){
+      assert.ok(x+w/2<=0||x-w/2>=width||y+16<=0||y-16>=height);
+      continue;
+    }
+    assert.ok(x>=w/2&&x<=width-w/2&&y>=16&&y<=height-16);
+    assert.ok(Math.hypot(dx,dy)<=120,'short leader');
+    assert.ok(boxes.every(b=>Math.abs(b.x-x)>=(b.w+w)/2||Math.abs(b.y-y)>=(b.h+32)/2),'no price or zoom control overlap');
+    boxes.push({x,y,w,h:32});
+  }
+  return pins;
+}
+test('dense price pins remain accessible, grade-specific and disjoint even at the map edge',()=>{
+  const offers=Array.from({length:90},(_,i)=>pricePin(i,110+i*19%113,90+i*7%103,i%3!==0));
+  offers.push(pricePin(100,0,0),pricePin(101,359,309),pricePin(102,-1,0),pricePin(103,50,311));
+  const dense=layout(offers);
+  assert.ok(dense.some(p=>p.group.length>1));
+  assert.ok(dense.some(p=>p.group.length===1&&p.group[0].id===101),'isolated price retained');
+  const same=Array.from({length:80},(_,i)=>pricePin(i,1,2,i%2===0));
+  assert.equal(layout(same,260,250).length,2);
+  assert.equal(layout([pricePin(1,50,120),pricePin(2,50,120)]).length,1);
+  const collapsed=offerPinLayout({getSize:()=>({x:0,y:0}),latLngToContainerPoint:()=>({x:0,y:0})},{lat:0,lon:0},same);
+  assert.equal(collapsed.flatMap(pin=>pin.group).length,same.length);
+});
+test('few price pins preserve price labels and clusters separate after zooming',()=>{
+  const offers=[pricePin(1,157,160),pricePin(2,170,163),pricePin(3,154,162,false)];
+  assert.equal(layout(offers).length,3);
+  const group=Array.from({length:12},(_,i)=>pricePin(i,160+i%4,160+Math.floor(i/4)));
+  assert.ok(layout(group).length<group.length);
+  assert.equal(layout(group.map(s=>pricePin(s.id,110+(s.lon-160)*100,100+(s.lat-160)*65)),530).length,group.length);
+  assert.deepEqual(layout([]),[]);
+});
 test('overlapping pins have one owner, split on zoom, and stay discoverable at identical points',()=>{
   const stores=[{id:'a',x:31},{id:'b',x:32},{id:'c',x:33},{id:'d',x:33},{id:'e',x:98}];
   const group=zoom=>groupStorePins(stores,s=>({x:s.x*zoom,y:10}));

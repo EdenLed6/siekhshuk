@@ -5,7 +5,7 @@ import {previewServer} from '../scripts/preview.mjs';
 import {Pbf} from '../dist/assets/map/vector-tile.mjs';
 
 const city='תל אביב-יפו',point={lat:32.074,lon:34.792};
-const first='7290001201589',second='7290000066318',items={[first]:1,[second]:2};
+const first='7290001201589',second='7290000066318';
 const asOf=new Date().toISOString().slice(0,10);
 const make=(number,dLat,dLon)=>({
   id:'test:atlas|1|'+number,city,name:'Market '+number,chain:'Market '+number,
@@ -13,11 +13,17 @@ const make=(number,dLat,dLon)=>({
   coordinateSource:'https://example.org/directory'
 });
 const directory=[make(1,.005,.002),make(2,-.001,0),make(3,-.002,-.004),make(4,.001,-.002),make(5,.014,.002)];
-const prices=[{[first]:1130,[second]:500},{[first]:1130,[second]:600},{[second]:100}];
-const quotes=prices.map((prices,i)=>({store:{...directory[i],id:directory[i].id.replaceAll('|','/'),
-  prices,asOf,dataMode:'live',sourceUrl:'https://example.org/prices'}}));
-// A different subchain at the same coordinates has no directory entry.
-quotes.push({store:{...directory[3],id:'test:atlas|9|4',prices:{[second]:90},asOf,dataMode:'live'}});
+function comparisonFixture(six){
+  const some=six?{'7290004131074':590,'7290000060880':540}:{};
+  const extra=six?{...some,'7290000522326':620,'7290001201602':1210}:{};
+  const items={[first]:1,[second]:2,...Object.fromEntries(Object.keys(extra).map(id=>[id,1]))};
+  const prices=[{[first]:1130,[second]:500,...extra},{[first]:1130,[second]:600,...extra},{[second]:100,...some}];
+  const quotes=prices.map((prices,i)=>({store:{...directory[i],id:directory[i].id.replaceAll('|','/'),
+    prices,asOf,dataMode:'live',sourceUrl:'https://example.org/prices'}}));
+  // A different subchain at the same coordinates has no directory entry.
+  quotes.push({store:{...directory[3],id:'test:atlas|9|4',prices:{[second]:90},asOf,dataMode:'live'}});
+  return {items,prices,quotes,totals:six?['50.90','52.90','13.30']:['21.30','23.30','2.00'],ratio:six?'3/6':'1/2'};
+}
 const mapOrigin='https://tiles.openfreemap.org';
 const live=process.env.LIVE_STREETS==='1';
 const road=new Pbf();
@@ -32,7 +38,13 @@ road.writeMessage(3,(_,layer)=>{
 });
 const tile=Buffer.from(road.finish());
 async function run(browser,origin,lang,width){
-  const he=lang==='he',mobile=width===390,errors=[],tiles=[],requests=[];
+  const he=lang==='he',mobile=width<600,errors=[],tiles=[],requests=[];
+  const {items,prices,quotes,totals,ratio}=comparisonFixture(width===360);
+  const ids=Object.keys(items);
+  // Keep the crowded directory present before comparison. Only the second run prices these branches.
+  const crowded=Array.from({length:56},(_,i)=>({...make(i+100,.002,.004),id:'test:dense|1|'+i}));
+  const locations=[...directory,...crowded];
+  let dense=false;
   const context=await browser.newContext({
     viewport:{width,height:mobile?844:900},locale:he?'he-IL':'en-US',isMobile:mobile,hasTouch:mobile,
     serviceWorkers:'block',reducedMotion:'reduce',
@@ -59,6 +71,44 @@ async function run(browser,origin,lang,width){
     if(process.env.MAP_SHOTS)await page.screenshot({path:process.env.MAP_SHOTS+(live?'/atlas-live-':'/atlas-fixture-')+lang+'-'+width+'-'+name+'.png',animations:'disabled'});
   };
   const pins=el('#nearby-map-canvas .store-price-marker');
+  const sheet=el('dialog#branch-sheet[open]');
+  const branchRow=i=>el('#nearby-map-list li[data-store-id="'+directory[i].id+'"]');
+  const branchPin=i=>el('.store-price-marker[data-stores*="'+directory[i].id+'"]');
+  const checkBranch=async(i,trigger,keyboard=false,compared=true)=>{
+    const count=requests.length,gps=await page.evaluate(()=>globalThis.gpsCalls);
+    const mapState=()=>pins.evaluateAll(nodes=>nodes.map(n=>[n.dataset.stores,n.style.transform]));
+    const positions=await mapState();
+    if(keyboard){await trigger.focus();await page.keyboard.press('Enter')}
+    else await trigger.click();
+    await sheet.waitFor();
+    assert.equal(await sheet.getAttribute('data-store-id'),directory[i].id);
+    assert.equal(await sheet.locator('[data-item]').count(),compared&&i<3?ids.length:0);
+    const text=await sheet.innerText();
+    assert.match(text,new RegExp('Market '+(i+1)));
+    if(compared&&i<3){
+      for(const id of ids){
+        const line=sheet.locator('[data-item="'+id+'"]');
+        assert.equal(await line.getAttribute('data-priced'),String(id in prices[i]));
+        if(id in prices[i])assert((await line.innerText()).includes((prices[i][id]*items[id]/100).toFixed(2)));
+      }
+      if(i===2){
+        assert(text.includes(ratio));
+        assert.match(text,he?/סכום חלקי/:/Subtotal/);
+        assert.match(text,he?/ללא מחיר מאומת/:/No verified price/);
+      }else assert.match(text,he?/כל הסל/:/Full basket/);
+      assert((await sheet.locator('[data-branch-total]').innerText()).includes(totals[i]));
+    }else assert.doesNotMatch(text,/₪/);
+    assert(await sheet.evaluate(node=>node.scrollWidth<=node.clientWidth+1),'sheet overflow');
+    assert(await sheet.evaluate(node=>node.contains(document.activeElement)),'focus inside sheet');
+    if(i===1)await page.goBack();
+    else if(keyboard)await page.keyboard.press('Escape');
+    else await sheet.locator('[data-close-branch]').first().click();
+    await sheet.waitFor({state:'hidden'});
+    assert(await trigger.evaluate(node=>node===document.activeElement),'restore focus to the originating branch');
+    assert.deepEqual(await mapState(),positions,'preserve map center and zoom');
+    assert.equal(requests.length,count,'branch details must use existing comparison');
+    assert.equal(await page.evaluate(()=>globalThis.gpsCalls),gps,'branch details must not access GPS');
+  };
   const grades=()=>pins.evaluateAll(nodes=>nodes.flatMap(n=>JSON.parse(n.dataset.stores).map(id=>[id,n.dataset.grade,n.textContent])));
   const ready=async()=>{
     await pins.first().waitFor();
@@ -67,30 +117,73 @@ async function run(browser,origin,lang,width){
     assert.equal(await el('canvas[data-failed]').count(),0);
     assert(await el('canvas[data-ready]').evaluateAll(c=>c.some(n=>Number(n.dataset.roads)>0)));
   };
+  const noOverlap=async()=>{
+    const boxes=await el('.marker-full,.marker-partial').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON()));
+    for(const [i,a] of boxes.entries())for(const b of boxes.slice(i+1)){
+      assert(a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom,'overlapping price markers');
+    }
+  };
+  const checkCluster=async()=>{
+    await ready();
+    await noOverlap();
+    const markers=(await grades()).filter(([id])=>id.startsWith('test:dense'));
+    assert.deepEqual(markers.map(([id])=>id).sort(),crowded.map(s=>s.id).sort());
+    for(const [id,grade] of markers)assert.equal(grade,Number(id.split('|').at(-1))%2?'partial':'full');
+    const count=requests.length;
+    for(const [i,grade] of [[54,'full'],[55,'partial']]){
+      const id=crowded[i].id;
+      const marker=el('.pin-group.marker-'+grade+'[data-stores*="'+id+'"]');
+      const members=JSON.parse(await marker.getAttribute('data-stores'));
+      assert.equal(await marker.innerText(),String(members.length));
+      await marker.click();
+      await sheet.waitFor();
+      assert.equal(await sheet.locator('[data-branch-total]').count(),0);
+      const choices=sheet.locator('[data-branch-pick]');
+      assert.deepEqual(await choices.evaluateAll(nodes=>nodes.map(n=>n.dataset.branchPick).sort()),members.sort());
+      await sheet.locator('[data-branch-pick="'+id+'"]').click();
+      assert.equal(await sheet.getAttribute('data-store-id'),id);
+      assert.equal(await sheet.locator('[data-item]').count(),ids.length);
+      const total=Number(totals[i%2?2:0])+i*items[second]/100;
+      assert((await sheet.locator('[data-branch-total]').innerText()).includes(total.toFixed(2)));
+      await sheet.locator('[data-branch-back]').click();
+      assert.equal(await choices.count(),members.length);
+      await page.keyboard.press('Escape');
+      await sheet.waitFor({state:'hidden'});
+      assert(await marker.evaluate(node=>node===document.activeElement));
+    }
+    assert.equal(requests.length,count);
+  };
   const checked=async view=>{
     await el('#'+view+' .marker-full').first().waitFor();
     await ready();
     const matches=(await grades()).filter(([id])=>id.startsWith('test:atlas')).sort(([a],[b])=>a.localeCompare(b));
     assert.deepEqual(matches.map(([id,grade])=>[id,grade]),directory.map((s,i)=>[s.id,['full','full','partial','other','other'][i]]));
-    assert.match(matches[0][2],/21\.30/);
-    assert.match(matches[1][2],/23\.30/);
-    assert.equal(matches[2][2],'1/2');
-    assert.equal(await el('.atlas-basket li').count(),2);
+    assert(matches[0][2].includes(totals[0]));
+    assert(matches[1][2].includes(totals[1]));
+    assert.equal(matches[2][2],ratio);
+    assert.equal(await el('.atlas-basket li').count(),ids.length);
     assert.equal(await el('.atlas-host').count(),1);
     const basket=await el('.atlas-basket').boundingBox(),map=await el('#nearby-map-canvas').boundingBox();
     if(mobile||view==='nearby')assert(basket.y>=map.y+map.height,'basket below the map');
     else assert(he?basket.x+basket.width<=map.x:map.x+map.width<=basket.x,'desktop comparison basket beside map');
     assert.equal(await el('#atlas-radius').count(),0);
-    const boxes=await el('.marker-full,.marker-partial').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON()));
-    for(const [i,a] of boxes.entries())for(const b of boxes.slice(i+1)){
-      assert(a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom,'overlapping price markers');
-    }
+    await noOverlap();
     await el('#nearby-map-canvas').evaluate(n=>n.scrollIntoView({block:'center',behavior:'instant'}));
     await shot(view);
-    await el('.marker-partial').click();
-    await el('.leaflet-popup').waitFor();
-    assert.match(await el('.leaflet-popup').innerText(),/1\/2/);
-    await el('.leaflet-popup-close-button').click();
+    await checkBranch(2,branchPin(2));
+    await checkBranch(0,branchPin(0),true);
+    if(view==='nearby'){
+      await el('#show-nearby-list').click();
+      const search=el('#nearby-map-search');
+      await search.fill('Market 3');
+      assert.doesNotMatch(await branchRow(2).innerText(),/חסרים:|missing:/i);
+      await checkBranch(2,branchRow(2).locator('[data-branch-open]'),true);
+      assert.equal(await search.inputValue(),'Market 3');
+      await search.fill('');
+      await checkBranch(1,branchRow(1).locator('[data-branch-open]'));
+      await checkBranch(3,branchRow(3).locator('[data-branch-open]'));
+      await el('#show-nearby-map').click();
+    }
     await el('.atlas-focus').click();
   };
   try{
@@ -112,12 +205,16 @@ async function run(browser,origin,lang,width){
           route.fulfill({headers,body:tile,contentType:'application/x-protobuf'});
       }
       if(url.origin!==origin){errors.push('Unexpected contact with '+url.origin);return route.abort()}
-      if(path==='/data/branches.json')return route.fulfill({json:{stores:directory}});
+      if(path==='/data/branches.json')return route.fulfill({json:{stores:locations}});
       if(path==='/data/local-kiosks.json')return route.fulfill({json:{stores:[]}});
       if(path==='/data/local-offers.json')return route.fulfill({json:{stores:{}}});
       if(path==='/api/basket'){
         requests.push(req.postDataJSON());
-        return route.fulfill({json:{results:quotes,locations:directory,totalStores:quotes.length,asOf,dataMode:'live'}});
+        const results=dense?quotes.concat(crowded.map((branch,i)=>{
+          const base=prices[i%2?2:0];
+          return {store:{...branch,prices:{...base,[second]:base[second]+i},asOf,dataMode:'live',sourceUrl:'https://example.org/dense'}};
+        })):quotes;
+        return route.fulfill({json:{results,locations,totalStores:results.length,asOf,dataMode:'live'}});
       }
       if(path.startsWith('/api/'))return route.fulfill({json:{enabled:false,stores:[],kiosks:[],products:[],deliveryOptions:[]}});
       return route.continue();
@@ -153,10 +250,12 @@ async function run(browser,origin,lang,width){
     assert.equal(await el('#atlas-radius').inputValue(),'2');
     assert((await grades()).some(([id])=>id===directory[4].id));
     await shot('area');
+    await el('#show-nearby-list').click();
+    await checkBranch(2,branchRow(2).locator('[data-branch-open]'),true,false);
     await goto('compare');
     await el('.near-card.budget').waitFor();
-    assert.match(await el('.near-card.budget').innerText(),/21\.30/);
-    assert.match(await el('.near-card.closest').innerText(),/23\.30/);
+    assert((await el('.near-card.budget').innerText()).includes(totals[0]));
+    assert((await el('.near-card.closest').innerText()).includes(totals[1]));
     assert.equal(await el('.near-list .offer').count(),2);
     assert.deepEqual(requests.at(-1).items,items);
     await checked('comparison');
@@ -180,14 +279,18 @@ async function run(browser,origin,lang,width){
     await page.waitForFunction(()=>document.querySelector('#city').value.length>0);
     await el('#city-form button[type=submit]').click();
     await el('#dialog').waitFor({state:'hidden'});
+    dense=true;
     await goto('compare');
     await el('#comparison .marker-full').first().waitFor();
+    await checkCluster();
     await goto('basket');
     await el('#basket [data-action=increase][data-id="'+first+'"]').click();
     await goto('nearby');
     await ready();
     assert.equal(await el('.atlas-basket,.marker-full,.marker-partial,.marker-other').count(),0);
     assert(await el('#atlas-radius').isVisible());
+    await el('#show-nearby-list').click();
+    await checkBranch(2,branchRow(2).locator('[data-branch-open]'),false,false);
     assert.deepEqual(errors,[]);
     console.log('PASS atlas',lang,width,tiles.length,'requests',live?'live streets':'fixture streets');
   }catch(error){
@@ -202,9 +305,9 @@ try{
   await once(previewServer,'listening');
   const origin='http://127.0.0.1:'+previewServer.address().port;
   browser=await chromium.launch({headless:true});
-  if(process.env.ATLAS_WIDTH)assert(['390','1280'].includes(process.env.ATLAS_WIDTH));
+  if(process.env.ATLAS_WIDTH)assert(['360','390','1280'].includes(process.env.ATLAS_WIDTH));
   if(process.env.ATLAS_LANG)assert(['he','en'].includes(process.env.ATLAS_LANG));
-  for(const width of [390,1280])for(const lang of ['he','en']){
+  for(const width of [360,390,1280])for(const lang of ['he','en']){
     if(process.env.ATLAS_WIDTH&&Number(process.env.ATLAS_WIDTH)!==width)continue;
     if(process.env.ATLAS_LANG&&process.env.ATLAS_LANG!==lang)continue;
     await run(browser,origin,lang,width);

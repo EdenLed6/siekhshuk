@@ -16,8 +16,8 @@ export function storeSearchText(store){
 }
 
 // Check adjacent cells too so markers that straddle a grid edge do not overlap.
-export function groupStorePins(stores,project){
-  const cells=new Map(),groups=[],size=38;
+export function groupStorePins(stores,project,size=38){
+  const cells=new Map(),groups=[];
   for(const store of stores){
     const point=project(store);
     const x=Math.floor(point.x/size),y=Math.floor(point.y/size);
@@ -34,6 +34,68 @@ export function groupStorePins(stores,project){
     owner.stores.push(store);
   }
   return groups;
+}
+
+// Place individual prices first. When crowded, group only nearby stores with the
+// same coverage. Reproject at each zoom so a cluster splits back into prices.
+export function offerPinLayout(map,origin,offers){
+  const size=map.getSize(),project=s=>map.latLngToContainerPoint([s.lat,s.lon]);
+  const center=project(origin),points=new Map(),outside=[],visible=[];
+  const widthOf=s=>s.offerRow.complete?78:51;
+  for(const s of offers){
+    const p=project(s),width=widthOf(s);
+    if(p.x<0||p.y<0||p.x>size.x||p.y>size.y){
+      // Preserve marker identity without clipped labels covering the map edge.
+      const dx=p.x<0?-width:p.x>size.x?width:0,dy=p.y<0?-32:p.y>size.y?32:0;
+      outside.push({group:[s],dx,dy,width});
+    }else{
+      points.set(s,p);
+      visible.push(s);
+    }
+  }
+  const full=visible.filter(s=>s.offerRow.complete),partial=visible.filter(s=>!s.offerRow.complete);
+  const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
+  function pack(groups){
+    const occupied=[{x:26,y:44,w:50,h:85}],pins=[];
+    // Reserve constrained corner positions before placing central labels.
+    const edge=g=>{
+      const {x,y}=points.get(g[0]);
+      return Math.min(x,size.x-x)+Math.min(y,size.y-y);
+    };
+    groups.sort((a,b)=>edge(a)-edge(b));
+    for(const group of groups){
+      const p=points.get(group[0]),width=group.length>1?44:widthOf(group[0]);
+      const side=p.x>=center.x?1:-1,offset=side*(width/2+9);
+      let best=null;
+      for(const shift of [offset,-offset,0,side*24,-side*24,side*84,-side*84,side*100,-side*100]){
+        const x=clamp(p.x+shift,width/2+4,size.x-width/2-4);
+        for(const rise of [0,-36,36,-56,56,-74,74]){
+          const y=clamp(p.y+rise,20,size.y-34),dx=x-p.x,dy=y-p.y;
+          const d=Math.hypot(dx,dy);
+          if(d>110||occupied.some(b=>Math.abs(b.x-x)<(b.w+width)/2+4&&Math.abs(b.y-y)<(32+b.h)/2+4))continue;
+          const covers=q=>Math.abs(q.x-x)<width/2+8&&Math.abs(q.y-y)<23;
+          const cost=d+(covers(center)?120:0)+(covers(p)?50:0);
+          if(!best||cost<best.cost)best={x,y,w:width,h:32,dx,dy,cost};
+        }
+      }
+      if(!best)return null;
+      occupied.push(best);
+      pins.push({group,width,dx:best.dx,dy:best.dy});
+    }
+    return pins;
+  }
+  const grades=[full,partial].filter(g=>g.length);
+  for(let radius=1;radius<Math.max(size.x,size.y);radius=radius===1?35:radius*1.35){
+    const groups=grades.flatMap(rows=>groupStorePins(rows,s=>points.get(s),radius));
+    const pins=pack(groups);
+    if(pins)return pins.concat(outside);
+    if(groups.length===grades.length)break;
+  }
+  // A collapsed or undersized map must not lose any stores before resize.
+  return grades.map((group,i)=>{
+    const p=points.get(group[0]),width=group.length>1?44:widthOf(group[0]);
+    return {group,width,dx:size.x-width/2-4-p.x,dy:20+i*36-p.y};
+  }).concat(outside);
 }
 
 export function labelStoreMarker(node,...parts){

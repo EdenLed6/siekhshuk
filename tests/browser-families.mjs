@@ -126,9 +126,12 @@ try{
     await page.locator('#basket [data-action="increase"][data-id="'+id+'"]').waitFor();
     assert.deepEqual(await basket(),items);
     await page.locator('#basket [data-action="compare"]').click();
-    const physical=page.locator('#simple-best details.offer').first();
-    await physical.locator('summary').click();
-    assert.ok((await physical.locator('.chosen-pack').innerText()).includes(winner));
+    const physical=page.locator('#simple-best .offer').first();
+    await physical.locator('button').click();
+    const sheet=page.locator('#branch-sheet[open]');
+    await sheet.locator('[data-priced=true] details summary').first().click();
+    assert.ok((await sheet.innerText()).includes(winner));
+    await sheet.locator('[data-close-branch]').click();
     const advanced=page.locator('#near-tools');
     if(!await advanced.evaluate(details=>details.open))await advanced.locator(':scope > summary').click();
     for(const channel of ['physical','online']){
