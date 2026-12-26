@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="/departments.css">
   <link rel="stylesheet" href="/catalog-images.css">
   <link rel="stylesheet" href="/product-choice.css">
+  <link rel="stylesheet" href="/brands.css">
+  <link rel="stylesheet" href="/shopper.css">
   <script src="/pwa.js" defer></script>
 </head>
 <body>
@@ -69,8 +71,6 @@
       </div>
       <div class="hero-visual" aria-hidden="true"><div class="hero-disc"></div><span class="hero-spark spark-one">✳</span><span class="hero-spark spark-two">✳</span><img src="/assets/design/grocery-hero.webp" alt="" fetchpriority="high" width="920" height="613"></div>
     </section>
-    <section class="shopping-intro" aria-label="Getting started"><ol class="shopping-steps"><li>Choose your area and shopping method</li><li>Add the exact products you need</li><li>Compare the available basket prices</li></ol><p class="coverage-disclaimer">Comparisons include only products and stores with published prices. Prices and availability may differ at checkout.</p></section>
-    <section id="area-guide" class="area-guide" hidden aria-label="Shopping options nearby"></section>
     <div class="workspace">
       <section class="catalog" id="catalog" aria-labelledby="catalog-title" tabindex="-1">
         <div class="section-header"><h2 id="catalog-title">Product catalog</h2><span id="result-count" class="section-stat"></span></div>
@@ -80,19 +80,26 @@
           <button id="search-clear" type="button" aria-label="Clear search" hidden><i data-icon="x"></i></button>
           <button type="submit" class="search-submit" aria-label="Show search results"><i data-icon="arrow-left"></i></button>
         </form>
-        <nav class="department-browser" id="department-browser" aria-label="Shop by department">
-          <button type="button" data-action="all-departments" id="all-departments" hidden><i data-icon="grid"></i>All departments</button>
-          <div id="departments"></div>
-          <div id="subdepartments" role="group" aria-label="Subcategories" hidden></div>
-        </nav>
-        <div id="product-intents" class="product-intents" role="group" aria-label="Product type" hidden></div>
-        <div id="categories" class="categories" aria-label="Filter by category"></div>
+        <div class="shop-filters">
+        <button type="button" data-action="regulated" id="regulated" aria-pressed="false">Price controls</button>
         <div class="local-filter" id="local-filter" hidden>
-          <label><input type="checkbox" id="local-only" aria-describedby="local-info"> Only products with a price in my area</label>
+          <label><input type="checkbox" id="local-only" aria-describedby="local-info"> Local prices</label>
           <small id="local-info"></small>
         </div>
+        <details id="brand-picker" class="brand-picker" hidden>
+          <summary><span id="brand-picker-title">Brands</span></summary>
+          <div class="brand-picker-body">
+            <input type="search" id="brand-picker-name" autocomplete="off" maxlength="80" placeholder="Find a brand" aria-label="Find a brand">
+            <div id="brand-picker-options" role="group" aria-label="Select brands"></div>
+            <div class="brand-picker-actions">
+              <button type="button" id="brand-picker-clear">Clear</button>
+              <small id="brand-picker-status" aria-live="polite"></small>
+              <button type="button" id="brand-picker-done">Done</button>
+            </div>
+          </div>
+        </details>
         <details id="product-filters" class="product-filters" hidden>
-          <summary>Sort and filter by brand, size and price</summary>
+          <summary>Filters & sort</summary>
           <div class="product-filter-fields">
             <label>Sort by<select id="catalog-sort" aria-describedby="sort-scope">
               <option value="relevance">Relevance</option>
@@ -100,7 +107,7 @@
               <option value="ascending">Price low to high</option>
               <option value="descending">Price high to low</option>
             </select></label>
-            <label>Brand or manufacturer<select id="brand-filter"></select></label>
+            <label>Reported brand or maker<select id="brand-filter"></select></label>
             <label>Pack size<select id="size-filter"></select></label>
             <label>Maximum for lowest in-store price<select id="price-filter" aria-describedby="price-filter-note">
               <option value="">Any price</option>
@@ -112,10 +119,19 @@
             <button type="button" data-action="reset-filters" id="reset-product-filters" hidden>Clear filters</button>
           </div>
         </details>
+        </div>
+        <p id="control-note" hidden></p>
+        <nav class="department-browser" id="department-browser" aria-label="Shop by department">
+          <button type="button" data-action="all-departments" id="all-departments" hidden><i data-icon="grid"></i>All departments</button>
+          <div id="departments"></div>
+          <div id="subdepartments" role="group" aria-label="Subcategories" hidden></div>
+        </nav>
+        <div id="product-intents" class="product-intents" role="group" aria-label="Product type" hidden></div>
+        <div id="categories" class="categories" aria-label="Filter by category"></div>
         <p class="catalog-status" id="price-filter-note" hidden>Based on saved national in-store estimates per pack or kg. Items without an estimate are hidden. Local prices can differ.</p>
         <p class="catalog-status" id="sort-scope" hidden></p>
         <div class="catalog-status" id="catalog-status" role="status"></div>
-        <p class="image-notice"><strong>Images are for illustration only.</strong> The actual product, brand and packaging may differ.</p>
+        <p class="image-notice"><strong>Images are for illustration only.</strong></p>
         <div id="cards" class="cards" aria-busy="true"><div class="loading">Loading products…</div></div>
         <button class="load-more" id="load-more" hidden>Show more products <i data-icon="chevron-down"></i></button>
       </section>
@@ -125,6 +141,8 @@
         <div id="basket-body"></div>
       </aside>
     </div>
+    <section class="shopping-intro" aria-label="Getting started"><ol class="shopping-steps"><li>Choose your area and shopping method</li><li>Add the exact products you need</li><li>Compare the available basket prices</li></ol><p class="coverage-disclaimer">Comparisons include only products and stores with published prices. Prices and availability may differ at checkout.</p></section>
+    <section id="area-guide" class="area-guide" hidden aria-label="Shopping options nearby"></section>
     <section id="comparison" class="comparison" hidden tabindex="-1"></section>
     <section id="saved-baskets" class="account-workspace" hidden tabindex="-1" aria-labelledby="saved-baskets-heading">
       <header class="workspace-title"><i data-icon="basket"></i><h1 id="saved-baskets-heading">Manage baskets</h1></header>
@@ -142,6 +160,12 @@
       <small id="data-update" hidden>Data updated <time dir="ltr"></time></small>
     </footer>
   </main>
+  <nav class="shop-dock" aria-label="Quick links">
+    <a id="dock-catalog" href="/en/" data-shop-page="catalog"><i data-icon="grid"></i><span>Shop</span></a>
+    <a id="dock-nearby" href="/en/nearby/" data-shop-page="nearby"><i data-icon="map-pin"></i><span>Map</span></a>
+    <a id="dock-saved-baskets" href="/en/saved-baskets/" data-shop-page="saved-baskets"><i data-icon="basket"></i><span>Saved</span></a>
+    <a id="dock-basket" href="/en/basket/" data-shop-page="basket"><i data-icon="bag"></i><span>Basket</span><b id="dock-count" hidden></b></a>
+  </nav>
   <button id="mobile-basket" class="mobile-basket" hidden><i data-icon="basket"></i><span id="mobile-count"></span><i data-icon="arrow-left"></i></button>
   <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
   <dialog id="pwa-help" aria-labelledby="pwa-help-title">
