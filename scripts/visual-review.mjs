@@ -1,3 +1,5 @@
+import {creamTableware} from '../dist/departments.mjs';
+import {catalogText} from '../dist/catalog-search.mjs';
 import {createHash} from 'node:crypto';
 import {productImage} from '../dist/catalog-images.mjs';
 import {illustrationFacts} from '../dist/pack-details.mjs';
@@ -16,6 +18,7 @@ export function artworkIdentity(item,visual){
 }
 export function checkConflict(item,key){
   const text=item.name.replace(/['׳’]/g,'');
+  if(key==='cream'&&creamTableware(catalogText(text)))return 'tableware-conflict';
   if(key==='chips'&&/במבה|ביסלי|דוריטוס|נאצו|שוקו|קקאו|עוג|מאפין|פרינגלס|בוטנים|מיקס|chocolate|bamba/i.test(text))return 'chip-conflict';
   if(key==='cosmetics'&&/רצועות שעווה|הסרת שיער/.test(text))return 'wax-conflict';
   if(key==='spice'&&/חמאה|לורפק/.test(text))return 'butter-conflict';
