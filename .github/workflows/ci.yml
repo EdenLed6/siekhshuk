@@ -62,6 +62,7 @@ jobs:
           node tests/browser-catalog-controls.mjs
           node tests/browser-comparison-ux.mjs
           node tests/browser-nearby.mjs
+          node tests/browser-atlas.mjs
           node tests/browser-notice-navigation.mjs
       - name: Test install metadata and offline storefront in Chromium
         run: node tests/browser-pwa.mjs

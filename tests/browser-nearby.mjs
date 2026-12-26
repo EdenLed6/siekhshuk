@@ -33,7 +33,8 @@ async function run(browser,origin,lang,width){
     assert(!await el('#dialog').isVisible());
     await el('.area-button').click();
     await el('.mode-option').filter({has:el('input[value="physical"]')}).click();
-    await el('#place-type').selectOption('address');
+    await el('#quick-kind [data-kind=address]').click();
+    assert.equal(await el('#place-type').inputValue(),'address');
     const full=el('#full-address');
     const unknown=he?'מרמורק 98864, תל אביב':'98864 Marmorek, Tel Aviv';
     await full.fill(unknown);
@@ -54,9 +55,17 @@ async function run(browser,origin,lang,width){
     await el('#dialog').waitFor({state:'hidden'});
     const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('sal-katan:area:v1')));
     assert(!(await read()).position);
+    assert.deepEqual(external,['geocode'],'No map requests before opening the map');
     if(await el('#dock-nearby').isVisible())await el('#dock-nearby').click();
     else{await el('#shop-menu summary').click();await el('#nav-nearby').click();}
     const search=el('#nearby-map-search'),pins=el('#nearby-map-canvas .store-price-marker');
+    await pins.first().waitFor();
+    assert(await el('#nearby-map-canvas').isVisible());
+    assert.equal(await el('[data-action=enable-map-tiles]').count(),0);
+    await el('.road-status button').waitFor();
+    assert(external.includes('https://tiles.openfreemap.org/planet'));
+    await shot('unavailable');
+    await el('#show-nearby-list').click();
     await el('#nearby-map-list > ul > li').first().waitFor();
     assert(!await el('#nearby-map-canvas').isVisible());
     const y=await search.evaluate(input=>{
@@ -131,12 +140,15 @@ async function run(browser,origin,lang,width){
     await el('#show-nearby-list').click();
     assert(await firstRow.evaluate(row=>row.classList.contains('selected-store')));
     assert(!external.some(s=>s.includes('tile.openstreetmap.org')));
+    assert(external.every(url=>url==='geocode'||url==='https://tiles.openfreemap.org/planet'),'Only OpenFreeMap contacted');
     const missing=el('#nearby-map-list details li').first();
     assert(await missing.count());
     assert.equal(await missing.locator('.find-pin').count(),0);
     await el('#nearby-map-list details summary').click();
     await missing.waitFor();
     await page.reload();
+    await pins.first().waitFor();
+    await el('#show-nearby-list').click();
     await el('#nearby-map-list > ul > li').first().waitFor();
     const area=await read();
     assert.equal(area.mode,'physical');assert(area.city.includes('תל אביב'));
@@ -144,7 +156,7 @@ async function run(browser,origin,lang,width){
     assert.deepEqual(errors,[]);
     console.log('PASS nearby',lang,width,{y,all:all.length,chain:expected.get('chain').length});
   }catch(error){
-    console.error(lang,width,errors);
+    console.error(lang,width,errors,external.slice(0,5));
     throw error;
   }finally{await context.close();}
 }

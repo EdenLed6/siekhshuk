@@ -1,4 +1,4 @@
-import {families} from '../dist/equivalents.mjs';
+import {families,optInGroups} from '../dist/equivalents.mjs';
 import {auditEquivalents} from '../scripts/equivalence-audit.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -15,7 +15,7 @@ try{
   const directory=JSON.parse(readFileSync(new URL('../dist/data/branches.json',import.meta.url),'utf8'));
   const branch=directory.stores.find(s=>s.city==='פתח תקווה'&&s.status==='physical'&&!s.retainedAsOf&&s.address);
   const build=auditEquivalents();
-  assert.ok(families.every(group=>group.ids.every(id=>!build.stats.excluded.includes(id))),'Local API cannot compare changed family members');
+  assert.ok([...families,...optInGroups].every(group=>group.ids.every(id=>!build.stats.excluded.includes(id))),'Local API cannot compare changed family members');
   const preview=await fetch(origin+'/equivalence-data.mjs');
   assert.equal((await preview.text()).replaceAll('\r',''),auditEquivalents().source,'Preview and production must exclude the same changed SKUs');
   browser=await chromium.launch({headless:true});
@@ -67,7 +67,9 @@ try{
       await result.locator('.add').click();
       await page.locator('#dock-basket').click();
       await page.locator('#basket [data-action="increase"]').first().waitFor();
-      const badge=page.locator('#basket .local-offer').first();
+      const estimate=page.locator('#basket .simple-line-detail').filter({has:page.locator('.local-offer')}).first();
+      await estimate.locator('summary').click();
+      const badge=estimate.locator('.local-offer').first();
       await badge.waitFor();
       assert.equal(await badge.evaluate(el=>el.querySelector('small').getBoundingClientRect().top>=el.querySelector('bdi').getBoundingClientRect().bottom),true,'Source must start below the amount');
       await page.locator('#dock-catalog').click();

@@ -274,6 +274,25 @@ test('opt-in swaps persist independently and never merge two choices in one fami
   assert.deepEqual(await read(),exact);
 });
 
+test('milk opt-ins survive a fresh session, preserve protected cartons and can be revoked',async t=>{
+  const api=apiFor(makeDb(t));
+  const cookie=(await login(api,'alice')).session;
+  const original='7290000042411',carton='7290004131074',key='swap:'+original+':milk-regular-3-1l';
+  const items={[key]:2,[carton]:1};
+  const response=await api('',{cookie,method:'POST',body:{name:'Milk',items}});
+  assert.equal(response.status,201);
+  const {basket}=await response.json();
+  const device=(await login(api,'alice')).session;
+  const read=async()=>(await (await api('',{cookie:device})).json()).baskets[0].items;
+  assert.deepEqual(await read(),items);
+  const patch=next=>api('/'+basket.id,{cookie,method:'PATCH',body:{version:basket.version,items:next}});
+  assert.equal((await patch({['swap:'+carton+':milk-regular-3-1l']:1})).status,400);
+  assert.deepEqual(await read(),items);
+  const exact={[original]:2,[carton]:1};
+  assert.equal((await patch(exact)).status,200);
+  assert.deepEqual(await read(),exact);
+});
+
 test('creating an empty basket and modifying its items preserves optimistic concurrency',async t => {
   const api=apiFor(makeDb(t));
   const alice=(await login(api,'alice')).session;

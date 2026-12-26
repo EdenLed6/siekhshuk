@@ -51,6 +51,8 @@ try{
         if(route==='accessibility'){
           await $('main a[href*="/nearby/"]').press('Enter');
           assert.equal(new URL(page.url()).pathname,prefix+'nearby/');
+          await $('#show-nearby-map[aria-pressed="true"]').waitFor();
+          await $('#show-nearby-list').click();
           await $('#show-nearby-list[aria-pressed="true"]').waitFor();
           await $('footer a[href*="/privacy/"]').click();
           await $('main nav a[href="#contact"]').press('Enter');

@@ -70,13 +70,14 @@ async function run(lang,width,swap=false){
  if(swap){
    const check='#basket [data-action="allow-swap"]';await wait(check);await snap('swap-start');
    await page.locator(check).check();await snap('swap-on');
-   await hit(compare);const summary='#physical-results .result summary';await wait(summary);await snap('savings');
+   await hit(compare);await hit('#near-tools > summary');
+   const summary='#physical-results .result summary';await wait(summary);await snap('savings');
    await hit(summary);const reject='#physical-results [data-action="reject-swap"]';await wait(reject);await snap('reject',reject);
    await hit(reject);await page.waitForFunction(()=>document.querySelector('#physical-results .result-total')?.textContent.includes('16.00'));
    await snap('rejected');
    assert.equal(await page.locator('#physical-results .item-prices tr:focus').count(),1);
    await page.reload();
-   try {await wait('#physical-results .result summary')} catch(error){
+   try {await hit('#near-tools > summary');await wait('#physical-results .result summary')} catch(error){
      console.error(page.url(),calls,errors,await page.locator('body').innerText().then(text=>text.slice(0,360)));
      throw error;
    }
@@ -107,11 +108,17 @@ async function run(lang,width,swap=false){
  await closeDialog(stores);
  await hit(compare);await wait('#online-results .comparison-note');await snap('loading');
  await wait('#ranked-physical .result');await wait('#online-results .comparison-note');
- state='full';gate.resolve();await wait('#online-results .comparison-secondary > summary');await snap('full');
+ state='full';gate.resolve();await wait('.near-highlights');await snap('full');
+ const cheap=page.locator('.near-card.budget'),nearest=page.locator('.near-card.closest');
+ assert.match(await cheap.innerText(),/27\.20/);
+ assert.match(await nearest.innerText(),/29\.20/);
+ assert.equal(await page.locator('.near-list .offer').count(),2);
+ const rect=await cheap.boundingBox();
+ if(mobile)assert.ok(rect.y+rect.height<780,frag+' first recommendation bottom '+(rect.y+rect.height));
+ await hit('#near-tools > summary');
+ await wait('#online-results .comparison-secondary > summary');
  const first=page.locator('#ranked-physical summary').first();
  assert.match(await first.innerText(),/27\.20/);
- const rect=await first.boundingBox();
- if(mobile)assert.ok(rect.y+rect.height<780,frag+' first store bottom '+(rect.y+rect.height));
  const before=calls.length;
  await hit('.comparison-picks [data-weight="0"]');await snap('nearest');
  assert.match(await first.innerText(),/29\.20/);
@@ -141,7 +148,7 @@ async function run(lang,width,swap=false){
  assert.doesNotMatch(await page.locator('#physical-results').innerText(),/הסל נשמר/);
  await hit(online);
  const count=calls.filter(([path])=>path==='/api/online').length;
- state='full';await hit('#physical-results .compare-empty button');await wait('#ranked-physical .result');await snap('recovered');
+ state='full';await hit('#physical-results .compare-empty button');await wait('.near-highlights');if(await page.locator('#near-tools:not([open])').count())await hit('#near-tools > summary');await wait('#ranked-physical .result');await snap('recovered');
  assert.equal(calls.filter(([path])=>path==='/api/online').length,count);
  assert.ok(await page.locator('#online-results .comparison-secondary[open]').count());
  log('Complete, partial, split, order, retry passed');

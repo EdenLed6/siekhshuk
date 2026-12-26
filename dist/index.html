@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="/shopper.css">
   <link rel="stylesheet" href="/comparison.css">
   <link rel="stylesheet" href="/basket.css">
+  <link rel="stylesheet" href="/shopping-flow.css">
   <script src="/pwa.js" defer></script>
 </head>
 <body>
@@ -29,7 +30,7 @@
     <div class="wrap header-row">
       <a class="logo" href="/" data-home aria-label="שיקשוק, ראש העמוד"><img src="/assets/brand.svg" alt="" width="40" height="40">שיקשוק<span class="brand-dot">.</span></a>
       <div class="header-actions">
-        <button class="area-button" data-action="area" aria-label="בחירת מיקום ואופן הקנייה"><i data-icon="map-pin"></i><span id="area-label">בחירת אזור</span><i data-icon="chevron-down"></i></button>
+        <button class="area-button" data-action="area" aria-label="בחירת מיקום וסוג ההשוואה"><i data-icon="map-pin"></i><span id="area-label">בחירת אזור</span><i data-icon="chevron-down"></i></button>
         <a class="bag-button" id="nav-basket" href="/basket/" data-shop-page="basket" aria-label="פתיחת סל הקניות"><i data-icon="bag"></i><span class="bag-label">הסל שלי</span><span id="nav-count">0</span></a>
         <details class="shop-menu" id="shop-menu">
           <summary aria-label="תפריט ניווט"><i data-icon="menu"></i><span>תפריט</span></summary>
@@ -124,7 +125,7 @@
         </div>
         <div id="active-filters" role="group" aria-label="מסננים פעילים" hidden></div>
         <p id="control-note" hidden></p>
-        <nav class="department-browser" id="department-browser" aria-label="קנייה לפי מחלקה">
+        <nav class="department-browser" id="department-browser" aria-label="מוצרים לפי מחלקה">
           <button type="button" data-action="all-departments" id="all-departments" hidden><i data-icon="grid"></i>כל המחלקות</button>
           <div id="departments"></div>
           <div id="subdepartments" role="group" aria-label="תתי קטגוריות" hidden></div>
@@ -163,12 +164,11 @@
       <small id="data-update" hidden>עדכון נתונים <time dir="ltr"></time></small>
     </footer>
   </main>
-  <nav class="shop-dock" aria-label="קיצורי דרך">
-    <a id="dock-catalog" href="/" data-shop-page="catalog"><i data-icon="grid"></i><span>קנייה</span></a>
-    <a id="dock-nearby" href="/nearby/" data-shop-page="nearby"><i data-icon="map-pin"></i><span>מפה</span></a>
-    <a id="dock-saved-baskets" href="/saved-baskets/" data-shop-page="saved-baskets"><i data-icon="basket"></i><span>שמורים</span></a>
-    <a id="dock-basket" href="/basket/" data-shop-page="basket"><i data-icon="bag"></i><span>הסל שלי</span><b id="dock-count" hidden></b></a>
-  </nav>
+  <nav class="shop-dock" aria-label="קיצורי דרך"><a id="dock-catalog" href="/" data-shop-page="catalog"><i data-icon="grid"></i><span>מוצרים</span></a>
+<a id="dock-saved-baskets" href="/saved-baskets/" data-shop-page="saved-baskets"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4.1Z"/></svg><span>שמורים</span></a>
+<a id="dock-basket" href="/basket/" data-shop-page="basket"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h2.5L7 14a2 2 0 0 0 2 1.5h8.7a2 2 0 0 0 1.9-1.5L22 6.5H5.5"/><circle cx="9" cy="20" r="1.15"/><circle cx="18" cy="20" r="1.15"/></svg><span>הסל שלי</span><b id="dock-count" hidden></b></a>
+<a id="dock-compare" href="/comparison/" data-shop-page="comparison"><i data-icon="scale"></i><span>השוואה</span></a>
+<a id="dock-nearby" href="/nearby/" data-shop-page="nearby"><i data-icon="map-pin"></i><span>מפה</span></a></nav>
   <button id="mobile-basket" class="mobile-basket" hidden><i data-icon="basket"></i><span id="mobile-count"></span><i data-icon="arrow-left"></i></button>
   <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
   <dialog id="pwa-help" aria-labelledby="pwa-help-title">

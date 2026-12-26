@@ -39,7 +39,8 @@ async function check(browser,origin,lang,width){
   page.on('pageerror',err=>errors.push(err.stack||err.message));
   page.setDefaultTimeout(8000);
   const el=selector=>page.locator(selector);
-  const kind=value=>el('#place-type').selectOption(value);
+  const kind=value=>value==='gps'?el('[data-action=gps]').click():
+    ['city','address'].includes(value)?el('[data-kind="'+value+'"]').click():el('#more-kind').selectOption(value);
   const scope=async value=>{
     if(!await el('#physical-scope').isVisible())await el('#area-options summary').click();
     await el('#physical-scope').selectOption(value);
@@ -69,6 +70,8 @@ async function check(browser,origin,lang,width){
     requests.length=0;
     await el('#nav-basket').click();
     await el('#basket [data-action=compare]').click();
+    await el('#simple-best').waitFor({state:'visible'});
+    if(await el('#near-tools:not([open]) > summary').count())await el('#near-tools > summary').click();
     for(const path of paths){
       await el(path==='/api/basket'?'#physical-results .result':'#online-results .result').first().waitFor();
     }

@@ -21,6 +21,16 @@ class Surface {
   close(){ this.open = false; }
   setAttribute(){}
   querySelectorAll(){ return []; }
+  querySelector(key){return document.querySelector(key)}
+  createElement(){const node=new Surface();node.isConnected=false;return node}
+  get lastChild(){return this}
+  get parentElement(){return this}
+  append(...children){this.children=children}
+  replaceChildren(...children){this.children=children}
+  before(){}
+  insertAdjacentHTML(){}
+  insertAdjacentElement(){}
+  removeAttribute(){}
   closest(){ return this; }
   focus(){}
   scrollIntoView(){}
@@ -33,6 +43,7 @@ async function mount(savedMode, onlineFails=false, settings={}) {
   const get = key => {if(!nodes.has(key)) nodes.set(key,new Surface()); return nodes.get(key);};
   const doc = new Surface();
   doc.querySelector = get;
+  globalThis.MutationObserver=class {observe(){}};
   doc.documentElement=get('html');
   Object.assign(globalThis,{window:globalThis,document:doc,location:new URL(settings.pageUrl||'https://qa.example/'),isSecureContext:true,HTMLDetailsElement:Surface});
   const saved = settings.saved||new Map([['sal-katan:basket:v1',JSON.stringify(settings.basket||{[code]:2})]]);
@@ -275,9 +286,9 @@ test('כשל אונליין במצב משולב אינו מוחק את מחיר�
 
 test('סלים חלקיים מוסתרים בשני הערוצים, ופתיחת אפשרות הפיצול מגלה תכנית מלאה',async()=>{
   const other='7290000066134', basket={[code]:2,[other]:1};
-  const std={chain:'רשת בדיקה',city,address:'רחוב א',asOf:'2026-11-24'};
+  const std={chain:'רשת בדיקה',city,address:'רחוב א',asOf:'2026-11-24',lat:32.08,lon:34.81};
   const a={...std,id:'A',name:'חנות אלון',prices:{[code]:198}};
-  const b={...std,id:'B',name:'חנות רימון',prices:{[other]:310}};
+  const b={...std,id:'B',lat:32.081,name:'חנות רימון',prices:{[other]:310}};
   const {get}=await mount('both',false,{basket,physicalResults:[a,b],onlineResults:[{...a,channel:'online',name:'ספק חלקי נסתר'}]});
   await get('#nav-compare').emit('click');
   const physicalMarkup=get('#physical-results').innerHTML;

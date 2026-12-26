@@ -1,4 +1,4 @@
-import {families} from '../dist/equivalents.mjs';
+import {families,optInGroups} from '../dist/equivalents.mjs';
 import {auditEquivalents} from './equivalence-audit.mjs';
 import http from 'node:http';
 import {Readable} from 'node:stream';
@@ -19,7 +19,7 @@ import {branchModulePath,publicBranchModule} from './public-branch-module.mjs';
 // audited module. Apply the same exclusions to the preview process at startup.
 const reviewed=auditEquivalents();
 const excluded=new Set(reviewed.stats.excluded);
-for(const family of families)family.ids=family.ids.filter(id=>!excluded.has(id));
+for(const family of [...families,...optInGroups])family.ids=family.ids.filter(id=>!excluded.has(id));
 const root = resolve('dist');
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.mjs':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2'};
 const portArg = process.argv.indexOf('--port');

@@ -1,3 +1,4 @@
+import {streetLayer} from './streets.mjs';
 import {regulatedPrice,controlSource,verifiedOn,validThrough} from './regulated-shop.mjs';
 import {ui,isEnglish,displayName,displayCity,storeHeading,productLabel} from './locale.mjs';
 import {loadPriceRanges,getSavedRange,validRange} from './price-ranges.mjs';
@@ -15,7 +16,7 @@ import {departmentLabel,departments} from './departments.mjs';
 import {checkoutLine,inactiveBasketLine} from './shopping-eligibility.mjs';
 import {identityFor} from './product-identities.mjs';
 import {productImage,variantImage,loadVisuals} from './catalog-images.mjs';
-import {familyById,familyForSku,skuInfo,swapKey,originalSku,packSwaps,unpackSwaps,swapSummary} from './equivalents.mjs';
+import {familyById,swapFamilyForSku,familyForSku,skuInfo,swapKey,originalSku,packSwaps,unpackSwaps,swapSummary} from './equivalents.mjs';
 import {combinedRange,comparablePack,groupCards,priceMatches,splitChoices} from './catalog-groups.mjs';
 import {browseProducts,facetCounts,indexItem,isIngredientSearch,packSizeConflict,productFacet,searchIndexed,searchSuggestion,skuIdentity,sortCatalogCards} from './catalog-search.mjs';
 import {onlineCosts,additionalDeliveryOptions,recentDeliveryReview} from './online.mjs';
@@ -46,6 +47,333 @@ function readSaved(key, fallback) {
   if(isolatedDemo)return fallback;
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
 }
+const simplePrices=new Map();
+function simpleLocation(form){
+  const editor=$('#location-editor'),field=$('#place-type'),modes=form.querySelector('.mode-choice');
+  editor.insertAdjacentHTML('afterbegin','<div id="quick-kind" role="group" aria-label="'+ui('סוג מיקום','Location type')+'">'+
+    '<button type="button" data-kind="city">'+ui('יישוב','Town')+'</button><button type="button" data-kind="address">'+ui('כתובת','Address')+'</button>'+
+    '<label><span id="other-kind"></span>'+icon('chevron-down')+'<select id="more-kind" aria-label="'+ui('סוג מיקום נוסף','More locations')+'">'+
+    '<option value="" disabled>'+ui('עוד','More')+'</option>'+['street','neighborhood','pin'].map(k=>'<option value="'+k+'">'+locationModes[k]+'</option>').join('')+'</select></label></div>');
+  const locate=form.querySelector('[data-action=gps]');
+  locate.className='geo-start';locate.innerHTML=icon('locate')+ui('המיקום שלי','Use my location');
+  $('#city-field').after(locate);
+
+  const choose=k=>{
+    if(!k)return;
+    if(k!==selectedPlaceType()){addressBeforeEditing=null;field.value=k;field.dispatchEvent(new Event('change',{bubbles:true}));}
+    if(k!=='pin'&&!hasSelectedAddress())$(k==='address'?'#full-address':'#city').focus({preventScroll:true});
+  };
+  for(const button of editor.querySelectorAll('[data-kind]'))button.onclick=()=>choose(button.dataset.kind);
+  $('#more-kind').onchange=e=>choose(e.target.value);
+  $('#chosen-address-card').insertAdjacentElement('beforebegin',editor);
+  $('#city').placeholder=ui('חיפוש עיר או יישוב','Find a city or town');
+  $('#full-address').placeholder=ui('רחוב ומספר, יישוב','Street, number, town');
+  $('#city').setAttribute('aria-label',ui('עיר או יישוב','City or town'));
+  $('#full-address').setAttribute('aria-label',ui('כתובת מלאה','Full street address'));
+  $('#area-options').before(modes);
+  $('#area-options summary').textContent=ui('מרחק וסניפים','Distance and stores');
+  $('#location-privacy').lastChild.textContent=ui(' לזכור מיקום מדויק במכשיר',' Remember exact location on this device');
+  $('#pin-fields .hint').textContent=ui('סמנו נקודה במפה או הזינו קואורדינטות.','Tap a point or enter coordinates.');
+  $('#full-address-field button').textContent=ui('איתור הכתובת','Find address');
+  $('#city').insertAdjacentHTML('afterend','<div id="town-picks"></div>');
+  const list=$('#town-picks');
+  const quick=()=>{
+    const query=$('#city').value.trim().toLowerCase();
+    if(!query||selectedPlaceType()!=='city'){list.hidden=true;return;}
+    const choices=[...$('#cities').options].map(x=>x.value).filter(name=>name.toLowerCase().startsWith(query));
+    const values=[...new Set(choices)].sort((a,b)=>a.length-b.length).slice(0,3);
+    list.hidden=selectedPlaceType()!=='city'||!query||!values.length||values.includes($('#city').value.trim());
+    list.replaceChildren();
+    if(list.hidden)return;
+    for(const value of values){
+      const b=document.createElement('button');b.type='button';b.textContent=value;
+      b.onclick=()=>{$('#city').value=value;$('#city').dispatchEvent(new Event('input'));list.hidden=true;$('#city').blur()};
+      list.append(b);
+    }
+  };
+  $('#city').removeAttribute('list');$('#city').addEventListener('input',quick);
+  new MutationObserver(quick).observe($('#cities'),{childList:true});
+  $('#city').addEventListener('focus',quick);
+  $('#city').addEventListener('keydown',e=>{if(e.key==='Escape'&&!list.hidden){list.hidden=true;e.preventDefault()}});
+}
+function refreshSimpleLocation(kind){
+  if(!$('#quick-kind'))return;
+  for(const b of document.querySelectorAll('#quick-kind [data-kind]'))b.setAttribute('aria-pressed',String(b.dataset.kind===kind));
+  const other=!['city','address','gps'].includes(kind);
+  $('.geo-start').classList.toggle('picked',kind==='gps');
+  $('#more-kind').value=other?kind:'';
+  $('#other-kind').textContent=other?({neighborhood:ui('שכונה','District'),street:ui('רחוב','Street'),pin:ui('מפה','Map')})[kind]:ui('עוד','More');
+  $('#other-kind').parentElement.classList.toggle('on',other);
+  if(kind!=='city')$('#town-picks').hidden=true;
+  $('#city').setAttribute('placeholder',kind==='city'?ui('חיפוש עיר או יישוב','Find a city or town'):ui('עיר או יישוב','City or town'));
+  $('#city-form button[type=submit]').textContent=kind==='address'&&!draftPlace?ui('איתור הכתובת','Find address'):comparisonOpen?ui('השוואת מחירים','Compare prices'):ui('אישור','Done');
+}
+
+let splitLimit=1;
+function km(d){
+ if(!Number.isFinite(d))return ui('מרחק לא ידוע','Distance unknown');
+ return d<1?Math.round(d*1000)+ui(' מ׳',' m'):Number(d.toFixed(2))+ui(' ק״מ',' km');
+}
+function splitTools(){
+ return '<label class="near-limit">'+icon('map-pin')+ui('מרחק מרבי בין הסניפים','Max distance between stores')+'<select id="split-limit">'+[.25,.5,1,1.5,2,3,5].map(v=>'<option value="'+v+'" '+(v===splitLimit?'selected':'')+'>'+km(v)+'</option>').join('')+'</select></label>';
+}
+document.addEventListener('change',e=>{
+ if(e.target.id!=='split-limit')return;
+ splitLimit=Number(e.target.value);
+ const details=$('#split-choice [data-split]');
+ if(details){splitController?.abort();details.querySelector('.split-body').removeAttribute('data-ready');if(details.open)void showSplit(details);else details.open=true}
+});
+
+function attachRoads(map){
+ if(!map||map.streetLayer)return;
+ const node=map.getContainer(),layer=streetLayer();
+ map.streetLayer=layer;
+ const status=document.createElement('div');status.className='road-status';status.setAttribute('role','status');
+ node.before(status);
+ map.once('unload',()=>status.remove());
+ const loading=()=>{status.hidden=false;status.textContent=ui('טוענים רחובות…','Loading streets…')};
+ layer.on('loading',loading);
+ layer.on('load',()=>{
+  if(!node.isConnected)return;
+  if(node.querySelector('canvas[data-failed]')||!node.querySelector('canvas[data-ready]')){
+   status.hidden=false;status.textContent=ui('חלק מנתוני המפה לא נטענו. ','Map data unavailable. ');
+   const retry=document.createElement('button');retry.type='button';retry.textContent=ui('ניסיון נוסף','Retry');retry.onclick=()=>layer.redraw();status.append(retry);
+  }else status.hidden=true;
+ });
+ layer.addTo(map);
+}
+function briefPrice(r){
+ const channel=r.channel==='mixed'?ui('סניפים ואונליין','Stores + online'):r.channel==='online'?ui('אונליין','Online'):ui('סניפים','In store');
+ return channel+(r.unit==='kg'?ui(' · לק״ג',' · per kg'):'');
+}
+function pricePair(low,high){
+ const a=Math.min(low,high),b=Math.max(low,high);
+ return '<span class="pair-price extremes" dir="'+(isEnglish()?'ltr':'rtl')+'"><bdi dir="ltr" data-low="'+a+'">'+money(a)+'</bdi>'+
+ (a===b?'':'<small>'+ui('עד','to')+'</small><bdi dir="ltr" data-high="'+b+'">'+money(b)+'</bdi>')+'</span>';
+}
+function eligibleSwap(id){
+ const p=cachedProduct(id);
+ return !p.review&&!!swapKey(id)&&swapFamilyForSku(id).ids.every(x=>!cachedProduct(x).review);
+}
+function switchLine(item){
+ const id=item.id;
+ if(item.flexible)return '<small class="already-flex">'+ui('כל המותגים בקבוצה מתאימים','Any brand in this group')+'</small>';
+ if(!eligibleSwap(id))return '<label class="swap-line no-swap"><span>'+ui('אין חלופה מאומתת','No verified alternative')+'</span><input type="checkbox" role="switch" disabled></label>';
+ const milk=swapFamilyForSku(id)?.id.includes('milk-regular');
+ const label=milk?ui('אפשר להחליף מותג חלב','Allow a different milk brand'):ui('אפשר להחליף מותג','Allow another brand');
+ const note=milk?(swapFamilyForSku(id).ids.includes('7290000042411')?ui('יטבתה בבקבוק או תנובה מהדרין בקרטון · 1 ליטר','Yotvata bottle or Tnuva Mehadrin carton · 1 L'):ui('תנובה או טרה · 2 ליטר','Tnuva or Tara · 2 L')):'';
+ return '<label class="swap-line"><span>'+label+(note?'<small>'+note+'</small>':'')+'</span><input type="checkbox" role="switch" data-action="allow-swap" data-id="'+escapeHtml(id)+'" aria-label="'+escapeHtml(label+' · '+productTitle(item))+'" '+(allowedSwaps.has(id)?'checked':'')+'></label>';
+}
+function bulkSwitch(items){
+ const ids=items.map(([id])=>id).filter(eligibleSwap);
+ if(!ids.length)return '';
+ const n=ids.filter(x=>allowedSwaps.has(x)).length;
+ return '<label class="swap-line swap-all"><span>'+ui('החלפת מותג בכל הסל','Allow brand swaps')+'<small>'+ui('רק למוצרים מתאימים','Eligible products only')+' · '+n+ui(' מתוך ',' of ')+ids.length+'</small></span><input data-action="swap-all" type="checkbox" aria-label="'+ui('אישור החלפות לכל המוצרים המתאימים','Allow swaps for all eligible items')+'" '+(n===ids.length?'checked':'')+'></label>';
+}
+function refreshSwitches(){
+ const all=$('#basket [data-action=swap-all]');
+ if(!all)return;
+ const controls=[...document.querySelectorAll('#basket [data-action=allow-swap]')];
+ const n=controls.filter(x=>x.checked).length;
+ all.indeterminate=n>0&&n<controls.length;
+ all.checked=n===controls.length;
+}
+function bulkChange(yes){
+ for(const [id] of shoppingItems())if(eligibleSwap(id)){if(yes)allowedSwaps.add(id);else allowedSwaps.delete(id)}
+ rememberBasket();linked.edit(basketPayload());renderBasket();refreshSwitches();$('#basket [data-action=swap-all]')?.focus({preventScroll:true});
+ if(comparisonOpen&&!savedComparison)scheduleRecompare();
+}
+function showBestPrice(scope,channels){
+ const best=$('#simple-best');
+ if(!best)return;
+ const all=channels.flatMap(c=>simplePrices.get(c)||[]).filter(r=>r.matched>0);
+ const eligible=all.flatMap(r=>{
+  if(!r.complete)return [];
+  if(r.store.channel!=='online')return [{r,total:r.totalAgorot,d:distanceKm(comparisonOrigin,r.store)}];
+  const {fee,belowMinimum,deliveredTotal}=onlineCosts(r);
+  if(belowMinimum||!Number.isSafeInteger(deliveredTotal)||r.store.coverageMatch!=='published-area')return [];
+  return [{r,total:deliveredTotal,fee,d:Infinity}];
+ }).sort((a,b)=>a.total-b.total||a.d-b.d);
+ const cheap=eligible[0],near=eligible.filter(o=>Number.isFinite(o.d)).sort((a,b)=>a.d-b.d||a.total-b.total)[0];
+ const info=o=>o.fee!==undefined?ui('כולל משלוח ','Incl. delivery ')+money(o.fee):km(o.d);
+ const tag=(o,kind,title)=>'<button type="button" class="near-card '+kind+'" data-offer="'+eligible.indexOf(o)+'"><span>'+icon(kind==='budget'?'scale':'map-pin')+title+'</span><bdi>'+money(o.total)+'</bdi><strong>'+escapeHtml(storeHeading(o.r.store))+'</strong><small>'+info(o)+'</small></button>';
+ const direction=area.position?(area.locationType==='gps'?ui('מהמיקום שלי','from my location'):ui('מהנקודה שנבחרה','from the selected point')):ui('ממרכז היישוב המשוער','from the approximate town center');
+ const quick=cheap?'<div class="near-highlights">'+tag(cheap,'budget',near===cheap?ui('הכי זול וקרוב','Cheapest and closest'):ui('הכי זול','Cheapest'))+(near&&near!==cheap?tag(near,'closest',ui('הכי קרוב','Closest')):'')+'</div>':'<p role="status">'+ui('לא נמצא סל מלא עם מחיר סופי.','No complete basket with a confirmed total.')+'</p>';
+ const intro=near?'<p class="near-note">'+ui('מרחקים בקו אווירי ','Straight-line distance ')+direction+'</p>':channels.includes('physical')?'<p class="near-note">'+ui('אין סניף עם סל מלא ומרחק ידוע.','No complete in-store basket with a known distance.')+'</p>':'';
+ const rows=eligible.map((o,i)=>{
+  const {r,total,fee}=o;
+  const index=resultDetails.size;resultDetails.set(index,{row:r,scope});
+  const swaps=swapSummary(r,scope);
+  const meta=swaps?(swaps.count===1?ui(' · החלפה אחת',' · 1 swap'):' · '+swaps.count+ui(' החלפות',' swaps')):'';
+  const cost=fee===undefined?'':'<p class="breakdown">'+ui('מוצרים ','Items ')+money(r.totalAgorot)+ui(' · משלוח ',' · Delivery ')+money(fee)+'</p>';
+  return '<details class="offer" data-result="'+index+'" id="offer-'+i+'"><summary>'+icon(fee===undefined?'store':'truck')+'<span><strong>'+escapeHtml(storeHeading(r.store))+'</strong><small>'+info(o)+meta+'</small></span><bdi>'+money(total)+'</bdi>'+icon('chevron-down')+'</summary>'+cost+'<div class="result-body"></div></details>';
+ }).join('');
+ const alerts=all.filter(r=>!r.complete||r.store.channel==='online'&&!eligible.some(o=>o.r===r)).map(r=>{
+  const reason=!r.complete?missingLabels(r,scope):onlineCosts(r).belowMinimum?minimumGap(r):ui('עלות או כתובת לא מאומתת','Delivery cost or address unconfirmed');
+  return '<p><b>'+escapeHtml(storeHeading(r.store))+'</b> · '+escapeHtml(reason)+'</p>';
+ });
+ best.innerHTML=quick+intro+(rows?'<h3 class="near-title">'+ui('סלים מלאים','Complete baskets')+' <span>'+eligible.length+'</span><small>'+ui('לפי מחיר כולל','By total price')+'</small></h3><div class="near-list">'+rows+'</div>':'')+
+ (channels.some(c=>!simplePrices.has(c))?'<p role="alert">'+ui('חלק מהבדיקה נכשל','Some checks failed')+'</p>':'')+
+ (alerts.length?'<div class="near-alerts">'+alerts.join('')+'</div>':'');
+ for(const button of best.querySelectorAll('[data-offer]'))button.onclick=()=>{
+  const card=$('#offer-'+button.dataset.offer);card.open=true;card.querySelector('summary').focus({preventScroll:true});card.scrollIntoView({block:'center',behavior:'instant'});
+ };
+ presentAtlas(scope,channels,best);
+ if(!cheap||channels.some(c=>!simplePrices.has(c))||$('#comparison [data-retry-channel]'))return;
+ const panels=$('#comparison .comparison-channels');
+ if(panels.closest('#near-tools'))return;
+ const advanced=document.createElement('details');advanced.id='near-tools';
+ advanced.innerHTML='<summary>'+icon('map-pin')+ui('הגדרות ופירוט נוסף','Settings and more details')+icon('chevron-down')+'</summary>';
+ const split=$('#split-choice');if(split)best.after(split);
+ const focused=panels.contains(document.activeElement)?document.activeElement:null;
+ panels.before(advanced);advanced.append(panels);
+ if(swapChange?.focused||panels.querySelector('.swap-change')||panels.querySelector('.compare-empty button')||focused)advanced.open=true;
+ focused?.focus({preventScroll:true});
+}
+let atlasLast=null,atlasRadius=null;
+const atlasRanges=[1,2,3,5,10,15,25,50];
+function atlasKey(){
+ return JSON.stringify([area,linked.id||'',basketPayload()]);
+}
+function validAtlas(){
+ if(!atlasLast)return null;
+ if(atlasLast.key!==atlasKey())return atlasLast=null;
+ return atlasLast;
+}
+function emptyAtlas(historyMode){
+ atlasLast=null;
+ showView('comparison',{historyMode});
+ comparisonOpen=false;
+ $('#comparison').innerHTML='<div class="empty-atlas">'+icon('basket')+'<h2>'+ui('מה נרצה להשוות?','What would you like to compare?')+'</h2><button type="button" data-action="catalog-nav" class="primary wide">'+ui('הוספת מוצרים','Add products')+'</button><button type="button" data-action="saved-baskets" class="secondary wide">'+ui('בחירת סל שמור','Choose a saved basket')+'</button></div>';
+}
+function presentAtlas(scope,channels,best){
+ const rows=(simplePrices.get('physical')||[]).filter(r=>r.matched>0&&validGeoPoint(r.store.lat,r.store.lon));
+ atlasLast={key:atlasKey(),scope:{...scope},rows,name:savedComparison?.name||linked.name||ui('סל זמני','Temporary basket'),selection:savedComparison?{...savedComparison}:null,onlineOnly:!channels.includes('physical')};
+ const host=document.createElement('section');host.className='atlas-host compact';
+ const el=best.querySelector('.near-highlights + .near-note')||best.querySelector('.near-highlights')||best.querySelector('[role=status]');
+ if(el)el.after(host);else best.prepend(host);
+ mountAtlas(host,atlasLast);
+}
+function atlasPrice(s){
+ const r=s.offerRow;
+ return storeHeading(s)+' · '+(r.complete?money(r.totalAgorot):ui('סל חלקי','Partial basket')+' · '+r.matched+'/'+(r.matched+r.missing.length));
+}
+function atlasDescription(s){
+ if(!s.offerRow)return storeMapDescription(s,false);
+ const r=s.offerRow;
+ return storeMapDescription(s,false)+'<br><strong>'+escapeHtml(atlasPrice(s))+'</strong>'+
+ (r.complete?'':'<br>'+escapeHtml(missingLabels(r,validAtlas()?.scope||{})));
+}
+function atlasBasket(atlas,compact){
+ const items=validItems(atlas.scope),count=items.length;
+ const lines=items.map(([key,n])=>{
+  const p=cachedProduct(originalSku(key)||key);
+  return '<li><span>'+escapeHtml(productTitle(p))+(originalSku(key)?'<small>'+ui('החלפה מותרת','Swaps allowed')+'</small>':'')+'</span><bdi dir="ltr">× '+n+(weighedItem(key)?ui(' ק״ג',' kg'):'')+'</bdi></li>';
+ }).join('');
+ return '<section class="atlas-basket"><div class="atlas-basket-head">'+icon('basket')+'<strong>'+escapeHtml(atlas.name)+'</strong><small>'+escapeHtml(basketSummary(items))+'</small></div><ul>'+lines+'</ul>'+
+ (count>3?'<button class="atlas-more" type="button" aria-expanded="false">'+ui('כל המוצרים','All items')+' ('+count+')</button>':'')+
+ (compact?'':'<button type="button" class="atlas-compare">'+ui('לתוצאות ההשוואה','View comparison')+icon('arrow-left')+'</button>')+'</section>';
+}
+function rangeMarkup(radius){
+ const text=ui('רדיוס','Radius');
+ return '<div class="atlas-range"><span>'+text+'</span><button type="button" data-range-step="-1" aria-label="'+ui('הקטנת טווח','Decrease radius')+'" '+(radius<=1?'disabled':'')+'>'+icon('minus')+'</button><select id="atlas-radius" aria-label="'+text+'">'+atlasRanges.map(n=>'<option value="'+n+'" '+(radius===n?'selected':'')+'>'+km(n)+'</option>').join('')+'</select><button type="button" data-range-step="1" aria-label="'+ui('הגדלת טווח','Increase radius')+'" '+(radius>=50?'disabled':'')+'>'+icon('plus')+'</button></div>';
+}
+function mountAtlas(host,atlas){
+ removeStoreMap();
+ const revision=storeMapRevision,view=activeView;
+ const stillOpen=()=>host.isConnected&&activeView===view&&storeMapRevision===revision;
+ host.setAttribute('aria-label',ui('מפת סניפים','Store map'));
+ host.innerHTML='<div class="atlas-loading" role="status">'+ui('טוענים חנויות…','Loading stores…')+'</div>';
+ const originPromise=physicalPoint()||localityAnchor(area.city);
+ localDirectoryPromise??=fetch('/data/local-kiosks.json',{signal:AbortSignal.timeout(10000)})
+   .then(r=>{if(!r.ok)throw Error('Store directory unavailable');return r.json()})
+   .catch(error=>{localDirectoryPromise=null;throw error});
+ Promise.allSettled([originPromise,physicalDirectory(),localDirectoryPromise]).then(([point,branches,kiosks])=>{
+  if(branches.status==='rejected'&&kiosks.status==='rejected')throw Error('No store directory');
+  const origin=point.value??null,partial=!branches.value||!kiosks.value;
+  if(!stillOpen())return;
+  const compact=view==='comparison';
+
+  const hasPoint=origin&&validGeoPoint(origin.lat,origin.lon);
+  const offers=new Map((atlas?.rows||[]).map(row=>[storeMapId(row.store.id),row]));
+  const range=hasPoint&&offers.size?Math.min(50,Math.max(3,area.radiusKm||5,...atlas.rows.map(r=>Math.ceil(distanceKm(origin,r.store))))):atlasRadius??(atlasRanges.includes(area.radiusKm)?area.radiusKm:5);
+  const data=nearbyStoreMap(branches.value?.stores||[],kiosks.value?.stores||[],{origin,city:area.city,radiusKm:range,reviewedLocations:true});
+  const matches=[];
+  for(const branch of data.mapped){
+   const row=offers.get(branch.id);
+   if(!row||branch.independent)continue;
+   branch.offerRow=row;
+   branch.priceStatus=row.complete?'full':'partial';
+   matches.push(branch);
+  }
+  host.innerHTML=storeMapContent(false);
+  const heading=host.querySelector('.nearby-area');
+  const place=[localizedPlaceLabel(area.locationType,area.locationLabel),displayCity(area.city)].filter(Boolean).join(', ');
+  heading.innerHTML=icon('map-pin')+'<bdi>'+escapeHtml(place||ui('שינוי אזור','Change area'))+'</bdi>'+icon('chevron-down');
+  const pane=host.querySelector('#nearby-map-pane'),toolbar=host.querySelector('.nearby-toolbar'),list=host.querySelector('#nearby-map-list'),target=host.querySelector('#nearby-map-canvas'),status=host.querySelector('#nearby-map-status');
+  const head=document.createElement('div');head.className='atlas-head';heading.before(head);head.append(heading);
+  if(hasPoint&&!matches.length){
+   host.querySelector('.nearby-filter').insertAdjacentHTML('afterend',rangeMarkup(range));
+   const change=(n,focus)=>{
+    if(!atlasRanges.includes(n))return;
+    atlasRadius=n;
+    mountAtlas(host,atlas);
+    host.dataset.focus=focus;
+   };
+   host.querySelector('#atlas-radius').onchange=e=>change(+e.target.value,'#atlas-radius');
+   for(const button of host.querySelectorAll('[data-range-step]'))button.onclick=()=>change(atlasRanges[atlasRanges.indexOf(range)+Number(button.dataset.rangeStep)],'[data-range-step="'+button.dataset.rangeStep+'"]:not(:disabled)');
+  }
+  if(matches.length){
+   const key='<div class="atlas-key"><span>'+ui('סל מלא','Full')+'</span><span>'+ui('חלקי','Partial')+'</span><span>'+ui('ללא השוואה','Not compared')+'</span></div>';
+   pane.insertAdjacentHTML('afterbegin',key);
+   pane.insertAdjacentHTML('beforeend','<div class="atlas-info"><span>'+ui('מחיר אינו אישור למלאי','Prices do not confirm stock')+'</span><button type="button" class="atlas-focus">'+ui('מרכוז','Recenter')+'</button></div>');
+  }else if(atlas)pane.insertAdjacentHTML('beforeend','<p class="atlas-info">'+(atlas.onlineOnly?ui('השוואת אונליין בלבד. אין מחיר סניף בסל זה.','Online only. No in-store price for this basket.'):ui('לא נמצאו מחירים בסניפים ממופים.','No prices at mapped stores.'))+'</p>');
+  if(atlas){
+   pane.insertAdjacentHTML('afterend',atlasBasket(atlas,compact));
+   const more=host.querySelector('.atlas-more');
+   if(more)more.onclick=()=>{const open=more.closest('.atlas-basket').classList.toggle('expanded');more.setAttribute('aria-expanded',String(open));more.textContent=open?ui('פחות','Less'):ui('כל המוצרים','All items')+' ('+validItems(atlas.scope).length+')'};
+   const go=host.querySelector('.atlas-compare');if(go)go.onclick=()=>navigate('comparison');
+  }
+  if(compact){
+   head.remove();toolbar.hidden=true;host.querySelector('.nearby-filter').hidden=true;status.hidden=true;
+   const skip=host.querySelector('#skip-nearby');skip.textContent=ui('דילוג לסל','Skip to basket');skip.addEventListener('click',e=>{e.stopImmediatePropagation();const basket=host.querySelector('.atlas-basket');basket.tabIndex=-1;basket.focus()});
+  }
+  const line=s=>'<li data-store-id="'+escapeHtml(s.id)+'" tabindex="-1">'+atlasDescription(s)+(Number.isFinite(s.distanceKm)?'<button type="button" class="find-pin" aria-label="'+escapeHtml(ui('הצגה במפה','Show on map')+' · '+storeMapName(s))+'">'+icon('map-pin')+ui('במפה','Map')+'</button>':'')+'</li>';
+  if(!compact)list.innerHTML='<ul class="store-map-list">'+data.mapped.map(line).join('')+'</ul>'+(data.unmapped.length?'<details><summary>'+ui('ללא מיקום מאומת','Unverified location')+' ('+data.unmapped.length+')</summary><ul>'+data.unmapped.map(line).join('')+'</ul></details>':'');
+  bindNearby({origin,data,target,status,list,stillOpen,partial,atlas:!!atlas,range});
+  if(host.dataset.focus){(host.querySelector(host.dataset.focus)||host.querySelector('#atlas-radius'))?.focus({preventScroll:true});delete host.dataset.focus}
+  if(partial&&compact){status.hidden=false;status.textContent=ui('רשימת החנויות חלקית','Store directory is incomplete')}
+  if(!hasPoint){status.hidden=false;status.textContent=ui('אין מרכז יישוב זמין. בחרו כתובת כדי להציג מפה.','Town center unavailable. Choose an address to show the map.');}
+ }).catch(e=>{
+  if(!stillOpen())return;
+  console.error(e);host.textContent=ui('לא ניתן לטעון מפה באזור הזה.','Unable to load this map.');
+  if(atlas)host.insertAdjacentHTML('beforeend',atlasBasket(atlas,true));
+ });
+}
+function offerLayout(map,origin,offers){
+ const size=map.getSize(),project=s=>map.latLngToContainerPoint([s.lat,s.lon]);
+ const points=[project(origin),...offers.map(project)],center=points[0];
+ const busy=[{x:26,y:44,w:50,h:85}],placed=new Map();
+ for(const s of offers){
+  const p=project(s),w=s.offerRow.complete?78:51;
+  if(p.x<0||p.y<0||p.x>size.x||p.y>size.y)continue;
+  const side=p.x>=center.x?1:-1;
+  const candidates=[];
+  for(const dx of [side*(w/2+9),-side*(w/2+9),0,side*23,-side*23,side*82,-side*82]){
+   for(const dy of [0,-30,30,-48,48,-72,72,-97,97]){
+    const x=p.x+dx,y=p.y+dy;
+    if(x<w/2+4||x>size.x-w/2-4||y<20||y>size.y-34)continue;
+    if(busy.some(t=>Math.abs(t.x-x)<(w+t.w)/2+4&&Math.abs(t.y-y)<(32+t.h)/2+4))continue;
+    const blocked=points.filter(q=>Math.abs(q.x-x)<w/2+9&&Math.abs(q.y-y)<25).length;
+    candidates.push({x,y,w,h:32,dx,dy,cost:blocked*200+Math.hypot(dx,dy)+(dx*side<0?7:0)});
+   }
+  }
+  const label=candidates.sort((a,b)=>a.cost-b.cost)[0];
+  if(label){busy.push(label);placed.set(s,label)}
+ }
+ return placed;
+}
+
 const device=shoppingStorage();
 const drafts=tabDrafts();
 let saveIntent=null, pickerReturn=null, retryTimer, linkVerified=true, basketVerified=true;
@@ -166,7 +494,7 @@ function localizedPlaceLabel(kind,label){
   return displayName(label);
 }
 function areaName(){
-  if(!readyArea())return ui('העדפות קנייה','Shopping preferences');
+  if(!readyArea())return ui('בחירת אזור','Choose area');
   const place=[localizedPlaceLabel(area.locationType,area.locationLabel),displayCity(area.city)].filter(Boolean).join(' · ');
   return place+' · '+(modeLabels[area.mode]||ui('בחירת אופן קנייה','Choose a shopping mode'));
 }
@@ -257,7 +585,7 @@ function stepper(id, quantity, name){
   const key=escapeHtml(id), label=escapeHtml(displayName(name)), step=weighedItem(id)?ui('ק״ג','1 kg'):ui('יחידה','one pack');
   return '<div class="stepper" dir="ltr"><button data-action="decrease" data-id="'+key+'" aria-label="'+ui('הפחתת ','Remove ')+step+ui(' של ',' of ')+label+'">'+icon('minus')+'</button><span>'+quantity+(weighedItem(id)?ui(' ק״ג',' kg'):'')+'</span><button data-action="increase" data-id="'+key+'" aria-label="'+ui('הוספת ','Add ')+step+ui(' של ',' of ')+label+'">'+icon('plus')+'</button></div>';
 }
-function rememberBasket(){
+function rememberBasket(){if(atlasLast&&atlasLast.key!==atlasKey())atlasLast=null;
   basketVerified=save(basketKey,basketPayload());
   save(productKey,validItems(basket).map(([id])=>cachedProduct(id)));
 }
@@ -414,10 +742,7 @@ function rangeFor(id){
   const family=familyById(id);
   return family?combinedRange(family.ids.map(cachedProduct),exactRange):exactRange(id);
 }
-function priceExtremes(r){
-  if(r.minAgorot===r.maxAgorot)return '<strong><bdi>'+money(r.maxAgorot)+'</bdi></strong>';
-  return '<strong class="extremes"><bdi data-high="'+r.maxAgorot+'">'+money(r.maxAgorot)+'</bdi> <small>'+ui('עד','to')+'</small> <bdi data-low="'+r.minAgorot+'">'+money(r.minAgorot)+'</bdi></strong>';
-}
+function priceExtremes(r){return pricePair(r.minAgorot,r.maxAgorot)}
 function channelName(channel){
   if(channel==='mixed')return ui('אומדן ארצי · סניפים ואונליין לפני משלוח','National estimate · In store and online before delivery');
   return channel==='online'?ui('אונליין לפני משלוח','Online before delivery'):ui('אומדן ארצי מסניפים','National estimate, stores');
@@ -442,8 +767,8 @@ function groupEstimate(choices,details=false){
   if(!r)return localBadge(choices.flatMap(nearbyQuotes))||(rangeIndexReady?ui('אין כרגע מחיר מאומת','No verified price available'):ui('טוענים מחירים','Loading prices'));
   const family=displayedFamily(choices);
   const extendsFamily=family&&family.ids.length<choices.length;
-  const scope=(extendsFamily?ui('כל האפשרויות · ','All options · '):'')+channelName(r.channel);
-  const sizes=family?'':'<small>'+ui('האפשרויות עשויות להיות שונות בגודל או בסוג','Sizes or varieties may differ')+'</small>';
+  const scope=briefPrice(r);
+  const sizes=family?'':'<small>'+ui('מגוון אריזות','Pack options')+'</small>';
   const cover=r.count===r.total?'':ui('מחירים ל־','Prices for ')+r.count+ui(' מתוך ',' of ')+r.total;
   const summary=localBadge(choices.flatMap(nearbyQuotes))+'<small>'+scope+'</small>'+priceExtremes(r)+(cover?'<small class="sample-count">'+cover+'</small>':'')+sizes;
   if(!details)return summary;
@@ -454,9 +779,7 @@ function groupEstimate(choices,details=false){
 function groupPrice(choices,index){
   return '<span class="price-from estimated-range grouped-price" data-range-group="'+index+'">'+groupEstimate(choices)+'</span>';
 }
-function amountRange(low,high) {
-  return low===high?money(low):money(low)+'–'+money(high);
-}
+function amountRange(low,high){return pricePair(low,high)}
 function rangeLabel(id) {
   if(products.get(id)?.review==='changed')return ui('יש לבדוק את המוצר והאריזה','Verify product and pack');
   const r=rangeFor(id);
@@ -464,10 +787,7 @@ function rangeLabel(id) {
     '<small>'+ui('לא התקבל מחיר באזור בבדיקה האחרונה','No local price in the last check')+'</small>':
     localBadge(nearbyQuotes(cachedProduct(id)));
   if(!r)return local||(rangeIndexReady?(fetchedRanges.has(id)?ui('טרם פורסם אומדן','No estimate available'):ui('בודקים מחירים…','Checking prices…')):ui('טוענים אומדן…','Loading estimate…'));
-  const label=r.channel==='online'?ui('מחיר אונליין לפני משלוח','Online price before delivery'):
-    r.channel==='mixed'?channelName(r.channel):r.branchCount===1?
-      ui('אומדן ארצי מסניף אחד','National estimate, one store'):ui('אומדן ארצי מסניפים','National estimate, stores');
-  return local+'<small>'+label+(r.unit==='kg'?ui(' לק״ג',' per kg'):ui(' לאריזה',' per pack'))+'</small>'+priceExtremes(r);
+  return local+priceExtremes(r)+'<small class="price-brief">'+briefPrice(r)+'</small>';
 }
 function estimateDetails(id) {
   const r=rangeFor(id);
@@ -540,10 +860,10 @@ function estimateBasket(items){
   const summary='<p class="rail-count">'+escapeHtml(basketSummary(items))+'</p>';
   const result=basketEstimate(items,rangeFor);
   if(!result.count)return summary+(local||'<p class="basket-estimate muted">'+ui('עדיין אין אומדן לסל.','No basket estimate yet.')+'</p>');
-  const title=result.complete?ui('אומדן ארצי לסל','National basket estimate'):ui('אומדן ארצי ל־','National estimate for ')+result.count+ui(' מתוך ',' of ')+items.length+ui(' מוצרים',' products');
+  const title=result.complete?ui('אומדן הסל','Basket estimate'):ui('אומדן ארצי ל־','National estimate for ')+result.count+ui(' מתוך ',' of ')+items.length+ui(' מוצרים',' products');
   const online=items.some(([id])=>['online','mixed'].includes(rangeFor(id)?.channel));
-  const origin=online?ui('כולל פריטים עם אומדן ממחירון אונליין, לפני משלוח.','Includes items estimated from online prices, before delivery.'):ui('לפי טווחי המחיר של המוצרים, לפני משלוח.','Based on the items’ price ranges, before delivery.');
-  const national='<div class="basket-estimate"><span>'+title+'</span><strong><bdi>'+amountRange(result.low,result.high)+'</bdi></strong><small>'+origin+'</small></div>';
+  const origin=online?ui('סניפים ואונליין, לפני משלוח','In store and online, before delivery'):ui('לפי טווחי המחיר בארץ','National price range');
+  const national='<div class="basket-estimate"><span>'+title+'</span><strong>'+amountRange(result.low,result.high)+'</strong><small>'+origin+'</small></div>';
   return summary+(local?local+comparisonDisclosure(ui('טווח ארצי להשוואה','National range'),national):national);
 }
 let guideEpoch=0;
@@ -735,7 +1055,7 @@ function renderCatalog(){
   $('#reset-product-filters').hidden=!filters.length;
   const size=filteredSearchList.length;
   $('#result-count').textContent=loading?ui('טוענים…','Loading…'):size===1?ui('תוצאה אחת','1 result'):size.toLocaleString(locale)+ui(' תוצאות',' results');
-  $('#catalog-title').textContent=regulatedOnly?ui('מוצרים בפיקוח','Price-controlled products'):query?ui('תוצאות החיפוש','Search results'):section.title||ui('קנייה לפי מחלקה','Shop by department');
+  $('#catalog-title').textContent=regulatedOnly?ui('מוצרים בפיקוח','Price-controlled products'):query?ui('תוצאות החיפוש','Search results'):section.title||ui('מוצרים לפי מחלקה','Products by department');
   let status;
   if(loadingIndex)status=ui('טוענים את הקטלוג…','Loading the catalog…');
   else if(searchState==='loading')status=ui('מחפשים גם במאגר הארצי…','Searching the national catalog…');
@@ -825,12 +1145,7 @@ function showMoreProducts(){
 function clearSearch(){
   $('#search').value='';runSearch();$('#search').focus({preventScroll:true});
 }
-function swapControl(item){
-  if(item.review||!swapKey(item.id))return '';
-  const label=ui('אפשר להחליף מותג','Allow brand swaps');
-  return '<label class="chip"><input type="checkbox" data-action="allow-swap" data-id="'+escapeHtml(item.id)+'" aria-label="'+
-    escapeHtml(label+' · '+productTitle(item))+'"'+(allowedSwaps.has(item.id)?' checked':'')+'>'+label+'</label>';
-}
+function swapControl(item){return switchLine(item)}
 function setSwap(id,allow){
   if(!basket[id]||!swapKey(id)||allow&&cachedProduct(id).review)return;
   if(allow)allowedSwaps.add(id);else allowedSwaps.delete(id);
@@ -848,19 +1163,19 @@ function basketContent(){
   const body=items.length?'<div class="basket-items">'+items.map(([id,qty])=>{
     const p=cachedProduct(id);
     const range=rangeFor(id),local=localState?.noQuote.has(skuIdentity(id))?'':localBadge(nearbyQuotes(p));
-    const lead=local||(range?'<span class="line-estimate">'+ui('אומדן ארצי','National estimate')+' '+priceExtremes(range)+'</span>':'');
-    const estimate=lead?'<div class="unit">'+lead+
-      (range?'<details data-price-id="'+escapeHtml(id)+'"><summary>'+ui('מחירים ומקורות','Prices and sources')+'</summary>'+estimateDetails(id)+'</details>':'')+'</div>':'';
+
+    const estimate=range||local?'<details class="simple-line-detail" data-price-id="'+escapeHtml(id)+'"><summary>'+ui('אומדן','Est.')+' '+(range?priceExtremes(range):ui('באזור','nearby'))+icon('chevron-down')+'</summary><div>'+local+(range?estimateDetails(id):'')+'</div></details>':'';
     const remove='<button type="button" class="chip" data-action="remove-item" data-id="'+escapeHtml(id)+'" aria-label="'+escapeHtml(ui('הסרה מהסל של ','Remove ')+productTitle(p))+'">'+ui('הסרה','Remove')+'</button>';
-    return '<div class="basket-line"><div><strong>'+escapeHtml(productTitle(p))+'</strong><span class="unit">'+escapeHtml(detailsLine(p)||(productTitle(p)===id?'':id))+'</span>'+estimate+swapControl(p)+'</div><div class="line-controls">'+stepper(id,qty,p.name)+remove+'</div></div>';
+
+    return '<div class="basket-line"><div class="sl-main"><div class="sl-thumb variant-art" aria-hidden="true">'+productImage(p)+'</div><div class="sl-name"><strong>'+escapeHtml(productTitle(p))+'</strong><span class="unit">'+escapeHtml(/^(?:ברקוד|Barcode)\s*\d+$/i.test(detailsLine(p)||'')?'':detailsLine(p)||'')+'</span></div>'+stepper(id,qty,p.name)+'</div><div class="sl-sub">'+estimate+remove+'</div>'+swapControl(p)+'</div>';
   }).join('')+'</div>' : '<div class="empty-basket"><div class="basket-art">'+icon('basket')+'</div><h3>'+ui('הסל עדיין ריק','Your basket is empty')+'</h3><p>'+ui('לחיצה על הפלוס ליד מוצר תוסיף אותו לסל שלך.','Use the plus button next to a product to add it to your basket.')+'</p></div>';
   const browse='<button type="button" class="'+(items.length?'secondary':'primary')+' wide" data-action="catalog-nav">'+
-    (items.length?ui('המשך קנייה','Continue shopping'):ui('הוספת מוצרים','Add products'))+'</button>';
+    (items.length?ui('+ הוספת מוצרים','+ Add items'):ui('הוספת מוצרים','Add products'))+'</button>';
   const saved=!isolatedDemo?'<button type="button" class="secondary wide" data-action="saved-baskets">'+ui('פתיחת סל שמור','Open saved basket')+'</button>':'';
   if(!items.length)return notice+body+'<div class="basket-bottom">'+browse+saved+'</div>';
-  return '<div class="basket-lines">'+notice+body+'</div><div class="basket-rail">'+estimateBasket(items)+
+  return '<div class="basket-lines">'+bulkSwitch(items)+notice+body+'</div><div class="basket-rail">'+estimateBasket(items)+
     '<div class="basket-bottom">'+browse+'<button class="location-link" data-action="area">'+icon('map-pin')+escapeHtml(areaName())+'</button>'+
-    '<button class="primary wide basket-action" data-action="compare">'+icon('scale')+ui(' השוואת מחירי הסל',' Compare basket prices')+'</button></div></div>';
+    '<button class="primary wide basket-action" data-action="compare">'+icon('scale')+ui(' השוואת מחירים',' Compare prices')+'</button></div></div>';
 }
 function syncLabel(){
   const status=linked.status,local=hasLocalCopy();
@@ -907,7 +1222,7 @@ function renderSync(){
   const wait=status==='limited'&&linked.retryAt>Date.now();
   if(wait)retryTimer=setTimeout(renderSync,Math.min(1000,linked.retryAt-Date.now()));
   const action=(key,label,disabled=false)=>'<button type="button" data-action="'+key+'"'+(disabled?' disabled':'')+'>'+label+'</button>';
-  const label=syncLabel();
+  const label=status==='saved'?ui('נשמר','Saved'):syncLabel();
   for(const selector of ['#active-sync','#catalog-sync']){
     const sync=$(selector);
     sync.hidden=isolatedDemo;
@@ -915,8 +1230,8 @@ function renderSync(){
     sync.dataset.state=status;
     let tools='';
     if(selector==='#active-sync'){
-      if(!linked.id&&quantities())tools+=action('save-active',ui('שמירת הסל','Save basket'));
-      if(status==='saved')tools+=action('new-temporary',ui('סל זמני חדש','New temporary basket'));
+      if(!linked.id&&quantities())tools+=action('save-active',ui('שמירה','Save'));
+      if(status==='saved')tools+=action('new-temporary',ui('+ סל זמני','+ Temporary basket'));
       if(status==='offline'||status==='limited'||!linked.id&&unsafeEdits())tools+=action('sync-retry',ui('ניסיון נוסף','Retry'),wait);
       if(['offline','limited','conflict'].includes(status))tools+=action('keep-local',ui('המשך כעותק זמני','Keep a temporary copy'));
       if(problem)tools+=action('copy-basket',ui('העתקת רשימה','Copy list'));
@@ -937,7 +1252,7 @@ function renderBasket(){
   const content=basketContent();
   if(content!==previousBasketMarkup){
     previousBasketMarkup=content;
-    updateBasketBody(content);
+    updateBasketBody(content);refreshSwitches();loadVisuals($('#basket-body'));
   }
   renderSync();
   $('#mobile-basket').hidden=!qty||activeView!=='catalog';
@@ -957,7 +1272,7 @@ function updateBasketBody(content){
 function renderAreaButton(){
   $('#area-label').innerHTML=readyArea()?'<span class="selected-city">'+escapeHtml(localizedPlaceLabel(area.locationType,area.locationLabel) || displayCity(area.city))+'</span><span class="selected-mode"> · '+escapeHtml(area.mode==='both'?ui('גם וגם','Both'):modeLabels[area.mode]||ui('בחירה','Choose'))+'</span>':ui('בחירת אזור','Set area');
   const preferenceButton=$('.area-button');
-  preferenceButton.setAttribute('aria-label',ui('בחירת מיקום ואופן הקנייה, ','Choose a location and shopping mode, ')+areaName());
+  preferenceButton.setAttribute('aria-label',ui('בחירת מיקום וסוג ההשוואה, ','Choose a location and shopping mode, ')+areaName());
   preferenceButton.title=areaName();
 }
 function showDialog(type,title,content,open=true){
@@ -995,16 +1310,16 @@ function renderAccountPage(view,loginFailed=false){
     },
     beforeAction:linked.flush,
     returnToBasket:basketNav,
-    onList:linked.reconcile,
-    onSignOut(){drafts.clear();if(linked.id)linked.detach('signed-out');},
+    onList(items){const selection=atlasLast?.selection;if(selection&&!items.some(b=>b.id===selection.id&&b.version===selection.version))atlasLast=null;linked.reconcile(items);},
+    onSignOut(){atlasLast=null;drafts.clear();if(linked.id)linked.detach('signed-out');},
     clearDevice(){
       const cleared=drafts.clear();
       device.clear();
       if(!cleared)throw Error('Draft cleanup not confirmed');
       reloadIfCleared();
     },
-    onSavedChange(item){if(item.id===linked.id)linked.reconcile([item]);},
-    onSavedRemove(id){if(id===linked.id)linked.detach();},
+    onSavedChange(item){if(atlasLast?.selection?.id===item.id)atlasLast=null;if(item.id===linked.id)linked.reconcile([item]);},
+    onSavedRemove(id){if(atlasLast?.selection?.id===id)atlasLast=null;if(id===linked.id)linked.detach();},
     compareBasket(item,filter){pickerReturn={id:item.id,filter,top:globalThis.scrollY};void startComparison(true,item);},
     loadBasket(item){
       if(activeView!=='saved-baskets'||!content.isConnected)return;
@@ -1155,7 +1470,7 @@ function hasSelectedAddress(){
   return draftPlace?.kind==='address' && validGeoPoint(draftPlace.lat,draftPlace.lon);
 }
 function updatePlaceInputs(){
-  const kind=selectedPlaceType();
+  const kind=selectedPlaceType();refreshSimpleLocation(kind);
   const selectedAddress=hasSelectedAddress();
   $('#location-editor').hidden=selectedAddress;
   $('#chosen-address-card').hidden=!selectedAddress;
@@ -1178,9 +1493,9 @@ function updatePlaceInputs(){
   if(selectedChannel())$('#mode-error').hidden=true;
   if($('#city').value.trim()||$('#city-field').hidden)$('#city-error').hidden=true;
   $('#city-label').textContent=cityOptional?ui('עיר או יישוב (רשות)','City or town (optional)'):ui('עיר או יישוב','City or town');
-  $('#detail-fields').hidden=!textual;
+  $('#detail-fields').hidden=!textual||selectedAddress;
   $('#house-field').hidden=kind!=='address';
-  $('#full-address-field').hidden=!oneLine;
+  $('#full-address-field').hidden=!oneLine||selectedAddress;$('#separate-address').hidden=kind!=='address'||selectedAddress;
   $('#place-query-label').textContent=kind==='neighborhood'?ui('שם השכונה או האזור','Neighborhood or area name'):ui('שם הרחוב','Street name');
   $('#place-query').placeholder=kind==='neighborhood'?ui('למשל, פלורנטין','e.g. Florentin'):ui('למשל, החשמונאים','e.g. HaHashmonaim');
   $('#pin-fields').hidden=kind!=='pin';
@@ -1240,7 +1555,7 @@ function cancelAddressEdit(){
   $('#change-address').focus();
 }
 
-let storePriceCoverage=new Map(), storeMap=null, storeMapRevision=0, localDirectoryPromise, mapPriceRows=new Map(), currentPhysical=null, rankWeight=50, comparisonOrigin=null, mapTilesAllowed=false;
+let storePriceCoverage=new Map(), storeMap=null, storeMapRevision=0, localDirectoryPromise, mapPriceRows=new Map(), currentPhysical=null, rankWeight=100, comparisonOrigin=null;
 function removeStoreMap(){
   ++storeMapRevision;
   if(storeMap){storeMap.remove();storeMap=null;}
@@ -1280,28 +1595,21 @@ function storeMapDescription(s,withPrices=true){
     (approximate?'<br><small class="hint">'+escapeHtml(approximateStoreLabel())+'</small>':'')+
     (withPrices?'<br><span style="color:'+color+'">'+escapeHtml(label())+'</span>':'')+
     (s.locationSourceUrl&&!/[?&]loginOrRegister=/i.test(s.locationSourceUrl)?'<br>'+sourceLink(s.locationSourceUrl,ui('מקור המיקום','Location source')):'')+
-    (s.orderUrl?'<br>'+sourceLink(s.orderUrl,ui('לאתר ההזמנות','Shop online')):'')+directionsMarkup(s);
+    (s.orderUrl?'<br>'+sourceLink(s.orderUrl,ui('לאתר ההזמנות','Online')):'')+directionsMarkup(s);
 }
-function comparisonMapMarkup(){
-  return '<details class="comparison-secondary comparison-map" id="comparison-map-details"><summary>'+
-    icon('map-pin')+'<span>'+ui('מפת חנויות ומחירים','Store and price map')+'</span>'+icon('chevron-down')+'</summary>'+
-    storeMapContent(true)+'</details>';
-}
+function comparisonMapMarkup(){return ''}
 function renderNearbyStores(){
-  const panel=$('#nearby-store-map');
-  if(!area.city&&!physicalPoint()){
-    panel.innerHTML='<button type="button" class="primary" data-action="area">'+
-      icon('map-pin')+ui('בחירת אזור להצגת חנויות','Choose an area to see stores')+'</button>';
-    return;
-  }
-  panel.innerHTML=storeMapContent(false);
-  void showStoresMap();
+ const panel=$('#nearby-store-map');
+ if(!area.city&&!physicalPoint()){
+  panel.innerHTML='<button class="primary" type="button" data-action="area">'+icon('map-pin')+ui('בחירת אזור או שימוש במיקום שלי','Choose area or use my location')+'</button>';
+  return;
+ }
+ panel.replaceChildren();
+ const host=document.createElement('div');host.className='atlas-host';panel.append(host);
+ mountAtlas(host,validAtlas());
 }
 function storeMapContent(withPrices){
-  const tiles='<button type="button" class="secondary" data-action="enable-map-tiles" '+(mapTilesAllowed?'hidden':'')+'>'+ui('הצגת מפת רחובות (OpenStreetMap)','Show street map (OpenStreetMap)')+'</button><small class="map-privacy">'+ui('טעינת מפת רחובות פונה לספק חיצוני ועשויה לחשוף את אזור המפה ואת כתובת ה-IP.','Street map loading contacts an external provider and may disclose the map area and IP address.')+'</small>';
-  if(withPrices)return '<div class="comparison-map-content"><p class="hint">'+ui('מחירי הסל מוצגים לצד החנויות. המרחקים בקו אווירי.','Basket prices appear by each store. Distances are straight-line.')+'</p>'+tiles+
-    '<div class="store-map-legend">'+Object.values(storeMapStates).map(([color,label])=>'<span><i style="background:'+color+'"></i>'+escapeHtml(label())+'</span>').join('')+'</div>'+
-    '<div id="stores-map-status" role="status"></div><div id="stores-map-canvas" hidden aria-label="'+ui('מפת חנויות','Store map')+'"></div><details class="map-list-details"><summary>'+ui('רשימת חנויות במפה','Stores on the map')+'</summary><div id="stores-map-list"></div></details></div>';
+  const tiles='<small class="map-privacy">'+ui('מפת רחובות · אזור המפה וכתובת ה-IP נשלחים ל-OpenFreeMap','Street map · OpenFreeMap receives the map area and your IP')+'</small>';
   const radius=area.physicalScope==='radius'?(area.radiusKm||5):5;
   const place=[localizedPlaceLabel(area.locationType,area.locationLabel),displayCity(area.city)].filter(Boolean).join(', ');
   const label=ui('חיפוש חנות, רשת או רחוב','Search by store, chain or street');
@@ -1315,21 +1623,14 @@ function storeMapContent(withPrices){
     '<button type="button" id="skip-nearby">'+ui('דילוג לרשימה','Skip to list')+'</button>'+tiles+
     '<div id="nearby-map-canvas" hidden aria-label="'+ui('מפת חנויות','Store map')+'"></div></div>';
 }
-function mapPriceLabel(s){
-  const row=mapPriceRows.get(storeMapId(s.id));
-  if(row?.matched>0)return money(row.totalAgorot)+(row.complete?'':ui(' חלקי ',' partial ')+row.matched+'/'+(row.matched+row.missing.length));
-  return s.priceStatus==='unchecked'?ui('לא נבדק','Not checked'):ui('אין מחיר','No price');
-}
-function addStoreTiles(L){
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19}).addTo(storeMap);
-}
-function bindNearby({origin,data,target,status,list,stillOpen,partial}){
+function addStoreTiles(){attachRoads(storeMap)}
+function bindNearby({origin,data,target,status,list,stillOpen,partial,atlas,range}){
   const input=$('#nearby-map-search'),count=$('#nearby-map-count'),clear=$('#reset-nearby');
   const pane=$('#nearby-map-pane'),toMap=$('#show-nearby-map'),toList=$('#show-nearby-list');
   const missing=list.querySelector('details');
   const rows=[...list.querySelectorAll('li')];
   const stores=[...data.mapped,...data.unmapped];
-  const index=stores.map(storeSearchText);
+  const index=rows.length?stores.map(storeSearchText):[];
   let filtered=[],selected=null,loading=false,markers=[],layer,total=0;
   function updateCount(){
     count.textContent=pane.hidden?total+ui(' תוצאות',' results'):
@@ -1354,24 +1655,38 @@ function bindNearby({origin,data,target,status,list,stillOpen,partial}){
     const L=window.L,map=storeMap;
     const refocus=target.contains(document.activeElement)&&document.activeElement.classList.contains('store-price-marker');
     layer.clearLayers();markers=[];
-    const groups=groupStorePins(filtered,s=>map.project([s.lat,s.lon]));
+    const offers=filtered.filter(s=>s.offerRow);
+    const offerLabels=offerLayout(map,origin,offers);
+    const groups=groupStorePins(filtered.filter(s=>!s.offerRow),s=>map.project([s.lat,s.lon])).concat(offers.map(s=>[s]));
+    target.classList.toggle('has-atlas-prices',!!atlas);
+
     for(const group of groups){
       const s=group[0],cluster=group.length>1;
       const approximate=s.locationPrecision==='approximate';
       const label=cluster?group.length+ui(' חנויות',' stores'):approximate?approximateStoreLabel():'';
-      const color=cluster?'#184633':approximate?'#805617':'#24754c';
-      const icon=L.divIcon({className:'store-price-marker'+(cluster?' pin-group':''),html:'<span style="background:'+color+'">'+(cluster?group.length:approximate?'≈':'•')+'</span>',iconSize:[34,34],iconAnchor:[17,17]});
-      const marker=L.marker([s.lat,s.lon],{icon,title:cluster?label:[storeMapName(s),label].filter(Boolean).join(' · ')}).addTo(layer);
-      const node=marker.getElement();
+      const grade=s.offerRow?s.priceStatus:atlas?'other':'nearby';
+      const pin=s.offerRow?(s.offerRow.complete?money(s.offerRow.totalAgorot):(s.offerRow.matched+'/'+(s.offerRow.matched+s.offerRow.missing.length))):cluster?group.length:approximate?'≈':'•';
+      const title=s.offerRow?atlasPrice(s):cluster?label:[storeMapName(s),label].filter(Boolean).join(' · ');
+      const width=s.offerRow?(s.offerRow.complete?78:51):atlas?26:34;
+      const offset=offerLabels.get(s)||{dx:0,dy:0};
+      if(s.offerRow){
+        const color=s.offerRow.complete?'#086744':'#a44707';
+        const start=L.latLng(s.lat,s.lon),end=map.containerPointToLatLng(map.latLngToContainerPoint(start).add([offset.dx,offset.dy]));
+        L.polyline([start,end],{interactive:false,color,weight:2,opacity:1}).addTo(layer);
+        L.circleMarker(start,{interactive:false,color:'white',fillColor:color,fillOpacity:1,weight:1.5,radius:5}).addTo(layer);
+      }
+      const icon=L.divIcon({className:'store-price-marker marker-'+grade+(cluster?' pin-group':''),html:'<span>'+escapeHtml(String(pin))+'</span>',iconSize:[width,32],iconAnchor:[width/2-offset.dx,16-offset.dy],popupAnchor:[offset.dx,offset.dy-14]});
+      const marker=L.marker([s.lat,s.lon],{icon,title,zIndexOffset:s.offerRow?2000:0}).addTo(layer);
+      const node=marker.getElement();node.dataset.grade=grade;
       node.dataset.stores=JSON.stringify(group.map(s=>s.id));
-      labelStoreMarker(node,...(cluster?[label,ui('התקרבות ופירוט','Zoom or see stores')]:[storeMapName(s),displayName(s.address),displayCity(s.city),label]));
+      labelStoreMarker(node,...(s.offerRow?[atlasPrice(s)]:cluster?[label,ui('התקרבות ופירוט','Zoom or see stores')]:[storeMapName(s),displayName(s.address),displayCity(s.city),label]));
       node.tabIndex=markers.length?-1:0;
       const position=markers.length;
       markers.push(marker);
       const canSplit=cluster&&map.getZoom()<map.getMaxZoom()&&group.some(member=>member.lat!==s.lat||member.lon!==s.lon);
       if(canSplit)marker.on('click',()=>map.setView(marker.getLatLng(),map.getZoom()+2,{animate:false}));
       else{
-        marker.bindPopup(()=>group.map(member=>'<div class="pin-detail">'+storeMapDescription(member,false)+'</div>').join(''),{maxHeight:215});
+        marker.bindPopup(()=>group.map(member=>'<div class="pin-detail">'+atlasDescription(member)+'</div>').join(''),{maxHeight:215});
         marker.on('click',()=>select(s));
       }
       node.addEventListener('focus',()=>{
@@ -1390,33 +1705,44 @@ function bindNearby({origin,data,target,status,list,stillOpen,partial}){
     if(refocus&&markers.length)focusMarker(0);
   }
   async function mapView(){
-    if(!filtered.length||loading)return;
+    if(!origin)return;
     pane.hidden=false;list.hidden=true;
     updateCount();
     toList.setAttribute('aria-pressed','false');toMap.setAttribute('aria-pressed','true');
     target.hidden=false;
+    if(loading)return;
     if(!storeMap){
       loading=true;
       try{
         await loadLeaflet();
-        if(!stillOpen()||pane.hidden||!filtered.length)return;
+        if(!stillOpen()||pane.hidden)return;
         const L=window.L;
-        storeMap=L.map(target,{minZoom:5,maxZoom:19,scrollWheelZoom:false,keyboard:false,zoomAnimation:false,fadeAnimation:false}).setView([origin.lat,origin.lon],13);
-        if(mapTilesAllowed)addStoreTiles(L);
+        storeMap=L.map(target,{minZoom:5,maxZoom:19,scrollWheelZoom:false,keyboard:false,zoomSnap:.25,zoomAnimation:false,fadeAnimation:false}).setView([origin.lat,origin.lon],13);
+        addStoreTiles(L);
         layer=L.layerGroup().addTo(storeMap);
+        const dotPane=storeMap.createPane('origin-dot');
+        dotPane.style.zIndex=620;dotPane.style.pointerEvents='none';
+        L.circleMarker([origin.lat,origin.lon],{pane:'origin-dot',interactive:false,radius:8,color:'white',weight:3,fillColor:'#1868d8',fillOpacity:1}).addTo(storeMap);
         L.circleMarker([origin.lat,origin.lon],{radius:7,color:'#2563eb',fillOpacity:1}).bindPopup(ui('נקודת החיפוש','Search location')).addTo(storeMap);
         target.querySelectorAll('.leaflet-control-zoom a').forEach(a=>a.tabIndex=-1);
       }catch{
         if(stillOpen()){
           listView(true);
-          status.textContent=ui('המפה אינה זמינה כרגע. הרשימה זמינה.','Map unavailable. You can still use the list.');
+          status.hidden=false;
+          status.textContent=rows.length?ui('המפה אינה זמינה כרגע. הרשימה זמינה.','Map unavailable. You can still use the list.'):ui('המפה אינה זמינה כרגע','Map unavailable.');
         }
         return;
       }finally{loading=false;}
     }
     storeMap.off('zoomend',draw);
     storeMap.invalidateSize({pan:false});
-    if(selected)storeMap.setView([selected.lat,selected.lon],19,{animate:false});
+    if(selected)storeMap.setView([selected.lat,selected.lon],18,{animate:false});
+    else if(!input.value.trim()&&atlas&&filtered.some(s=>s.offerRow)){
+      const coords=filtered.filter(s=>s.offerRow).map(s=>[s.lat,s.lon]);
+      storeMap.fitBounds(window.L.latLngBounds([...coords,[origin.lat,origin.lon]]),{padding:[45,30],maxZoom:16,animate:false});
+    }
+    else if(!filtered.length||!input.value.trim())storeMap.fitBounds(window.L.latLng(origin.lat,origin.lon).toBounds(range*2000),{padding:[5,5],maxZoom:16,animate:false});
+
     else storeMap.fitBounds(window.L.latLngBounds(filtered.map(s=>[s.lat,s.lon])),{padding:[28,28],maxZoom:16,animate:false});
     storeMap.on('zoomend',draw);
     draw();
@@ -1429,7 +1755,7 @@ function bindNearby({origin,data,target,status,list,stillOpen,partial}){
     storeMap?.closePopup();
     const query=input.value.trim().toLowerCase().replace(/\s+/g,' ');
     rows.forEach((row,i)=>row.hidden=!index[i].includes(query));
-    filtered=data.mapped.filter((_,i)=>!rows[i].hidden);
+    filtered=rows.length?data.mapped.filter((_,i)=>!rows[i].hidden):data.mapped;
     const unlocated=rows.slice(data.mapped.length).filter(row=>!row.hidden).length;
     if(missing){
       missing.hidden=!unlocated;
@@ -1438,14 +1764,14 @@ function bindNearby({origin,data,target,status,list,stillOpen,partial}){
     }
     if(selected&&!filtered.includes(selected))select(null);
     total=filtered.length+unlocated;
-    toMap.disabled=!filtered.length;
+    toMap.disabled=!origin||(!filtered.length&&!!query);
     clear.hidden=!query||!!total;
     updateCount();
     const distance=area.position?ui('מרחק אווירי מהנקודה שנבחרה','Straight-line distance from your point'):ui('מרחק אווירי מנקודת ייחוס משוערת ביישוב','Straight-line distance from the approximate town center');
     status.textContent=[!total?ui('לא נמצאו חנויות. נסו שם אחר או שנו אזור.','No stores found. Try a different name or area.'):
       !filtered.length?ui('לחנויות אלו אין נקודה מאומתת במפה.','These stores have no verified map point.'):distance,
       partial?ui('כיסוי חלקי','Partial coverage'):''].filter(Boolean).join(' · ');
-    if(!filtered.length)listView(false);
+    if(!origin||!filtered.length&&query)listView(false);
     else if(!pane.hidden)void mapView();
   }
   list.addEventListener('click',event=>{
@@ -1457,118 +1783,10 @@ function bindNearby({origin,data,target,status,list,stillOpen,partial}){
   toList.addEventListener('click',()=>listView(false));
   toMap.addEventListener('click',mapView);
   $('#skip-nearby').addEventListener('click',()=>listView(true));
-  filter();
+  target.closest('.atlas-host').querySelector('.atlas-focus')?.addEventListener('click',()=>{input.value='';select(null);filter();if(pane.hidden)void mapView()});
+  filter();if(origin)void mapView();
 }
-async function showStoresMap(){
-  const disclosure=$('#comparison-map-details');
-  const nearby=activeView==='nearby';
-  if(!nearby&&(activeView!=='comparison'||!disclosure?.open))return;
-  const prefix=nearby?'#nearby-map':'#stores-map';
-  const status=$(prefix+'-status'),target=$(prefix+'-canvas'),list=$(prefix+'-list');
-  if(!status||!target||!list)return;
-  removeStoreMap();const revision=storeMapRevision;
-  target.hidden=true;
-  status.textContent=ui('טוענים חנויות…','Loading stores…');
-  const stillOpen=()=>status.isConnected&&revision===storeMapRevision&&
-    (nearby?activeView==='nearby':activeView==='comparison'&&disclosure.open);
-  try{
-    const selectedPoint=physicalPoint();
-    const origin=(!nearby&&comparisonOrigin)||selectedPoint||await localityAnchor(area.city);
-    if(!stillOpen())return;
-    const townOnly=nearby&&origin==null&&area.city;
-    if(!townOnly&&!validGeoPoint(origin?.lat,origin?.lon))throw Error('location');
-    physicalDirectory();
-    if(!localDirectoryPromise)localDirectoryPromise=fetch('/data/local-kiosks.json',{signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error();return r.json();}).catch(e=>{localDirectoryPromise=null;throw e;});
-    const [directory,local]=await Promise.allSettled([physicalDirectoryPromise,localDirectoryPromise]);
-    if(!stillOpen())return;
-    if(directory.status==='rejected'&&local.status==='rejected')throw Error('directory');
-    const radius=area.physicalScope==='radius'?(area.radiusKm||5):(nearby?5:50);
-    const cityOnly=!area.physicalScope||area.physicalScope==='city';
-    const all=nearbyStoreMap(directory.value?.stores||[],local.value?.stores||[],{origin,city:area.city,radiusKm:radius,
-      coverage:nearby?undefined:storePriceCoverage,reviewedLocations:nearby&&directory.status==='fulfilled'});
-    const data=nearby?all:{mapped:all.mapped.filter(s=>cityOnly?cityKey(s.city)===cityKey(area.city):area.physicalScope==='nearest'?storePriceCoverage.has(s.id)||s.independent&&s.distanceKm<=5:true),unmapped:all.unmapped};
-    if(!nearby){
-      const ranks=new Map(rankCompleteBaskets([...mapPriceRows.values()],origin,rankWeight).map((row,i)=>[storeMapId(row.store.id),i]));
-      data.mapped.sort((a,b)=>(ranks.get(a.id)??Infinity)-(ranks.get(b.id)??Infinity)||a.distanceKm-b.distanceKm);
-    }
-    const summary=townOnly?ui('אין נקודת ייחוס ליישוב. אפשר לחפש לפי כתובת החנות.','No town reference point. You can search by store address.'):
-      data.mapped.length+ui(' חנויות ממופות',' mapped stores')+(area.position?ui(' · מרחק מהנקודה שנבחרה',' · from the selected point'):ui(' · מרחק מנקודת ייחוס משוערת ביישוב',' · from the approximate town reference point'))+
-      (nearby?'':ui(' · המפה כוללת רק חנויות עם מיקום, גם אם חסר מחיר',' · only stores with coordinates are mapped, including those without a price'));
-    status.textContent=summary+((directory.status==='rejected'||local.status==='rejected')?ui(' · כיסוי חלקי',' · partial coverage'):'');
-    const line=s=>'<li data-store-id="'+escapeHtml(s.id)+'" tabindex="-1">'+storeMapDescription(s,!nearby)+(nearby?
-      Number.isFinite(s.distanceKm)?'<button type="button" class="find-pin" aria-label="'+escapeHtml(ui('הצגה במפה','Show on map')+' · '+storeMapName(s))+'">'+icon('map-pin')+ui('במפה','Map')+'</button>':'':
-      '<strong class="map-list-price">'+escapeHtml(mapPriceLabel(s))+'</strong>')+'</li>';
-    const mappedList='<ul class="store-map-list">'+data.mapped.map(line).join('')+'</ul>';
-    const unmappedList=data.unmapped.length?'<details><summary>'+data.unmapped.length+
-      (data.unmapped.length===1?ui(' חנות ביישוב ללא נקודה מאומתת',' store in town without verified coordinates'):ui(' חנויות ביישוב ללא נקודה מאומתת',' stores in town without verified coordinates'))+
-      '</summary><ul class="store-map-list">'+data.unmapped.map(line).join('')+'</ul></details>':'';
-    list.innerHTML=mappedList+unmappedList;
-    if(nearby){
-      bindNearby({origin,data,target,status,list,stillOpen,partial:directory.status==='rejected'||local.status==='rejected'});
-      return;
-    }
-    if(data.mapped.length+data.unmapped.length>1){
-      const label=ui('סינון הרשימה לפי חנות או רחוב','Filter list by store or street');
-      list.insertAdjacentHTML('afterbegin','<label>'+label+' <input type="search" aria-controls="'+prefix.slice(1)+'-list"></label><span role="status"></span>');
-      const input=list.querySelector('input'),count=list.querySelector('[role="status"]'),entries=[...list.querySelectorAll('li')];
-      const index=[...data.mapped,...data.unmapped].map(storeSearchText);
-      const missing=list.querySelector('details');
-      input.addEventListener('input',()=>{
-        const query=input.value.trim().toLowerCase();
-        entries.forEach((entry,i)=>entry.hidden=!index[i].includes(query));
-        target.querySelectorAll('.store-price-marker').forEach(node=>node.hidden=!index[node.dataset.index].includes(query));
-        storeMap?.closePopup();
-        if(missing){
-          missing.hidden=!missing.querySelector('li:not([hidden])');
-          if(query&&!missing.hidden)missing.open=true;
-        }
-        count.textContent=query?ui(' תוצאות ברשימה ',' List matches ')+entries.filter(e=>!e.hidden).length:'';
-      });
-    }
-    target.hidden=!data.mapped.length;
-    if(!data.mapped.length)return;
-    try{
-      const L=await loadLeaflet().then(()=>window.L);
-      if(!stillOpen())return;
-      storeMap=L.map(target,{minZoom:5,maxZoom:19,scrollWheelZoom:false}).setView([origin.lat,origin.lon],13);
-      if(mapTilesAllowed)addStoreTiles(L);
-      L.circleMarker([origin.lat,origin.lon],{radius:7,color:'#2563eb',fillOpacity:1}).bindPopup(ui('נקודת החיפוש','Search location')).addTo(storeMap);
-      const priceMarkers=[];
-      for(const s of data.mapped){
-        const approximate=s.locationPrecision==='approximate';
-        const color=approximate?'#805617':nearby?'#194d39':storeMapStates[s.priceStatus][0];
-        const label=nearby?'':mapPriceLabel(s);
-        const priced=!nearby&&(s.priceStatus==='full'||s.priceStatus==='partial');
-        const title=[storeMapName(s),approximate?approximateStoreLabel():label].filter(Boolean).join(' · ');
-        const marker=L.marker([s.lat,s.lon],{icon:L.divIcon({className:'store-price-marker',html:'<span style="background:'+color+'">'+escapeHtml(priced?label:approximate?'≈':'•')+'</span>',iconSize:[priced?100:24,26],iconAnchor:[priced?50:12,13]}),title});
-        marker.bindPopup(storeMapDescription(s,!nearby)+(label?'<br><strong>'+escapeHtml(label)+'</strong>':'')).addTo(storeMap);
-        labelStoreMarker(marker.getElement(),storeMapName(s),displayName(s.address),displayCity(s.city),approximate?approximateStoreLabel():'',label);
-        marker.getElement().dataset.index=data.mapped.indexOf(s);
-        if(priced)priceMarkers.push({marker,label});
-      }
-      if(priceMarkers.length){
-        const layout=()=>{
-          const accepted=[];
-          for(const {marker,label} of priceMarkers){
-            const point=storeMap.latLngToLayerPoint(marker.getLatLng());
-            const node=marker.getElement(),text=node.firstElementChild;
-            const width=Math.max(100,label.length*8+20);
-            const show=reservePriceLabel(accepted,point,width);
-            text.textContent=show?label:'•';
-            node.style.width=(show?width:24)+'px';
-            node.style.marginLeft=-(show?width/2:12)+'px';
-            node.style.zIndex=String(Math.round(point.y)+(show?10000:0));
-          }
-        };
-        storeMap.on('zoomend',layout);
-        layout();
-      }
-      storeMap.fitBounds(L.latLngBounds([[origin.lat,origin.lon],...data.mapped.map(s=>[s.lat,s.lon])]),{padding:[24,24],maxZoom:16,animate:false});
-      storeMap.invalidateSize({pan:false});
-    }catch{if(stillOpen()){target.hidden=true;status.textContent+=ui(' · המפה אינה זמינה, הרשימה זמינה',' · map unavailable; list remains available');}}
-  }catch{if(stillOpen())status.textContent=ui('מיקומי החנויות אינם זמינים כרגע','Store locations are currently unavailable');}
-}
-
+async function showStoresMap(){if(activeView==='nearby')renderNearbyStores()}
 function removeMap(){if(locationMap){locationMap.remove();locationMap=null;mapPin=null;}}
 function setPlaceType(kind){
   clearPlace();draftSettlement=null;separateAddress=false;
@@ -1590,18 +1808,7 @@ async function mountLocationMap(){
     const L=window.L;
     locationMap=L.map(target,{attributionControl:true,zoomControl:true,minZoom:5,maxZoom:19})
       .setView(center?[center.lat,center.lon]:[31.75,35.0],center?14:7);
-    const background=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
-      attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19
-    });
-    let loaded=false;
-    background.on('tileload',()=>{loaded=true;});
-    background.on('load',()=>{
-      if(!loaded&&target.isConnected&&selectedPlaceType()==='pin'){
-        $('#pin-entry').open=true;
-        showLocationNote(ui('מפת הרקע אינה זמינה כרגע. אפשר להזין קואורדינטות או לבחור כתובת.','The map tiles are unavailable. Enter coordinates or choose an address.'));
-      }
-    });
-    background.addTo(locationMap);
+    attachRoads(locationMap);
     if(draftPlace)markMap(draftPlace);
     locationMap.on('click',e=>choosePoint(e.latlng.lat,e.latlng.lng));
     locationMap.invalidateSize();
@@ -1731,7 +1938,7 @@ function showArea(){
   const sameSite=escapeHtml(location.origin+location.pathname+(isEnglish()?'?lang=en':''));
   const languageLink=firstSetup?'<a class="dialog-language" href="?lang='+ui('en','he')+'" lang="'+ui('en','he')+'">'+ui('English','עברית')+'</a>':'';
   const welcome=firstSetup?'<p class="hint">'+ui('שיקשוק שומרת את הסל וההעדפות בדפדפן הזה.','ChicShuk stores your basket and preferences in this browser.')+' <a href="'+ui('/privacy/','/en/privacy/')+'" target="_blank" rel="noopener noreferrer">'+ui('פרטיות ואחסון','Privacy and storage')+'</a></p>':'';
-  const content='<form id="city-form" novalidate><fieldset class="mode-choice" aria-describedby="mode-error"><legend>'+ui('איפה קונים?','How do you want to shop?')+'</legend><div class="mode-options">'+choices+'</div><p id="mode-error" class="field-error" role="alert" hidden>'+ui('בחרו סניפים, אונליין או גם וגם.','Choose stores, online or both.')+'</p></fieldset>'+
+  const content='<form id="city-form" novalidate><fieldset class="mode-choice" aria-describedby="mode-error"><legend>'+ui('מה להשוות?','Compare prices at')+'</legend><div class="mode-options">'+choices+'</div><p id="mode-error" class="field-error" role="alert" hidden>'+ui('בחרו סניפים, אונליין או גם וגם.','Choose stores, online or both.')+'</p></fieldset>'+
     '<div class="location-section"><div class="chosen-address" id="chosen-address-card" hidden>'+icon('map-pin')+'<bdi id="chosen-address-label"></bdi><button type="button" id="change-address" class="secondary" data-action="edit-address">'+ui('שינוי כתובת','Change address')+'</button></div>'+
     '<div id="location-editor"><label class="field-title" for="place-type">'+ui('איפה להשוות?','Where to compare')+'</label><div class="loc-method"><div class="loc-select">'+icon('map-pin')+'<select id="place-type" aria-label="'+ui('דרך בחירת האזור','Location selection method')+'">'+options+'</select></div><button type="button" class="gps-choice" data-action="gps" aria-label="'+ui('שימוש במיקום הנוכחי','Use current location')+'">'+icon('locate')+' GPS</button></div>'+
     '<div id="full-address-field" class="dialog-field" hidden><label for="full-address">'+ui('רחוב, מספר בית ויישוב','Street, house number and town')+'</label><input id="full-address" dir="auto" maxlength="180" autocomplete="off" enterkeyhint="search" placeholder="'+ui('למשל, מרמורק 10, תל אביב','e.g. 10 Marmorek, Tel Aviv')+'"><button class="secondary wide" type="button" data-action="search-full-address">'+icon('search')+ui(' חיפוש כתובת',' Find address')+'</button></div>'+
@@ -1741,7 +1948,7 @@ function showArea(){
     '<div class="dialog-field" id="house-field"><label for="house-number">'+ui('מספר בית','House number')+'</label><input id="house-number" maxlength="10" autocomplete="off" value="'+escapeHtml(draftPlace?.number)+'" placeholder="'+ui('למשל 12א','e.g. 12')+'"></div></div>'+
     '<button class="secondary wide" type="button" data-action="search-place">'+icon('search')+ui(' איתור במפה',' Find location')+'</button></div><div id="place-results" aria-live="polite"></div><div id="official-search" hidden><p class="hint">'+ui('לחיצה תשלח את היישוב, הרחוב ומספר הבית למרשם הכתובות דרך גרסאות לעם.','This sends the town, street and house number to the address registry through Girsot La’am.')+'</p><button type="button" class="secondary wide" data-action="search-register">'+ui('חיפוש נוסף במרשם הכתובות','Search the address registry')+'</button></div>'+
     '<p class="hint" id="street-accuracy" hidden>'+ui('המיקום ברחוב או בשכונה משוער.','Street and neighborhood locations are approximate.')+'</p><p class="hint place-credit">'+ui('נתוני ','Map data ')+'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · <a href="/data/places/NOTICE.txt" target="_blank" rel="noopener noreferrer">'+ui('מקורות ורישיון','Sources and license')+'</a></p></div>'+
-    '<div id="pin-fields" hidden><p class="hint">'+ui('לחצו במפה לסימון נקודה. טעינת רקע הרחובות של OpenStreetMap עשויה לחשוף את אזור המפה ואת כתובת ה-IP לספק. אפשר להזין קואורדינטות במקום.','Tap the map to select a point. Loading OpenStreetMap street tiles may disclose the map area and IP address to the provider. You can enter coordinates instead.')+'</p><div id="point-map" aria-label="'+ui('מפה לבחירת נקודה','Map for selecting a point')+'" tabindex="0"></div><details class="pin-entry" id="pin-entry"><summary>'+ui('הזנת קואורדינטות','Enter coordinates')+'</summary><label for="pin-coordinates">'+ui('קו רוחב, קו אורך','Latitude, longitude')+'</label><input id="pin-coordinates" dir="ltr" placeholder="32.07090, 34.78330"><button type="button" class="secondary" data-action="pin-coordinates">'+ui('בחירת הנקודה','Select this point')+'</button></details></div>'+
+    '<div id="pin-fields" hidden><p class="hint">'+ui('לחצו במפה לסימון נקודה. טעינת רקע הרחובות של OpenFreeMap עשויה לחשוף את אזור המפה ואת כתובת ה-IP לספק. אפשר להזין קואורדינטות במקום.','Tap the map to select a point. Loading OpenFreeMap street tiles may disclose the map area and IP address to the provider. You can enter coordinates instead.')+'</p><div id="point-map" aria-label="'+ui('מפה לבחירת נקודה','Map for selecting a point')+'" tabindex="0"></div><details class="pin-entry" id="pin-entry"><summary>'+ui('הזנת קואורדינטות','Enter coordinates')+'</summary><label for="pin-coordinates">'+ui('קו רוחב, קו אורך','Latitude, longitude')+'</label><input id="pin-coordinates" dir="ltr" placeholder="32.07090, 34.78330"><button type="button" class="secondary" data-action="pin-coordinates">'+ui('בחירת הנקודה','Select this point')+'</button></details></div>'+
     '<button class="secondary" id="cancel-address-edit" type="button" data-action="cancel-address-edit" hidden>'+ui('ביטול שינוי הכתובת','Cancel address change')+'</button></div>'+
     '<div id="pick-confirm" class="picked-place" hidden>'+icon('map-pin')+'<span id="selection-info"></span></div>'+
     '<p id="area-error" class="dialog-status" role="status" aria-live="polite"></p><a id="geo-new-tab" href="'+sameSite+'" target="_blank" rel="noopener noreferrer" hidden>'+ui('פתיחת האתר בלשונית דפדפן נפרדת ↗','Open the site in a separate browser tab ↗')+'</a>'+
@@ -1751,14 +1958,14 @@ function showArea(){
     '<div id="radius-settings" class="radius-controls" hidden><label for="radius">'+ui('רדיוס אווירי','Radius')+'</label><select id="radius">'+radiusOptions+'</select></div></div><p class="hint" id="physical-scope-note"></p>'+
     '</details><p class="hint" id="delivery-scope" hidden></p>'+
     '<label id="location-privacy" class="hint"><input id="remember-precise" type="checkbox" '+(area.rememberPrecise?'checked':'')+'> '+ui('לזכור מיקום מדויק במכשיר זה לביקור הבא','Remember exact location on this device for future visits')+'</label>'+
-    '<small id="remember-note">'+ui('בביקור הבא נזכור רק את היישוב ואת אופן הקנייה.','Next visit, we’ll only remember your town and how you shop.')+'</small>'+
-    '<div class="location-disclosure"><span>'+ui('מיקום מדויק הוא רשות. שיקשוק מקבלת את האזור והסל דרך Cloudflare. לספקי המחירים נשלחים מזהי מוצרים וסניפים או יישוב.','Exact location is optional. ChicShuk receives your area and basket via Cloudflare. Price providers receive product and store IDs or a town.')+'</span> <a href="'+ui('/privacy/','/en/privacy/')+'" target="_blank" rel="noopener noreferrer">'+ui('פרטיות','Privacy')+'</a> · <a href="'+ui('/accessibility/','/en/accessibility/')+'" target="_blank" rel="noopener noreferrer">'+ui('נגישות','Accessibility')+'</a></div></div>'+
+    '<small id="remember-note">'+ui('בביקור הבא נזכור רק את היישוב ואת סוג ההשוואה.','Next visit, we’ll only remember your town and how you shop.')+'</small>'+
+    '<div class="location-disclosure"><span>'+ui('מיקום מדויק הוא רשות. שיקשוק מקבלת את האזור והסל דרך Cloudflare. לספקי המחירים נשלחים מזהי מוצרים וסניפים או יישוב. פתיחת מפה משתפת אזור וכתובת IP עם OpenFreeMap.','Exact location is optional. ChicShuk receives your area and basket via Cloudflare. Price providers receive product and store IDs or a town. Opening a map shares its area and your IP with OpenFreeMap.')+'</span> <a href="'+ui('/privacy/','/en/privacy/')+'" target="_blank" rel="noopener noreferrer">'+ui('פרטיות','Privacy')+'</a> · <a href="'+ui('/accessibility/','/en/accessibility/')+'" target="_blank" rel="noopener noreferrer">'+ui('נגישות','Accessibility')+'</a></div></div>'+
     '<button type="submit" class="primary wide">'+(comparisonOpen?ui('השוואת הסל','Compare basket'):ui('שמירת העדפות','Save preferences'))+' '+icon('arrow-left')+'</button></form>'+welcome;
-  showDialog('area',firstSetup?ui('הגדרת אזור הקנייה','Shopping area'):ui('העדפות ההשוואה','Comparison preferences'),content);
+  showDialog('area',ui('איפה להשוות?','Where to compare?'),content);
   if(firstSetup){
     $('#dialog-content .dialog-header').insertAdjacentHTML?.('beforeend',languageLink);
   }
-  const form=$('#city-form');
+  const form=$('#city-form');simpleLocation(form);
   $('#use-town').addEventListener('click',()=>{
     setPlaceType('city');void refreshSettlement();$('#city').focus();
   });
@@ -1861,7 +2068,7 @@ function showArea(){
   if(kind==='pin')void mountLocationMap();
   if(kind==='city')void refreshSettlement();
 }
-function changeArea(next){
+function changeArea(next){atlasLast=null;atlasRadius=null;
   area=next;localFailure=false;storePriceCoverage=new Map();firstSetup=false;void refreshGuide();
   save(areaKey,area);
   $('#dialog').close();removeMap();renderCatalog();renderBasket();
@@ -1869,7 +2076,7 @@ function changeArea(next){
   if(activeView==='nearby')renderNearbyStores();
 }
 function requestPosition(){
-  setPlaceType('gps');
+  addressBeforeEditing=null;setPlaceType('gps');
   const status=$('#area-error'),rev=placeRevision,request=++gpsRequest,button=$('[data-action="gps"]');
   showLocationNote(ui('ממתינים לאישור המיקום ולנקודה מהמכשיר…','Waiting for location permission and a device reading…'));button.disabled=true;
   locateDevice().then(point=>{
@@ -1895,7 +2102,7 @@ function privacyInfo(){
 }
 function forgetLocation(){
   const next={city:area.city,mode:area.mode,physicalScope:'city'};
-  mapTilesAllowed=false;removeStoreMap();removeMap();
+  atlasLast=null;atlasRadius=null;removeStoreMap();removeMap();
   comparisonOpen=false;changeArea(next);showView('catalog');
   if(!readyArea()){firstSetup=true;showArea();}
   else showNotice(ui('המיקום המדויק הוסר מהמכשיר. הסל נשמר.','Precise location removed. Your basket was kept.'));
@@ -1944,7 +2151,7 @@ async function showOnlineDirectory(){
 }
 function about(){
   showDialog('about',ui('איך זה עובד?','How it works'),'<ol class="about-steps">'+
-    '<li>'+ui('בוחרים יישוב וקנייה בסניפים, באונליין או בשניהם.','Choose your town and shop in store, online or both.')+'</li>'+
+    '<li>'+ui('בוחרים יישוב וסניפים, באונליין או בשניהם.','Choose your town and shop in store, online or both.')+'</li>'+
     '<li>'+ui('מוסיפים מוצרים לסל. בוחרים מספר אריזות או משקל בקילוגרמים.','Add items to your basket by pack or kilogram.')+'</li>'+
     '<li>'+ui('משווים את הסל ופותחים תוצאה למחירים ולפריטים חסרים. בסניפים אפשר לבדוק גם פיצול בין שתי חנויות.','Compare your basket and open a result for prices and missing items. For in-store shopping you can also check a two-store split.')+'</li></ol>');
 }
@@ -1970,10 +2177,7 @@ function renderComparisonHeading(scope=savedComparison?.items??basket){
   const place=[...new Set([localizedPlaceLabel(area.locationType,area.locationLabel),displayCity(area.city)].filter(Boolean))].join(', ');
   const title=savedComparison?(savedComparison.name||ui('סל שמור','Saved basket')):linked.name||ui('סל זמני','Temporary basket');
   const editAction=savedComparison?'saved-baskets':'basket-nav';
-  return '<header class="comparison-head"><div class="comparison-heading-copy"><h2>'+escapeHtml(title)+'</h2>'+
-    '<p class="comparison-summary">'+escapeHtml(items)+'<span aria-hidden="true"> · </span><span class="comparison-place">'+escapeHtml(place||ui('האזור שבחרת','Your selected area'))+'</span></p></div>'+
-    '<div class="comparison-head-actions"><button type="button" class="chip" data-action="'+editAction+'">'+icon('basket')+(savedComparison?ui('חזרה לסלים שלי','Back to my baskets'):ui('עריכת סל','Edit basket'))+'</button>'+
-    '<button type="button" class="chip" data-action="area">'+icon('map-pin')+ui('שינוי אזור וערוץ','Change area and channel')+'</button></div></header>'+
+  return '<header class="comparison-head"><button aria-label="'+escapeHtml(title+' · '+items)+'" data-action="'+editAction+'">'+icon('basket')+'<bdi>'+escapeHtml(title)+'</bdi>'+icon('chevron-down')+'</button><button data-action="area">'+icon('map-pin')+'<bdi>'+escapeHtml(place||ui('אזור','Area'))+'</bdi>'+icon('chevron-down')+'</button></header>'+
     '<div id="pack-warning">'+packWarning(scope)+'</div>';
 }
 function comparisonDisclosure(title,content,className=''){
@@ -2025,7 +2229,7 @@ function detailMarkup(row,scope){
   const source=sourceLink(store.sourceUrl || catalog.sourceUrl);
   const online=store.channel==='online';
   const recordMode=localSnapshot?ui(' · עותק שמור',' · saved prices'):store.dataMode==='mixed'?ui(' · חלק מהשורות מעותק שמור',' · some prices are from saved records'):'';
-  const links=online?[sourceLink(store.coverageUrl,ui('אזורי משלוח','Delivery areas')),sourceLink(store.orderUrl,ui('לאתר ההזמנות','Shop online'))].filter(Boolean).join(' · '):'';
+  const links=online?[sourceLink(store.coverageUrl,ui('אזורי משלוח','Delivery areas')),sourceLink(store.orderUrl,ui('לאתר ההזמנות','Online'))].filter(Boolean).join(' · '):'';
   const filename=store.retailerFilename?'<div class="source-line">'+ui('קובץ המחירים של הסניף · ','Branch price file · ')+'<bdi>'+escapeHtml(store.retailerFilename)+'</bdi></div>':'';
   let delivery=online?'':directionsMarkup(store);
   if(online)delivery=publishedTermsMarkup(store)+'<p class="source-line">'+escapeHtml([...new Set([deliveryText(store.deliveryNote),deliveryText(store.deliveryCondition)].filter(Boolean))].join(' · '))+'</p><p class="source-line">'+links+'</p>';
@@ -2070,7 +2274,7 @@ function storeMarkup(row,bestLabel,scope){
   const count=validItems(scope).length;
   const tally=complete?(count===1?ui('מחיר למוצר אחד','1 item priced'):ui('מחיר לכל ','Prices for all ')+count+ui(' המוצרים',' items')):
     ui('מחיר ל־','Prices for ')+matched+ui(' מתוך ',' of ')+count+ui(' מוצרים',' items')+' · '+escapeHtml(missingLabels(row,scope));
-  const subtitle=tally+(store.asOf?' · '+escapeHtml(dateFmt(store.asOf)):'')+swapsMarkup(row,scope);
+  const subtitle=(complete?'':tally)+(store.asOf?(complete?'':' · ')+escapeHtml(dateFmt(store.asOf)):'')+swapsMarkup(row,scope);
   const badge=bestLabel?'<span class="result-badge">'+escapeHtml(bestLabel)+'</span>':'';
   const index=resultDetails.size;
   resultDetails.set(index,{row,scope});
@@ -2126,8 +2330,8 @@ function offerSplit(stores, scope, bestSingle) {
     return;
   }
   splitContext = {stores,scope,bestSingle};
-  panel.innerHTML = '<details class="split-option" data-split><summary>'+
-    '<span>'+ui('בדיקת פיצול בין שני סניפים','Compare a two-store split')+'</span>'+icon('chevron-down')+
+  panel.innerHTML = splitTools()+'<details class="split-option" data-split><summary>'+
+    '<span>'+ui('האם כדאי לפצל?','Is splitting cheaper?')+'</span>'+icon('chevron-down')+
     '</summary><div class="split-body" aria-live="polite"></div></details>';
 }
 
@@ -2153,7 +2357,7 @@ function splitMarkup(plan,bestSingle) {
       '<div class="source-line">'+dateFmt(store.asOf)+' · '+sourceLink(store.sourceUrl || catalog.sourceUrl)+'</div></section>';
   }).join('');
   const ties = plan.tieCount > 1 ? '<p class="fine-print">'+plan.tieCount+ui(' צמדי סניפים מגיעים למחיר הזה. מוצגת אחת האפשרויות.',' pairs of stores have this total. One option is shown.')+'</p>' : '';
-  return '<div class="split-heading"><h3>'+ui('הסל המלא בשתי קניות','Your complete basket at two stores')+'</h3><strong>'+money(plan.totalAgorot)+'</strong></div>'+
+  return '<div class="split-heading"><h3>'+ui('סה״כ בשני סניפים','Two-store total')+'</h3><strong>'+money(plan.totalAgorot)+'</strong></div>'+
     '<div class="stop-summary">'+plan.stops.map(stop=>'<span>'+escapeHtml(storeHeading(stop.store))+' <bdi>'+money(stop.subtotalAgorot)+'</bdi></span>').join('<span aria-hidden="true">+</span>')+'</div>'+
     '<p>'+escapeHtml(comparison)+'</p><div class="split-stops">'+stops+'</div>'+ties+
     '<p class="fine-print">'+ui('הסכום כולל את מחירי המוצרים בשני הסניפים. עלות הנסיעה ביניהם תלויה במסלול שלך.','This total covers items at both stores. Travel costs depend on your route.')+'</p>';
@@ -2170,9 +2374,9 @@ async function showSplit(details) {
   splitController = controller;
   body.textContent = ui('בודקים אילו שני סניפים מכסים את כל הסל…','Finding two stores that cover the whole basket…');
   body.setAttribute('aria-busy','true');
-  const plan = await bestTwoStoresAsync(stores,scope,controller.signal);
+  const limit=splitLimit;const plan=await bestTwoStoresAsync(stores,scope,controller.signal,limit);
   if (controller.signal.aborted || !body.isConnected) return;
-  body.innerHTML = splitMarkup(plan,bestSingle);
+  body.innerHTML=plan?'<p class="pair-gap">'+ui('בין הסניפים ','Between stores ')+km(distanceKm(plan.stops[0].store,plan.stops[1].store))+ui(' בקו אווירי',' straight-line')+'</p>'+splitMarkup(plan,bestSingle):'<p>'+ui('אין צמד שמכסה את הסל במרחק שבחרת.','No pair covers this basket within your distance limit.')+'</p>';
   body.dataset.ready = 'true';
   body.setAttribute('aria-busy','false');
 }
@@ -2358,7 +2562,7 @@ function renderOnline(rows,scope,data){
   }
   if(Array.isArray(data.unavailableStores)&&data.unavailableStores.length)html+='<p class="fine-print">'+ui('מחירון חי לא היה זמין אצל חלק מהחנויות.','Live price lists were unavailable for some stores.')+'</p>';
   if(additional.length)html+=comparisonDisclosure(ui('חנויות משלוח ללא מחיר סל מאומת','Delivery stores without a verified basket price')+' ('+additional.length+')',
-    '<ul>'+additional.map(s=>'<li><strong>'+escapeHtml(displayName(s.name||s.chain))+'</strong>'+publishedTermsMarkup(s)+'<div>'+[sourceLink(s.orderUrl,ui('לאתר ההזמנות','Shop online')),s.coverageUrl!==s.orderUrl?sourceLink(s.coverageUrl,ui('אזורי משלוח','Delivery areas')):''].filter(Boolean).join(' · ')+'</div>'+orderButton(s)+'</li>').join('')+'</ul>','online-reference');
+    '<ul>'+additional.map(s=>'<li><strong>'+escapeHtml(displayName(s.name||s.chain))+'</strong>'+publishedTermsMarkup(s)+'<div>'+[sourceLink(s.orderUrl,ui('לאתר ההזמנות','Online')),s.coverageUrl!==s.orderUrl?sourceLink(s.coverageUrl,ui('אזורי משלוח','Delivery areas')):''].filter(Boolean).join(' · ')+'</div>'+orderButton(s)+'</li>').join('')+'</ul>','online-reference');
   html+='<button class="secondary wide" data-action="online-directory">'+ui('כל אתרי הקניות באונליין','All online grocery websites')+'</button>';
   if(data.sourceUrl||date)html+=comparisonDisclosure(ui('כיסוי ומקורות המחירים','Price coverage and sources'),
     (date?'<p class="source-p">'+escapeHtml(date)+'</p>':'')+
@@ -2366,7 +2570,7 @@ function renderOnline(rows,scope,data){
   container.innerHTML=html;
 }
 function channelHeading(channel){
-  return '<h3 class="channel-heading" id="'+channel+'-heading">'+icon(modeIcons[channel])+(channel==='online'?ui('קנייה באונליין','Shop online'):ui('קנייה בסניפים','Shop in store'))+'</h3>';
+  return '<h3 class="channel-heading" id="'+channel+'-heading">'+icon(modeIcons[channel])+(channel==='online'?ui('אונליין','Online'):ui('סניפים','In store'))+'</h3>';
 }
 function channelSlot(channel){
   return '<section class="channel-result" id="'+channel+'-results" aria-labelledby="'+channel+'-heading">'+channelHeading(channel)+'<p class="comparison-note" role="status">'+ui('משווים מחירים באזור…','Comparing prices in your area…')+'</p></section>';
@@ -2391,6 +2595,13 @@ function pendingBranchMarkup(scope,completeOnly=false){
     comparisonDisclosure(ui('מחירים ומקורות','Prices and sources'),'<ul>'+lines+'</ul>');
 }
 async function fetchChannel(channel,epoch,scope,city,extended=false){
+  const retry=async extended=>{
+    if(epoch!==compareEpoch)return;
+    removeStoreMap();atlasLast=null;simplePrices.delete(channel);
+    $('#simple-best')?.replaceChildren();
+    await fetchChannel(channel,epoch,scope,city,extended);
+    if(epoch===compareEpoch)showBestPrice(scope,area.mode==='both'?['physical','online']:[area.mode]);
+  };
   const physicalCodes=channel==='physical'?Object.keys(scope):[];
   function applyLocal(data){
     // This response was current on arrival. If loading the index overlaps
@@ -2453,6 +2664,7 @@ async function fetchChannel(channel,epoch,scope,city,extended=false){
       if(showingSaved)removeStoreMap();
       renderComparison(rows,scope,{...data,mode:nearby?'nearby':'live'});
     }
+    if(!preview)simplePrices.set(channel,rows);
     if(preview){
       showingSaved=true;
       panel.querySelector('.channel-heading').insertAdjacentHTML('afterend','<p class="comparison-note price-refreshing" role="status">'+
@@ -2507,18 +2719,18 @@ async function fetchChannel(channel,epoch,scope,city,extended=false){
       const note=document.createElement('div');
       note.className='comparison-note';
       note.innerHTML='<p>'+ui('חלק מהמחירונים לא ענו בזמן. התוצאות עשויות להיות חלקיות.','Some price feeds timed out. Results may be incomplete.')+'</p>'+
-        '<button type="button" class="secondary">'+ui('חיפוש נוסף עם המתנה ארוכה יותר','Retry with a longer wait')+'</button>';
+        '<button type="button" class="secondary" data-retry-channel>'+ui('חיפוש נוסף עם המתנה ארוכה יותר','Retry with a longer wait')+'</button>';
       note.querySelector('button').addEventListener('click',()=>{
         if(epoch!==compareEpoch)return;
         note.textContent=ui('ממתינים שוב למחירונים…','Checking the price feeds again…');
-        void fetchChannel(channel,epoch,scope,city,true);
+        void retry(true);
       },{once:true});
       panel.querySelector('h2,h3')?.after(note);
     }else if(current()){
       panel.querySelector?.('[data-retry-channel]')?.addEventListener('click',()=>{
         if(!current())return;
         panel.innerHTML=channelHeading(channel)+'<p role="status">'+ui('בודקים שוב…','Checking again…')+'</p>';
-        void fetchChannel(channel,epoch,scope,city);
+        void retry(false);
       },{once:true});
     }
   }
@@ -2526,7 +2738,7 @@ async function fetchChannel(channel,epoch,scope,city,extended=false){
 let swapChange=null;
 function changeOriginal(id,button,undo=false){
   if(savedComparison||!basket[id]||!swapKey(id)||(!undo&&!allowedSwaps.has(id))||(undo&&swapChange?.id!==id))return;
-  const card=button.closest('details.result');
+  const card=button.closest('details.result,details.sl-winner,details.offer');
   const store=resultDetails.get(Number(card?.dataset.result))?.row.store;
   swapChange={id,undo,channel:undo?swapChange.channel:store?.channel==='online'?'online':'physical',store:undo?swapChange.store:store?.id};
   setSwap(id,undo);
@@ -2563,6 +2775,7 @@ function restoreSwapRow(panel,channel){
   swapChange.focused=true;
 }
 function clearComparison(){
+  atlasLast=null;simplePrices.clear();
   swapChange=null;
   ++compareEpoch;clearTimeout(comparisonTimer);comparisonOpen=false;$('#comparison').hidden=true;
   if(activeView==='comparison')showView('basket',{replace:true});
@@ -2599,15 +2812,15 @@ async function startComparison(scroll=true,selection=savedComparison){
   }
   showView('comparison',{historyMode:scroll?'push':'replace',focus:scroll});
   removeStoreMap();storePriceCoverage=new Map();mapPriceRows=new Map();currentPhysical=null;comparisonOrigin=null;
-  const epoch=++compareEpoch,city=area.city;
+  simplePrices.clear();const epoch=++compareEpoch,city=area.city;atlasLast=null;
   const container=$('#comparison');comparisonOpen=true;container.classList.toggle('loading-panel',scroll);
   resultDetails=new Map();pendingGroups=new Map();orderStores.clear();resetSplit();
   const channels=area.mode==='both'?['physical','online']:[area.mode];
-  const jump=channels.length>1?'<nav class="channel-nav" aria-label="'+ui('ערוצי קנייה','Shopping channels')+'"><a href="#physical-results">'+icon('store')+ui('לסניפים','In store')+'</a><a href="#online-results">'+icon('truck')+ui('לאונליין','Online')+'</a></nav>':'';
+  const jump='<div id="simple-best" aria-live="polite"></div>';
   container.innerHTML=renderComparisonHeading(scope)+jump+'<div class="comparison-channels'+(channels.length>1?' comparison-both':'')+'">'+
     channels.map(channelSlot).join('')+'</div>'+(channels.includes('physical')?'<div id="split-choice"></div>':'');
   await Promise.all(channels.map(channel=>fetchChannel(channel,epoch,scope,city)));
-  if(epoch===compareEpoch)container.classList.remove('loading-panel');
+  if(epoch===compareEpoch){container.classList.remove('loading-panel');showBestPrice(scope,channels);}
 }
 function routeView(){
   const hash=location.hash;
@@ -2627,6 +2840,7 @@ function showView(view,{historyMode='push',focus=true,replace=false,loginFailed=
   const returning=view==='catalog'&&activeView!=='catalog';
   if(activeView==='catalog'&&view!=='catalog')catalogScroll=globalThis.scrollY||0;
   removeStoreMap();
+  document.querySelectorAll('.atlas-host').forEach(n=>n.remove());
   if(view!=='comparison'){
     savedComparison=null;
     ++savedComparisonRequest;
@@ -2671,7 +2885,11 @@ function showView(view,{historyMode='push',focus=true,replace=false,loginFailed=
 function navigate(view){
   $('#shop-menu').open=false;
   if($('#dialog').open)$('#dialog').close();
-  if(view==='comparison')return startComparison(true,null);
+  if(view==='comparison'){
+    const previous=validAtlas();
+    if(!previous?.selection&&!shoppingItems().length)return emptyAtlas('push');
+    return startComparison(true,previous?.selection||null);
+  }
   showView(view);
 }
 function catalogNav(){navigate('catalog');}
@@ -2693,7 +2911,7 @@ async function restoreRoute(initial=false){
     return;
   }
   if(!savedId){
-      if(!shoppingItems().length){showView('basket',{historyMode:'replace'});return;}
+      if(!shoppingItems().length){emptyAtlas('replace');return;}
     void startComparison(false,null);
     return;
   }
@@ -2795,7 +3013,8 @@ document.addEventListener('click',event=>{
       category=btn.dataset.category||'';selectedSize='';limit=18;renderCatalog();
       [...$('#categories').querySelectorAll('button')].find(b=>b.dataset.category===category)?.focus({preventScroll:true});break;
     }
-    case 'allow-swap':setSwap(id,btn.checked);break;
+    case 'allow-swap':setSwap(id,btn.checked);renderBasket();refreshSwitches();break;
+    case 'swap-all':bulkChange(btn.checked);break;
     case 'reject-swap':changeOriginal(id,btn);break;
     case 'undo-original':changeOriginal(id,btn,true);break;
     case 'undo-remove':
@@ -2832,7 +3051,7 @@ document.addEventListener('click',event=>{
     case 'online-directory':void showOnlineDirectory();break;
     case 'privacy-info':privacyInfo();break;
     case 'forget-location':forgetLocation();break;
-    case 'enable-map-tiles':mapTilesAllowed=true;btn.hidden=true;if(storeMap)addStoreTiles(window.L);break;
+
     case 'area':showArea();break;
     case 'back-choices':restoreVariants();break;
     case 'close':if(!restoreVariants())$('#dialog').close();break;
@@ -2887,7 +3106,7 @@ function followShopLink(event,view){
   return navigate(view);
 }
 for(const [id,view] of [['nav-catalog','catalog'],['nav-compare','comparison'],['nav-basket','basket'],
-  ['dock-basket','basket'],['dock-catalog','catalog'],['dock-nearby','nearby'],['dock-saved-baskets','saved-baskets'],
+  ['dock-compare','comparison'],['dock-basket','basket'],['dock-catalog','catalog'],['dock-nearby','nearby'],['dock-saved-baskets','saved-baskets'],
   ['nav-menu-basket','basket'],['nav-saved-baskets','saved-baskets'],['nav-nearby','nearby'],['nav-account','account']]){
   $('#'+id).addEventListener('click',event=>followShopLink(event,view));
 }
