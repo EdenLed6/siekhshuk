@@ -13,9 +13,33 @@ export function makerName(value){
   return label;
 }
 
+const eligible=p=>p&&!p.featured&&!p.review&&p.kind!=='weighed'&&!p.flexible&&p.unit!=='kg'&&!!p.size;
+const ambiguous=/,|רחוב|שדרות|ת\.ד\.|הפצות|חנויות|מותגים שונים|ללא שם|לא מזוהה|קמעונאות| בע$|^(?:סין|ישראל|גרמניה|צרפת|איטליה|טורקיה|אנגליה|פולין)$|יבואן|ייבואן|יצרן|יצרנית|import|distribu|supplie|wholesale|marketer|retailer|manufactured by/i;
+const company=s=>normalize(s).replace(/\s+בעמ$/,'');
+function roleName(value){
+  const label=typeof value==='string'?makerName(value):'';
+  return !label||ambiguous.test(label)?'':label;
+}
+
+// Parse only explicit role declarations, never a company that merely imports goods.
+export function importerName(value){
+  const raw=clean(value);
+  const match=/^(?:ה?יי?בואן(?: ומשווק)?|importer|imported by)\s*:\s*(.+)$/i.exec(raw);
+  if(!match||([19,20,23,24,25,39,40,49,50].includes(raw.length)&&!/בעמ$/.test(normalize(raw))))return '';
+  if(/^[א-תa-z]\.\s*[א-תa-z]{1,3}$/i.test(match[1]))return '';
+  return roleName(match[1]);
+}
+
+export function reportedImporter(p){
+  if(!eligible(p))return '';
+  const label=roleName(p.importer),raw=importerName(p.brand);
+  return raw&&company(label)!==company(raw)?'':label;
+}
+
 export function reportedMaker(p){
-  if(p.featured||p.review||p.kind==='weighed'||p.flexible)return '';
-  // A raw source field without a declared pack is too weak to show on a card.
-  const label=makerName(p.manufacturer)||(p.size?makerName(p.brand):'');
-  return /,|רחוב|שדרות|ת\.ד\.|שיווק|הפצות|חנויות|מותגים שונים|ללא שם|לא מזוהה|קמעונאות| בע$|^(?:סין|ישראל|גרמניה|צרפת|איטליה|טורקיה|אנגליה|פולין)$/.test(label)?'':label;
+  if(!eligible(p))return '';
+  const label=roleName(p.manufacturer);
+  if(!label||/שי?ווק|סחר|טריידינג|מפיץ|מפיצים|אחזקות|trading|marketing/i.test(label))return '';
+  if([p.importer,importerName(p.brand)].some(name=>name&&company(name)===company(label)))return '';
+  return label;
 }

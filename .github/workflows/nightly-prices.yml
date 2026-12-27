@@ -157,6 +157,17 @@ jobs:
         with:
           path: ${{ runner.temp }}/verified-exports
           key: weekly-v1-${{ steps.due.outputs.cache_day }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Cross-check product identities in the verified weekly exports
+        id: brands
+        if: github.job == 'weekly' && github.ref == 'refs/heads/main' && steps.collect.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          DAY: ${{ steps.due.outputs.cache_day }}
+        run: python scripts/weekly_brands.py "$RUNNER_TEMP/verified-exports" "$DAY" "$RUNNER_TEMP/price-diagnostics"
+      - name: Flag deferred identity enrichment independently from prices
+        if: always() && steps.brands.outcome == 'failure'
+        run: echo "::warning::Weekly product identity update deferred. See verified product tables and brand diagnostics."
       - name: Summarize price data gaps for review
         id: gaps
         if: always() && steps.due.outputs.collect == 'true' && steps.collect.outcome != 'skipped'
@@ -193,7 +204,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f -- dist/data/catalog.json dist/data/branch-prices.json server/retailer-pricebooks.json dist/data/online-stores.json dist/data/online-local.json server/produce-observations.json server/produce-aliases.json dist/data/produce.json dist/data/price-ranges.json dist/data/branches.json dist/data/assortment.json dist/data/featured-labels.json dist/data/price-refresh-status.json price-history
+          git add -f -- dist/data/catalog.json dist/data/branch-prices.json server/retailer-pricebooks.json dist/data/online-stores.json dist/data/online-local.json server/produce-observations.json server/produce-aliases.json dist/data/produce.json dist/data/price-ranges.json dist/data/branches.json dist/data/assortment.json dist/data/featured-labels.json dist/data/product-identities.json dist/data/price-refresh-status.json price-history
           git diff --cached --quiet && exit 0
           git commit -m "Refresh verified prices and append historical source snapshots"
           python scripts/refresh_publication.py archive "$RUNNER_TEMP/verified-prices"

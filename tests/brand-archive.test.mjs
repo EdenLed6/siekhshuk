@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {archiveCandidate,buildArchive} from '../scripts/brand-archive.mjs';
-import rows from '../dist/brand-data.mjs';
+import snapshot from '../dist/data/product-identities.json' with {type:'json'};
+import {identityFor} from '../dist/product-identities.mjs';
+const rows=new Map(Object.entries(snapshot.brands||{}));
 import {brandEvidence,brandLabel,brandKeywords} from '../dist/brand-picker.mjs';
 import {reportedMaker} from '../dist/maker-label.mjs';
 
@@ -20,11 +22,29 @@ test('two distinct stores of one chain, an unmeasured pack or a conflicting bran
   assert.deepEqual(build([a,b,row('c',undefined,'300')]),[]);
   assert.deepEqual(build([a,b]),[[p.id,[p.name,p.brand,p.size,'','אוראו',['a','b']]]]);
 });
+test('contradictory retail titles for the same pack veto a name-based brand',()=>{
+  const product={...p,name:'עוגיות אוראו'};
+  const entry=archiveCandidate(product,[row('a','עוגיות שופרסל'),row('b','עוגיות שופרסל')]);
+  assert.deepEqual(entry,[p.id,[product.name,p.brand,p.size,'',null,['a','b']]]);
+  assert.equal(brandLabel({...product,brandConflict:true}),'');
+  assert.equal(brandLabel({name:'מלפפונים בחומץ קורני'}),'');
+  assert.equal(brandLabel({name:'חטיף דגנים קורני'}),'קורני');
+  assert.equal(archiveCandidate(p,[row('a'),row(' a ')]),null);
+  assert.equal(archiveCandidate({...p,name:'חטיף במבה'},[row('a','חטיף אסם'),row('b','חטיף אסם')]),null);
+});
 test('every archived label expires on any replacement or review and is searchable in both languages',()=>{
   assert.ok(rows.size);
   for(const [id,[name,brand,size,fullName,key,chains]] of rows){
-    const item={id,name,brand,size,fullName};
+    const raw={id,name,brand,size};
+    const item={...raw,...identityFor(raw,snapshot)};
+    assert.equal(item.fullName,fullName);
     assert.ok(new Set(chains).size>=2);
+    if(key===null){
+      assert.equal(item.brandConflict,true,id);
+      assert.equal(brandEvidence(item),null,id);
+      assert.equal(identityFor({...raw,size:'changed'},snapshot).brandConflict,undefined);
+      continue;
+    }
     assert.deepEqual(brandEvidence(item),{brand:key,from:'archive'},id);
     assert.deepEqual(brandKeywords(item),[key,brandLabel(item,true)]);
     for(const field of ['name','brand','size','fullName','id','review']){
@@ -34,7 +54,11 @@ test('every archived label expires on any replacement or review and is searchabl
 });
 test('maker has a distinct display role and unknown, conflicting or historical names stay hidden',()=>{
   assert.equal(brandLabel(p),'');
-  assert.equal(reportedMaker(p),'לוריאל');
+  assert.equal(reportedMaker(p),'');
+  assert.equal(reportedMaker({...p,manufacturer:'לוריאל'}),'לוריאל');
+  for(const manufacturer of ['דין שיווק','יבואן: לוריאל','ספק מקומי','ACME Importer','North Distribution','ללא שם','יצרן ומשווק']){
+    assert.equal(reportedMaker({...p,manufacturer}),'');
+  }
   for(const brand of ['כללי','ספק מקומי','דין שיווק','', '0','<b>']){
     assert.equal(reportedMaker({...p,brand}),'');
   }

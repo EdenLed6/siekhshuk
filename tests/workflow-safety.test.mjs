@@ -71,6 +71,20 @@ test('only weekly main jobs share bounded verified exports, including after coll
   assert.match(file,/512 \* 1024 \* 1024/);
 });
 
+test('weekly brand lookup uses verified files and cannot block the price run',()=>{
+  const file=read('nightly-prices.yml');
+  const steps=file.split(/\n      - /);
+  const step=steps.findIndex(s=>s.includes('python scripts/weekly_brands.py'));
+  assert.ok(step>steps.findIndex(s=>s.includes('id: collect')));
+  assert.ok(step<steps.findIndex(s=>s.includes('actions/upload-artifact')));
+  assert.match(steps[step],/github.job == 'weekly'.*github.ref == 'refs\/heads\/main'.*steps.collect.outcome == 'success'/);
+  assert.match(steps[step],/continue-on-error: true/);
+  assert.match(steps[step],/steps.due.outputs.cache_day/);
+  assert.match(steps[step+1],/steps.brands.outcome == 'failure'[\s\S]*::warning/);
+  assert.doesNotMatch(steps[step],/secrets\.|GH_TOKEN|github.token|git add/);
+  assert.match(file,/git add -f -- .*dist\/data\/product-identities\.json /);
+});
+
 test('gap reports stay in diagnostics and a reporting failure is visible without blocking prices',()=>{
   const file=read('nightly-prices.yml');
   const steps=file.split(/\n      - /);

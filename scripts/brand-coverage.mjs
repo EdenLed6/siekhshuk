@@ -1,6 +1,6 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {reportedMaker} from '../dist/maker-label.mjs';
+import {reportedMaker,reportedImporter} from '../dist/maker-label.mjs';
 import {groupCards} from '../dist/catalog-groups.mjs';
 import {listings} from './catalog-visual-audit.mjs';
 import {productVisual} from '../dist/product-visuals.mjs';
@@ -8,12 +8,12 @@ import {brandEvidence,brandLabel,brandOptions} from '../dist/brand-picker.mjs';
 
 const read=name=>JSON.parse(readFileSync(new URL('../dist/data/'+name+'.json',import.meta.url),'utf8'));
 const {products}=listings({catalog:read('catalog'),produce:read('produce'),
-  assortment:read('assortment'),identities:read('product-identities')});
+  assortment:read('assortment'),identities:process.argv[2]==='--candidate'?JSON.parse(readFileSync(process.argv[3],'utf8')):read('product-identities')});
 const cards=groupCards(products,true);
 const active=products.filter(row=>!row.review&&row.kind!=='weighed');
 const counts=brandOptions(active);
 const metrics={total:products.length,active:active.length,brands:counts.size,cards:cards.length,
-  name:0,barcode:0,archive:0,makerOnly:0,neither:0,reviewed:0,featured:0,unresolved:0,missingSourceLabel:0,recoveredFromTitle:0,
+  name:0,barcode:0,archive:0,makerOnly:0,importerOnly:0,manufacturers:0,importers:0,conflicts:0,neither:0,reviewed:0,featured:0,unresolved:0,missingSourceLabel:0,recoveredFromTitle:0,
   review:0,loose:0,vagueName:0,multiBrand:0,singleBrand:0,makerCards:0,unlabelled:0,missingPackShot:0};
 const seen=new Set(),exceptions=[];
 for(const card of cards){
@@ -38,17 +38,20 @@ for(const card of cards){
     else{
       if(visual.kind!=='exact')metrics.missingPackShot++;
       metrics[match?.from||'unresolved']++;
+      if(reportedMaker(p))metrics.manufacturers++;
+      if(reportedImporter(p))metrics.importers++;
+      if(p.brandConflict){assert.ok(!match);metrics.conflicts++;}
       if(!p.brand){
         metrics.missingSourceLabel++;
         if(match?.from==='name')metrics.recoveredFromTitle++;
       }
     }
-    if(!match&&!p.review)metrics[reportedMaker(p)?'makerOnly':'neither']++;
+    if(!match&&!p.review)metrics[reportedMaker(p)?'makerOnly':reportedImporter(p)?'importerOnly':'neither']++;
     const vague=match&&/יבואן רשמי$/.test(p.name)&&!p.fullName;
     if(vague)metrics.vagueName++;
-    if(!match||vague)exceptions.push([p.id,match?.brand,p.name,p.fullName,p.size,p.category,p.brand,reportedMaker(p),
+    if(!match||vague)exceptions.push([p.id,match?.brand,p.name,p.fullName,p.size,p.category,p.brand,reportedMaker(p),reportedImporter(p),
       vague?'המותג ידוע אך חסר תיאור המוצר':p.review==='changed'?'פרטי האריזה השתנו':p.review?'חסר בעדכון האחרון':
-      reportedMaker(p)?'זוהה יצרן מדווח בלבד':'אין תווית מזהה מספקת',visual.kind]);
+      p.brandConflict?'מותגים סותרים במקורות':reportedImporter(p)?'יבואן מדווח ללא זיהוי מותג':reportedMaker(p)?'זוהה יצרן מדווח בלבד':'אין תווית מזהה מספקת',visual.kind]);
   }
 }
 assert.equal(seen.size,products.length);
@@ -56,9 +59,9 @@ assert.equal(metrics.total,metrics.active+metrics.review+metrics.loose);
 assert.equal(exceptions.length,metrics.review+metrics.unresolved+metrics.vagueName);
 assert.equal(metrics.active,metrics.name+metrics.barcode+metrics.archive+metrics.reviewed+metrics.featured+metrics.unresolved);
 assert.equal(metrics.active-metrics.unresolved,[...counts.values()].reduce((a,b)=>a+b,0));
-assert.equal(metrics.unresolved,metrics.makerOnly+metrics.neither);
+assert.equal(metrics.unresolved,metrics.makerOnly+metrics.importerOnly+metrics.neither);
 if(process.argv[2]==='--exceptions'){
-  const columns=['ברקוד','מותג מזוהה','מוצר','שם מורחב','אריזה','קטגוריה','תווית מקור','יצרן מדווח','סיבת הבדיקה','סוג תמונה'];
+  const columns=['ברקוד','מותג מזוהה','מוצר','שם מורחב','אריזה','קטגוריה','תווית מקור','יצרן מדווח','יבואן מדווח','סיבת הבדיקה','סוג תמונה'];
   function quote(value){
     const text=String(value??'');
     return '"'+(/^\s*[=+@-]/.test(text)?"'":'')+text.replaceAll('"','""')+'"';

@@ -6,7 +6,7 @@ import {browseProducts,indexItem,searchIndexed,skuIdentity} from '../dist/catalo
 import {departments,classifyProduct} from '../dist/departments.mjs';
 import {checkoutLine} from '../dist/shopping-eligibility.mjs';
 import {familyForSku,skuInfo} from '../dist/equivalents.mjs';
-import {identityFor} from '../dist/product-identities.mjs';
+import {identityFor,sourceChains} from '../dist/product-identities.mjs';
 import {combinedRange,groupCards,comparablePack} from '../dist/catalog-groups.mjs';
 import {decodePriceRange} from '../dist/price-ranges.mjs';
 import {displayRanges} from './retail-fallback.mjs';
@@ -70,7 +70,7 @@ const issues={
 const text=v=>'"'+String(v??'').replace(/^\s*[=+@-]/,s=>"'"+s).replace(/[\r\n]+/g,' ').replaceAll('"','""')+'"';
 const line=row=>row.map(text).join(',');
 const money=v=>v?(v/100).toFixed(2):'';
-const chains=mask=>identities.chains.filter((_,i)=>mask&(1<<i)).join(' | ');
+const chains=mask=>sourceChains(mask,identities.chains).join(' | ');
 const rows=[line(cols)],todo=[line(todoCols)];
 for(const p of [...listings,...produce.products.map(indexItem)]){
   const reason=checkoutLine(p);

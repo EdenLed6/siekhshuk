@@ -13,7 +13,7 @@ import {loadOfferDirectory,loadAreaIndex} from './region-loader.mjs';
 import {compareBasket,validItems,distanceKm,cityKey} from './compare.mjs';
 import {icon} from './icons.mjs';
 import {renderDepartments} from './department-browser.mjs';
-import {reportedMaker} from './maker-label.mjs';
+import {reportedMaker,reportedImporter} from './maker-label.mjs';
 import {brandLabel,brandKeywords,createBrandPicker} from './brand-picker.mjs';
 import {departmentLabel,departments} from './departments.mjs';
 import {checkoutLine,inactiveBasketLine} from './shopping-eligibility.mjs';
@@ -1576,6 +1576,7 @@ function showProduct(id,open=true){
   const fields=[
     [ui('מותג','Brand'),brandLabel(p,isEnglish())],
     [ui('יצרן מדווח','Reported manufacturer'),p.unit==='kg'?'':reportedMaker(p)||ui('לא אומת','Unverified')],
+    [ui('יבואן מדווח','Reported importer'),reportedImporter(p)],
     [p.unit==='kg'?ui('יחידת תמחור','Pricing unit'):ui('גודל אריזה','Pack size'),packLabel(p)],
     [ui('קטגוריה','Department'),localizedDepartment(departmentLabel(p))],
     [ui('שם נוסף במחירון','Additional listing'),p.fullName&&p.fullName!==p.alias&&(p.alias||skuInfo(id))?displayName(p.fullName):''],

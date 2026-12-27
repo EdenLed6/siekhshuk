@@ -86,5 +86,7 @@ test('separate scheduled audit publishes only aggregate JSON and cannot write to
   assert.match(file,/node scripts\/visual-rights\.mjs[\s\S]*node scripts\/catalog-visual-audit\.mjs/);
   assert.match(file,/node scripts\/catalog-visual-audit\.mjs > "\$RUNNER_TEMP\/summary\.json"/);
   assert.match(file,/path: \$\{\{ runner.temp \}\}\/summary\.json/);
+  assert.match(file,/node scripts\/brand-coverage\.mjs > "\$RUNNER_TEMP\/brands\.json"/);
+  assert.match(file,/name: catalog-brand-coverage\s+path: \$\{\{ runner.temp \}\}\/brands\.json/);
   assert.doesNotMatch(file,/--private|\.csv|secrets\.|write|nightly_price_refresh/);
 });

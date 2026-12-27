@@ -9,8 +9,8 @@ const rows=[
   ['10000002','משקה שוקו יוטבתה','שטראוס','500 מ״ל','משקאות'],
   ['10000003','משקה שוקו תנובה','תנובה בע"מ','250 מ״ל','משקאות'],
   ['10000004','משקה שוקו שופרסל','שטראוס','330 מ״ל','משקאות'],
-  ['10000005','עוגיות חמאה','לוריאל','100 גרם','עוגיות'],
-  ['10000006','עוגיות בטעם אוראו','ספק מקומי','100 גרם','עוגיות'],
+  ['10000005','עוגיות חמאה','ספק מקומי','100 גרם','עוגיות'],
+  ['10000006','עוגיות בטעם אוראו','לוריאל','100 גרם','עוגיות'],
   ...['10000007','10000008'].map(id=>[id,'עוגיות אוראו','ספק מקומי','100 גרם','עוגיות'])
 ];
 previewServer.listen(0,'127.0.0.1');
@@ -33,6 +33,10 @@ try{
       const url=new URL(route.request().url());
       if(url.origin!==origin)return route.abort();
       if(url.pathname==='/data/assortment.json')return route.fulfill({json:{rows}});
+      if(url.pathname==='/data/product-identities.json')return route.fulfill({json:{
+        chains:['first','second','third','fourth'],
+        rows:{'10000005':[...rows[4].slice(1,4),'','מאפיית הגבעה',0,3,'הגבעה בע"מ',12]}
+      }});
       if(!url.pathname.startsWith('/api/'))return route.continue();
       const response={
         '/api/products':{products:[],nextCursor:null},'/api/saved-baskets':{enabled:false},
@@ -107,8 +111,26 @@ try{
       assert.equal(await brandTag(id).count(),0,id);
     }
     const maker=page.locator('#cards article:has(.product-name[data-id="10000005"]) .catalog-maker');
-    assert.equal(await maker.innerText(),lang==='he'?'יצרן מדווח לוריאל':'Reported maker לוריאל');
+    assert.equal(await maker.innerText(),lang==='he'?'יצרן מדווח מאפיית הגבעה':'Reported maker מאפיית הגבעה');
     assert.equal(await page.locator('#cards article:has(.product-name[data-id="10000006"]) .catalog-maker').count(),0);
+    for(const id of ['10000005','10000006']){
+      await page.locator('#cards .product-name[data-id="'+id+'"]').click();
+      const details=page.locator('#dialog .detail-grid');
+      await details.locator('..').locator('summary').click();
+      const field=label=>details.locator('dt',{hasText:label}).locator('+ dd');
+      const manufacturer=field(lang==='he'?'יצרן מדווח':'Reported manufacturer');
+      const importer=field(lang==='he'?'יבואן מדווח':'Reported importer');
+      if(id==='10000005'){
+        assert.equal(await manufacturer.innerText(),'מאפיית הגבעה');
+        assert.equal(await importer.innerText(),'הגבעה בע"מ');
+      }else{
+        assert.equal(await manufacturer.innerText(),lang==='he'?'לא אומת':'Unverified');
+        assert.equal(await importer.count(),0);
+      }
+      assert.equal(await field(lang==='he'?'מותג':'Brand').count(),0);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      await page.locator('#dialog-content .close').click();
+    }
     const group=page.locator('#cards .variant-card');
     const oreo=lang==='he'?'אוראו':'Oreo';
     assert.deepEqual(await group.locator('.catalog-brand').allInnerTexts(),[oreo]);

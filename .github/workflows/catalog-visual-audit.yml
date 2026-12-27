@@ -25,6 +25,10 @@ on:
       - 'dist/pantry-art.mjs'
       - 'dist/pack-details.mjs'
       - 'dist/brand-picker.mjs'
+      - 'dist/brand-archive.mjs'
+      - 'dist/brand-aliases.mjs'
+      - 'dist/maker-label.mjs'
+      - 'scripts/brand-coverage.mjs'
       - 'scripts/visual-review.mjs'
       - 'dist/catalog-groups.mjs'
       - 'dist/catalog-search.mjs'
@@ -55,9 +59,17 @@ jobs:
         run: node scripts/visual-rights.mjs
       - name: Match saved listings without collecting price data
         run: node scripts/catalog-visual-audit.mjs > "$RUNNER_TEMP/summary.json"
+      - name: Audit brand coverage across every card in both languages
+        run: node scripts/brand-coverage.mjs > "$RUNNER_TEMP/brands.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: catalog-visual-coverage
           path: ${{ runner.temp }}/summary.json
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: catalog-brand-coverage
+          path: ${{ runner.temp }}/brands.json
           if-no-files-found: error
           retention-days: 7

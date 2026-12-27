@@ -67,7 +67,7 @@ class PublicationTests(unittest.TestCase):
                             check=check, publication_base=self.base)
 
     def test_daily_report_pricebooks_and_history_can_publish_together(self):
-        files = ["dist/data/branch-prices.json", "dist/data/online-stores.json",
+        files = ["dist/data/branch-prices.json", "dist/data/online-stores.json", "dist/data/product-identities.json",
                  "server/retailer-pricebooks.json", "server/produce-observations.json"]
         for name in files:
             path = self.worker / name
