@@ -42,10 +42,24 @@ def check():
                 candidates = args[:2]
             else:
                 return
-            for value in candidates:
+            # Linux rmtree emits relative leaf names anchored to directory descriptors.
+            # A missing descriptor must never be interpreted as permission to skip a check.
+            fd_slots = {"os.remove": (1,), "os.rmdir": (1,), "os.mkdir": (2,),
+                        "os.chmod": (2,), "os.utime": (3,), "os.rename": (2, 3),
+                        "os.link": (2, 3), "os.symlink": (None, 2)}
+            for index, value in enumerate(candidates):
                 if not isinstance(value, (str, bytes, Path)):
                     continue
-                path = Path(os.fsdecode(value)).resolve()
+                path = Path(os.fsdecode(value))
+                slot = fd_slots.get(event, (None,))[index]
+                fd = args[slot] if slot is not None and slot < len(args) else None
+                if isinstance(fd, int) and fd >= 0 and not path.is_absolute():
+                    try:
+                        path = Path(os.readlink(f"/proc/self/fd/{fd}")) / path
+                    except OSError as error:
+                        attempts.append(event)
+                        raise PermissionError("Cannot resolve directory descriptor") from error
+                path = path.resolve()
                 if path == core or ROOT == path or ROOT in path.parents:
                     attempts.append(event)
                     raise PermissionError("Protected input")
