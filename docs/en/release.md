@@ -1,5 +1,9 @@
 # ChicShuk release notes
 
+## 27 December 2026 | Deployment verification after pricebook recovery
+
+Recovery can update a report under the same run ID. Deployment now checks the full report and regional revision on both public hosts with bounded backoff. Price acceptance rules and collection schedules are unchanged.
+
 ## Weekly recovery and price data review
 
 The local backup can request one weekly continuation per day when the morning schedule is delayed. It checks the report date, verified progress and provider cooldown again before collection. Each collection stage reports verified gaps and unavailable evidence in the run diagnostics. Price acceptance rules are unchanged.

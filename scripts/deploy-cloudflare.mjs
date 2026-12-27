@@ -3,6 +3,7 @@
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {publishSplit,publishCombined} from './price-deployment.mjs';
+import {reportURL,verifyRollout} from './production-rollout.mjs';
 
 const name = 'siekhshuk';
 const compatibilityDate = '2026-12-06';
@@ -12,7 +13,7 @@ assert(bytes.length > 0 && bytes.length <= 64 * 1024 * 1024, 'Invalid Worker bun
 
 // Verify that the exact deployment artifact handles pages and the API.
 const {default: worker} = await import(sourcePath.href);
-const origin = 'https://siekhshuk.edenledom6.workers.dev';
+const origins = ['https://siekhshuk.edenledom6.workers.dev','https://chicshuk.net'];
 // The first-ever build may not yet have a refresh report. Once present, verify the
 // exact report in both the built bundle and production, not just a generic 200.
 let expectedReport;
@@ -25,7 +26,7 @@ if (expectedReport !== undefined) {
   assert.match(expectedReport.runId, /^\d+-\d+$/);
   assert(Array.isArray(expectedReport.sources) && expectedReport.sources.length > 0);
 }
-async function smoke(handler) {
+async function smoke(handler,origin=origins[0],checkReport=true) {
   const {branchModulePath,publicBranchModule}=await import('./public-branch-module.mjs');
   const moduleResponse=await handler(new Request(origin+branchModulePath));
   assert.equal(moduleResponse.status,200);
@@ -59,8 +60,8 @@ async function smoke(handler) {
   const notice = await handler(new Request(origin + '/data/places/NOTICE.txt'));
   assert.equal(notice.status,200);
   assert.match(await notice.text(), /OpenStreetMap/);
-  if (expectedReport !== undefined) {
-    const url = origin + '/data/price-refresh-status.json?run=' + encodeURIComponent(expectedReport.runId);
+  if (checkReport && expectedReport !== undefined) {
+    const url = reportURL(origin,expectedReport);
     const report = await handler(new Request(url,{headers:{'Cache-Control':'no-cache'}}));
     assert.equal(report.status,200,'Refresh report HTTP status');
     assert.match(report.headers.get('content-type') || '', /application\/json/i);
@@ -107,7 +108,7 @@ const shell=(await import(new URL('site.js',sourcePath))).default;
 const service=(await import(new URL('prices.js',sourcePath))).default;
 const split=request=>shell.fetch(request,{PRICES:service});
 await smoke(split);
-const regional=new Request(origin+'/data/branches.json',{headers:{'X-Offer-Format':'regions-v1'}});
+const regional=new Request(origins[0]+'/data/branches.json',{headers:{'X-Offer-Format':'regions-v1'}});
 const revision=(await (await split(regional.clone())).json()).offerRegions.revision;
 assert.match(revision,/^[0-9a-f]{64}$/);
 console.log('Split Worker smoke checks passed. Site bytes:',site.length,'Price bytes:',prices.length);
@@ -138,22 +139,5 @@ if(combined){
   const changed=await publishSplit({endpoint,name,call,date:compatibilityDate,site,prices});
   console.log('Changed services:',changed);
 }
-// Allow for edge propagation. Do not announce success without successful HTTP checks.
-let lastError;
-for (let attempt=0; attempt<8; attempt++) {
-  try {
-    await smoke(request => fetch(request, {signal:AbortSignal.timeout(20000)}));
-    const live=await fetch(regional.clone(),{cache:'no-store',signal:AbortSignal.timeout(20000)});
-    assert.equal(live.status,200);
-    assert.equal((await live.json()).offerRegions?.revision,revision,'Regional offer revision differs from build');
-    console.log('Production smoke checks passed:', origin);
-    process.exit(0);
-  } catch(error) {
-    lastError = error;
-    console.warn('Production smoke attempt',attempt+1,error.name);
-    // Stop instead of polling when the production endpoint is rate-limited.
-    if (error.actual === 429) throw error;
-    await new Promise(resolve=>setTimeout(resolve,3000));
-  }
-}
-throw lastError;
+await verifyRollout({origins,expectedReport,revision,smoke:(read,host)=>smoke(read,host,false)});
+console.log('Production smoke checks passed:',origins.join(', '));

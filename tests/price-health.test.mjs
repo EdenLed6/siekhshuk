@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -196,7 +197,8 @@ test('nightly publish verification reads the exact report with the watchdog clie
   let reads=0;
   await verifyPublished(expected,{
     fetcher:async(url,options)=>{
-      assert.equal(url,'https://siekhshuk.edenledom6.workers.dev/data/price-refresh-status.json?run='+expected.runId);
+      const version=createHash('sha256').update(JSON.stringify(expected)).digest('hex');
+      assert.equal(url,'https://siekhshuk.edenledom6.workers.dev/data/price-refresh-status.json?run='+expected.runId+'&v='+version);
       assert.equal(options.cache,'no-store');
       assert.equal(options.redirect,'error');
       assert.ok(options.signal);
