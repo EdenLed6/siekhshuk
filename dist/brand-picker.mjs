@@ -1,3 +1,5 @@
+import {skuInfo} from './equivalents.mjs';
+
 // Explicit consumer labels and spellings only. Never infer a brand from a
 // seller, a manufacturer field, an address or the network serving a price.
 const labels=[
@@ -19,12 +21,12 @@ const labels=[
   ['מעדנות','Maadanot'],['סנפרוסט','Sunfrost'],['מאמא עוף','Mama Of','מאמאעוף'],['טבעול','Tivall'],
   ['עוף טוב','Of Tov'],['טירת צבי','Tirat Zvi'],['מעדני יחיעם','Yehiam','יחיעם'],['זוגלובק','Zoglovek'],
   ['סוגת','Sugat'],['מיה','Mia'],['כרמית','Carmit'],['טעמן','Taaman'],['סלטי שמיר','Shamir Salads'],
-  ['בית השיטה','Beit Hashita'],['מימונס','Maimon’s','Maimons'],['תבליני מימון','Maimon Spices'],
+  ['בית השיטה','Beit Hashita'],['מימונס','Maimon’s','Maimons','מיימונס'],['תבליני מימון','Maimon Spices'],
   ['תבליני טעם וריח','Taam Vareach'],['תבואות','Tevuot'],['פריניר','Prinir'],
   ['פילסברי','Pillsbury'],['ברילה','Barilla'],['היינץ','Heinz'],['הלמנס','Hellmann’s'],['קנור','Knorr'],
   ['סנו','Sano'],['ניקול','Nikol'],['פיירי','Fairy'],['פרסיל','Persil'],
   ['קולגייט','Colgate'],['פלמוליב','Palmolive'],['סנסודיין','Sensodyne'],['אורל בי','Oral-B'],
-  ['סבוקלם','SeboCalm'],['ג׳ילט','Gillette'],['ניבאה','Nivea'],['דאב','Dove'],['רקסונה','Rexona'],
+  ['סבוקלם','SeboCalm'],['ג׳ילט','Gillette'],['ניבאה','Nivea','ניוואה'],['דאב','Dove'],['רקסונה','Rexona'],
   ['פנטן','Pantene'],['הד אנד שולדרס','Head & Shoulders','הד אנד שולדרז'],['גרנייה','Garnier','גרנייר'],
   ['לוריאל','L’Oréal','Loreal','לוריאל פריז'],['לוריאל פרופסיונל','L’Oréal Professionnel'],
   ['לנקום','Lancôme','Lancome'],['רבלון','Revlon'],['אסתי לאודר','Estée Lauder','Estee Lauder'],
@@ -35,16 +37,45 @@ const labels=[
   ['פמפרס','Pampers'],['האגיס','Huggies'],['סימילאק','Similac'],['מטרנה','Materna'],
   ['פרופלאן','Pro Plan','פרו פלאן'],['רויאל קנין','Royal Canin','רויאל קאנין']
 ];
+// Additional names need a product title or a curated catalog entry.
+const titleLabels=[
+  ['אחוה','Achva','אחווה'],['מאסטר שף','Master Chef','מאסטרשף'],['נקה 7','Neca 7','נקה7'],
+  ['קולסטון','Koleston'],['רושן','Roshen'],['ברמן','Berman'],['אסטוניש','Astonish'],
+  ['סטארקיסט','StarKist','סטאר קיסט'],['לינדט','Lindt'],['פרי מבורך','Pri Mevorach'],
+  ['סולגאר','Solgar'],['בונזו','Bonzo'],['גולון','Gullón','Gullon'],['תלמה','Telma'],
+  ['ויליגר','Williger'],['סנט מוריץ','St. Moritz'],['תפוזינה','Tapuzina'],
+  ['ויליפוד','Willi Food','וילי פוד'],['דורסל','Duracell'],['קרלסברג','Carlsberg'],['טובורג','Tuborg'],
+  ['נוטרילון','Nutrilon'],['סקיטלס','Skittles'],['מנטוס','Mentos'],['סקוטש ברייט','Scotch-Brite'],
+  ['אולוויז','Always'],['עבאדי','Abadi'],['פמינה','Femina'],['הייניקן','Heineken'],['פרימור','Primor'],
+  ['קרמה','Crema'],['מולר','Müller'],['מגנום','Magnum'],['פינוק','Pinuk'],['כיף כף','Kif Kef'],
+  ['אדידס','Adidas'],['עץ הזית','Etz Hazayit'],['שטיבל','Stybel'],['שקדיה','Shkedia'],
+  ['דאווט','Daawat','דאוואט'],['גליקסמן','Gliksman'],['ביצי הגליל','Galil Eggs'],['תנובת הגליל','Tnuvat HaGalil'],
+  ['מ. לסר','M. Leser','מ.לסר','מלסר'],['אברהם ביטון','Avraham Biton']
+];
+const curatedLabels=[
+  ['אנג׳ל','Angel'],['אחלה','Achla'],['הנמל','Hanamal'],['האופה','HaOfe'],
+  ['סלקטד','Selected'],['אלומות','Alumot'],['נפלאות','Niflaot']
+];
+const sourceLabels=new Set(labels.map(([key])=>key));
+const curatedOnly=new Set(curatedLabels.map(([key])=>key));
 const normalize=s=>String(s??'').normalize('NFKD').toLowerCase()
   .replace(/[\p{M}'’״׳"]/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const byAlias=new Map(),info=new Map();
-for(const row of labels){
+for(const row of [...labels,...titleLabels,...curatedLabels]){
   const [brand,en]=row;
   const aliases=row.map(normalize);
   for(const alias of aliases)byAlias.set(alias,brand);
   info.set(brand,{en,aliases});
 }
-const manufacturerOnly=new Set(['שטראוס','נסטלה','עלית','אסם']);
+const manufacturerOnly=new Set(['שטראוס','נסטלה','עלית','אסם','קוקה קולה','ספרייט']);
+const contexts=new Map([
+  ['באדי',/מעדן|יוגורט|באדי תות [0-9]/],
+  ['קרמה',/שיער|שמפו|רחצה|קרם גוף|דיאודורנט|תחליב|סבון|מרכך|מסכה/],
+  ['פינוק',/שיער|שמפו|רחצה|מרכך|סבון/],
+  ['מולר',/יוגורט|יוגרט|יוגור|מעדן|מולר פרו|yogurt/],
+  ['מגנום',/שלגון|גליד|מאגדת מיני מגנום/],
+  ['אולוויז',/תחבו|תחתו|מגני|פדים|אולוויז/]
+]);
 const ambiguousTitle=new Set(['עמק','מיה','טרה','קריסטל','ניקס','אפרופו','עלית','ניקול',
   'crystal','alternative','buddy','elite','tara','mia','emek']);
 const sublabels=new Map([
@@ -53,12 +84,30 @@ const sublabels=new Map([
   ['נסטלה',['נסקפה']],['עלית',['טורטית','פסק זמן','ספלנדיד']]
 ]);
 const titlePattern=new RegExp('(?:^|[^א-תa-z])('+[...byAlias.keys()]
-  .filter(word=>!ambiguousTitle.has(word)).sort((a,b)=>b.length-a.length).join('|')+')(?=$|[^א-תa-z])','g');
+  .filter(word=>!ambiguousTitle.has(word)&&!curatedOnly.has(byAlias.get(word))).sort((a,b)=>b.length-a.length).join('|')+')(?=$|[^א-תa-z])','g');
 export function brandEvidence(product){
   if(!product||product.review||product.kind==='weighed')return null;
   const named=new Set();
-  const title=normalize(product.name+' '+(product.fullName||''));
-  for(const match of title.matchAll(titlePattern))named.add(byAlias.get(match[1]));
+  const reviewed=skuInfo(product.id);
+  if(reviewed?.warning)return null;
+  const pack=reviewed?.he.split(' · ')[1];
+  const verified=pack&&byAlias.get(normalize(pack.replace(/ (?:מהדרין )?ב(?:קרטון|בקבוק)$/,'')));
+  const titles=[product.name,product.fullName].filter(Boolean).map(normalize);
+  const title=titles.join(' ');
+  let incidental=false;
+  for(const field of titles)for(const match of field.matchAll(titlePattern)){
+    if(/(?:^| )(?:ב?טעם|בטעמי|בסגנון|flavou?red|like)$/.test(field.slice(0,match.index))||
+       match[1]==='milky'&&field.includes('milky splas')){
+      incidental=true;
+      continue;
+    }
+    const key=byAlias.get(match[1]);
+    if(contexts.has(key)&&!contexts.get(key).test(title)){
+      incidental=true;
+      continue;
+    }
+    named.add(key);
+  }
   if(named.has('נפוליאון')&&!/גבינ|שמנת|שומן|גביע|cheese/.test(title))return null;
   const raw=normalize(product.brand).replace(/ בעמ$/,'');
   const brand=byAlias.get(raw);
@@ -71,7 +120,11 @@ export function brandEvidence(product){
     const specific=[...named].filter(brand=>!sublabels.get(brand)?.some(other=>named.has(other)));
     return specific.length===1?{brand:specific[0],from:'name'}:null;
   }
-  if(!brand||manufacturerOnly.has(brand))return null;
+  if(incidental)return null;
+  if(verified)return {brand:verified,from:'reviewed'};
+  if(!brand)return null;
+  if(product.featured)return {brand,from:'featured'};
+  if(!sourceLabels.has(brand)||manufacturerOnly.has(brand))return null;
   if(brand==='תנובה'&&!/^(?:חלב|אשל|קוטג|גבינה לבנה|חמאה|שמנת)(?:$|[ 0-9])/.test(title))return null;
   return {brand,from:'label'};
 }
@@ -80,6 +133,19 @@ const cache=new WeakMap();
 function brandOf(item){
   if(!cache.has(item))cache.set(item,brandEvidence(item)?.brand||'');
   return cache.get(item);
+}
+export function brandLabel(item,english=false){
+  if(!item.choices){
+    const key=brandOf(item);
+    return english&&key?info.get(key).en:key;
+  }
+  const items=item.choices;
+  const brands=new Set(items.map(brandOf));
+  const unknown=brands.delete('');
+  if(brands.size>1)return english?'Multiple brands':'כמה מותגים';
+  if(unknown||!brands.size)return '';
+  const [key]=brands;
+  return english?info.get(key).en:key;
 }
 export function brandOptions(items){
   const counts=new Map();

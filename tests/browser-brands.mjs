@@ -8,7 +8,10 @@ const rows=[
   ['10000001','משקה שוקו יטבתה','מחלבת יטבתה','250 מ״ל','משקאות'],
   ['10000002','משקה שוקו יוטבתה','שטראוס','500 מ״ל','משקאות'],
   ['10000003','משקה שוקו תנובה','תנובה בע"מ','250 מ״ל','משקאות'],
-  ['10000004','משקה שוקו שופרסל','שטראוס','330 מ״ל','משקאות']
+  ['10000004','משקה שוקו שופרסל','שטראוס','330 מ״ל','משקאות'],
+  ['10000005','עוגיות חמאה','ספק מקומי','100 גרם','עוגיות'],
+  ['10000006','עוגיות בטעם אוראו','ספק מקומי','100 גרם','עוגיות'],
+  ...['10000007','10000008'].map(id=>[id,'עוגיות אוראו','ספק מקומי','100 גרם','עוגיות'])
 ];
 previewServer.listen(0,'127.0.0.1');
 await once(previewServer,'listening');
@@ -42,6 +45,11 @@ try{
     await page.locator('#search').fill('משקה שוקו');
     const byId=id=>page.locator('#cards [data-action="add"][data-id="'+id+'"]');
     await byId('10000004').waitFor();
+    const brandTag=id=>page.locator('#cards article.product:has(.product-name[data-id="'+id+'"]) .catalog-brand');
+    for(const id of ['10000001','10000002']){
+      assert.deepEqual(await brandTag(id).allInnerTexts(),[lang==='he'?'יטבתה':'Yotvata']);
+      assert.ok(await brandTag(id).isVisible());
+    }
     await page.locator('#brand-picker summary').click();
     const search=page.locator('#brand-picker-name');
     const option=page.locator('#brand-picker-options input');
@@ -90,6 +98,20 @@ try{
     await search.press('Escape');
     if(process.env.CATALOG_SHOTS)await page.screenshot({path:process.env.CATALOG_SHOTS+'/cat-'+lang+width+'-brands.png'});
     assert.equal(await page.locator('#brand-picker[open]').count(),0);
+    await page.locator('#brand-picker summary').click();
+    await page.locator('#brand-picker-clear').click();
+    await page.locator('#brand-picker-done').click();
+    await page.locator('#search').fill('עוגיות');
+    for(const id of ['10000005','10000006']){
+      await byId(id).waitFor();
+      assert.equal(await brandTag(id).count(),0,id);
+    }
+    const group=page.locator('#cards .variant-card');
+    const oreo=lang==='he'?'אוראו':'Oreo';
+    assert.deepEqual(await group.locator('.catalog-brand').allInnerTexts(),[oreo]);
+    await group.click();
+    await page.locator('.variant-info[data-id="10000008"]').waitFor();
+    assert.deepEqual(await page.locator('.variant-row .catalog-brand').allInnerTexts(),[oreo,oreo]);
     assert.deepEqual(errors,[]);
     console.log('Brand selection passed',lang,width);
     await page.close();

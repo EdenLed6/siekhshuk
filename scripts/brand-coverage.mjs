@@ -1,27 +1,64 @@
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {auditVisuals} from './catalog-visual-audit.mjs';
+import {groupCards} from '../dist/catalog-groups.mjs';
+import {listings} from './catalog-visual-audit.mjs';
 import {productVisual} from '../dist/product-visuals.mjs';
-import {brandEvidence,brandOptions} from '../dist/brand-picker.mjs';
+import {brandEvidence,brandLabel,brandOptions} from '../dist/brand-picker.mjs';
 
 const read=name=>JSON.parse(readFileSync(new URL('../dist/data/'+name+'.json',import.meta.url),'utf8'));
-const produce=read('produce');
-const weighted=new Set(produce.products.filter(item=>item.kind==='weighed'&&item.unit==='kg').map(item=>item.id));
-const {rows,summary}=auditVisuals({catalog:read('catalog'),produce,
-  assortment:read('assortment'),identities:read('product-identities')},productVisual);
-const active=rows.filter(row=>!row.review&&!weighted.has(row.id));
-assert.equal(active.length,summary.packaged-summary.review);
+const {products}=listings({catalog:read('catalog'),produce:read('produce'),
+  assortment:read('assortment'),identities:read('product-identities')});
+const cards=groupCards(products,true);
+const active=products.filter(row=>!row.review&&row.kind!=='weighed');
 const counts=brandOptions(active);
-const metrics={total:rows.length,active:active.length,brands:counts.size,
-  name:0,label:0,unresolved:0,missingSourceLabel:0,recoveredFromTitle:0};
-for(const row of active){
-  const match=brandEvidence(row);
-  metrics[match?.from||'unresolved']++;
-  if(!row.brand){
-    metrics.missingSourceLabel++;
-    if(match?.from==='name')metrics.recoveredFromTitle++;
+const metrics={total:products.length,active:active.length,brands:counts.size,cards:cards.length,
+  name:0,label:0,reviewed:0,featured:0,unresolved:0,missingSourceLabel:0,recoveredFromTitle:0,
+  review:0,loose:0,vagueName:0,multiBrand:0,singleBrand:0,unlabelled:0,missingPackShot:0};
+const seen=new Set(),exceptions=[];
+for(const card of cards){
+  const choices=card.choices||[card];
+  const labels=new Set(choices.map(p=>brandEvidence(p)?.brand||''));
+  const partial=labels.delete('');
+  const multi=labels.size>1;
+  const expected=partial||multi?'':[...labels][0];
+  assert.equal(brandLabel(card),multi?'כמה מותגים':expected);
+  assert.equal(brandLabel(card,true),multi?'Multiple brands':expected?brandLabel(choices[0],true):'');
+  metrics[multi?'multiBrand':expected?'singleBrand':'unlabelled']++;
+  for(const p of choices){
+    assert.ok(!seen.has(p.id),p.id);
+    seen.add(p.id);
+    const match=brandEvidence(p);
+    assert.equal(brandLabel(p),match?.brand||'');
+    assert.equal(Boolean(brandLabel(p,true)),Boolean(match));
+    if(p.kind==='weighed'){metrics.loose++;continue;}
+    const visual=productVisual(p);
+    if(p.review)metrics.review++;
+    else{
+      if(visual.kind!=='exact')metrics.missingPackShot++;
+      metrics[match?.from||'unresolved']++;
+      if(!p.brand){
+        metrics.missingSourceLabel++;
+        if(match?.from==='name')metrics.recoveredFromTitle++;
+      }
+    }
+    const vague=match&&/יבואן רשמי$/.test(p.name)&&!p.fullName;
+    if(vague)metrics.vagueName++;
+    if(!match||vague)exceptions.push([p.id,match?.brand,p.name,p.fullName,p.size,p.category,p.brand,p.manufacturer,
+      vague?'המותג ידוע אך חסר תיאור המוצר':p.review==='changed'?'פרטי האריזה השתנו':p.review?'חסר בעדכון האחרון':
+      !p.brand||p.brand==='כללי'?'אין תווית מזהה':'נדרש אימות מותג בנפרד מהספק',visual.kind]);
   }
 }
-assert.equal(metrics.active,metrics.name+metrics.label+metrics.unresolved);
-assert.equal(metrics.name+metrics.label,[...counts.values()].reduce((a,b)=>a+b,0));
+assert.equal(seen.size,products.length);
+assert.equal(metrics.total,metrics.active+metrics.review+metrics.loose);
+assert.equal(exceptions.length,metrics.review+metrics.unresolved+metrics.vagueName);
+assert.equal(metrics.active,metrics.name+metrics.label+metrics.reviewed+metrics.featured+metrics.unresolved);
+assert.equal(metrics.active-metrics.unresolved,[...counts.values()].reduce((a,b)=>a+b,0));
+if(process.argv[2]==='--exceptions'){
+  const columns=['ברקוד','מותג מזוהה','מוצר','שם מורחב','אריזה','קטגוריה','תווית מקור','יצרן מדווח','סיבת הבדיקה','סוג תמונה'];
+  function quote(value){
+    const text=String(value??'');
+    return '"'+(/^\s*[=+@-]/.test(text)?"'":'')+text.replaceAll('"','""')+'"';
+  }
+  writeFileSync(process.argv[3],'\uFEFF'+[columns,...exceptions].map(row=>row.map(quote).join(',')).join('\r\n')+'\r\n');
+}
 console.log(JSON.stringify({metrics,counts:Object.fromEntries([...counts].sort((a,b)=>b[1]-a[1]))},null,2));

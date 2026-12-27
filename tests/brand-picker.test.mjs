@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {brandEvidence,brandOptions,brandMatches,applyBrands} from '../dist/brand-picker.mjs';
+import {brandLabel,brandEvidence,brandOptions,brandMatches,applyBrands} from '../dist/brand-picker.mjs';
 
 test('ambiguous pastry names, unrelated household products and manufacturer-only meat labels do not set brands',()=>{
   for(const item of [
@@ -50,4 +50,42 @@ test('unknown, incompatible, ambiguous or unsupported identities are left out, v
     {name:'תנובה',review:'missing'}, {name:'שוקו',brand:'שטראוס גרופ בע"מ'},{name:'חלב',brand:'כללי'}]){
     assert.equal(brandEvidence(item),null);
   }
+});
+
+test('a flavour, a supplier conflict and a name spanning two fields do not establish a brand',()=>{
+  for(const name of ['עוגיות בטעם אוראו','מסקרה לאש סנסישנאל באדי','שוקולד בטעם טורטית','MILKY SPLAS']){
+    assert.equal(brandEvidence({name}),null);
+  }
+  assert.equal(brandEvidence({name:'קוקה',fullName:'קולה'}),null);
+  assert.equal(brandEvidence({name:'בירה',brand:'קוקה קולה'}),null);
+  assert.equal(brandEvidence({name:'קולה זירו',brand:'ספרייט'}),null);
+  assert.equal(brandEvidence({name:'קרם ניוואה'}).brand,'ניבאה');
+  assert.equal(brandEvidence({name:'בירה קרלסברג',brand:'קוקה קולה'}).brand,'קרלסברג');
+});
+
+test('a private brand on the product wins over a packer, and source names alone stay out',()=>{
+  const eggs={id:'7290001201640',name:'30ביצי אומגה3 שופרסל',brand:'מ.לסר'};
+  assert.equal(brandLabel(eggs,true),'Shufersal');
+  assert.equal(brandLabel({name:'ספגטי',brand:'אסם'}),'');
+  assert.equal(brandLabel({name:'ספגטי',brand:'אסם',featured:true}),'אסם');
+  assert.equal(brandLabel({name:'בקבוק',brand:'טובורג'}),'');
+  assert.equal(brandLabel({name:'קפה',manufacturer:'עלית'}),'');
+  assert.equal(brandLabel({name:'תנובה',kind:'weighed'}),'');
+  assert.equal(brandLabel({name:'משקה',brand:'כללי',review:'changed'}),'');
+});
+test('a shared label requires complete agreement and partial groups do not inherit one label',()=>{
+  const a={name:'שוקו יטבתה'}, b={name:'שוקו יוטבתה'}, c={name:'שוקו תנובה'}, d={name:'שוקו'};
+  assert.equal(brandLabel({choices:[a,b]},true),'Yotvata');
+  assert.equal(brandLabel({choices:[a,d]}),'');
+  assert.equal(brandLabel({choices:[a,c,d]}),'כמה מותגים');
+  assert.equal(brandLabel({choices:[c,a]},true),'Multiple brands');
+  assert.equal(brandLabel({choices:[]}), '');
+});
+
+test('context distinguishes dairy from electronics, and toiletries from coffee',()=>{
+  assert.equal(brandLabel({name:'מולר טלוויזיה'}),'');
+  assert.equal(brandLabel({name:'יוגורט מולר'},true),'Müller');
+  assert.equal(brandLabel({name:'קפה קרמה'}),'');
+  assert.equal(brandLabel({name:'קרמה תחליב רחצה'}),'קרמה');
+  assert.equal(brandLabel({name:'באדי תות 3% 125 גרם'}),'באדי');
 });

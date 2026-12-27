@@ -9,7 +9,7 @@ import {groupCards} from '../dist/catalog-groups.mjs';
 import {classifyProduct} from '../dist/departments.mjs';
 
 // Match the expanded, unfiltered shop in app.js, including previous listings and pinned packs.
-function listings({catalog,produce,assortment,identities}){
+export function listings({catalog,produce,assortment,identities}){
   const input={featured:catalog.products.length,produce:produce.products.length,
     assortment:assortment.rows.length,preserved:assortment.preserved?.length||0};
   input.raw=input.featured+input.produce+input.assortment+input.preserved;
@@ -36,7 +36,7 @@ function listings({catalog,produce,assortment,identities}){
       return;
     }
     if(featured)pinned.add(key);
-    items.set(key,indexItem({...item,id:String(item.id),...identity}));
+    items.set(key,indexItem({...item,id:String(item.id),featured:source==='featured',...identity}));
   }
   for(const item of catalog.products)add(item,'featured');
   for(const item of produce.products){
