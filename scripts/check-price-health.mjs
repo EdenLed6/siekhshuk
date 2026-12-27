@@ -2,6 +2,7 @@ import {pathToFileURL} from 'node:url';
 import {appendFileSync,readFileSync} from 'node:fs';
 import {isDeepStrictEqual} from 'node:util';
 import {setTimeout as delay} from 'node:timers/promises';
+import {reportURL} from './production-rollout.mjs';
 import {priceHealth,fetchReport,healthCopy} from '../dist/price-health.mjs';
 
 const reportUrl='https://siekhshuk.edenledom6.workers.dev/data/price-refresh-status.json';
@@ -11,7 +12,7 @@ export async function checkProduction(fetcher=fetch,now,options) {
 }
 
 export async function verifyPublished(expected,{fetcher=fetch,wait=delay,hook=''}={}) {
-  const url=reportUrl+'?run='+encodeURIComponent(expected.runId);
+  const url=reportURL(reportUrl,expected);
   for(let attempt=1;attempt<=28;attempt++){
     let status;
     const data=await fetchReport(url,async (address,options)=>{
