@@ -15,6 +15,7 @@ DATA = {
     "dist/data/online-local.json", "server/produce-observations.json",
     "server/produce-aliases.json", "dist/data/produce.json", "dist/data/price-ranges.json",
     "dist/data/branches.json", "dist/data/assortment.json", "dist/data/featured-labels.json",
+    "dist/data/product-identities.json",
 }
 HISTORY = re.compile(
     r"price-history/(catalog-ranges|online-pricebooks|physical-national|physical-produce|"

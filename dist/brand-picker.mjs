@@ -1,3 +1,4 @@
+import extraLabels,{aliasExtensions,titleContexts,seriesAliases,mentionsSeries} from './brand-aliases.mjs';
 import {archiveBrand} from './brand-archive.mjs';
 import {skuInfo} from './equivalents.mjs';
 
@@ -6,7 +7,7 @@ import {skuInfo} from './equivalents.mjs';
 const labels=[
   ['תנובה','Tnuva','Tnouva'],['יטבתה','Yotvata','יוטבתה','יטבתא','מחלבת יטבתה'],
   ['שופרסל','Shufersal','שופר סל','שופרסל דיל'],['רמי לוי','Rami Levy','Rami Levi','רמילוי'],
-  ['טרה','Tara'],['שטראוס','Strauss'],['מחלבות גד','Gad Dairy','Gad Dairies'],
+  ['נעם','Noam'],['טרה','Tara'],['שטראוס','Strauss'],['מחלבות גד','Gad Dairy','Gad Dairies'],
   ['עמק','Emek','גבינת עמק'],['נפוליאון','Napoleon'],['פיראוס','Piraeus'],['יופלה','Yoplait'],
   ['דנונה','Danone'],['מילקי','Milky'],['אקטיביה','Activia'],['אקטימל','Actimel'],['אלפרו','Alpro'],
   ['יולו','Yolo'],['פרילי','Prili'],['באדי','Buddy'],['תנובה GO','Tnuva GO'],['אלטרנטיב','Alternative'],
@@ -259,13 +260,17 @@ const curatedOnly=new Set(curatedLabels.map(([key])=>key).filter(key=>!['אחל�
 const normalize=s=>String(s??'').normalize('NFKD').toLowerCase()
   .replace(/[\p{M}'’״׳"]/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const byAlias=new Map(),info=new Map();
-for(const row of [...labels,...titleLabels,...curatedLabels]){
+const extraNames=new Map(aliasExtensions.map(([key,...values])=>[key,values]));
+for(const row of [...labels,...titleLabels,...curatedLabels,...extraLabels]){
   const [brand,en]=row;
-  const aliases=row.map(normalize);
+  const aliases=[...row,...(extraNames.get(brand)||[])].map(normalize);
   for(const alias of aliases)byAlias.set(alias,brand);
   info.set(brand,{en,aliases});
 }
 const contexts=new Map([
+  ...titleContexts,
+  ['קורני',/קורני בייס|קורני סנדוויץ|דגנ|חטיפ|חטיף|שוקולד|מוזלי|גרנולה|שיבולת|cereal|bar\b/],
+  ['נעם',/גבינ|גבנ[צס]|צהובה|cheese/],
   ['קריסטל',/גזוז|מוגז|לימונדה|אשכוליות|משקה|סודה|ליטר/],
   ['פיניש',/מדיח|קוו?אנטום|הברקה|להבקרה|אולטימ|קפסולות|טבליות|פאוו?ר|פאוואר/],
   ['אחלה',/חומוס|סלט|קולסלאו|קולסלו|סלק|ממרח|חציל|שקשוקה|טחינה/],
@@ -275,37 +280,49 @@ const contexts=new Map([
   ['צבר',/חומוס|סלט|טחינה|חציל|מטבוחה|טורקי|כרוב|פלפל/],
   ['תמי',/קמח|ללא גלוטן/],
   ['באדי',/מעדן|יוגורט|באדי תות [0-9]/],
-  ['קרמה',/שיער|שמפו|רחצה|קרם גוף|קרם ידיים|דאו |דיאודורנט|תחליב|סבון|מרכך|מסכה/],
+  ['קרמה',/שיער|שמפו|רחצה|קרם גוף|קרם ידיים|קרמה מן|גילוח|דאודורנט|דיאודורנט|דאו |תחליב|סבון|מרכך|מסכה/],
   ['פינוק',/שיער|שמפו|רחצה|מרכך|סבון/],
-  ['מולר',/יוגורט|יוגרט|יוגור|יוג מולר|מעדן|מולר פרו|מולר אקטיב|מולר חלבון|yogurt/],
+  ['מולר',/יוגורט|יוגרט|יוגור|יוג מולר|מעדן|מולר מוקצף|מולר מיקס|מולר טופ|מולר ח טופ|מולר סימפלי|מולר ויטליה|מולר פרו|מולר אקטיב|מולר חלבון|yogurt/],
   ['מגנום',/שלגון|גליד|מאגדת מיני מגנום/],
   ['אולוויז',/תחבו|תחתו|מגני|פדים|אולוויז/]
 ]);
 const ambiguousTitle=new Set(['עמק','מיה','טרה','ניקס','אפרופו','עלית','ניקול',
   'crystal','alternative','buddy','elite','tara','mia','emek']);
 const sublabels=new Map([
-  ['אסם',['במבה','ביסלי','אפרופו']],['תנובה',['עמק','פיראוס','יופלה','נפוליאון','מעדנות','מאמא עוף','סנפרוסט','יולו','באדי','פרילי','תנובה GO','אלטרנטיב']],
-  ['שטראוס',['גמדים','מגנום','יטבתה','מילקי','דנונה','אקטיביה','אקטימל','דוריטוס','צ׳יטוס','תפוצ׳יפס']],
-  ['נסטלה',['נסקפה','פיטנס','קיט קט']],['פורינה',['פריסקיז','פנסי פיסט']],['לינדט',['לינדור']],['עלית',['שוקולית','כיף כף','טורטית','פסק זמן','ספלנדיד']]
+  ['אסם',['במבה','ביסלי','אפרופו','קרמוגית']],['תנובה',['עמק','פיראוס','יופלה','נפוליאון','מעדנות','מאמא עוף','סנפרוסט','יולו','באדי','פרילי','תנובה GO','אלטרנטיב','קרלו']],
+  ['שטראוס',['גמדים','מגנום','יטבתה','מילקי','דנונה','אקטיביה','אקטימל','דוריטוס','צ׳יטוס','תפוצ׳יפס','דניאלה','קרמיסימו','טעם הטבע']],
+  ['נסטלה',['נסקפה','פיטנס','קיט קט','לה קרמריה']],['פורינה',['פריסקיז','פנסי פיסט']],['לינדט',['לינדור']],['עלית',['שוקולית','כיף כף','טורטית','פסק זמן','ספלנדיד','טעמי','שוקולד פרה','רבע לשבע','מאסט']],
+  ['טרה',['נעם']],['ויסוצקי',['הגן הקסום']],['יקבי כרמל',['סלקטד']],['לוריאל',['אלביב']],['מיה',['גלילנד']],['סנו',['מקסימה','סנובון','ריצפז']],['ד״ר פישר',['קמיל בלו']],['שוורצקופף',['גליס']]
 ]);
+export function competingLabels(a,b){
+  return a!==b&&!sublabels.get(a)?.includes(b)&&!sublabels.get(b)?.includes(a);
+}
 const titlePattern=new RegExp('(?:^|[^א-תa-z])('+[...byAlias.keys()]
-  .filter(word=>!ambiguousTitle.has(word)&&!curatedOnly.has(byAlias.get(word))).sort((a,b)=>b.length-a.length).join('|')+')(?=$|[^א-תa-z])','g');
+  .filter(word=>contexts.has(byAlias.get(word))||(!ambiguousTitle.has(word)&&!curatedOnly.has(byAlias.get(word)))).sort((a,b)=>b.length-a.length).join('|')+')(?=$|[^א-תa-z])','g');
 export function brandEvidence(product){
   return resolveBrand(product,product&&archiveBrand(product));
 }
 export function resolveBrand(product,archived){
-  if(!product||product.review||product.kind==='weighed')return null;
+  if(!product||product.review||product.brandConflict||product.kind==='weighed')return null;
   // Color Naturals 5.15 has a truncated range name in the feed. Evidence in docs/release.md.
   if(product.id==='3600542431996'&&product.name==='צבע שיער קולור נטורל5.15'&&product.size==='1 יחידות'&&product.brand==='לוריאל'&&!product.fullName)
     return {brand:'גרנייה',from:'barcode'};
+  if(product.id==='7290114310239'&&product.name==='חלב מוע.נטול לקטוז2% 1.5'&&product.size==='1.50 ליטר'&&product.brand===''&&!product.fullName)
+    return {brand:'טרה',from:'barcode'};
   const named=new Set();
   const reviewed=skuInfo(product.id);
   if(reviewed?.warning)return null;
   const pack=reviewed?.he.split(' · ')[1];
   const verified=pack&&byAlias.get(normalize(pack.replace(/ (?:מהדרין )?ב(?:קרטון|בקבוק)$/,'')));
-  const titles=[product.name,product.fullName,product.alias].filter(Boolean).map(normalize);
+  const role=/(?:^| )(?:יצרן|יצרנית|יבואן|היבואן|יבואנית|ייבואן|משווק|מפיץ|ספק|מיוצר על ידי|מיוצר עבור|מיובא|manufactured by|imported by|distributed by|manufacturer|distributor|importer)(?: |$)/;
+  const titles=[product.name,product.fullName,product.alias].filter(Boolean).map(text=>normalize(text).split(role,1)[0]);
   const title=titles.join(' ');
   let incidental=false;
+  for(const field of titles){
+    if(!mentionsSeries.test(field))continue;
+    if(/(?:^| )(?:בטעם|בטעמי|בסגנון|בניחוח|בריח|תואם|תואמת|תואמים|מותאם|דמוי|חיקוי|כמו|דופ|compatible|like|dupe|inspired|style)(?: |$)/.test(field))continue;
+    for(const [key,pattern] of seriesAliases)if(info.has(key)&&pattern.test(field))named.add(key);
+  }
   for(const field of titles)for(const match of field.matchAll(titlePattern)){
     if(/(?:^| )(?:ב?טעם|בטעמי|בסגנון|בניחוח|בריח|מותאם ל|תואם ל|flavou?red|like|compatible with)$/.test(field.slice(0,match.index))||
        match[1]==='milky'&&field.includes('milky splas')){
@@ -313,13 +330,14 @@ export function resolveBrand(product,archived){
       continue;
     }
     const key=byAlias.get(match[1]);
-    if(contexts.has(key)&&!contexts.get(key).test(title)){
-      incidental=true;
+    if(contexts.has(key)&&!contexts.get(key).test(field)){
+      // A size token such as XL has no bearing on independently reviewed labels.
+      if(match[1]!=='xl')incidental=true;
       continue;
     }
     named.add(key);
   }
-  if(named.has('נפוליאון')&&!/גבינ|שמנת|שומן|גביע|cheese/.test(title))return null;
+  if(named.has('נפוליאון')&&!/גבינ|גב נפוליא?ון|גב נפולאון|שמנת|שומן|גביע|cheese/.test(title))return null;
   const raw=normalize(product.brand).replace(/ בעמ$/,'');
   const brand=byAlias.get(raw);
   if(brand==='תנובה'){
