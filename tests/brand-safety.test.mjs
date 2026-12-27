@@ -14,6 +14,19 @@ test('lactose-free cheese and milk show their consumer brands, independent of ma
   assert.equal(brandLabel(cheese,true),'Noam');
   assert.equal(brandLabel({name:'מארז נעם'}),'');
 });
+test('pack sizes cannot erase reviewed egg brands or supply an energy drink label',()=>{
+  assert.equal(brandLabel({name:'ביצים ארוזות XL 12יחידות',id:'7290001201572'}),'מ. לסר');
+  assert.equal(brandLabel({name:'ביצים 30יח ענקיות XL',id:'7290006684264'}),'ביצי הגליל');
+  assert.equal(brandLabel({name:'משקה במארז XL'}),'');
+  assert.equal(brandLabel({name:'משקה אנרגיה XL TEN'}),'אקס אל');
+});
+test('ambiguous series need context and cannot displace a distinct brand',()=>{
+  assert.equal(brandLabel({name:'מרק דגש עוף שקית 1ק קנור'}),'קנור');
+  assert.equal(brandLabel({name:'מרק דגש טעם עוף כשר לפסח'}),'');
+  assert.equal(brandLabel({name:'קורני בייס קרמל סולט138ג'}),'קורני');
+  assert.equal(brandLabel({name:'מלפפונים בחומץ קורני'}),'');
+  assert.equal(brandLabel({name:'תה חמוציות ויסוצקי הגן הקסום (25)'}),'הגן הקסום');
+});
 test('role declarations and unrelated flavor references cannot supply brand names',()=>{
   for(const name of ['קרקרים יצרן: אסם','מוצר יבואן רשמי: שופרסל','עוגה בטעם אוראו','עוגיות משווק על ידי אסם','טבליות תואמות לפיניש','חלב יצרן טרה','משקה imported by Tnuva']){
     assert.equal(brandLabel({name}),'',name);
