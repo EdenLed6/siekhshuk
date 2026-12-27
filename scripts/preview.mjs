@@ -24,9 +24,14 @@ const root = resolve('dist');
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.mjs':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2'};
 const portArg = process.argv.indexOf('--port');
 const port = Number(portArg >= 0 ? process.argv[portArg+1] : process.env.PORT || 3000);
+const offArg=process.argv.indexOf('--off-home');
+const preview=offArg>0?await import('./off-preview.mjs'):null;
+const off=preview?.openProvider(process.argv[offArg+1]);
 export const previewServer=http.createServer(async (req,res) => {
   try {
     const url = new URL(req.url,'http://localhost');
+    if(off&&!preview.loopback(req))return res.writeHead(403).end();
+    if(off&&url.pathname.startsWith('/off/'))return off(req,res,url);
     if (url.pathname.startsWith('/api/')) {
       const options = {method:req.method,headers:req.headers};
       if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -78,6 +83,11 @@ export const previewServer=http.createServer(async (req,res) => {
     if ((await stat(path)).isDirectory()) path = resolve(path,'index.html');
     if (!isPublicAsset('/'+path.slice(root.length+1).split(sep).join('/'))) {res.writeHead(404).end();return;}
     const type=types[extname(path)] || 'application/octet-stream';
+    if(off&&type.startsWith('text/html')){
+      res.writeHead(200,{...documentHeaders,'Content-Type':type,'Cache-Control':'no-store','X-Robots-Tag':'noindex'});
+      res.end((await readFile(path,'utf8')).replace(/<html\b/,'<html data-off-preview'));
+      return;
+    }
     res.writeHead(200,{'Content-Type':type,...(type.startsWith('text/html')?documentHeaders:{'Permissions-Policy':'geolocation=(self)'})});
     res.end(await readFile(path));
   } catch {
@@ -85,4 +95,4 @@ export const previewServer=http.createServer(async (req,res) => {
     res.writeHead(404,Object.fromEntries(missing.headers)).end(await missing.text());
   }
 });
-if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) previewServer.listen(port,'0.0.0.0');
+if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) previewServer.listen(port,off?'127.0.0.1':'0.0.0.0');

@@ -6,7 +6,7 @@ import {isPublicAsset} from '../scripts/public-assets.mjs';
 import {previewServer} from '../scripts/preview.mjs';
 import {catalogAPI} from '../server/catalog.mjs';
 
-const archive=['/data/photos.json','/data/photo-provenance.json','/data/search-photo-provenance.json',
+const archive=['/off/database.json','/off/queue.json','/data/off-policy.json','/assets/off/image.webp','/data/places/off-review.json','/data/photos.json','/data/photo-provenance.json','/data/search-photo-provenance.json',
   '/data/produce-photo-provenance.json','/assets/produce/orange.webp','/assets/products/7290000066134.jpg'];
 const source=JSON.parse(readFileSync(new URL('../dist/data/produce.json',import.meta.url)));
 const clean=source.products.map(({image,imageCaption,imageStatus,...item})=>item);

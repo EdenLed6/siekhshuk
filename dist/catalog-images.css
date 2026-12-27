@@ -22,3 +22,9 @@
 .sku-art.visual-loaded[data-visual="form-nasal"] svg,
 .sku-art.visual-loaded[data-visual="form-cooking"] svg{width:20cqh;height:17cqh;top:58%}
 .sku-art[data-visual="fresh-blueberry"],.sku-art[data-visual="fresh-apple"]{mix-blend-mode:multiply;filter:none}
+.sku-art>.off-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}
+.sku-art>.off-photo.off-ready{opacity:1}
+.sku-art:has(>.off-ready){background-image:none!important;filter:none}
+.sku-art:has(>.off-ready)::after,.sku-art:has(>.off-ready)~:is(.art-amount,.ingredient){display:none}
+.sku-art.sku-art:has(>.off-ready)>svg{visibility:hidden}
+.sl-thumb .sku-art:has(>.off-photo){inset:4px}

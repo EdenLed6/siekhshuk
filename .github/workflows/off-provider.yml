@@ -1,0 +1,19 @@
+name: OFF weekly offline checks
+on:
+  schedule:
+    - cron: '23 19 * * 0'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Exercise synthetic snapshots and failure paths
+        run: |
+          python3 -B -m unittest discover -s tests -p 'test_off_audit.py'
+          python3 -B -m unittest discover -s tests -p 'test_off_weekly.py'

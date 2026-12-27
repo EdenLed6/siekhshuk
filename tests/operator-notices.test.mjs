@@ -15,7 +15,7 @@ for(const lang of ['he','en']){
   });
   test(lang+' links to local illustration details on each policy page',()=>{
     for(const page of ['privacy','terms','accessibility']){
-      assert.ok(read(page).includes('href="'+prefix+'photo-credits/">'+(lang==='en'?'Product illustrations':'איורי מוצרים')+'</a>'),page);
+      assert.ok(read(page).includes('href="'+prefix+'photo-credits/">'+(lang==='en'?'Product images and illustrations':'תמונות ואיורי מוצרים')+'</a>'),page);
     }
   });
 }

@@ -383,6 +383,13 @@ export function resolveBrand(product,archived){
   return info.has(archived)?{brand:archived,from:'archive'}:null;
 }
 
+// Ask the existing resolver if an archive fallback would be allowed. The
+// sentinel is never returned or stored as a brand.
+export function acceptsBrandSuggestion(item){
+  return !brandEvidence(item)&&resolveBrand(item,info.keys().next().value)?.from==='archive';
+}
+export function displayBrandKey(key,english){return english?info.get(key)?.en||key:key;}
+
 const cache=new WeakMap();
 function brandOf(item){
   if(!cache.has(item))cache.set(item,brandEvidence(item)?.brand||'');
@@ -427,7 +434,11 @@ export function createBrandPicker($,ui,onChange){
   const picker=$('#brand-picker'),summary=$('#brand-picker-title'),search=$('#brand-picker-name');
   const options=$('#brand-picker-options'),status=$('#brand-picker-status'),clear=$('#brand-picker-clear');
   const selected=new Set();
-  const label=key=>ui(key,info.get(key).en);
+  let suggestion=null;
+  const itemBrand=item=>brandOf(item)||suggestion?.(item)||'';
+  const label=key=>info.has(key)?ui(key,info.get(key).en):key;
+  const matchesText=(key,q)=>info.has(key)?brandMatches(key,q):normalize(key).includes(normalize(q));
+  const text=key=>label(key).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
   const collator=new Intl.Collator(ui('he','en'),{sensitivity:'base'});
   let source=[],indexed,counts,keys=[],lastMarkup='';
   function draw(){
@@ -438,16 +449,21 @@ export function createBrandPicker($,ui,onChange){
     if(indexed!==source){
       indexed=source;
       counts=brandOptions(source);
+      if(suggestion)for(const item of source){
+        if(brandOf(item))continue;
+        const key=suggestion(item);
+        if(key)counts.set(key,(counts.get(key)||0)+1);
+      }
       keys=[...new Set([...counts.keys(),...selected])].sort((a,b)=>collator.compare(label(a),label(b)));
     }
-    // Only the curated dictionary supplies markup text. Source strings never enter HTML.
+    // Both dictionary labels and optional presentation labels are escaped as text.
     let matches=0,total=0;
     const markup=keys.map((key,i)=>{
       const count=counts.get(key)||0;
       if(selected.has(key))total+=count;
-      if(!brandMatches(key,search.value)||(!count&&!selected.has(key)))return '';
+      if(!matchesText(key,search.value)||(!count&&!selected.has(key)))return '';
       matches++;
-      return '<label><input type="checkbox" value="'+i+'"'+(selected.has(key)?' checked':'')+'><span>'+label(key)+'</span><small>'+count+'</small></label>';
+      return '<label><input type="checkbox" value="'+i+'"'+(selected.has(key)?' checked':'')+'><span>'+text(key)+'</span><small>'+count+'</small></label>';
     }).join('');
     if(markup!==lastMarkup){
       const focus=globalThis.document.activeElement;
@@ -489,13 +505,18 @@ export function createBrandPicker($,ui,onChange){
     get active(){return selected.size>0;},
     get chips(){return [...selected].map(key=>({key,name:label(key)}));},
     remove(key){selected.delete(key);},
-    matches(item){return !selected.size||selected.has(brandOf(item));},
+    useSuggestions(next){
+      suggestion=next;indexed=null;
+      for(const key of selected)if(!info.has(key))selected.delete(key);
+      if(!picker.open){options.textContent=lastMarkup='';keys=[];}
+    },
+    matches(item){return !selected.size||selected.has(itemBrand(item));},
     reset,
     filter(items){
       source=items;
       picker.hidden=!items.length&&!selected.size;
       draw();
-      return applyBrands(items,selected);
+      return suggestion&&selected.size?items.filter(p=>selected.has(itemBrand(p))):applyBrands(items,selected);
     }
   };
 }

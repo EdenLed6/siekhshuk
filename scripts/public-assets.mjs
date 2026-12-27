@@ -6,7 +6,7 @@ export function isPhotoArchive(path) {
 // Dist also contains internal project notes and the generated Worker bundle.
 // Only files used by customers belong in either public static file server.
 export function isPublicAsset(path) {
-  if (isPhotoArchive(path)) return false;
+  if (isPhotoArchive(path) || /^\/(?:assets|data)(?:\/places)?\/off(?:[./_-]|$)/i.test(path)) return false;
   if (path.includes('\\') || path.split('/').some(part=>part.startsWith('.'))) return false;
   if(/^\/assets\/visuals\//i.test(path)){
     const match=/^\/assets\/visuals\/([a-z0-9-]+)\.webp$/.exec(path);
