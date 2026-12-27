@@ -2943,7 +2943,6 @@ function showView(view,{historyMode='push',focus=true,replace=false,loginFailed=
     const target=$('#'+view);
     target.focus({preventScroll:true});
     if(returning&&catalogScroll)globalThis.scrollTo?.({top:catalogScroll,behavior:'instant'});
-    else if(view==='catalog')target.scrollIntoView({block:'start'});
     else globalThis.scrollTo?.({top:0,behavior:'instant'});
   }
 }
@@ -3184,7 +3183,12 @@ shopMenu.addEventListener('keydown',event=>{
 });
 document.addEventListener('click',event=>{if(shopMenu.open&&!shopMenu.contains(event.target)&&!$('#dialog').contains(event.target))shopMenu.open=false;});
 $('#mobile-basket').addEventListener('click',basketNav);
-for(const logo of document.querySelectorAll?.('a.logo[href="#top"],[data-home],a.skip[href="#catalog"]')||[])logo.addEventListener('click',event=>{event.preventDefault();catalogNav();});
+for(const link of document.querySelectorAll?.('a.logo[href="#top"],[data-home],a.skip[href="#catalog"]')||[])link.addEventListener('click',event=>{
+  event.preventDefault();
+  catalogScroll=0;
+  catalogNav();
+  if(link.classList.contains('skip'))$('#catalog').scrollIntoView({block:'start'});
+});
 $('#load-more').addEventListener('click',showMoreProducts);
 for(const node of document.querySelectorAll('[data-icon]')){node.outerHTML=icon(node.dataset.icon);}
 async function fetchJson(path){

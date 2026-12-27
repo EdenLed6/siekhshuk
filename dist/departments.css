@@ -1,13 +1,15 @@
-.hero{min-height:132px;margin-top:16px;grid-template-columns:1.8fr 1fr}
-.hero-copy{display:block;padding:17px 26px}
-.hero-copy .eyebrow{display:none}
-.hero .hero-copy h1{font-size:38px;margin:0 0 8px}
-.hero-copy p{margin:0}
-.hero-visual{min-height:0}
-.hero-visual .hero-disc{width:65%;max-width:245px}
+.hero{margin-top:clamp(10px,1.2vw,16px);min-height:0;grid-template-columns:max-content clamp(112px,37vw,224px);justify-content:center;gap:clamp(14px,5vw,74px);padding-block:6px}
+.hero-copy{display:block;padding:0}
+.hero .hero-copy h1{font-size:clamp(28px,9vw,64px);font-weight:850;letter-spacing:-.055em;line-height:1.1;margin:0}
+.hero-copy h1::after{content:"";display:inline-block;width:.14em;height:.14em;margin-inline-start:.045em;background:#d28727}
+.hero-visual{grid-column:2;grid-row:1;min-height:0;aspect-ratio:1.55}
+.hero .hero-visual img{width:100%;inset:0;mix-blend-mode:normal}
+.hero-visual .hero-disc{width:80%;max-width:none}
+.hero-visual .hero-spark{font-size:clamp(14px,3.7vw,24px)}
+.hero-visual .spark-one{top:6%;left:-4%}
+.hero-visual .spark-two{bottom:14%;right:-3%;font-size:clamp(10px,2.6vw,18px)}
 .shopping-intro{margin-top:10px;padding:10px 16px}
 .shopping-intro .coverage-disclaimer{margin-top:6px}
-html[data-shop-view="catalog"] .hero{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%)}
 html[data-shop-view="catalog"] .shopping-intro{margin:10px 0 0;padding:0;border:0;background:transparent}
 html[data-shop-view="catalog"] .shopping-steps{display:none}
 html[data-shop-view="catalog"] .workspace{margin-top:15px}
@@ -60,12 +62,6 @@ html[data-shop-view="catalog"] .workspace{margin-top:15px}
  #departments.rail .department-tile{flex-basis:81px}
 }
 @media(max-width:640px){
- .hero{min-height:108px;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-rows:auto;margin-top:10px}
- .hero .hero-copy{padding:12px 13px}
- .hero .hero-copy h1{font-size:28px;margin-bottom:6px}
- .hero-copy p{font-size:12px;line-height:1.4;margin:0}
- .hero-visual{grid-row:1;min-height:0}
- .hero-visual .hero-disc{width:92%}
  .shopping-intro{padding:10px}
  .shopping-intro .shopping-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
  .shopping-intro .shopping-steps li{flex-direction:column;text-align:center;gap:4px;line-height:1.28;font-size:12px}

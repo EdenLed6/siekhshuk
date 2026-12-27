@@ -70,10 +70,26 @@ try {
         'Page overflow in '+lang+' at '+width);
       await dept('fruit').waitFor();
       assert.equal(await page.locator('html').getAttribute('lang'),lang);
+      const hero=page.locator('.hero'),photo=hero.locator('img[src="/assets/design/grocery-hero.webp"]');
+      await photo.evaluate(img=>img.decode());
+      const banner=await hero.boundingBox(),art=await photo.boundingBox(),search=await page.locator('#search').boundingBox();
+      assert(banner&&art&&art.width>=90&&art.height>=60,'Catalog illustration must be visible');
+      assert(art.x>=banner.x-1&&art.x+art.width<=banner.x+banner.width+1&&art.y>=banner.y-1&&
+        art.y+art.height<=banner.y+banner.height+1,'Keep the illustration inside the banner');
+      assert.equal((await hero.locator('.hero-copy').innerText()).trim(),lang==='he'?'שיקשוק':'ChicShuk');
+      assert(banner.y>=-1&&search&&search.y>=banner.y+banner.height-1&&search.y+search.height<=page.viewportSize().height);
+      assert(await page.locator('#search').isEditable());
       await fits();
       await dept('fruit').click();
       await sub('berries').click();
       await variants.waitFor();
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await page.locator('a.skip').press('Enter');
+      assert(await page.evaluate(()=>document.activeElement.id==='catalog'&&scrollY>0));
+      await page.locator('[data-home]').click();
+      assert.equal(await page.evaluate(()=>scrollY),0,'Logo returns above the catalog search');
+      assert((await hero.boundingBox()).y>=0);
+      await page.emulateMedia({reducedMotion:'no-preference'});
       assert.equal(await variants.count(),1);
       assert.equal(await page.locator('#cards .product').count(),2);
       await add(organic).waitFor();
