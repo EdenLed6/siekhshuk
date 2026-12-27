@@ -59,6 +59,10 @@ export function openProvider(base){
     }
     return {active,dir,database,guards:previous};
   }
+  // Build the local identity guard before listening. Keep request-time file and policy checks.
+  try{current();}catch(error){
+    console.warn('OFF preview unavailable at startup',error.code||error.name);
+  }
   return (req,res,url)=>{
     const headers={'Cache-Control':'private, no-store, max-age=0','X-Content-Type-Options':'nosniff',
       'Cross-Origin-Resource-Policy':'same-origin','X-Robots-Tag':'noindex, nofollow'};

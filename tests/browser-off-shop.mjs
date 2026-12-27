@@ -18,6 +18,12 @@ previewServer.listen(0,'127.0.0.1');await once(previewServer,'listening');
 const origin='http://127.0.0.1:'+previewServer.address().port;
 let browser;
 try{
+ const start=performance.now();
+ const receipt=await fetch(origin+'/off/manifest.json');
+ const elapsed=performance.now()-start;
+ assert.ok(receipt.ok,'A valid local demo must serve its manifest');
+ assert.deepEqual(await receipt.json(),meta.manifest);
+ assert.ok(elapsed<1000,'First manifest request rebuilt the entire catalog: '+elapsed+' ms');
  browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL,headless:true});
  for(const lang of ['he','en'])for(const width of [390,1280]){
   const page=await browser.newPage({viewport:{width,height:844},locale:lang,serviceWorkers:'block'});
