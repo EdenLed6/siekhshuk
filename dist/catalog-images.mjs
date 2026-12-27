@@ -6,6 +6,7 @@ import {ui} from './locale.mjs';
 import {productVisual} from './product-visuals.mjs';
 import {renderStudio} from './studio-art.mjs';
 import {departmentArt} from './department-art.mjs';
+import {packMatch,loadPackCards} from './pack-cards.mjs';
 
 // Local, unbranded illustrations. No product text is interpolated into an SVG.
 const cream='#fffefa',green='#368940',leaf='#75b943',sky='#9ad8ee',blue='#2666ba',red='#ec4345',gold='#f4bc52';
@@ -126,7 +127,9 @@ function illustration(visual){
 
 export function productImage(product){
   const visual=productVisual(product);
-  return illustration(visual)+drawDetails(illustrationFacts(product,visual))+'<small class="sku-caption">'+ui('להמחשה בלבד','For illustration only')+'</small>';
+  const row=packMatch(product);
+  const art=illustration(visual);
+  return (row?art.replace('<span ','<span data-exact="'+row.id+'" '):art)+drawDetails(illustrationFacts(product,visual))+'<small class="sku-caption">'+ui('להמחשה בלבד','For illustration only')+'</small>';
 }
 export {productImage as variantImage};
 
@@ -134,6 +137,7 @@ export {productImage as variantImage};
 const pending=new Map();
 export function loadVisuals(container){
   if(typeof Image==='undefined'||!container?.querySelectorAll)return;
+  loadPackCards(container);
   for(const node of container.querySelectorAll('.sku-art[data-visual]')){
     const key=node.dataset.visual;
     if(!visualKind(key))continue;

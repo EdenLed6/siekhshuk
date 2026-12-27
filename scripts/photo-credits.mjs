@@ -33,6 +33,7 @@ for(const lang of ['he','en']){
 </head><body id="top" class="notice-page">
 <header><a class="notice-return" href="${home}?lang=${lang}">${t('חזרה לשיקשוק','Back to ChicShuk')}</a>${toggle}</header>
 <main><h1>${title}</h1>
+<p><a href="/assets/pack-cards/credits.json" download>${t('הורדת מקורות הצילומים, הייחוס והרישיונות לפי מוצר','Download photo sources, credits and licenses by product')} (JSON)</a></p>
 <p class="intro"><strong>${t('להמחשה בלבד','For illustration only')}.</strong> ${t('שיקשוק מציג צילומים מייצגים, הדמיות שנוצרו בבינה מלאכותית ואיורים לפי סוג המוצר. המוצר והאריזה בפועל עשויים להיראות אחרת.','ChicShuk uses representative photos, AI-generated renderings and illustrations by product type. The actual product and packaging may look different.')}</p>
 <nav class="notice-toc" aria-label="${t('בעמוד זה','On this page')}">${sections.map(([id,,label])=>'<a href="#'+id+'">'+label+'</a>').join('')}<a href="/assets/visuals/credits.txt">${t('מקורות ורישיונות','Sources and licenses')}</a></nav>
 ${sections.map(([id,art,label,description])=>`<section id="${id}" class="art-example" tabindex="-1">

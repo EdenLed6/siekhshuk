@@ -19,6 +19,7 @@ import {departmentLabel,departments} from './departments.mjs';
 import {checkoutLine,inactiveBasketLine} from './shopping-eligibility.mjs';
 import {identityFor} from './product-identities.mjs';
 import {productImage,variantImage,loadVisuals} from './catalog-images.mjs';
+import {packMatch,creditHtml} from './pack-cards.mjs';
 import {familyById,swapFamilyForSku,familyForSku,skuInfo,swapKey,originalSku,packSwaps,unpackSwaps,swapSummary} from './equivalents.mjs';
 import {combinedRange,comparablePack,groupCards,priceMatches,splitChoices} from './catalog-groups.mjs';
 import {browseProducts,facetCounts,indexItem as indexRawItem,catalogText,isIngredientSearch,packSizeConflict,productFacet,searchIndexed,searchSuggestion,skuIdentity,sortCatalogCards} from './catalog-search.mjs';
@@ -1592,7 +1593,7 @@ function showProduct(id,open=true){
   const technical='<details><summary>'+ui('פרטי מוצר וברקוד','Product details and barcode')+'</summary><dl class="detail-grid">'+details+'</dl>'+illustrations+'</details>';
   const proof=readyArea()?'':'<details><summary>'+ui('מקורות המחיר הארצי','National price sources')+'</summary>'+estimateDetails(id)+reportPriceLink()+'</details>';
   const warning=skuInfo(id)?.warning?'<p>'+escapeHtml(detailsLine(p))+'</p>':'';
-  showDialog('product',productTitle(p),'<div class="product-body">'+back+overview+warning+priceCeiling(p,true)+quoteDetails(p)+technical+proof+
+  showDialog('product',productTitle(p),'<div class="product-body">'+back+overview+creditHtml(packMatch(p))+warning+priceCeiling(p,true)+quoteDetails(p)+technical+proof+
     '</div><div class="product-footer"><div class="dialog-action">'+button+'</div></div>',open);
   loadVisuals($('#dialog-content'));
   dialog.querySelectorAll('.product-body details').forEach((el,i)=>{el.open=expanded[i]||false;});
