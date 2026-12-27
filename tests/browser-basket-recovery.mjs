@@ -204,8 +204,18 @@ try{
         localStorage.removeItem(activeKey);
         localStorage.setItem(basketKey,JSON.stringify(Object.fromEntries(Array.from({length:n},(_,i)=>[String(7290000000010+i),1]))));
       },{n,basketKey,activeKey});
+      const delivery=Promise.withResolvers();
+      await page.route('**/data/online-stores.json',async route=>{
+        await delivery.promise;
+        await route.fulfill({json:{stores:[]}});
+      },{times:1});
       await page.goto(base+'basket/');await page.waitForSelector('.basket-action');
       assert.equal(await page.locator('#basket .basket-line').count(),n);
+      const middle=await page.locator('.basket-line').nth(n/2).elementHandle();
+      assert.match(await middle.innerText(),/טוענים מחירים|Loading prices/);
+      delivery.resolve();
+      await page.waitForFunction(()=>/אין מחיר באזור|No price in this area/.test(document.querySelector('.basket-line').innerText));
+      assert.ok(await middle.evaluate(el=>el.isConnected),'area prices must not detach a row during scroll');
       await page.locator('.basket-line').nth(n/2).scrollIntoViewIfNeeded();
       assert.ok(await page.locator('.basket-action').evaluate(el=>{
         const b=el.getBoundingClientRect();return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));

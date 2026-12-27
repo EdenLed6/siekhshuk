@@ -8,7 +8,7 @@ const milk='7290004131074',otherMilk='7290000522326',eggs='7290001201602',tomato
 const berries=['1230000292009','710497311007'],organic='7290018758359';
 const ranges={
   stores:['example|1|1'],dates:[new Date().toISOString().slice(0,10)],
-  rows:{[berries[0]]:[1500,1500,1,0,0,1,0,0],[berries[1]]:[2500,2500,1,0,0,1,0,0]}
+  rows:{[berries[0]]:[2500,2500,1,0,0,1,0,0],[berries[1]]:[1500,1500,1,0,0,1,0,0]}
 };
 const rows=[
   ['6977681740485','פטה בטעם טונה 100 גרם','','1 קילוגרם','חלב וביצים'],
@@ -41,6 +41,13 @@ try {
         if(url.origin!==origin)return route.abort();
         if(path==='/data/assortment.json')return route.fulfill({json:{rows,updated:'2026-12-13'}});
         if(path==='/data/price-ranges.json')return route.fulfill({json:ranges});
+        if(path==='/data/branches.json')return route.fulfill({json:{stores:[
+          {id:'near',status:'physical',city:'פתח תקווה',address:'רחוב א',name:'אזור הבדיקה'}
+        ]}});
+        if(path==='/data/local-offers.json')return route.fulfill({json:{stores:{
+          near:berries.map((id,i)=>[id,i?2500:1500,ranges.dates[0],'https://example.org/berries'])
+        }}});
+        if(path==='/data/online-stores.json')return route.fulfill({json:{stores:[]}});
         if(!path.startsWith('/api/'))return route.continue();
         if(path==='/api/products'){
           assert.equal(route.request().method(),'POST');
@@ -93,10 +100,13 @@ try {
       assert.equal(await variants.count(),1);
       assert.equal(await page.locator('#cards .product').count(),2);
       await add(organic).waitFor();
+      await page.locator('#cards [data-range-group] [data-low="1500"] + small + [data-high="2500"]').waitFor();
       // Filter individual offers before grouping. Unknown and over-budget SKUs must not slip in.
       await showFilters();
       await page.locator('#price-filter').selectOption('2000');
       await add(berries[0]).waitFor();
+      assert.equal(await page.locator('#cards [data-low="1500"]').count(),1);
+      assert.equal(await page.locator('#cards [data-high]').count(),0);
       assert.equal(await page.locator('#cards .product').count(),1);
       await page.locator('#reset-product-filters').click();
       await variants.waitFor();

@@ -38,6 +38,15 @@ class Surface {
 
 let imports = 0;
 const code='7290000066318', savedKey='sal-katan:area:v1', city='רמת גן';
+const offerDay=new Date().toISOString().slice(0,10);
+const otherCode='7290000000999';
+function nearbyFixture(){
+  const branches=['a','b','c'].map((id,i)=>({id,city:i===2?'חיפה':city,status:'physical',name:'חנות '+id,address:'רחוב א'}));
+  const offer=(id,amount)=>[id,amount,offerDay,'https://example.org/source'];
+  return {branches,localOffers:{stores:{
+    a:[offer(code,725),offer(otherCode,475)],b:[offer(code,935)],c:[offer(code,115),offer(otherCode,1235)]
+  }}};
+}
 async function mount(savedMode, onlineFails=false, settings={}) {
   const nodes = new Map();
   const get = key => {if(!nodes.has(key)) nodes.set(key,new Surface()); return nodes.get(key);};
@@ -64,8 +73,11 @@ async function mount(savedMode, onlineFails=false, settings={}) {
       return Response.json(await (settings.localOffers||{stores:{}}));
     }
     if(url.pathname==='/data/catalog.json') return Response.json({stores:[physical],products:[product],asOf:'2026-11-24'});
+    if(url.pathname==='/data/online-stores.json')return Response.json({stores:settings.onlineStores||[]});
     if(url.pathname==='/data/produce.json')return Response.json({products:settings.produce || []});
-    if(url.pathname==='/data/price-ranges.json')return Response.json({stores:['qa|1|1','qa|1|2'],dates:['2026-11-24'],rows:{[code]:[300,500,2,0,0,1,0,1]}});
+    if(url.pathname==='/data/price-ranges.json')return Response.json({stores:['qa|1|1','qa|1|2'],dates:[offerDay],rows:{
+      [code]:[300,1500,2,0,0,1,0,1],[otherCode]:[420,1700,2,0,0,1,0,1]
+    }});
     if(url.pathname==='/api/product-range')return Response.json({id:url.searchParams.get('id'),range:null});
     if(url.pathname==='/api/area-services')return Response.json({city,stores:[],kiosks:[],deliveryOptions:[]});
     if(url.pathname==='/data/branches.json')return Response.json({stores:settings.branches||[],offerRegions:settings.regions?.()});
@@ -169,6 +181,94 @@ test('an incomplete online check cannot rule out a complete basket',async()=>{
   assert.doesNotMatch(get('#online-results').innerHTML,/אין תוצאת אונליין|אף הצעת אונליין/);
 });
 
+test('a selected city scopes both ends on cards, product details and basket lines',async()=>{
+  const {get,doc}=await mount('physical',false,nearbyFixture());
+  await clickAction(doc,'product',{id:code});
+  for(const id of ['#cards','#dialog-content','#basket-body']){
+    const html=get(id).innerHTML;
+    assert.match(html,/data-low="725".*data-high="935"/s,id);
+    assert.doesNotMatch(html,/data-(?:low|high)="(?:300|1500|115)"|מחיר שמור באזור|local-offer/,id);
+  }
+  assert.match(get('#dialog-content').innerHTML,/example.org\/source/);
+  assert.doesNotMatch(get('#basket-body').innerHTML,/טווח ארצי|אומדן ארצי/);
+});
+
+test('a missing city price stays missing even when a valid national estimate exists',async()=>{
+  const before=await mount();
+  assert.match(before.get('#cards').innerHTML,/data-low="300".*data-high="1500"/s);
+  const {get}=await mount('physical');
+  assert.match(get('#cards').innerHTML,/אין מחיר באזור/);
+  for(const id of ['#cards','#basket-body']){
+    assert.doesNotMatch(get(id).innerHTML,/data-low="300"|data-high="1500"|טווח ארצי|אומדן ארצי/,id);
+  }
+});
+
+test('a city switch replaces the card and basket range and discards a superseded response',async()=>{
+  const first=Promise.withResolvers();
+  const {branches,localOffers}=nearbyFixture();
+  let requests=0;
+  const {get,doc}=await mount('physical',false,{
+    branches,offerResponse(){return ++requests===1?first.promise:Response.json(localOffers);}
+  });
+  assert.equal(requests,1);
+  await clickAction(doc,'area');
+  get('#city').value='חיפה';
+  get('input[name="shop-mode"]:checked').value='physical';
+  get('#physical-scope').value='city';
+  await get('#city-form').emit('submit');
+  await setImmediate();
+  assert.equal(requests,2);
+  first.resolve(Response.json(localOffers));
+  await setImmediate();
+  for(const id of ['#cards','#basket-body']){
+    assert.match(get(id).innerHTML,/data-low="115"/,id);
+    assert.doesNotMatch(get(id).innerHTML,/data-low="(?:725|300)"|data-high=/,id);
+  }
+});
+
+test('delivery needs explicit coverage and contributes to both endpoints only in the selected channel',async()=>{
+  const book=(id,place,amount)=>({chainId:'shop',subChainId:'0',storeId:id,name:'משלוחים',cities:[place],
+    pricebookScope:'delivery',coverageUrl:'https://example.org/coverage',priceSourceUrl:'https://example.org/prices',
+    asOf:offerDay,prices:{[code]:amount}});
+  const settings={...nearbyFixture(),onlineStores:[book('1',city,650),book('2','חיפה',100),book('3','חיפה',3250)]};
+  for(const [mode,low,high] of [['online',650,null],['physical',725,935],['both',650,935]]){
+    const {get}=await mount(mode,false,settings);
+    const html=get('#cards').innerHTML;
+    assert.deepEqual([...html.matchAll(/data-low="(\d+)"/g)].map(m=>Number(m[1])),[low],mode);
+    assert.deepEqual([...html.matchAll(/data-high="(\d+)"/g)].map(m=>Number(m[1])),high?[high]:[],mode);
+    if(mode!=='physical')assert.match(html,/לפני משלוח/);
+  }
+});
+
+test('price sort and ceiling use local minima even with the availability checkbox off',async()=>{
+  const {get}=await mount('physical',false,{...nearbyFixture(),assortmentRows:[
+    [otherCode,'במבה מתוקה','','25 גרם','חטיפים']
+  ]});
+  get('#search').value='ב';
+  await get('#search').emit('input');
+  assert.ok(!get('#local-only').checked);
+  for(const [order,expected] of [['ascending',[475,725]],['descending',[725,475]]]){
+    get('#catalog-sort').value=order;
+    await get('#catalog-sort').emit('change');
+    assert.deepEqual([...get('#cards').innerHTML.matchAll(/data-low="(\d+)"/g)].map(m=>Number(m[1])),expected);
+  }
+  get('#price-filter').value='500';
+  await get('#price-filter').emit('change');
+  assert.ok(!get('#cards').innerHTML.includes('data-id="'+code+'"'));
+  assert.ok(get('#cards').innerHTML.includes('data-id="'+otherCode+'"'));
+  assert.doesNotMatch(get('#cards').innerHTML,/data-high=/);
+});
+
+test('manual group includes local extremes across variants without using national or distant offers',async()=>{
+  const {get}=await mount('physical',false,{...nearbyFixture(),assortmentRows:[
+    [otherCode,'במבה QA','QA','80 גרם','חטיפים']
+  ]});
+  const html=get('#cards').innerHTML;
+  assert.match(html,/data-range-group=/);
+  assert.match(html,/data-low="475".*data-high="935"/s);
+  assert.doesNotMatch(html,/data-(?:low|high)="(?:115|1235|300|1700)"/);
+});
+
 test('basket uses one complete dated branch estimate, drops it on failure and labels units',async()=>{
   const sid='qa|1|1',day=new Date().toISOString().slice(0,10);
   const {get}=await mount('physical',false,{
@@ -178,7 +278,10 @@ test('basket uses one complete dated branch estimate, drops it on failure and la
   });
   const body=get('#basket-body');
   assert.match(body.innerHTML,/מוצר אחד.*2 יחידות/);
-  assert.match(get('#cards').innerHTML,/class="local-offer"[^>]*>.*חנות סמוכה.*<time/);
+  const cards=get('#cards').innerHTML;
+  assert.equal(cards.match(/3[.,]25/g)?.length,1);
+  assert.match(cards,/data-low="325"/);
+  assert.doesNotMatch(cards,/data-high=|local-offer|חנות סמוכה|מחיר שמור באזור/);
   assert.match(body.innerHTML,/class="basket-line">.*3[.,]25.*חנות סמוכה.*<time/);
   assert.match(body.innerHTML,/6[.,]50/);
   assert.match(body.innerHTML,/example.org\/verified/);

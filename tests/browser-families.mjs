@@ -28,12 +28,25 @@ try{
       const req=route.request(),url=new URL(req.url()),path=url.pathname;
       if(/^\/(?:api\/photo|data\/photos\.json|assets\/(?:products|produce)\/)/.test(path))errors.push('Unexpected product photo request');
       if(url.origin!==origin)return route.abort();
+      const day=new Date().toISOString().slice(0,10);
+      const [first,second]=familyById(id).ids;
+      if(!live&&path==='/data/branches.json')return route.fulfill({json:{stores:[
+        {id:'demo|1|1',name:'סניף הבדיקה',address:'רחוב א',city:'פתח תקווה',status:'physical'}
+      ]}});
+      if(!live&&path==='/data/local-offers.json')return route.fulfill({json:{stores:{
+        'demo|1|1':[[first,950,day,'https://example.org/branch?item_code='+first]]
+      }}});
+      if(!live&&path==='/data/online-stores.json')return route.fulfill({json:{stores:[
+        {chainId:'vendor',subChainId:'0',storeId:'1',name:'Delivery',pricebookScope:'delivery',cities:['פתח תקווה'],
+          coverageUrl:'https://example.org/coverage',priceSourceUrl:'https://example.org/prices',asOf:day,prices:{[second]:2450}},
+        {chainId:'other',subChainId:'0',storeId:'2',name:'Out of area',pricebookScope:'delivery',cities:['חיפה'],
+          coverageUrl:'https://example.org/elsewhere',priceSourceUrl:'https://example.org/other',asOf:day,prices:{[first]:100,[second]:3500}}
+      ]}});
       if(!live&&path==='/data/price-ranges.json'){
-        const [first,second]=familyById(id).ids;
         return route.fulfill({json:{
-          dates:[new Date().toISOString().slice(0,10)],
+          dates:[day],
           stores:['demo|1|1','demo|1|2','demo|1|3'],onlineStoreId:'demo|1|3',onlineSourceUrl:'https://example.org/prices',
-          rows:{[first]:[950,1200,2,0,0,1,0,1],[second]:[2450,2450,1,0,0,1,2,2]}
+          rows:{[first]:[850,1200,2,0,0,1,0,1],[second]:[2950,2950,1,0,0,1,2,2]}
         }});
       }
       if(!live&&path==='/data/assortment.json')return route.fulfill({json:{
@@ -72,11 +85,12 @@ try{
       const cover=await card.locator('.sku-art').evaluate(el=>getComputedStyle(el).backgroundImage);
       assert.ok(cover.includes(origin+'/assets/visuals/eggs.webp'));
       await card.locator('[data-low="950"] + small + [data-high="2450"]').waitFor();
+      assert.equal(await card.locator('.local-offer').count(),0);
       const [low,high]=await card.locator('.pair-price bdi').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().x));
       assert.ok(lang==='he'?low>high:low<high,'The minimum starts the range in the reading direction');
       assert.match(await card.innerText(),/סניפים ואונליין|Stores \+ online/);
       await card.locator('.pick-brand').click();
-      assert.match(await page.locator('.group-estimate').innerText(),/אונליין לפני משלוח|Online before delivery/);
+      assert.match(await page.locator('.group-estimate').innerText(),lang==='he'?/סניפים ואונליין · לפני משלוח/:/Stores \+ online · before delivery/);
       const variants=page.locator('.variant-row .variant-art');
       assert.ok(await variants.count());
       assert.ok(await variants.evaluateAll(items=>items.every(item=>{
@@ -86,8 +100,9 @@ try{
       })),'Every variant shows a local drawing clear of its caption');
       const proofs=page.locator('.group-estimate a');
       assert.equal(await proofs.count(),2);
-      assert.equal(await proofs.first().getAttribute('href'),'https://example.org/prices');
-      assert.equal(new URL(await proofs.last().getAttribute('href')).searchParams.get('item_code'),winner);
+      assert.deepEqual((await proofs.evaluateAll(nodes=>nodes.map(a=>a.href))).sort(),
+        ['https://example.org/branch?item_code='+winner,'https://example.org/prices']);
+      assert.equal(await page.locator('.group-estimate time[datetime]').count(),2);
       await page.keyboard.press('Escape');
       await page.locator('#dialog').waitFor({state:'hidden'});
     }

@@ -36,6 +36,7 @@ try{
       const url=new URL(route.request().url());
       if(url.origin!==origin)return route.abort();
       if(url.pathname==='/data/branches.json')return route.fulfill({json:{stores:[branch]}});
+      if(url.pathname==='/data/online-stores.json')return route.fulfill({json:{stores:[]}});
       if(url.pathname==='/data/local-offers.json')return route.fulfill({json:{
         stores:{[branch.id]:[['7290104508943',425,verifiedOn,'https://example.org/source']]}
       }});
@@ -62,16 +63,21 @@ try{
     const box=await first.boundingBox();
     assert.ok(box.y+box.height<760);
     if(width===390){
-      const result=page.locator('#cards .product').filter({has:page.locator('[data-studio^="studio-puffs"]')}).first();
-      await result.locator('.local-offer').waitFor();
+      const result=page.locator('#cards .product').filter({has:page.locator('[data-id="7290104508943"]')});
+      await result.locator('[data-low="425"]').waitFor();
+      assert.ok(await result.locator('[data-studio^="studio-puffs"]').count());
+      assert.equal(await result.locator('.local-offer,[data-high]').count(),0);
+      assert.equal((await result.innerText()).match(/4[.,]25/g)?.length,1);
       await result.locator('.add').click();
       await page.locator('#dock-basket').click();
       await page.locator('#basket [data-action="increase"]').first().waitFor();
-      const estimate=page.locator('#basket .simple-line-detail').filter({has:page.locator('.local-offer')}).first();
+      const estimate=page.locator('#basket .simple-line-detail[data-price-id="7290104508943"]');
+      await estimate.locator('summary [data-low="425"]').waitFor();
       await estimate.locator('summary').click();
-      const badge=estimate.locator('.local-offer').first();
-      await badge.waitFor();
-      assert.equal(await badge.evaluate(el=>el.querySelector('small').getBoundingClientRect().top>=el.querySelector('bdi').getBoundingClientRect().bottom),true,'Source must start below the amount');
+      const proof=estimate.locator('.area-proof').first();
+      await proof.locator('a[href="https://example.org/source"]').waitFor();
+      await proof.locator('time[datetime]').waitFor();
+      assert.equal(await estimate.evaluate(el=>el.querySelector('.area-proof').getBoundingClientRect().top>=el.querySelector('summary bdi').getBoundingClientRect().bottom),true,'Source must start below the amount');
       await page.locator('#dock-catalog').click();
       assert.equal(await page.locator('#search').inputValue(),'במבה');
     }
