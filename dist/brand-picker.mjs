@@ -1,10 +1,11 @@
+import {archiveBrand} from './brand-archive.mjs';
 import {skuInfo} from './equivalents.mjs';
 
 // Explicit consumer labels and spellings only. Never infer a brand from a
 // seller, a manufacturer field, an address or the network serving a price.
 const labels=[
   ['תנובה','Tnuva','Tnouva'],['יטבתה','Yotvata','יוטבתה','יטבתא','מחלבת יטבתה'],
-  ['שופרסל','Shufersal','שופר סל','שופרסל דיל'],['רמי לוי','Rami Levy','Rami Levi'],
+  ['שופרסל','Shufersal','שופר סל','שופרסל דיל'],['רמי לוי','Rami Levy','Rami Levi','רמילוי'],
   ['טרה','Tara'],['שטראוס','Strauss'],['מחלבות גד','Gad Dairy','Gad Dairies'],
   ['עמק','Emek','גבינת עמק'],['נפוליאון','Napoleon'],['פיראוס','Piraeus'],['יופלה','Yoplait'],
   ['דנונה','Danone'],['מילקי','Milky'],['אקטיביה','Activia'],['אקטימל','Actimel'],['אלפרו','Alpro'],
@@ -27,7 +28,7 @@ const labels=[
   ['סנו','Sano'],['ניקול','Nikol'],['פיירי','Fairy'],['פרסיל','Persil'],
   ['קולגייט','Colgate'],['פלמוליב','Palmolive'],['סנסודיין','Sensodyne'],['אורל בי','Oral-B'],
   ['סבוקלם','SeboCalm'],['ג׳ילט','Gillette'],['ניבאה','Nivea','ניוואה'],['דאב','Dove'],['רקסונה','Rexona'],
-  ['פנטן','Pantene'],['הד אנד שולדרס','Head & Shoulders','הד אנד שולדרז'],['גרנייה','Garnier','גרנייר'],
+  ['פנטן','Pantene'],['הד אנד שולדרס','Head & Shoulders','הד אנד שולדרז','הד שולדרס'],['גרנייה','Garnier','גרנייר','קולור נטורלס','Color Naturals'],
   ['לוריאל','L’Oréal','Loreal','לוריאל פריז'],['לוריאל פרופסיונל','L’Oréal Professionnel'],
   ['לנקום','Lancôme','Lancome'],['רבלון','Revlon'],['אסתי לאודר','Estée Lauder','Estee Lauder'],
   ['קרליין','Careline'],['אינגלוט','Inglot','Inglot פולין'],['ניקס','NYX'],['קליניק','Clinique'],
@@ -39,6 +40,204 @@ const labels=[
 ];
 // Additional names need a product title or a curated catalog entry.
 const titleLabels=[
+  ["יכין","Yachin"],
+  ["צבר","Tzabar"],
+  ["זארובי","Zarubi"],
+  ["מוטולה","Motola"],
+  ["פרפקטו","Perfecto"],
+  ["סוכרזית","Sucrazit"],
+  ["לורפק","Lurpak"],
+  ["דורות","Dorot"],
+  ["קבוצת יבנה","Kvutzat Yavne"],
+  ["קליית גת","Kliat Gat"],
+  ["קיקומן","Kikkoman"],
+  ["הרדוף","Harduf"],
+  ["יד מרדכי","Yad Mordechai"],
+  ["צ׳וקטה","Choketa"],
+  ["לוקיטוס","Lokitos"],
+  ["יוגטה","Yogeta"],
+  ["אורביט","Orbit"],
+  ["ריטר ספורט","Ritter Sport","ריטר","Ritter"],
+  ["סלים דליס","Slim Delis"],
+  ["קיט קט","Kit Kat","קיטקט","KitKat"],
+  ["טיק טק","Tic Tac","טיקטק"],
+  ["טוויקס","Twix"],
+  ["אוזמו","Ozmo"],
+  ["כיפלי","Kifli"],
+  ["הריבו","Haribo"],
+  ["פרוטלה","Fruit-tella"],
+  ["סניקרס","Snickers"],
+  ["נייטשר ואלי","Nature Valley","נייצ'ר ואלי"],
+  ["לינדור","Lindor"],
+  ["הובה בובה","Hubba Bubba"],
+  ["בארכה","Baraka"],
+  ["שוקולית","Shokolit"],
+  ["פיטנס","Fitness"],
+  ["קורני","Corny"],
+  ["נובילוס","Nobilos"],
+  ["רפאלו","Raffaello"],
+  ["גלידל","Glidel"],
+  ["קרמיסימו","Cremissimo"],
+  ["תפוגן","Tapugan"],
+  ["בן אנד ג'ריס","Ben and Jerry's","בן וג'ריס","Ben & Jerry's"],
+  ["סטארבקס","Starbucks"],
+  ["גולדסטאר","Goldstar"],
+  ["פריניב","Priniv"],
+  ["סן בנדטו","San Benedetto"],
+  ["יקבי כרמל","Carmel Winery"],
+  ["דון חוליו","Don Julio"],
+  ["ויטמינצ׳יק","Vitaminchik"],
+  ["פומפדור","Pompadour"],
+  ["רקנאטי","Recanati"],
+  ["ג'ק דניאלס","Jack Daniel's"],
+  ["לנדוור","Landwer"],
+  ["רד בול","Red Bull"],
+  ["לוואצה","Lavazza"],
+  ["פאולנר","Paulaner"],
+  ["חורטיצה","Khortytsa"],
+  ["בקרדי","Bacardi"],
+  ["באדוויזר","Budweiser"],
+  ["ויינשטפן","Weihenstephan"],
+  ["סטלה ארטואה","Stella Artois"],
+  ["קרומבאכר","Krombacher"],
+  ["ג'ייקובס","Jacobs"],
+  ["מירינדה","Mirinda"],
+  ["סן פלגרינו","San Pellegrino"],
+  ["סמירנוף","Smirnoff"],
+  ["אוויאן","Evian"],
+  ["קינלי","Kinley"],
+  ["בירה מכבי","Maccabi Beer"],
+  ["בירה קורונה","Corona"],
+  ["בירה מלכה","Malka Beer"],
+  ["ג'וני ווקר","Johnnie Walker"],
+  ["מונסטר אנרג'י","Monster Energy"],
+  ["משק צוריאל","Meshek Zuriel"],
+  ["ויולייף","Violife"],
+  ["ארלה","Arla"],
+  ["משומשו","Mashu Mashu"],
+  ["פריגורט","Prigurt"],
+  ["מזולה","Mazola"],
+  ["סנדלפור","St. Dalfour"],
+  ["גמדים","Gamadim"],
+  ["סימפוניה","Symphonia"],
+  ["דוידוביץ","Davidovich"],
+  ["גריןליט","Green Lite"],
+  ["דגנית עין בר","Dganit Ein Bar"],
+  ["רידיפיין מיט","Redefine Meat"],
+  ["ביונד מיט","Beyond Meat"],
+  ["טיבון ויל","Tibon Veal"],
+  ["פילטונה","Filtuna"],
+  ["דלידג","Delidag"],
+  ["חוות המרעה","Havat HaMireh"],
+  ["ריו מרה","Rio Mare"],
+  ["פריסקיז","Friskies"],
+  ["פנסי פיסט","Fancy Feast","פנסיפיסט"],
+  ["וונפי","Wanpy","ונפי"],
+  ["דוגלי","Dogli"],
+  ["דנטלייף","DentaLife"],
+  ["פורינה","Purina"],
+  ["אברקלין","Ever Clean"],
+  ["פרינוק","Prinok"],
+  ["פריפלצת","Prifletzet"],
+  ["אוונט","Avent"],
+  ["בייביסיטר","BabySitter","בייבי סיטר"],
+  ["גרבר","Gerber"],
+  ["טוסו","Tosso"],
+  ["השחר העולה","HaShachar Ha'Ole"],
+  ["ד\"ר מרק","Dr. Mark"],
+  ["תמי","Tami"],
+  ["חמסי","Hamsi"],
+  ["ששון הקולה","Sasson Hakole"],
+  ["סקיני פסטה","Skinny Pasta"],
+  ["מרסי","Merci"],
+  ["מרבה","Merba"],
+  ["קלוגס","Kellogg's"],
+  ["סניידרס","Snyder's"],
+  ["שמרית","Shimrit"],
+  ["קפולסקי","Kapulsky"],
+  ["מקס ברנר","Max Brenner"],
+  ["דלתון","Dalton"],
+  ["פרשר","Fresher"],
+  ["גאטו נגרו","Gato Negro"],
+  ["לה וואש קירי","La Vache qui rit"],
+  ["דלידוג","Delidog"],
+  ["פרזידנט","Président","פרסידנט"],
+  ["רוטב טבסקו","Tabasco Sauce"],
+  ["וודקה אבסולוט","Absolut Vodka"],
+  ["מים עין גדי","Ein Gedi Water"],
+  ["מסטיק בזוקה","Bazooka Gum"],
+  ['ספיד סטיק','Speed Stick'],
+  ['ליידי ספיד סטיק','Lady Speed Stick'],
+  ['קמיל בלו','Kamil Blue'],
+  ['אפקטיב קר','Effective Care'],
+  ['אולטרסול','Ultrasol'],
+  ['סרקל','Sarakal'],
+  ['קוטקס','Kotex'],
+  ['אסותא','Assuta'],
+  ['טמפקס','Tampax'],
+  ['Titania','Titania'],
+  ['Fabre','Fabre'],
+  ['ליסטרין','Listerine'],
+  ['אורביטול','Orbitol'],
+  ['ג׳ורדן','Jordan'],
+  ['לבלו','Labello'],
+  ['פרודונטקס','Parodontax'],
+  ['מרידול','Meridol'],
+  ['קרפרי','Carefree'],
+  ['וולה','Wella'],
+  ['ספורה','Sephora'],
+  ['ברברי','Burberry'],
+  ['ארגניה','Argania'],
+  ['XPO','XPO'],
+  ['לנור','Lenor'],
+  ['TNX','TNX'],
+  ['פיניש','Finish'],
+  ['ריצפז','Ritzpaz'],
+  ['בדין','Badin'],
+  ['אירוויק','Air Wick','איירוויק','אייר וויק'],
+  ['כביסכל','Kviskal'],
+  ['קמפטאון','Camptown'],
+  ['טינקו','Tineco'],
+  ['JVC','JVC'],
+  ['אסיקס','ASICS'],
+  ['נייק','Nike'],
+  ['קלוין קליין','Calvin Klein','קלווין קליין'],
+  ['ליוויס','Levi’s','ליוייס'],
+  ['טומי הילפיגר','Tommy Hilfiger'],
+  ['לי קופר','Lee Cooper'],
+  ['סופטקר','Softcare'],
+  ['נטורל פורמולה','Natural Formula'],
+  ['אלמקס','Elmex'],
+  ['דייסון','Dyson'],
+  ['פיליפס','Philips'],
+  ['שיאומי','Xiaomi'],
+  ['סמסונג','Samsung'],
+  ['וישי','Vichy'],
+  ['גוצ׳י','Gucci'],
+  ['קרולינה הררה','Carolina Herrera'],
+  ['טום פורד','Tom Ford'],
+  ['ז׳אן פול גוטייה','Jean Paul Gaultier'],
+  ['ורסאצ׳ה','Versace'],
+  ['טפטפים','Tiptipot'],
+  ['נוטרוגינה','Neutrogena','ניוטרוגינה'],
+  ['ג׳ונסונס','Johnson’s','ג׳ונסון בייבי'],
+  ['בלנאום','Balneum'],
+  ['בריטה','Brita'],
+  ['טייד','Tide'],
+  ['קלינקס','Kleenex'],
+  ['שוורצקופף','Schwarzkopf'],
+  ['הוגו בוס','Hugo Boss'],
+  ['אקווה פרש','Aquafresh','אקווהפרש'],
+  ['ואניש','Vanish','וניש'],
+  ['הרבל אסנס','Herbal Essences','הרבל אסנסס'],
+  ['פנאסוניק','Panasonic'],
+  ['פלייטקס','Playtex'],
+  ['סוני','Sony'],
+  ['JBL','JBL'],
+  ['רובורוק','Roborock'],
+  ['קנווד','Kenwood'],
+  ['מאמי קר','Mommy Care'],
+  ['דורקס','Durex'],
   ['אחוה','Achva','אחווה'],['מאסטר שף','Master Chef','מאסטרשף'],['נקה 7','Neca 7','נקה7'],
   ['קולסטון','Koleston'],['רושן','Roshen'],['ברמן','Berman'],['אסטוניש','Astonish'],
   ['סטארקיסט','StarKist','סטאר קיסט'],['לינדט','Lindt'],['פרי מבורך','Pri Mevorach'],
@@ -56,8 +255,7 @@ const curatedLabels=[
   ['אנג׳ל','Angel'],['אחלה','Achla'],['הנמל','Hanamal'],['האופה','HaOfe'],
   ['סלקטד','Selected'],['אלומות','Alumot'],['נפלאות','Niflaot']
 ];
-const sourceLabels=new Set(labels.map(([key])=>key));
-const curatedOnly=new Set(curatedLabels.map(([key])=>key));
+const curatedOnly=new Set(curatedLabels.map(([key])=>key).filter(key=>!['אחלה','אנג׳ל'].includes(key)));
 const normalize=s=>String(s??'').normalize('NFKD').toLowerCase()
   .replace(/[\p{M}'’״׳"]/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const byAlias=new Map(),info=new Map();
@@ -67,36 +265,49 @@ for(const row of [...labels,...titleLabels,...curatedLabels]){
   for(const alias of aliases)byAlias.set(alias,brand);
   info.set(brand,{en,aliases});
 }
-const manufacturerOnly=new Set(['שטראוס','נסטלה','עלית','אסם','קוקה קולה','ספרייט']);
 const contexts=new Map([
+  ['קריסטל',/גזוז|מוגז|לימונדה|אשכוליות|משקה|סודה|ליטר/],
+  ['פיניש',/מדיח|קוו?אנטום|הברקה|להבקרה|אולטימ|קפסולות|טבליות|פאוו?ר|פאוואר/],
+  ['אחלה',/חומוס|סלט|קולסלאו|קולסלו|סלק|ממרח|חציל|שקשוקה|טחינה/],
+  ['אנג׳ל',/לחם|פיתה|פיתות|מאפי|לחמני|פירורי|לחמנ|חלה/],
+  ['פיטנס',/חטיף|שוקולד|פריכ|בייגלה|דגני|פתית|קרקר|קורנפלקס|שיבולת|גרנולה|חטיפ|שוק |קראנץ|עוגי|דגנים|פיטנס חלב|חיטה/],
+  ['סניקרס',/שוקולד|חטיף|מיני|גליד|בוטנים|גרם/],
+  ['צבר',/חומוס|סלט|טחינה|חציל|מטבוחה|טורקי|כרוב|פלפל/],
+  ['תמי',/קמח|ללא גלוטן/],
   ['באדי',/מעדן|יוגורט|באדי תות [0-9]/],
-  ['קרמה',/שיער|שמפו|רחצה|קרם גוף|דיאודורנט|תחליב|סבון|מרכך|מסכה/],
+  ['קרמה',/שיער|שמפו|רחצה|קרם גוף|קרם ידיים|דאו |דיאודורנט|תחליב|סבון|מרכך|מסכה/],
   ['פינוק',/שיער|שמפו|רחצה|מרכך|סבון/],
-  ['מולר',/יוגורט|יוגרט|יוגור|מעדן|מולר פרו|yogurt/],
+  ['מולר',/יוגורט|יוגרט|יוגור|יוג מולר|מעדן|מולר פרו|מולר אקטיב|מולר חלבון|yogurt/],
   ['מגנום',/שלגון|גליד|מאגדת מיני מגנום/],
   ['אולוויז',/תחבו|תחתו|מגני|פדים|אולוויז/]
 ]);
-const ambiguousTitle=new Set(['עמק','מיה','טרה','קריסטל','ניקס','אפרופו','עלית','ניקול',
+const ambiguousTitle=new Set(['עמק','מיה','טרה','ניקס','אפרופו','עלית','ניקול',
   'crystal','alternative','buddy','elite','tara','mia','emek']);
 const sublabels=new Map([
   ['אסם',['במבה','ביסלי','אפרופו']],['תנובה',['עמק','פיראוס','יופלה','נפוליאון','מעדנות','מאמא עוף','סנפרוסט','יולו','באדי','פרילי','תנובה GO','אלטרנטיב']],
-  ['שטראוס',['יטבתה','מילקי','דנונה','אקטיביה','אקטימל','דוריטוס','צ׳יטוס','תפוצ׳יפס']],
-  ['נסטלה',['נסקפה']],['עלית',['טורטית','פסק זמן','ספלנדיד']]
+  ['שטראוס',['גמדים','מגנום','יטבתה','מילקי','דנונה','אקטיביה','אקטימל','דוריטוס','צ׳יטוס','תפוצ׳יפס']],
+  ['נסטלה',['נסקפה','פיטנס','קיט קט']],['פורינה',['פריסקיז','פנסי פיסט']],['לינדט',['לינדור']],['עלית',['שוקולית','כיף כף','טורטית','פסק זמן','ספלנדיד']]
 ]);
 const titlePattern=new RegExp('(?:^|[^א-תa-z])('+[...byAlias.keys()]
   .filter(word=>!ambiguousTitle.has(word)&&!curatedOnly.has(byAlias.get(word))).sort((a,b)=>b.length-a.length).join('|')+')(?=$|[^א-תa-z])','g');
 export function brandEvidence(product){
+  return resolveBrand(product,product&&archiveBrand(product));
+}
+export function resolveBrand(product,archived){
   if(!product||product.review||product.kind==='weighed')return null;
+  // Color Naturals 5.15 has a truncated range name in the feed. Evidence in docs/release.md.
+  if(product.id==='3600542431996'&&product.name==='צבע שיער קולור נטורל5.15'&&product.size==='1 יחידות'&&product.brand==='לוריאל'&&!product.fullName)
+    return {brand:'גרנייה',from:'barcode'};
   const named=new Set();
   const reviewed=skuInfo(product.id);
   if(reviewed?.warning)return null;
   const pack=reviewed?.he.split(' · ')[1];
   const verified=pack&&byAlias.get(normalize(pack.replace(/ (?:מהדרין )?ב(?:קרטון|בקבוק)$/,'')));
-  const titles=[product.name,product.fullName].filter(Boolean).map(normalize);
+  const titles=[product.name,product.fullName,product.alias].filter(Boolean).map(normalize);
   const title=titles.join(' ');
   let incidental=false;
   for(const field of titles)for(const match of field.matchAll(titlePattern)){
-    if(/(?:^| )(?:ב?טעם|בטעמי|בסגנון|flavou?red|like)$/.test(field.slice(0,match.index))||
+    if(/(?:^| )(?:ב?טעם|בטעמי|בסגנון|בניחוח|בריח|מותאם ל|תואם ל|flavou?red|like|compatible with)$/.test(field.slice(0,match.index))||
        match[1]==='milky'&&field.includes('milky splas')){
       incidental=true;
       continue;
@@ -122,11 +333,9 @@ export function brandEvidence(product){
   }
   if(incidental)return null;
   if(verified)return {brand:verified,from:'reviewed'};
-  if(!brand)return null;
-  if(product.featured)return {brand,from:'featured'};
-  if(!sourceLabels.has(brand)||manufacturerOnly.has(brand))return null;
-  if(brand==='תנובה'&&!/^(?:חלב|אשל|קוטג|גבינה לבנה|חמאה|שמנת)(?:$|[ 0-9])/.test(title))return null;
-  return {brand,from:'label'};
+  if(product.featured)return brand?{brand,from:'featured'}:null;
+  // Assortment and remote brand fields are manufacturer reports, not brand labels.
+  return info.has(archived)?{brand:archived,from:'archive'}:null;
 }
 
 const cache=new WeakMap();
@@ -146,6 +355,10 @@ export function brandLabel(item,english=false){
   if(unknown||!brands.size)return '';
   const [key]=brands;
   return english?info.get(key).en:key;
+}
+export function brandKeywords(item){
+  const key=brandOf(item);
+  return key?[key,info.get(key).en]:[];
 }
 export function brandOptions(items){
   const counts=new Map();

@@ -1,5 +1,6 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+import {makerName} from '../dist/maker-label.mjs';
 import {browseProducts,skuIdentity} from '../dist/catalog-search.mjs';
 
 // Offline input by normalized barcode. Keep only rows without a last_seen_date.
@@ -14,22 +15,12 @@ const units=new Map([
   ['מל','ml'],['סמק','ml'],['מיליליטר','ml'],['מיליליטרים','ml'],['ליטר','l'],['ליטרים','l'],
   ['יחידה','u'],['יחידות','u'],['יח','u'],['מטרים','m'],['מטר','m']
 ]);
-function measure(qty,unit){
+export function measure(qty,unit){
   const u=units.get(normalize(unit)),n=Number(qty);
   if(!u||!(n>0&&Number.isFinite(n)))return '';
   return u==='kg'||u==='l'?Math.round(n*1000000)+(u==='kg'?'g':'ml'):Math.round(n*1000)+u;
 }
 const reportedMeasures=/(\d+(?:\.\d+)?)\s*(גרמים|גרם|גר|ג|מיליליטרים|מיליליטר|מל|סמק|קג|קילו|קילוגרם|ליטרים|ליטר|יחידות|יחידה|יח)(?![א-תa-z])/gi;
-function makerName(value){
-  const label=clean(value);
-  if(!letters.test(label)||label.length<2||label.length>82||reject.test(label)||/[.,\/:+(\-]$/.test(label))return '';
-  if(/^(?:קריות זול|מותגים|מותג פרטי|כללי|אחר|שונות|שונים|יצרן|מותג|ללא|אין|לא ידוע|לא רלוונטי|ללא יצרן|unknown|null|none|na)$/i.test(label))return '';
-  if(/ייבוא|יבוא|הפצה|מחסן|ספק|מוצרים שונים|רשתות|לא מוגדר|משווק|מיוצר|עבור|היצרן|&#|בעמ.+|[:;]/.test(normalize(label)))return '';
-  if(/\d/.test(label)&&!/\b(?:18|19|20)\d{2}\b/.test(label))return '';
-  if(label.length>=49||[19,20].includes(label.length)&&!/בעמ$/.test(normalize(label)))return '';
-  if(label.includes('(')!==label.includes(')'))return '';
-  return label;
-}
 function titleName(value,p,pack){
   const label=clean(value);
   if(!letters.test(label)||label.length<7||label.length>85||reject.test(label))return '';
