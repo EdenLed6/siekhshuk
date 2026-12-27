@@ -2,7 +2,7 @@ import {once} from 'node:events';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {previewServer} from '../scripts/preview.mjs';
-import {activeKey,basketKey,areaKey} from '../dist/privacy.mjs';
+import {activeKey,basketKey} from '../dist/privacy.mjs';
 import {decodePriceRange} from '../dist/price-ranges.mjs';
 const [a,b,c]=['7290004131074','7290000522326','7290000066318'];
 const rows=[[a,'חלב טרי 3%'],[b,'חלב עמיד 1%'],[c,'חלב מיוחד']].map(([code,name])=>[code,name,'','1 ליטר','חלב וביצים']);
@@ -19,13 +19,13 @@ try{
     const basket={id:'11111111-2222-4444-8888-111111111111',name:'QA',items:{[a]:3},version:1};
     const writes=[];
     const delayed=Promise.withResolvers();
-    await context.addInitScript(({basket,activeKey,basketKey,areaKey,lang})=>{
-      localStorage.setItem(areaKey,JSON.stringify({city:'תל אביב',mode:'both'}));
+    // No area is selected here. Delayed nationwide ranges apply only in this scope.
+    await context.addInitScript(({basket,activeKey,basketKey,lang})=>{
       localStorage.setItem(basketKey,JSON.stringify(basket.items));
       localStorage.setItem(activeKey,JSON.stringify({...basket,dirty:false}));
       localStorage.setItem('siekhshuk:language',lang);
       localStorage.setItem('siekhshuk:install-offer:v1','dismissed');
-    },{basket,activeKey,basketKey,areaKey,lang});
+    },{basket,activeKey,basketKey,lang});
     await context.route('**/*',route=>{
       const req=route.request(),url=new URL(req.url()),path=url.pathname;
       if(url.origin!==origin)return route.abort();

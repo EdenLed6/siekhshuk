@@ -82,7 +82,7 @@
         <div class="shop-filters">
         <button type="button" data-action="regulated" id="regulated" aria-pressed="false">Price controls</button>
         <div class="local-filter" id="local-filter" hidden>
-          <label><input type="checkbox" id="local-only" aria-describedby="local-info"> Local prices</label>
+          <label><input type="checkbox" id="local-only" aria-describedby="local-info"> With prices only</label>
           <small id="local-info"></small>
         </div>
         <details id="brand-picker" class="brand-picker" hidden>
@@ -107,7 +107,7 @@
               <option value="descending">Price high to low</option>
             </select></label>
             <label>Pack size<select id="size-filter"></select></label>
-            <label>Maximum for lowest in-store price<select id="price-filter" aria-describedby="price-filter-note">
+            <label>Price up to<select id="price-filter" aria-describedby="price-filter-note">
               <option value="">Any price</option>
               <option value="1000">Up to ₪10</option>
               <option value="2000">Up to ₪20</option>
@@ -127,7 +127,7 @@
         </nav>
         <div id="product-intents" class="product-intents" role="group" aria-label="Product type" hidden></div>
         <div id="categories" class="categories" aria-label="Filter by category"></div>
-        <p class="catalog-status" id="price-filter-note" hidden>Based on saved national in-store estimates per pack or kg. Items without an estimate are hidden. Local prices can differ.</p>
+        <p class="catalog-status" id="price-filter-note" hidden>Based on the lowest price per pack or kg, before delivery.</p>
         <p class="catalog-status" id="sort-scope" hidden></p>
         <div class="catalog-status" id="catalog-status" role="status"></div>
         <p class="image-notice"><strong>Images are for illustration only.</strong></p>

@@ -82,7 +82,7 @@
         <div class="shop-filters">
         <button type="button" data-action="regulated" id="regulated" aria-pressed="false">בפיקוח</button>
         <div class="local-filter" id="local-filter" hidden>
-          <label><input type="checkbox" id="local-only" aria-describedby="local-info"> מחיר באזור</label>
+          <label><input type="checkbox" id="local-only" aria-describedby="local-info"> רק עם מחיר</label>
           <small id="local-info"></small>
         </div>
         <details id="brand-picker" class="brand-picker" hidden>
@@ -107,7 +107,7 @@
               <option value="descending">מהיקר לזול</option>
             </select></label>
             <label>גודל אריזה<select id="size-filter"></select></label>
-            <label>תקרה למחיר הנמוך בסניפים<select id="price-filter" aria-describedby="price-filter-note">
+            <label>מחיר עד<select id="price-filter" aria-describedby="price-filter-note">
               <option value="">כל המחירים</option>
               <option value="1000">עד 10 ₪</option>
               <option value="2000">עד 20 ₪</option>
@@ -127,7 +127,7 @@
         </nav>
         <div id="product-intents" class="product-intents" role="group" aria-label="סוג המוצר שחיפשת" hidden></div>
         <div id="categories" class="categories" aria-label="סינון לפי קטגוריה"></div>
-        <p class="catalog-status" id="price-filter-note" hidden>הסינון לפי אומדן שמור מסניפים בארץ לאריזה או לק״ג. מוצרים בלי אומדן מוסתרים. המחיר באזור שלך עשוי להיות שונה.</p>
+        <p class="catalog-status" id="price-filter-note" hidden>לפי המחיר הנמוך לאריזה או לק״ג, לפני משלוח.</p>
         <p class="catalog-status" id="sort-scope" hidden></p>
         <div class="catalog-status" id="catalog-status" role="status"></div>
         <p class="image-notice"><strong>התמונות להמחשה בלבד.</strong></p>
