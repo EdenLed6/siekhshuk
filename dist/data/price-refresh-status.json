@@ -1,5 +1,5 @@
 {
-  "runId": "52096696422-1",
+  "runId": "52104719431-1",
   "attemptedAt": "2026-12-27T07:16:30.387352+00:00",
   "localDate": "2026-12-27",
   "pendingWeekly": [],
@@ -59,21 +59,21 @@
       "source": "retailer-shufersal",
       "status": "partial",
       "history": "physical-shufersal/53efe416dd0d57b31dfe734c115bff55ec210d9d6ed8e6050df9ee19df53f54f.json.gz",
-      "metadataChanged": true,
-      "changedPriceFacts": 48371,
-      "removedPriceFacts": 14,
+      "metadataChanged": false,
+      "changedPriceFacts": 0,
+      "removedPriceFacts": 0,
       "candidateCoverage": {
         "barcodes": {
-          "previous": 73657,
+          "previous": 73659,
           "candidate": 73659,
-          "missing": 1,
-          "added": 3
+          "missing": 0,
+          "added": 0
         },
         "observations": {
-          "previous": 477006,
+          "previous": 476999,
           "candidate": 476999,
-          "missing": 14,
-          "added": 7
+          "missing": 0,
+          "added": 0
         },
         "branches": [
           {
@@ -246,10 +246,10 @@
           },
           {
             "id": "laib:mshuk|1|40",
-            "previous": 10267,
+            "previous": 10266,
             "candidate": 10266,
-            "missing": 4,
-            "added": 3
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "laib:mshuk|1|76",
@@ -316,10 +316,10 @@
           },
           {
             "id": "laib:victory|1|92",
-            "previous": 8696,
+            "previous": 8690,
             "candidate": 8690,
-            "missing": 10,
-            "added": 4
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "shufersal:shufersal|2|114",
@@ -442,7 +442,7 @@
       "stores": 44,
       "oldestPublication": "2026-12-26",
       "latestPublication": "2026-12-27",
-      "staleAttempts": 25
+      "staleAttempts": 26
     },
     {
       "source": "api-online",
@@ -500,5 +500,5 @@
   "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct",
   "weeklyRecoveryDate": "2026-12-27",
   "verification": "direct-retailer-only",
-  "verifiedAt": "2026-12-27T11:35:22.098339+00:00"
+  "verifiedAt": "2026-12-27T11:55:53.417235+00:00"
 }
