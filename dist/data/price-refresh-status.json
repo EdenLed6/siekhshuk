@@ -57,10 +57,10 @@
     },
     {
       "source": "retailer-shufersal",
-      "status": "partial",
-      "history": "physical-shufersal/53efe416dd0d57b31dfe734c115bff55ec210d9d6ed8e6050df9ee19df53f54f.json.gz",
-      "metadataChanged": false,
-      "changedPriceFacts": 0,
+      "status": "updated",
+      "history": "physical-shufersal/1bf5b5204fca89db7d8d41adfa060371b552ea5d364634889440df449bda0544.json.gz",
+      "metadataChanged": true,
+      "changedPriceFacts": 15920,
       "removedPriceFacts": 0,
       "candidateCoverage": {
         "barcodes": {
@@ -386,10 +386,7 @@
           }
         ]
       },
-      "retainedBranches": [
-        "laib:mshuk|3|203",
-        "laib:mshuk|3|262"
-      ],
+      "retainedBranches": [],
       "verifiedBranches": [
         "cerberus:ramilevi|1|1",
         "cerberus:ramilevi|1|11",
@@ -418,6 +415,8 @@
         "laib:mshuk|1|40",
         "laib:mshuk|1|76",
         "laib:mshuk|2|35",
+        "laib:mshuk|3|203",
+        "laib:mshuk|3|262",
         "laib:victory|1|1",
         "laib:victory|1|35",
         "laib:victory|1|75",
@@ -434,15 +433,11 @@
         "shufersal:shufersal|7|380",
         "shufersal:shufersal|8|269"
       ],
-      "retryBranches": [
-        "laib:mshuk|3|203",
-        "laib:mshuk|3|262"
-      ],
+      "retryBranches": [],
       "observations": 476999,
       "stores": 44,
-      "oldestPublication": "2026-12-26",
-      "latestPublication": "2026-12-27",
-      "staleAttempts": 27
+      "oldestPublication": "2026-12-27",
+      "latestPublication": "2026-12-27"
     },
     {
       "source": "api-online",
@@ -495,10 +490,10 @@
       "reason": "Direct storefront collection paused pending permission review"
     }
   ],
-  "historyBytes": 71709596,
+  "historyBytes": 73697098,
   "historyLimitBytes": 268435456,
   "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct",
   "weeklyRecoveryDate": "2026-12-27",
   "verification": "direct-retailer-only",
-  "verifiedAt": "2026-12-27T17:07:53.672492+00:00"
+  "verifiedAt": "2026-12-27T17:35:19.683121+00:00"
 }
