@@ -737,7 +737,7 @@ async function localPrices(selection,signal){
 let onlineState,onlineLoad,onlineFailure=false;
 const areaIdentity=()=>JSON.stringify([area.city,area.mode,area.physicalScope,area.radiusKm,area.position,area.settlementAnchor]);
 function refreshPriceViews(){
-  renderCatalog();renderBasket();
+  renderCatalog();renderBasket(true);
   if(currentDialog==='product'&&openProductId)showProduct(openProductId,false);
   if(currentDialog==='variants'&&activeChoices)showChoices(activeChoices,false);
 }
@@ -1389,7 +1389,7 @@ function renderSync(){
   if(indicator)indicator.textContent=name+' · '+label;
 }
 let previousBasketMarkup;
-function renderBasket(){
+function renderBasket(pricesOnly=false){
   const qty=quantities();
   $('#basket-count').textContent=qty;
   $('#basket-total').textContent=qty?basketSummary(shoppingItems()):'';$('#nav-count').textContent=qty;
@@ -1398,20 +1398,33 @@ function renderBasket(){
   const content=basketContent();
   if(content!==previousBasketMarkup){
     previousBasketMarkup=content;
-    updateBasketBody(content);refreshSwitches();loadVisuals($('#basket-body'));
+    updateBasketBody(content,pricesOnly);refreshSwitches();loadVisuals($('#basket-body'));
   }
   renderSync();
   $('#mobile-basket').hidden=!qty||activeView!=='catalog';
   renderAreaButton();
 }
-function updateBasketBody(content){
+// Keep rows and quantity controls attached while the other price channel finishes.
+function patchBasketPrices(body,content){
+  const selector='.sl-sub > :is(small,details), .basket-rail > .rail-count, .basket-rail > .basket-estimate';
+  const old=body.querySelectorAll(selector);
+  if(!old.length)return false;
+  const template=document.createElement('template');
+  template.innerHTML=content;
+  const next=template.content.querySelectorAll(selector);
+  const itemId=el=>el.nextElementSibling?.dataset.id;
+  if(old.length!==next.length||[...old].some((el,i)=>itemId(el)!==itemId(next[i])))return false;
+  old.forEach((el,i)=>{if(!el.isEqualNode(next[i]))el.replaceWith(next[i]);});
+  return true;
+}
+function updateBasketBody(content,pricesOnly){
   const body=$('#basket-body'),focused=document.activeElement;
   const previous=body.contains?.(focused)?focused:null;
   const controls=()=>[...body.querySelectorAll('button,input,summary,a')];
   const sameControl=el=>el.dataset.action===previous.dataset.action&&el.dataset.id===previous.dataset.id&&el.tagName===previous.tagName;
   const index=previous?controls().filter(sameControl).indexOf(previous):-1;
   const open=[...body.querySelectorAll('details[open]')].map(d=>d.dataset.priceId).filter(Boolean);
-  body.innerHTML=content;
+  if(!pricesOnly||!patchBasketPrices(body,content))body.innerHTML=content;
   for(const detail of body.querySelectorAll('details[data-price-id]'))if(open.includes(detail.dataset.priceId))detail.open=true;
   if(index>=0)controls().filter(sameControl)[index]?.focus({preventScroll:true});
 }
