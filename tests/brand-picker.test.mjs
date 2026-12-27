@@ -11,7 +11,8 @@ test('ambiguous pastry names, unrelated household products and manufacturer-only
     {name:'אבקה',brand:'תנובה בע"מ'}
   ])assert.equal(brandEvidence(item),null);
   assert.equal(brandEvidence({name:'גבינת שמנת נפוליאון',brand:'תנובה'}).brand,'נפוליאון');
-  assert.equal(brandEvidence({name:'חלב טרי 3%',brand:'תנובה'}).brand,'תנובה');
+  assert.equal(brandEvidence({name:'חלב טרי 3%',brand:'תנובה'}),null);
+  assert.equal(brandEvidence({name:'חלב טרי 3%',brand:'תנובה',featured:true}).brand,'תנובה');
   assert.equal(brandEvidence({name:'יולו שוקולד חלב מעולה123',brand:'תנובה'}).brand,'יולו');
 });
 
@@ -26,8 +27,8 @@ test('filter places a store brand under the name printed in product data without
 });
 
 test('brand aliases collapse in filters but do not mutate product identity or merge unrelated brands',()=>{
-  const items=[{name:'חלב',brand:'מחלבת יטבתה'},{name:'שוקו יוטבתה',brand:'שטראוס'},
-    {name:'חלב',brand:'Yotvata'},{name:'חלב טרי',brand:'תנובה בע"מ'},
+  const items=[{name:'חלב',brand:'מחלבת יטבתה',featured:true},{name:'שוקו יוטבתה',brand:'שטראוס'},
+    {name:'חלב',brand:'Yotvata',featured:true},{name:'חלב טרי',brand:'תנובה בע"מ',featured:true},
     {name:'שוקו',brand:'יטבתה',review:'changed'},{name:'אבקת כביסה',brand:'כללי'}];
   const snapshot=JSON.stringify(items);
   const options=brandOptions(items);
@@ -88,4 +89,19 @@ test('context distinguishes dairy from electronics, and toiletries from coffee',
   assert.equal(brandLabel({name:'קפה קרמה'}),'');
   assert.equal(brandLabel({name:'קרמה תחליב רחצה'}),'קרמה');
   assert.equal(brandLabel({name:'באדי תות 3% 125 גרם'}),'באדי');
+});
+
+test('real manufacturer labels cannot masquerade as consumer brands',()=>{
+  const cosmetics={id:'3600542431996',name:'צבע שיער קולור נטורל5.15',size:'1 יחידות',brand:'לוריאל'};
+  assert.equal(brandLabel(cosmetics,true),'Garnier');
+  for(const brand of ['לוריאל','סנו','מיה','תנובה','ניוואה','רמי לוי']){
+    const p={id:'30001234',name:'מוצר',brand,manufacturer:brand};
+    assert.equal(brandEvidence(p),null);
+    assert.equal(brandOptions([p]).size,0);
+  }
+  assert.equal(brandEvidence({...cosmetics,name:'צבע שיער לא מזוהה'}),null);
+  assert.equal(brandLabel({name:'קרם ידיים קרמה 100 מ'}),'קרמה');
+  assert.equal(brandLabel({name:'כובע מצחייה נייק'},true),'Nike');
+  assert.equal(brandLabel({name:'יוג.מולר מיקס גליליות170'}),'מולר');
+  assert.equal(brandLabel({name:'שלגון מגנום דאבל 71 גר גלידות שטראוס'}),'מגנום');
 });

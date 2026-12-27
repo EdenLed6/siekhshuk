@@ -9,7 +9,7 @@ const rows=[
   ['10000002','משקה שוקו יוטבתה','שטראוס','500 מ״ל','משקאות'],
   ['10000003','משקה שוקו תנובה','תנובה בע"מ','250 מ״ל','משקאות'],
   ['10000004','משקה שוקו שופרסל','שטראוס','330 מ״ל','משקאות'],
-  ['10000005','עוגיות חמאה','ספק מקומי','100 גרם','עוגיות'],
+  ['10000005','עוגיות חמאה','לוריאל','100 גרם','עוגיות'],
   ['10000006','עוגיות בטעם אוראו','ספק מקומי','100 גרם','עוגיות'],
   ...['10000007','10000008'].map(id=>[id,'עוגיות אוראו','ספק מקומי','100 גרם','עוגיות'])
 ];
@@ -106,6 +106,9 @@ try{
       await byId(id).waitFor();
       assert.equal(await brandTag(id).count(),0,id);
     }
+    const maker=page.locator('#cards article:has(.product-name[data-id="10000005"]) .catalog-maker');
+    assert.equal(await maker.innerText(),lang==='he'?'יצרן מדווח לוריאל':'Reported maker לוריאל');
+    assert.equal(await page.locator('#cards article:has(.product-name[data-id="10000006"]) .catalog-maker').count(),0);
     const group=page.locator('#cards .variant-card');
     const oreo=lang==='he'?'אוראו':'Oreo';
     assert.deepEqual(await group.locator('.catalog-brand').allInnerTexts(),[oreo]);
