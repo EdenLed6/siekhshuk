@@ -1,9 +1,45 @@
 import {readFileSync,writeFileSync,renameSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+import {packs} from './official-packs.mjs';
 import {buildIdentities,measure} from './catalog-identity.mjs';
 import {listings} from './catalog-visual-audit.mjs';
 import {skuIdentity} from '../dist/catalog-search.mjs';
 import {resolveBrand,competingLabels} from '../dist/brand-picker.mjs';
+
+const official=new Map(packs.map(row=>[row[0],row]));
+const titleWords=text=>(text||'').toLowerCase().replace(/['"׳״]/g,'').match(/[א-תa-z]{3,}/g)||[];
+const generic=new Set(['מארז','מיני','גרם','יחידות','ליטר','בטעם','ללא','חבילה','כשר','מהדרין','מיליליטר','חדש','מלח','מוצר']);
+// These are independent public catalog attestations, never a manufacturer-field fallback.
+// Recheck title, source, variant, pack and at least two active chains every week.
+function catalogCandidate(p,rows){
+  const proof=official.get(p.id);
+  if(!proof||p.review||p.featured||p.kind==='weighed'||p.brandConflict)return null;
+  const [,name,source,size,full,label]=proof;
+  if(name!==p.name||source!==p.brand||size!==p.size||full!==(p.fullName||''))return null;
+  const pack=measure(...size.split(' '));
+  if(!pack||resolveBrand(p,label)?.brand!==label)return null;
+  const words=new Set(titleWords(name).filter(w=>!generic.has(w)));
+  const chains=new Set();
+  for(const [chain,title,description,,quantity,unit,weighed,type] of rows){
+    if(weighed==='1')return null;
+    const other=measure(quantity,unit);
+    if(!other)continue;
+    if(other!==pack){
+      // A count cannot certify (or contradict) a net weight. Conflicting measured packs veto.
+      if(other.endsWith('u')&&!pack.endsWith('u'))continue;
+      return null;
+    }
+    if(!chain||chain.trim()!==chain||weighed!=='0'||type!=='1'||!(title||description))continue;
+    for(const text of new Set([title,description])){
+      if(!text)continue;
+      const brand=resolveBrand({name:text})?.brand;
+      if(brand&&competingLabels(label,brand))return null;
+    }
+    const aligned=text=>new Set(titleWords(text).filter(w=>words.has(w))).size>=Math.min(2,words.size);
+    if(words.size&&(aligned(title)||aligned(description)))chains.add(chain);
+  }
+  return chains.size>=2?[p.id,[name,source,size,full,label,[...chains].sort(),'catalog']]:null;
+}
 
 // Only titles of the same pack vote. A competing label is a veto, never a replacement.
 export function archiveCandidate(p,rows){
@@ -40,9 +76,11 @@ export function buildArchive(input,evidence,date,audit=buildIdentities(input.ass
   for(const p of listings(input).products){
     const key=skuIdentity(p.id);
     if(!evidence[key]||audit[key]?.reason==='held')continue;
-    const entry=archiveCandidate(p,evidence[key]);
-    // Inconsistent pack data can block a label, but can never grant one.
-    if(!entry||entry[1][4]!==null&&audit[key]?.reason!=='reviewed')continue;
+    const byTitle=archiveCandidate(p,evidence[key]);
+    const conflict=byTitle?.[1][4]===null;
+    const catalog=conflict||audit[key]?.reason==='ambiguous-label-pack'?null:catalogCandidate(p,evidence[key]);
+    const entry=catalog||(conflict||audit[key]?.reason==='reviewed'?byTitle:null);
+    if(!entry)continue;
     entry[1][1]=raw.get(p.id);
     entries.push(entry);
   }
@@ -54,6 +92,7 @@ export function snapshot(input,evidence,date){
   data.brands=Object.fromEntries(entries);
   stats.conflicts=entries.filter(([,row])=>row[4]===null).length;
   stats.archive=entries.length-stats.conflicts;
+  stats.official=entries.filter(([,row])=>row[6]==='catalog').length;
   return {data,stats,audit};
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){

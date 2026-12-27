@@ -1,3 +1,5 @@
+import {foodLabels,foodContexts,foodExtensions} from './brand-food.mjs';
+import {nonfoodLabels,nonfoodContexts,nonfoodSeries,mentionsNonfoodSeries} from './brand-nonfood.mjs';
 import extraLabels,{aliasExtensions,titleContexts,seriesAliases,mentionsSeries} from './brand-aliases.mjs';
 import {archiveBrand} from './brand-archive.mjs';
 import {skuInfo} from './equivalents.mjs';
@@ -260,15 +262,21 @@ const curatedOnly=new Set(curatedLabels.map(([key])=>key).filter(key=>!['אחל�
 const normalize=s=>String(s??'').normalize('NFKD').toLowerCase()
   .replace(/[\p{M}'’״׳"]/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const byAlias=new Map(),info=new Map();
-const extraNames=new Map(aliasExtensions.map(([key,...values])=>[key,values]));
-for(const row of [...labels,...titleLabels,...curatedLabels,...extraLabels]){
+const extraNames=new Map([...aliasExtensions,...foodExtensions].map(([key,...values])=>[key,values]));
+for(const row of [...labels,...titleLabels,...curatedLabels,...extraLabels,...foodLabels,...nonfoodLabels]){
   const [brand,en]=row;
   const aliases=[...row,...(extraNames.get(brand)||[])].map(normalize);
   for(const alias of aliases)byAlias.set(alias,brand);
   info.set(brand,{en,aliases});
 }
+// Search labels for exact catalog matches only. Do not register as title patterns.
+for(const [key,en] of [
+  ['לחמית','Lachmit'],['ערגליות','Argaliot'],['מנה חמה','Mana Hama'],['עסיס','Assis'],
+  ['עוגת הבית','Ugat Habayit'],['טומי','Thomy'],['דובונים','Dubonim'],['פרוטי בר','Fruity Bar'],
+  ['סנו סושי','Sano Sushi'],['סנו סופט','Sano Soft'],['סנו אוקסיג׳ן','Sano Oxygen']
+])info.set(key,{en,aliases:[normalize(key),normalize(en)]});
 const contexts=new Map([
-  ...titleContexts,
+  ...titleContexts,...foodContexts,...nonfoodContexts,
   ['קורני',/קורני בייס|קורני סנדוויץ|דגנ|חטיפ|חטיף|שוקולד|מוזלי|גרנולה|שיבולת|cereal|bar\b/],
   ['נעם',/גבינ|גבנ[צס]|צהובה|cheese/],
   ['קריסטל',/גזוז|מוגז|לימונדה|אשכוליות|משקה|סודה|ליטר/],
@@ -289,21 +297,24 @@ const contexts=new Map([
 const ambiguousTitle=new Set(['עמק','מיה','טרה','ניקס','אפרופו','עלית','ניקול',
   'crystal','alternative','buddy','elite','tara','mia','emek']);
 const sublabels=new Map([
-  ['אסם',['במבה','ביסלי','אפרופו','קרמוגית']],['תנובה',['עמק','פיראוס','יופלה','נפוליאון','מעדנות','מאמא עוף','סנפרוסט','יולו','באדי','פרילי','תנובה GO','אלטרנטיב','קרלו']],
+  ['אסם',['במבה','ביסלי','אפרופו','קרמוגית','לחמית','ערגליות','מנה חמה','דובונים','עוגת הבית','פרפקטו']],['תנובה',['עמק','פיראוס','יופלה','נפוליאון','מעדנות','מאמא עוף','סנפרוסט','יולו','באדי','פרילי','תנובה GO','אלטרנטיב','קרלו']],
   ['שטראוס',['גמדים','מגנום','יטבתה','מילקי','דנונה','אקטיביה','אקטימל','דוריטוס','צ׳יטוס','תפוצ׳יפס','דניאלה','קרמיסימו','טעם הטבע']],
   ['נסטלה',['נסקפה','פיטנס','קיט קט','לה קרמריה']],['פורינה',['פריסקיז','פנסי פיסט']],['לינדט',['לינדור']],['עלית',['שוקולית','כיף כף','טורטית','פסק זמן','ספלנדיד','טעמי','שוקולד פרה','רבע לשבע','מאסט']],
-  ['טרה',['נעם']],['ויסוצקי',['הגן הקסום']],['יקבי כרמל',['סלקטד']],['לוריאל',['אלביב']],['מיה',['גלילנד']],['סנו',['מקסימה','סנובון','ריצפז']],['ד״ר פישר',['קמיל בלו']],['שוורצקופף',['גליס']]
+  ['טרה',['נעם']],['ויסוצקי',['הגן הקסום']],['יקבי כרמל',['סלקטד']],['לוריאל',['אלביב']],['מיה',['גלילנד']],['סנו',['מקסימה','סנובון','ריצפז','סנו סושי','סנו סופט','סנו אוקסיג׳ן']],['ד״ר פישר',['קמיל בלו']],['שוורצקופף',['גליס']]
 ]);
 export function competingLabels(a,b){
   return a!==b&&!sublabels.get(a)?.includes(b)&&!sublabels.get(b)?.includes(a);
 }
 const titlePattern=new RegExp('(?:^|[^א-תa-z])('+[...byAlias.keys()]
   .filter(word=>contexts.has(byAlias.get(word))||(!ambiguousTitle.has(word)&&!curatedOnly.has(byAlias.get(word)))).sort((a,b)=>b.length-a.length).join('|')+')(?=$|[^א-תa-z])','g');
+// Competing consumer titles in the same retailer snapshot. See docs/release.md.
+const disputed=new Set(['7290115480757','5410769800097','7290000327242']);
+export function disputedBrand(id){return disputed.has(id);}
 export function brandEvidence(product){
   return resolveBrand(product,product&&archiveBrand(product));
 }
 export function resolveBrand(product,archived){
-  if(!product||product.review||product.brandConflict||product.kind==='weighed')return null;
+  if(!product||disputedBrand(product.id)||product.review||product.brandConflict||product.kind==='weighed')return null;
   // Color Naturals 5.15 has a truncated range name in the feed. Evidence in docs/release.md.
   if(product.id==='3600542431996'&&product.name==='צבע שיער קולור נטורל5.15'&&product.size==='1 יחידות'&&product.brand==='לוריאל'&&!product.fullName)
     return {brand:'גרנייה',from:'barcode'};
@@ -317,10 +328,24 @@ export function resolveBrand(product,archived){
   const role=/(?:^| )(?:יצרן|יצרנית|יבואן|היבואן|יבואנית|ייבואן|משווק|מפיץ|ספק|מיוצר על ידי|מיוצר עבור|מיובא|manufactured by|imported by|distributed by|manufacturer|distributor|importer)(?: |$)/;
   const titles=[product.name,product.fullName,product.alias].filter(Boolean).map(text=>normalize(text).split(role,1)[0]);
   const title=titles.join(' ');
-  let incidental=false;
+  let incidental=false,seriesMatch=false;
+  // The nail line Chic and the razor brand Schick have the same Hebrew spelling.
+  // https://chichlavin.com/product/לק-chic-11/
+  const polish=/^שיק לק (?:עמיד )?[0-9]{2,3}(?: יח| יחידה)?$/;
   for(const field of titles){
-    if(!mentionsSeries.test(field))continue;
     if(/(?:^| )(?:בטעם|בטעמי|בסגנון|בניחוח|בריח|תואם|תואמת|תואמים|מותאם|דמוי|חיקוי|כמו|דופ|compatible|like|dupe|inspired|style)(?: |$)/.test(field))continue;
+    if(polish.test(field))named.add('שיק לקים');
+    // Use the short label only in a distinctive retail description.
+    // https://pickles.co.il/ and https://www.lotusbiscoff.com/
+    if(/(?:^| )יבנה(?: |$)/.test(field)&&/מלפפו.*(?:חומץ|במלח)|זית ירוק מגולען|טבעות זיתים|זית חרוזית שחור|שיפקה [0-9]+/.test(field))named.add('קבוצת יבנה');
+    if(/^(?:ביסקוו?יט קרמל לוטוס|לוטוס ביסקויט קרמל|לוטוס עוגיות סנדוי|ממרח עוג(?:יות)? לוטוס|עוגיות לוטוס ביסקויט)(?:[0-9 ]|$)/.test(field))named.add('לוטוס ביסקוף');
+    if(mentionsNonfoodSeries.test(field))for(const [key,pattern] of nonfoodSeries){
+      if(info.has(key)&&pattern.test(field)){
+        named.add(key);
+        seriesMatch=true;
+      }
+    }
+    if(!mentionsSeries.test(field))continue;
     for(const [key,pattern] of seriesAliases)if(info.has(key)&&pattern.test(field))named.add(key);
   }
   for(const field of titles)for(const match of field.matchAll(titlePattern)){
@@ -329,6 +354,7 @@ export function resolveBrand(product,archived){
       incidental=true;
       continue;
     }
+    if(match[1]==='שיק'&&polish.test(field))continue;
     const key=byAlias.get(match[1]);
     if(contexts.has(key)&&!contexts.get(key).test(field)){
       // A size token such as XL has no bearing on independently reviewed labels.
@@ -344,6 +370,7 @@ export function resolveBrand(product,archived){
     if(/(?:^|[^a-z])go(?:$|[^a-z])|(?:^| )גו(?: |$)/.test(title)&&/יוג|מעדן|משקה|חלבון/.test(title))named.add('תנובה GO');
     if(/(?:^| )עמק(?: |$)/.test(title)&&/מוצרלה|גבינ/.test(title))named.add('עמק');
   }
+  if(seriesMatch&&incidental)return null;
   if(named.size===1)return {brand:[...named][0],from:'name'};
   if(named.size>1){
     const specific=[...named].filter(brand=>!sublabels.get(brand)?.some(other=>named.has(other)));
