@@ -4,7 +4,6 @@ import datetime as dt
 import json
 import os
 import re
-import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -304,7 +303,29 @@ def purge(home, policy):
         if not permitted(load(folder / "database.json"), policy):
             if home.resolve() not in folder.resolve().parents or folder.is_symlink():
                 raise ValueError("Invalid version path")
-            shutil.rmtree(folder)
+            # Synced folders can have the Windows read-only flag. Handle only our two
+            # validated directories and recognized release files, never a recursive tree.
+            assets = folder / "assets"
+            if folder.resolve().parent != (home / "versions").resolve() or (
+                    assets.is_symlink() or assets.resolve().parent != folder.resolve()):
+                raise ValueError("Unexpected asset directory")
+            if any(child.name not in ("assets", "database.json", "seal.json")
+                   for child in folder.iterdir()):
+                raise ValueError("Unexpected private version contents")
+            files = list(assets.iterdir()) if assets.exists() else []
+            if any(not re.fullmatch(r"[a-f0-9]{64}\.webp", f.name) or f.is_symlink() or not f.is_file()
+                   for f in files):
+                raise ValueError("Unexpected private asset")
+            for directory in (folder, assets):
+                if directory.exists() and not directory.stat().st_mode & 0o200:
+                    directory.chmod(0o700)
+            for file in files:
+                file.unlink()
+            if assets.exists():
+                assets.rmdir()
+            (folder / "seal.json").unlink(missing_ok=True)
+            (folder / "database.json").unlink()
+            folder.rmdir()
 
 
 def permitted(db, policy):

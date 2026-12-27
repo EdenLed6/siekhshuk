@@ -118,6 +118,22 @@ class Review(unittest.TestCase):
         self.invoke("switch", feature="master", to="off")
         self.assertFalse(any(self.db()["enabled"].values()))
 
+    def test_withdraw_from_readonly_version_directories(self):
+        self.invoke("demo")
+        first = self.db()
+        folder = self.home / "versions" / first["version"]
+        try:
+            for directory in (folder, folder / "assets"):
+                directory.chmod(0o500)
+            self.invoke("revoke", code=CODE, field="photo", image="fixture-juice")
+            self.assertFalse(folder.exists())
+            self.assertNotIn("photo", self.db()["records"][0])
+            self.assertEqual(self.db()["records"][0]["brand"], ROW["brands"])
+        finally:
+            for directory in (folder, folder / "assets"):
+                if directory.exists():
+                    directory.chmod(0o700)
+
     def test_source_edit_and_interruption(self):
         raw = off.encoded(ROW)
         path = self.home.parent / "input"
