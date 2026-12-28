@@ -6,6 +6,15 @@ import {readFile, readdir} from 'node:fs/promises';
 const root=new URL('../dist/',import.meta.url);
 const page=path=>readFile(new URL(path,root),'utf8');
 
+test('price coverage filter and its active chip name the selected area',async()=>{
+  const app=await page('app.js');
+  for(const [file,label] of [['index.html','מחירים באזור שנבחר'],['en/index.html','Prices in this area']]){
+    const html=await page(file);
+    assert.equal(html.match(/<label><input type="checkbox" id="local-only" aria-describedby="local-info">\s*([^<]+)<\/label>/)?.[1],label);
+    assert.ok(app.split('\n').find(line=>line.includes("filters.push(['local'"))?.includes(label));
+  }
+});
+
 function title(html) {
   return html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]||'';
 }

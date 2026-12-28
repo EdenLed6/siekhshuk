@@ -1193,7 +1193,7 @@ function renderCatalog(){
   const filters=brandPicker.chips.map(({key,name})=>['brand',name,key]);
   if(selectedSize)filters.push(['size',displayName(selectedSize)]);
   if(ceiling)filters.push(['price',ui('עד ','Up to ')+money(Number(ceiling))]);
-  if(onlyLocal)filters.push(['local',ui('מחירים באזור','Local prices')]);
+  if(onlyLocal)filters.push(['local',ui('מחירים באזור שנבחר','Prices in this area')]);
   if(regulatedOnly)filters.push(['regulated',ui('בפיקוח','Price controlled')]);
   if(category)filters.push(['category',localizedDepartment(category)]);
   if(selectedIntent)filters.push(['intent',intentLabels[selectedIntent]]);

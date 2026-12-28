@@ -8,6 +8,39 @@ const root=new URL('../dist/assets/pack-cards/',import.meta.url);
 export const credits=JSON.parse(readFileSync(new URL('credits.json',root)));
 const digest=b=>createHash('sha256').update(b).digest('hex');
 
+// Approvals cover individual fronts, never an entire organization's uploads.
+const producerFronts={
+  '4779039730276':'org-auga front_en-6-34',
+  '4779039730306':'org-auga front_en-3-9',
+  '4779039731167':'org-auga front_en-3-8',
+  '5410126006360':'org-lotus-bakeries-france-sa front_es-19-152',
+  '5410126006377':'org-lotus-bakeries-france-sa front_fr-22-127',
+  '5411188110835':'org-danone-gmbh front_de-142-509',
+  '5411188115472':'org-danone-ag front_de-64-222',
+  '5413548280189':'org-ferrero-france-commerciale front_en-19-70',
+  '7613037204797':'org-nestle-france front_fr-13-200',
+  '7613037204889':'org-nestle-france front_fr-11-198',
+  '7613287121783':'org-nestle-france front_fr-7-77',
+  '8000500009673':'org-ferrero-france-commerciale front_it-16-79',
+  '8000500129890':'org-ferrero-france-commerciale front_fr-36-201',
+  '8000500269169':'org-ferrero-france-commerciale front_de-15-214',
+  '8000500289877':'org-ferrero-france-commerciale front_en-11-75',
+  '8000500310397':'org-ferrero-france-commerciale front_fr-36-311',
+  '80135463':'org-ferrero-france-commerciale front_fr-59-324',
+  '8076800195019':'org-barilla-france-sa front_de-37-2343',
+  '8076800195033':'org-barilla-france-sa front_fr-47-379',
+  '8076800195057':'org-barilla-france-sa front_hr-44-3570',
+  '8076802085738':'org-barilla-france-sa front_en-74-3506',
+  '8076802085981':'org-barilla-france-sa front_bg-50-3743',
+  '8076808050440':'org-barilla-france-sa front_en-44-271',
+  '8076808070882':'org-barilla-france-sa front_de-15-122',
+  '8076809513388':'org-barilla-france-sa front_fr-67-1823',
+  '8076809583503':'org-barilla-france-sa front_fr-2-18',
+  '8076809585644':'org-barilla-france-sa front_fr-2-26',
+  '8445290183286':'org-nestle-france front_fr-2-144',
+  '8710447284117':'org-unilever-france-gms front_fr-5-71',
+};
+
 export function validateCards(rows=reviewed,db=credits){
   const files=new Set(readdirSync(root));
   files.delete('credits.json');
@@ -42,7 +75,10 @@ export function validateCards(rows=reviewed,db=credits){
       assert.equal(r.source,'https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/'+
         r.code.padStart(13,'0').replace(/^(...)(...)(...)/,'$1/$2/$3/')+'/'+r.revision.split('-')[1]+'.jpg');
       assert.ok(['producer','plain'].includes(r.selection));
-      if(r.selection==='producer')assert.match(r.uploader,/^org-(barilla-france-sa|lotus-bakeries-france-sa|ferrero-france-commerciale|nestle-france)$/);
+      if(r.selection==='producer'||producerFronts[r.code]||r.uploader.startsWith('org-')){
+        assert.equal(r.selection,'producer',`Producer classification for ${id}`);
+        assert.equal(producerFronts[r.code],r.uploader+' '+r.revision,`Unreviewed producer front for ${id}`);
+      }
     }
     const file=r.hash+'.webp';
     assert(files.delete(file),id);

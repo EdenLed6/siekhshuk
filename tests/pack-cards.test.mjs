@@ -6,6 +6,13 @@ import {credits,validateCards} from '../scripts/verify-card-photos.mjs';
 const product={id:'12345670',name:'Sample',size:'100 g',brand:'Pack'};
 const row={...product,code:'12345670',revision:'front_en-1-2',uploader:'Jane & Co',hash:'a'.repeat(64)};
 const list={12345670:row};
+test('a known producer cannot be substituted for the reviewed uploader or front',()=>{
+  const id='8076800195019';
+  for(const change of [{uploader:'org-nestle-france'},{revision:'front_de-37-2344'},{selection:'plain'}]){
+    assert.throws(()=>validateCards({...rows,[id]:{...rows[id],...change}},
+      {...credits,[id]:{...credits[id],...change}}),/producer/i);
+  }
+});
 test('package requires exact individual identity even after a weekly replacement',()=>{
   assert.equal(packMatch(product,list),row);
   for(const change of [{name:'Sample plus'},{id:'12345671'},{size:'1 kg'},{brand:'New'},{choices:[product]},{review:'changed'},{family:{}},{previousDate:'2026-01-01'},{flexible:true}]){
