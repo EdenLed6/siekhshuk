@@ -2,6 +2,14 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Loose produce and packaged fronts, 2026-12-29
+
+The 20 weighed listings include 18 loose items with photographs and two netted oranges with illustrations. A unit or a kilogram on its own cannot prove loose sale. A scan of 979 fruit and vegetable listings found three non-fresh identities. The corrected shelves have 976 listings, including 69 with representative photographs and six with specific package fronts.
+
+- The cucumber image now shows a whole cucumber from [Shams948](https://commons.wikimedia.org/wiki/File:Cucumber_1.jpg). [Ivar Leidus](https://commons.wikimedia.org/wiki/File:Avocado_Hass_-_single_and_halved.jpg) shows a whole avocado and a half. Both adaptations use CC BY-SA 4.0. The avocado illustrates unbranded loose produce and makes no cultivar or ripeness claim for a shop.
+- Checked 32 Open Food Facts candidate records including the previously approved Salanova. Five additional fronts match the product and unit or weight. The GTIN, revision, source hash, creator, edits and CC BY-SA 3.0 links are in the separate credits registry. Only 7290010051076, 7290008644235, 7290016334609, 7754879000410 and 7800122000420 gain these fronts. Keep the group illustration. Exclude stale price stickers, mismatched weights and unidentified variants.
+- Evidence for shelf corrections includes [tarragon seeds 7290116820606](https://shop.super-pharm.co.il/home/garden-and-terrace/gardening/seedlings/%D7%96%D7%A8%D7%A2%D7%99%D7%9D-%D7%9C%D7%A9%D7%AA%D7%99%D7%9C%D7%94-%D7%98%D7%A8%D7%92%D7%95%D7%9F-%28%D7%9C%D7%A2%D7%A0%D7%94-%D7%93%D7%A8%D7%A7%D7%95%D7%A0%D7%99%D7%AA%29-100-%D7%96%D7%A8%D7%A2%D7%99%D7%9D/p/mp-00411427), [radish seeds 7290016634907](https://zoozola.co.il/product/%D7%96%D7%A8%D7%A2%D7%99-%D7%9E%D7%99%D7%A7%D7%A1-%D7%A6%D7%A0%D7%95%D7%A0%D7%99%D7%95%D7%AA-7290016634907-1jvdk) and [preserved beetroot 4009309456453](https://zmora-organi.co.il/product/%D7%A1%D7%9C%D7%A7-%D7%90%D7%93%D7%95%D7%9D-%D7%90%D7%95%D7%A8%D7%92%D7%A0%D7%99-%D7%A0%D7%98%D7%95%D7%A8%D7%A4%D7%95%D7%93/). Changes apply only to the reviewed identity. Check with `node --test tests/loose-photos.test.mjs`.
+
 ## Produce variant review, 2026-12-28
 
 Keep a reviewed SKU front ahead of illustrations, including 7296073423126. A loose photograph needs a matching variety and unpackaged form. Both the photo registry and the secondary visual selector must enforce that boundary. Do not reuse the iceberg photograph for unspecified lettuce (7290006265845), or loose images for ready avocado (7290018732601) or blueberry packs (1230000292009).
