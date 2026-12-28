@@ -10,6 +10,16 @@ export default {
     "uploader": "sil",
     "revision": "front_de-1-4"
   },
+  "42269915": {
+    "id": "42269915",
+    "name": "ק.אינטנסיבי פנים וגוף200",
+    "size": "200 מיליליטר",
+    "brand": "HELLAS BEIERSDORF",
+    "code": "42269915",
+    "hash": "8517db045dc3af1f889eafcb08911465d9de1b87c94dedf9d62f7d5d5798f53e",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_de-1-3"
+  },
   "72961209": {
     "id": "72961209",
     "name": "שמנית 15% 200מל בדצ",
@@ -30,6 +40,26 @@ export default {
     "uploader": "foodless",
     "revision": "front_en-1-3"
   },
+  "80042556": {
+    "id": "80042556",
+    "name": "עגבניות חתוכות דק מו",
+    "size": "400 גרם",
+    "brand": "",
+    "code": "80042556",
+    "hash": "c9a9e83e579f985ef979eead0cc56942fa7ca481e4beddd9e2d3a1fdc6f878d4",
+    "uploader": "macrofactor",
+    "revision": "front_en-91-449"
+  },
+  "80043638": {
+    "id": "80043638",
+    "name": "כורכום אורגני 47 גרם",
+    "size": "47 גרם",
+    "brand": "קנהמלה",
+    "code": "80043638",
+    "hash": "3c897b7e02b1bedf1581bd94c785e9545af2a07c10074bf3ade5e7cd9f2448d3",
+    "uploader": "kiliweb",
+    "revision": "front_it-1-3"
+  },
   "80135463": {
     "id": "80135463",
     "name": "ממרח נוטלה 200 גרם צ",
@@ -40,6 +70,26 @@ export default {
     "uploader": "org-ferrero-france-commerciale",
     "revision": "front_fr-59-324"
   },
+  "80177173": {
+    "id": "80177173",
+    "name": "ממרח נוטלה 350 גרם",
+    "size": "350 גרם",
+    "brand": "נוטלה",
+    "code": "80177173",
+    "hash": "b5a4c83b593c97477f426ff9f287a7a65ed7f16b7667272dbd313cdf75661b7b",
+    "uploader": "lisbethsalander",
+    "revision": "front_es-57-372"
+  },
+  "80655404": {
+    "id": "80655404",
+    "name": "שום גבישי אורגני 70 גרם",
+    "size": "70 גרם",
+    "brand": "קנהמלה",
+    "code": "80655404",
+    "hash": "83608a00beacbd7937563a83d5769b130f5f2ea8cb1742c5220c117414d83145",
+    "uploader": "kiliweb",
+    "revision": "front_it-1-9"
+  },
   "80913467": {
     "id": "80913467",
     "name": "מסטיק מנטוס מנטה בקבוק60",
@@ -49,6 +99,26 @@ export default {
     "hash": "400c3d25d50c12411e04fed0e1db8446d30ce976428705901b54acda25369493",
     "uploader": "kiliweb",
     "revision": "front_en-2-7"
+  },
+  "80978732": {
+    "id": "80978732",
+    "name": "מנטוס מסטיק פיורפרש",
+    "size": "60 גרם",
+    "brand": "",
+    "code": "80978732",
+    "hash": "b48443b5c311c47b0b2cf966c631fcaf89f5a19504d38792f71b6e978db97a42",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "80979128": {
+    "id": "80979128",
+    "name": "מסטיק פיורפרש דובדבן60ג",
+    "size": "60 גרם",
+    "brand": "",
+    "code": "80979128",
+    "hash": "ecd4e6ccfc95d3cbd42b2ce88c8db5e39246a248a43f3ccdfb71abd0f576a475",
+    "uploader": "smoothie-app",
+    "revision": "front_he-1-3"
   },
   "5410126006360": {
     "id": "5410126006360",
@@ -1444,5 +1514,4295 @@ export default {
     "commons": "https://commons.wikimedia.org/wiki/File:Orange_Fruit_Close-up.jpg",
     "license": "https://creativecommons.org/licenses/by-sa/3.0/",
     "label": "CC BY-SA 3.0"
+  },
+  "013300280676": {
+    "id": "013300280676",
+    "name": "ת.הכנת ופל/פנקייק907הנרי",
+    "size": "907 גרם",
+    "brand": "ג.מ. סמוקרס מרקטינג",
+    "code": "0013300280676",
+    "hash": "0063db3ffc0c4b78b0625857b815a49a808d9f5a7dc93c69666e8193ad3f1f41",
+    "uploader": "macrofactor",
+    "revision": "front_en-10-43"
+  },
+  "016229914578": {
+    "id": "016229914578",
+    "name": "מי קוקוס טבעי פוקו 1 ל'",
+    "size": "1 ליטר",
+    "brand": "ויט וורלד קומפני",
+    "code": "0016229914578",
+    "hash": "3ff8a727ad16c950e26caa958b29c09e9c4c497a08e30f48880b66d82e582ccd",
+    "uploader": "macrofactor",
+    "revision": "front_en-19-79"
+  },
+  "016229917593": {
+    "id": "016229917593",
+    "name": "מי קוקוס 330 מ\"ל",
+    "size": "330 מיליליטר",
+    "brand": "ויט וורלד קומפני",
+    "code": "0016229917593",
+    "hash": "77ed9b1bc097684c657c9a83f103680735a725e52ddc8a6f680e8f25f1916f73",
+    "uploader": "kiliweb",
+    "revision": "front_en-2-10"
+  },
+  "016229917630": {
+    "id": "016229917630",
+    "name": "מי קוקוס + אננס 330 מ\"ל",
+    "size": "330 מיליליטר",
+    "brand": "ויט וורלד קומפני",
+    "code": "0016229917630",
+    "hash": "eb36bee7cdfaf0fc99f2a484debb75473551f61651bbb0fdc2403fe82045030d",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-4"
+  },
+  "018176787007": {
+    "id": "018176787007",
+    "name": "שוקולד טורינו מריר ו",
+    "size": "100 גרם",
+    "brand": "קמיל בלוך",
+    "code": "0018176787007",
+    "hash": "5038dd16229d71e4b4433a122cd49626de41369abf7a2559714060012f5c7d20",
+    "uploader": "kiliweb",
+    "revision": "front_fr-2-8"
+  },
+  "030000063224": {
+    "id": "030000063224",
+    "name": "דגני בוקר טעם קינמון",
+    "size": "370 גרם",
+    "brand": "",
+    "code": "0030000063224",
+    "hash": "0cb289b6ce2349f988930b56c016858b03ccf60badf7f35150dad7d60d19d80a",
+    "uploader": "macrofactor",
+    "revision": "front_en-11-37"
+  },
+  "032797005753": {
+    "id": "032797005753",
+    "name": "בלומס חטיף ציפס תירס",
+    "size": "312 גרם",
+    "brand": "",
+    "code": "0032797005753",
+    "hash": "cf37a1dcce2e21e23107bd533ebd0df34b1a792197ec6d4edb6cc17cad40185e",
+    "uploader": "kiliweb",
+    "revision": "front_en-1-3"
+  },
+  "043427000130": {
+    "id": "043427000130",
+    "name": "פריכיות אורז בציפוי",
+    "size": "90 גרם",
+    "brand": "",
+    "code": "0043427000130",
+    "hash": "c754800cc92deef12a09716935dc2d84f08540a7685155f6114b1129e6e4da99",
+    "uploader": "kiliweb",
+    "revision": "front_en-6-19"
+  },
+  "049200056752": {
+    "id": "049200056752",
+    "name": "דומינו סוכר חום בהיר",
+    "size": "453 גרם",
+    "brand": "",
+    "code": "0049200056752",
+    "hash": "636ec5041b482a2092605bc90995e1b8f81817ec10b609a47654cfb40ad4394e",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_en-4-23"
+  },
+  "049200906002": {
+    "id": "049200906002",
+    "name": "דומינו קוביות סוכר ל",
+    "size": "453 גרם",
+    "brand": "",
+    "code": "0049200906002",
+    "hash": "b519aecc9c2b3fc0fc99e0457769c7cb23e04a5488e951b68e2fb342e751124b",
+    "uploader": "kiliweb",
+    "revision": "front_en-1-3"
+  },
+  "050000292592": {
+    "id": "050000292592",
+    "name": "פנסי פיסט סלמון וסול 85ג",
+    "size": "85 גרם",
+    "brand": "נסטלה פורינה",
+    "code": "0050000292592",
+    "hash": "6d40c681a80c7e71f560d067d6415fed48eb2640e1bb6b439c7eb57264bc0b7a",
+    "uploader": "licentia",
+    "revision": "front_en-1-4"
+  },
+  "050000428946": {
+    "id": "050000428946",
+    "name": "פנסיפיסט דג קוד+שרימפס85",
+    "size": "85 גרם",
+    "brand": "נסטלה פורינה",
+    "code": "0050000428946",
+    "hash": "feedcb503b76d2106a8033c4809f2887879816658d70543fa884a74850be8df7",
+    "uploader": "kiliweb",
+    "revision": "front_en-1-3"
+  },
+  "050000503896": {
+    "id": "050000503896",
+    "name": "פנסי פיסט גרילד סלמו",
+    "size": "85 גרם",
+    "brand": "נסטלה",
+    "code": "0050000503896",
+    "hash": "20271c98b40c510dae6fc7202f20fdc13577869a55c594cf320f6249aebc8d84",
+    "uploader": "beckanhaf",
+    "revision": "front_en-2-8"
+  },
+  "070970475375": {
+    "id": "070970475375",
+    "name": "סוכריות מגה מיקס חמוץ120",
+    "size": "120 גרם",
+    "brand": "JUST BORN INC",
+    "code": "0070970475375",
+    "hash": "a255d8b18435b96af84c12b9f2cf5349d4dd38e9825ccb5a1f35895b7f10f411",
+    "uploader": "fooducate.B7D609C4-AEF6-11E3-BE12-0A2273BFC539",
+    "revision": "front_en-12-44"
+  },
+  "082184090473": {
+    "id": "082184090473",
+    "name": "ג'ק דניאלס 700 מ\"ל",
+    "size": "700 מיליליטר",
+    "brand": "ג'ק דניאלס",
+    "code": "0082184090473",
+    "hash": "8d61762f4fe73d068d3adf17f6c056d2f9eaf02d44d8a1a6651fcf28e9deae2a",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_fr-2-11"
+  },
+  "096086000676": {
+    "id": "096086000676",
+    "name": "עוגיות מקמח כוסמין מ",
+    "size": "200 גרם",
+    "brand": "",
+    "code": "0096086000676",
+    "hash": "9ff726285fd10c3c78d53725190587d46a9ae822a89d0b788524932796bfe05b",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "096086001536": {
+    "id": "096086001536",
+    "name": "עוגיות וניל ללת\"ס200אביב",
+    "size": "200 גרם",
+    "brand": "מצות אביב",
+    "code": "0096086001536",
+    "hash": "43cf41f3ec26f2b1827bd6c85290e47e8645c57c117b479eec1578d7684dd38f",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-4"
+  },
+  "097643082142": {
+    "id": "097643082142",
+    "name": "שוקולד רוזמרי קידס",
+    "size": "100 גרם",
+    "brand": "",
+    "code": "0097643082142",
+    "hash": "bcef5f04158b91af7890182c048044bf41d25de5d2cf744a9594b37a5801f0b8",
+    "uploader": "kiliweb",
+    "revision": "front_fr-4-9"
+  },
+  "097643084047": {
+    "id": "097643084047",
+    "name": "שוקולד רוזמרי ספליט",
+    "size": "100 גרם",
+    "brand": "",
+    "code": "0097643084047",
+    "hash": "73aaa2920f1b3afc26865cfcb9068b3a3e256fb71ce442b822c5019069fa6b3f",
+    "uploader": "org-app-foodbowel",
+    "revision": "front_fr-1-5"
+  },
+  "613008753290": {
+    "id": "613008753290",
+    "name": "אריזונה אפרסק 450 מל",
+    "size": "450 מיליליטר",
+    "brand": "",
+    "code": "0613008753290",
+    "hash": "0220e2c369a1528c57e24239962a1546ac426292f2b869dd079ed0c2ddb2f8a6",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "644209307579": {
+    "id": "644209307579",
+    "name": "ת.לעוגת שוקולד432ג דנקן",
+    "size": "432 גרם",
+    "brand": "קונגרה ברנדס",
+    "code": "0644209307579",
+    "hash": "daa64979fb34a7b570aa3570a0562acf455de57a6515e944eede43b2e3a29c22",
+    "uploader": "openfoodfactsmx2",
+    "revision": "front_es-4-9"
+  },
+  "712963003027": {
+    "id": "712963003027",
+    "name": "שוקולד חלב עם אגוזים",
+    "size": "100 גרם",
+    "brand": "",
+    "code": "0712963003027",
+    "hash": "4cd6f32ebb37a915cec18a69f6c4ba0f45fdc800c0af00fa22b20e475e0292c5",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "712963003744": {
+    "id": "712963003744",
+    "name": "דפי שוקולד מנטה 200",
+    "size": "200 גרם",
+    "brand": "",
+    "code": "0712963003744",
+    "hash": "59a2c76803b30807a0ce4b6d7d45b36ed46bb37dbae1338a3fb6b2782b3d0eda",
+    "uploader": "foodvisor",
+    "revision": "front_en-1-3"
+  },
+  "712963004406": {
+    "id": "712963004406",
+    "name": "עוגיות חצי וניל מריר",
+    "size": "300 גרם",
+    "brand": "",
+    "code": "0712963004406",
+    "hash": "178894f970f0bec1c68d616b45f2e4f2bf0d3ed8fe3580077c4812c6826ca9f3",
+    "uploader": "kiliweb",
+    "revision": "front_fr-7-15"
+  },
+  "712963004925": {
+    "id": "712963004925",
+    "name": "נפוליטנים שוקולד חלב",
+    "size": "150 גרם",
+    "brand": "",
+    "code": "0712963004925",
+    "hash": "faa44704a5ea5632563d177399808a09e1482e58be9cc59ac7a6c3bc9a428cf0",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "722776200025": {
+    "id": "722776200025",
+    "name": "ממתיק ספלנדה שקיות 1",
+    "size": "100 יחידות",
+    "brand": "",
+    "code": "0722776200025",
+    "hash": "6bf256be5e2e27b6c69e2f690647b3cee445a904d486658110511155ae205d0a",
+    "uploader": "foodless",
+    "revision": "front_en-2-12"
+  },
+  "728229123811": {
+    "id": "728229123811",
+    "name": "ציפס ירקות ים תיכוני110",
+    "size": "110 גרם",
+    "brand": "היין סלסטיאל גרופ",
+    "code": "0728229123811",
+    "hash": "c9fc2e1f9ccb790453683ebc5ba5b4b132b56fe2a280facad9c4c222b2793645",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_fr-1-3"
+  },
+  "835811006985": {
+    "id": "835811006985",
+    "name": "בורגול 500 גרם",
+    "size": "500 גרם",
+    "brand": "יבוא ושיווק: הנמל אריזות",
+    "code": "0835811006985",
+    "hash": "958ee973a4e2356ba9f4bbbdca2f7405012d43e8bb1ecefe74d128dde6dc7b47",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "856591000062": {
+    "id": "856591000062",
+    "name": "עבאדי מזרחיות עם מלח",
+    "size": "400 גרם",
+    "brand": "עבאדי",
+    "code": "0856591000062",
+    "hash": "0ac9433c194054c91e8ede949ebc47ee4ad2986f22298a33ed054ad0354e2148",
+    "uploader": "macrofactor",
+    "revision": "front_he-2-6"
+  },
+  "884912102102": {
+    "id": "884912102102",
+    "name": "סלקט אוכמניות פוסט 3",
+    "size": "382 גרם",
+    "brand": "",
+    "code": "0884912102102",
+    "hash": "ed9d165ec83f09788ef2e3c2e2d514a5b80db26bf4ee9c56ce0d57038cae4a93",
+    "uploader": "openfoodfactsmx5",
+    "revision": "front_es-4-16"
+  },
+  "884912126115": {
+    "id": "884912126115",
+    "name": "דגני גרייט גריינס דטה453",
+    "size": "453 גרם",
+    "brand": "פוסט קונסיומר ברנדס",
+    "code": "0884912126115",
+    "hash": "2f0888fd82460fbab15262180e70172535397664a8f24cd26ea794991c289a2c",
+    "uploader": "openfoodfactsmx5",
+    "revision": "front_es-1-11"
+  },
+  "884912359421": {
+    "id": "884912359421",
+    "name": "האני באנצס פקאן מייפל340",
+    "size": "340 גרם",
+    "brand": "פוסט פודס",
+    "code": "0884912359421",
+    "hash": "1e6b8bb945ac1aa53769a3e34a489640a3805dcdd4e6bf175f60ca8e2d22e349",
+    "uploader": "fooducate.67B7FBA1-C447-1705-4FA1-9D15A0D75064",
+    "revision": "front_en-3-28"
+  },
+  "884912462916": {
+    "id": "884912462916",
+    "name": "האני באנצ' שוקולד פו",
+    "size": "340 גרם",
+    "brand": "",
+    "code": "0884912462916",
+    "hash": "ca85ce6419daf7f2307c50b2656dc83df0d918b851bc78fb1082c82b835c034a",
+    "uploader": "fooducate.1A000A12-CA6F-11E3-A0EB-0A3462C093A8",
+    "revision": "front_en-6-19"
+  },
+  "3035542004206": {
+    "id": "3035542004206",
+    "name": "ליקר תפוזים קואנטרו700מל",
+    "size": "700 מיליליטר",
+    "brand": "פיטר הירינג",
+    "code": "3035542004206",
+    "hash": "ffa4a3de20aa870310bdd9b1097a2e0986344ea5cf85a71a2cd3ea5fa75fb389",
+    "uploader": "marmotte73",
+    "revision": "front_fr-15-75"
+  },
+  "3046920021005": {
+    "id": "3046920021005",
+    "name": "לינדור טבלה מילק 100",
+    "size": "100 גרם",
+    "brand": "",
+    "code": "3046920021005",
+    "hash": "8b4b06acf61438bb78c222188ba3e5a68937663b758b349c2c8aedc663c7c56e",
+    "uploader": "tacinte",
+    "revision": "front_en-2-6"
+  },
+  "3046920023351": {
+    "id": "3046920023351",
+    "name": "לינדט קרימי שוק אגוז80",
+    "size": "80 גרם",
+    "brand": "לינדט",
+    "code": "3046920023351",
+    "hash": "a4e8541b63f581c6ffc7e1213693fc2ea1faa93a6494d85c331d821ce2059674",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-5"
+  },
+  "3046920028004": {
+    "id": "3046920028004",
+    "name": "שוק.מריר לינדט 70% 100ג",
+    "size": "100 גרם",
+    "brand": "לינדט ושפרונגלי",
+    "code": "3046920028004",
+    "hash": "817e8b4bb8aca1547abd14bdae17e43e0a63c367cdc7cf7907748f2c4deeb9f6",
+    "uploader": "maciej-lawniczak",
+    "revision": "front_pl-35-235"
+  },
+  "3046920028363": {
+    "id": "3046920028363",
+    "name": "שוק.מריר לינדט 85% 100ג",
+    "size": "100 גרם",
+    "brand": "לינדט ושפרונגלי",
+    "code": "3046920028363",
+    "hash": "9f194195d9045b7adab2e205abe116d92b64e3a98910dc1ec89525b6d0c8383e",
+    "uploader": "macrofactor",
+    "revision": "front_en-91-500"
+  },
+  "3046920028721": {
+    "id": "3046920028721",
+    "name": "לינדט אקסלנס 99% 50",
+    "size": "50 גרם",
+    "brand": "לינדט",
+    "code": "3046920028721",
+    "hash": "0cdd5d33019da544dfee4c43fe3bb11b802c582190f51054ff92de34a0bd2541",
+    "uploader": "tequiladog",
+    "revision": "front_it-70-227"
+  },
+  "3046920028752": {
+    "id": "3046920028752",
+    "name": "שוק.מריר לינדט מנטה 100ג",
+    "size": "100 גרם",
+    "brand": "לינדט ושפרונגלי",
+    "code": "3046920028752",
+    "hash": "2fb055d1ccfdbff1a360ff9af3ec8f3987ff76fd0bdf34c1f1a4c3f1bde58acd",
+    "uploader": "foodless",
+    "revision": "front_de-12-109"
+  },
+  "3046920029759": {
+    "id": "3046920029759",
+    "name": "שוק.מריר לינדט 90% 100ג",
+    "size": "100 גרם",
+    "brand": "לינדט ושפרונגלי קילשברג",
+    "code": "3046920029759",
+    "hash": "f159f269580475b014dee473ed1af843e8ccda477619a980956fa2cd8fbe819a",
+    "uploader": "foodless",
+    "revision": "front_de-109-517"
+  },
+  "3161712996146": {
+    "id": "3161712996146",
+    "name": "מיני ברי 125 גר איל דה פרנס",
+    "size": "125 גרם",
+    "brand": "",
+    "code": "3161712996146",
+    "hash": "e4750feb4f9df5fddfba4e1af6eb413c1a6421ed90541bd93ec6ae929e356b1d",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_es-1-3"
+  },
+  "3161712996153": {
+    "id": "3161712996153",
+    "name": "מיני ברי כחולה 125 גרם",
+    "size": "125 גרם",
+    "brand": "",
+    "code": "3161712996153",
+    "hash": "f189f595282a3aa33839bea91e4263cc45def421b7b24c1434bfcd955b825d99",
+    "uploader": "bcatelin",
+    "revision": "front_en-1-18"
+  },
+  "3331300097214": {
+    "id": "3331300097214",
+    "name": "Nasal Hygiene תרסיס לאף",
+    "size": "100 מיליליטר",
+    "brand": "SHASTOVITZ",
+    "code": "3331300097214",
+    "hash": "eaf4f1fc536d24fa24b79dfe108218a91cdf30828b2b900ae7c683f203cc3e75",
+    "uploader": "foodless",
+    "revision": "front_fr-1-4"
+  },
+  "3480341005822": {
+    "id": "3480341005822",
+    "name": "מיני קממבר 125 גרם",
+    "size": "125 גרם",
+    "brand": "סבנסיה",
+    "code": "3480341005822",
+    "hash": "24538e6725c8277ca0557fdef0cfc5f499b7c0de72ec1d5d74c59d79b2ba5f3c",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_en-1-3"
+  },
+  "3600542513241": {
+    "id": "3600542513241",
+    "name": "גרנייה סרום פחם 30 מ\"ל",
+    "size": "30 מיליליטר",
+    "brand": "KARLSRUHE",
+    "code": "3600542513241",
+    "hash": "6b2eec1ab35137174403475cd6ad2e2df00f60df8a9f7c3de8b5b8fa61c90f02",
+    "uploader": "mitxina",
+    "revision": "front_fr-2-6"
+  },
+  "3608580730279": {
+    "id": "3608580730279",
+    "name": "בון מן מרמלדת תפוזים",
+    "size": "370 גרם",
+    "brand": "",
+    "code": "3608580730279",
+    "hash": "57cdc823490b7d44eb1c3d1efe5e2d8d4b8d862446082b995bdd07d159b1693d",
+    "uploader": "smoothie-app",
+    "revision": "front_he-1-3"
+  },
+  "4000417019004": {
+    "id": "4000417019004",
+    "name": "ריטר חלב/אג 10 יח'",
+    "size": "100 גרם",
+    "brand": "ריטר ספורט",
+    "code": "4000417019004",
+    "hash": "4c26e91607f9d0a557c81312dbfbf230f2b168a04ba39d67151b597fc8498b39",
+    "uploader": "twoflower",
+    "revision": "front_de-3-23"
+  },
+  "4000417022004": {
+    "id": "4000417022004",
+    "name": "ריטר חלב צימוק אגוז",
+    "size": "100 גרם",
+    "brand": "ריטר ספורט",
+    "code": "4000417022004",
+    "hash": "f1594be68bffa2fa863f18fdb5d8726a8b10fb52ef7fb2fb21b2ed6ca6f94f8e",
+    "uploader": "twoflower",
+    "revision": "front_en-7-29"
+  },
+  "4000417023001": {
+    "id": "4000417023001",
+    "name": "ריטר חלב/שקד 11 יח'",
+    "size": "100 גרם",
+    "brand": "ריטר ספורט",
+    "code": "4000417023001",
+    "hash": "5f0e98f1996001f05dbd3968da6e8ffa09f13a460a04a2f9617ee56b83e73ec2",
+    "uploader": "tacite",
+    "revision": "front_en-1-36"
+  },
+  "4000417026002": {
+    "id": "4000417026002",
+    "name": "ריטר פרלין 13 יח'",
+    "size": "100 גרם",
+    "brand": "ריטר ספורט",
+    "code": "4000417026002",
+    "hash": "f200c3963e4a9b04b9cd01a38a1bca796592a5e6d0d5af9ad4e900c7ee9eb175",
+    "uploader": "momonowaa",
+    "revision": "front_en-18-103"
+  },
+  "4000417101419": {
+    "id": "4000417101419",
+    "name": "אמיצ'לי חלב 150גרם",
+    "size": "150 גרם",
+    "brand": "",
+    "code": "4000417101419",
+    "hash": "6c1dcf7f90db3db8a9c2c77adee0601dfa8e003c9dbbd304f25ebbc0cc1d7a1e",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "4000417212009": {
+    "id": "4000417212009",
+    "name": "ריטר מריר תפוז שקד 1",
+    "size": "100 גרם",
+    "brand": "אלפרד ריטר",
+    "code": "4000417212009",
+    "hash": "842944d8aafe8a1353d54652cb59f4d27225e1688cce9b7909983e6ba79aedd8",
+    "uploader": "foodless",
+    "revision": "front_en-27-125"
+  },
+  "4000417224002": {
+    "id": "4000417224002",
+    "name": "ריטר מריר אג'10 יח'",
+    "size": "100 גרם",
+    "brand": "ריטר ספורט",
+    "code": "4000417224002",
+    "hash": "3a1faf2ed6b36b79b4e6359b5d2338e3d8e26f65e71fca6d66fb205db61700a8",
+    "uploader": "twoflower",
+    "revision": "front_de-4-16"
+  },
+  "4000417298003": {
+    "id": "4000417298003",
+    "name": "ריטר קוקוס 12 יח'",
+    "size": "100 גרם",
+    "brand": "ליימן-שליסל",
+    "code": "4000417298003",
+    "hash": "ec223e269b6b55546b19c4355d6c41c353c1f71ec150b7441523df1d207f29e1",
+    "uploader": "kiliweb",
+    "revision": "front_de-12-36"
+  },
+  "4000417601513": {
+    "id": "4000417601513",
+    "name": "ריטר ספורט - אמיצ'לי: שוקולד חלב מעולה ממולא קרם א",
+    "size": "100 גרם",
+    "brand": "אלפרד ריטר",
+    "code": "4000417601513",
+    "hash": "2dde6c2f30a770a5680adfc0034864eff932bff19891c0e5c97b9484ec74c43d",
+    "uploader": "fffood",
+    "revision": "front_de-7-35"
+  },
+  "4000417602718": {
+    "id": "4000417602718",
+    "name": "ריטר יוגורט 100 גר",
+    "size": "100 גרם",
+    "brand": "",
+    "code": "4000417602718",
+    "hash": "bcf5604ff7da8a1c76b3d87851b6f1a1d5f7a874be96b0faf80cf5b636378027",
+    "uploader": "kiliweb",
+    "revision": "front_de-1-39"
+  },
+  "4000417603005": {
+    "id": "4000417603005",
+    "name": "ריטר ספורט חלב אלפינ",
+    "size": "250 גרם",
+    "brand": "אלפרד ריטר",
+    "code": "4000417603005",
+    "hash": "ad584bc197862aa27c9db2697ef7d30f2a5f96761e43fe25139b7367184b9f53",
+    "uploader": "kiliweb",
+    "revision": "front_en-16-40"
+  },
+  "4000417670618": {
+    "id": "4000417670618",
+    "name": "ריטר חלב בוטנים קלויים",
+    "size": "100 גרם",
+    "brand": "אלפרד ריטר",
+    "code": "4000417670618",
+    "hash": "8a30a809b2ef797b79eca63ff4a5dd37f7df7afdf951da861b13010e99535a1d",
+    "uploader": "predatorix",
+    "revision": "front_de-6-32"
+  },
+  "4000417675019": {
+    "id": "4000417675019",
+    "name": "ריטר שוקולד מריר 55%",
+    "size": "75 גרם",
+    "brand": "",
+    "code": "4000417675019",
+    "hash": "d7c88bee0adef0f00950b0e78ee20e9783e3233e7d75da88bcf2513f0f1dca0e",
+    "uploader": "nougad",
+    "revision": "front_de-1-3"
+  },
+  "4000417675118": {
+    "id": "4000417675118",
+    "name": "ריטר שוקולד מריר 74%",
+    "size": "75 גרם",
+    "brand": "",
+    "code": "4000417675118",
+    "hash": "4d549da7316cabbdc691ea68eaf95a9fd0cf2295f7e791c2363780039961d071",
+    "uploader": "macrofactor",
+    "revision": "front_de-1-3"
+  },
+  "4000417675217": {
+    "id": "4000417675217",
+    "name": "ריטר שוקולד מריר 81%",
+    "size": "75 גרם",
+    "brand": "",
+    "code": "4000417675217",
+    "hash": "9e7bc5d97b85e3d13c42904540b81a07f621d208ac8c2de63ef7dbdc23bd69ee",
+    "uploader": "smoothie-app",
+    "revision": "front_de-1-4"
+  },
+  "4000417708007": {
+    "id": "4000417708007",
+    "name": "ריטר מריר שקד מלא 11",
+    "size": "100 גרם",
+    "brand": "",
+    "code": "4000417708007",
+    "hash": "88d96787aa94586f8321a442e61b209483bf596d622146cf7f8283c54453cda8",
+    "uploader": "kiliweb",
+    "revision": "front_it-1-3"
+  },
+  "4000607852008": {
+    "id": "4000607852008",
+    "name": "שוגטן שוקולד מריר 10",
+    "size": "100 גרם",
+    "brand": "שוגוטן",
+    "code": "4000607852008",
+    "hash": "e14e753fa667d197834b8647d4b9e67172b7346a04d62e6246b84b3ae067b5ba",
+    "uploader": "bojackhorseman",
+    "revision": "front_pl-2-33"
+  },
+  "4007745058804": {
+    "id": "4007745058804",
+    "name": "מיונז אורגני340ג נטורפוד",
+    "size": "340 גרם",
+    "brand": "הורלין",
+    "code": "4007745058804",
+    "hash": "dc9cf0b3011a491b0cb8a38cc63efab56d54d1a194a083e00d2f70329d87b7ec",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_he-1-15"
+  },
+  "4007745058828": {
+    "id": "4007745058828",
+    "name": "חרדל גרגרים אורגני 145ג",
+    "size": "145 גרם",
+    "brand": "הורלין",
+    "code": "4007745058828",
+    "hash": "c5e6152152b60d58d2ceecb44d6db9ccfb92418e900c252f6e80967b3fa95b1a",
+    "uploader": "321andrey",
+    "revision": "front_he-1-11"
+  },
+  "4009900412087": {
+    "id": "4009900412087",
+    "name": "אורביט פפרמינט בקבוק64ג",
+    "size": "64 גרם",
+    "brand": "ריגלי פולין",
+    "code": "4009900412087",
+    "hash": "d10a4b2d2d63b9c3a1cc6934795f15539e1047dfa05c4cbd9df6a46fb7b9d575",
+    "uploader": "kiliweb",
+    "revision": "front_en-6-30"
+  },
+  "4009900420129": {
+    "id": "4009900420129",
+    "name": "מסטיק אורביט בקבוקון",
+    "size": "64 גרם",
+    "brand": "מרס פולסקה",
+    "code": "4009900420129",
+    "hash": "91d3243a218f2b0b50ba75c7b63b0897329c4cecd0501e8bca759da34fd7303c",
+    "uploader": "foodless",
+    "revision": "front_de-5-18"
+  },
+  "4009900420198": {
+    "id": "4009900420198",
+    "name": "מסטיק אורביט אבטיח 64 גר",
+    "size": "64 גרם",
+    "brand": "ריגלי פולין",
+    "code": "4009900420198",
+    "hash": "a052b0f51a95c1da158788bcb880a8add38c37a78531a3ba26b7c9dd41d59de8",
+    "uploader": "gabbieluvse",
+    "revision": "front_en-4-18"
+  },
+  "4009900484305": {
+    "id": "4009900484305",
+    "name": "מסטיק אורביט אריזה מוגדלת בטעם מנטה מתוקה ללא סוכר",
+    "size": "84 גרם",
+    "brand": "חברת ריגלי בעמ",
+    "code": "4009900484305",
+    "hash": "794140064f00d43b7fbd7d8d505c35588604de838868056a0c7de10583f72108",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_en-1-3"
+  },
+  "4009900536257": {
+    "id": "4009900536257",
+    "name": "אורביט רפרשרס ספירמינט67",
+    "size": "67 גרם",
+    "brand": "ריגלי",
+    "code": "4009900536257",
+    "hash": "e23e393bf396f37350de519264167a4534b82df1438ca1e1e2a1a5c177fe3045",
+    "uploader": "kiliweb",
+    "revision": "front_en-1-6"
+  },
+  "4009900536288": {
+    "id": "4009900536288",
+    "name": "מסטיק אורביט רפרשרס",
+    "size": "67 גרם",
+    "brand": "",
+    "code": "4009900536288",
+    "hash": "c1771e60bd6975c0c1c277f51bf5f78bd9e3518ef828d4517edc4fa905f8128d",
+    "uploader": "foodless",
+    "revision": "front_es-3-10"
+  },
+  "4009900585668": {
+    "id": "4009900585668",
+    "name": "סקיטלס ג'יינט גואי125- ג",
+    "size": "125 גרם",
+    "brand": "מרס ריגלי",
+    "code": "4009900585668",
+    "hash": "323a454a9cc362a4a14359736bf5981ccbca83f276041708d69fc73c4cecd1ac",
+    "uploader": "libra",
+    "revision": "front_he-1-3"
+  },
+  "4013197767010": {
+    "id": "4013197767010",
+    "name": "סוכריות בטעם פירות פחית 200 גר",
+    "size": "200 גרם",
+    "brand": "",
+    "code": "4013197767010",
+    "hash": "80bc8d9fa04087aa8eaef5ee1636d5b59bcbbd040bf34d4103da47964f450ada",
+    "uploader": "kiliweb",
+    "revision": "front_en-7-96"
+  },
+  "4013197767027": {
+    "id": "4013197767027",
+    "name": "סוכריות בטעם דובדבן פחית 200 גר",
+    "size": "200 גרם",
+    "brand": "",
+    "code": "4013197767027",
+    "hash": "858a699b8f1d0a8aeb0589d91e790f857882d0e9e25790e023e5acd083f1ffb3",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_de-3-27"
+  },
+  "4013197767034": {
+    "id": "4013197767034",
+    "name": "סוכריות בטעם לימון פחית 200 גר",
+    "size": "200 גרם",
+    "brand": "",
+    "code": "4013197767034",
+    "hash": "b609f8577e31320e828e14ecafb2a470498be3df6dd0c95346fdc251b2f69b9a",
+    "uploader": "foodless",
+    "revision": "front_fr-6-33"
+  },
+  "4014400900217": {
+    "id": "4014400900217",
+    "name": "מרסי 400 גר') ב(8",
+    "size": "400 גרם",
+    "brand": "מרסי",
+    "code": "4014400900217",
+    "hash": "4cd4d3204f08f86e8f5295c4dd0c823e614740852646b223063ac4d438ae490c",
+    "uploader": "o7zflgzw4vszlm",
+    "revision": "front_en-48-185"
+  },
+  "4014400901412": {
+    "id": "4014400901412",
+    "name": "מרסי מריר 250 ג",
+    "size": "250 גרם",
+    "brand": "מרסי",
+    "code": "4014400901412",
+    "hash": "f00928531b9ef5ef668ff3c3b92a69fcf9a54bd0a0af9e3df7e4104fc4c051ef",
+    "uploader": "kakao",
+    "revision": "front_de-3-13"
+  },
+  "4014400907902": {
+    "id": "4014400907902",
+    "name": "סוכ.וורטר ל.סוכר קופס42ג",
+    "size": "42 גרם",
+    "brand": "שטורק",
+    "code": "4014400907902",
+    "hash": "7c1655af8f22b6e107ed1215535fce373eea03b399b4294a95c8406243e1d61f",
+    "uploader": "libreto",
+    "revision": "front_he-26-117"
+  },
+  "4014400914696": {
+    "id": "4014400914696",
+    "name": "סוכריות חמאה לל\"ס80 ורטר",
+    "size": "80 גרם",
+    "brand": "אוגוסט שטורק",
+    "code": "4014400914696",
+    "hash": "adc78b319d8eb1cd4fa2ece2e7e609c602391aaffd204a7ef3f2166fbee47361",
+    "uploader": "domdomegg",
+    "revision": "front_en-9-36"
+  },
+  "4014400917956": {
+    "id": "4014400917956",
+    "name": "מרסי קריספי 250גרם",
+    "size": "250 גרם",
+    "brand": "אוגוסט שטורק",
+    "code": "4014400917956",
+    "hash": "db26b4a70c39e52b6c40b4099651e40f2ca80041fc5cd428258a4e2b46bc45a9",
+    "uploader": "kakao",
+    "revision": "front_sv-8-43"
+  },
+  "4014522120203": {
+    "id": "4014522120203",
+    "name": "סוכריות בטעם דובדבן",
+    "size": "100 גרם",
+    "brand": "",
+    "code": "4014522120203",
+    "hash": "3bc397a6470be3062fdc0370bb6f02b01b32599c47e61000f53028db0a30fcdb",
+    "uploader": "michael39261",
+    "revision": "front_de-1-3"
+  },
+  "4018344564634": {
+    "id": "4018344564634",
+    "name": "פילה דג הרינג ברוטב מנגו עם פלפל 200 גרם",
+    "size": "200 גרם",
+    "brand": "",
+    "code": "4018344564634",
+    "hash": "fce8cba46c22edd34c00a57cdc4a78d727614e1a410855d64db330e170d8b2f4",
+    "uploader": "afsx",
+    "revision": "front_de-1-4"
+  },
+  "4018344564672": {
+    "id": "4018344564672",
+    "name": "פילה דג הרינג ברוטב בסגנון מקסיקני 200 גרם",
+    "size": "200 גרם",
+    "brand": "",
+    "code": "4018344564672",
+    "hash": "86c02eec10c2424d1ee96f376006bcf3f267cea30d6d8f41c0e1f48fd644af4f",
+    "uploader": "kroetenbloed",
+    "revision": "front_de-1-4"
+  },
+  "4018722344681": {
+    "id": "4018722344681",
+    "name": "ספגטי כוסמין אורגניו",
+    "size": "500 גרם",
+    "brand": "",
+    "code": "4018722344681",
+    "hash": "3f8c6f3a1be555a483c5d8593126e79d7ec1c3828cb0abf5ab998c1896018a46",
+    "uploader": "kiliweb",
+    "revision": "front_de-1-3"
+  },
+  "4037719657290": {
+    "id": "4037719657290",
+    "name": "סוכריות בטעם פירות צ",
+    "size": "300 גרם",
+    "brand": "",
+    "code": "4037719657290",
+    "hash": "6777661ddc49643e600cad9c6192f498d29048b89f5a215f03cbbee018a9175f",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-4"
+  },
+  "4044889004571": {
+    "id": "4044889004571",
+    "name": "שוקולד לבן ווניל אורגני",
+    "size": "80 גרם",
+    "brand": "לודויג וינריצ",
+    "code": "4044889004571",
+    "hash": "66dff9f4106972a503640147b64ff7a477c4f5b356a8593992fa73cd4d1b3d9e",
+    "uploader": "moon-rabbit",
+    "revision": "front_en-11-64"
+  },
+  "4044889004595": {
+    "id": "4044889004595",
+    "name": "שוקולד קלאסי אורגני 80 ג",
+    "size": "80 גרם",
+    "brand": "לודויג וינריצ",
+    "code": "4044889004595",
+    "hash": "649305038c29a9463452b18ccac70d7b900f8b122523cf059e2815b149e15e41",
+    "uploader": "moon-rabbit",
+    "revision": "front_fr-8-36"
+  },
+  "4044889004649": {
+    "id": "4044889004649",
+    "name": "שוקולד עם שבבי בייגלה מלוח אורגני 80 גר",
+    "size": "80 גרם",
+    "brand": "",
+    "code": "4044889004649",
+    "hash": "0b327c5260aebb40414e9bdec5a0a4cc017a54358b8358d7a146bf050cc4913e",
+    "uploader": "moon-rabbit",
+    "revision": "front_en-7-46"
+  },
+  "4607096572549": {
+    "id": "4607096572549",
+    "name": "פתית שיפון קרואזט 200 גר",
+    "size": "200 גרם",
+    "brand": "אוריינט",
+    "code": "4607096572549",
+    "hash": "c9ef3a9ec97e06ceb15c18a0d2daa27fdab65603191be47b5a94bc3ff12a3fda",
+    "uploader": "marinasto",
+    "revision": "front_ru-1-3"
+  },
+  "4610082660045": {
+    "id": "4610082660045",
+    "name": "שוקולד מריר ללת\"ס אג",
+    "size": "90 גרם",
+    "brand": "",
+    "code": "4610082660045",
+    "hash": "5432ceb224fab218fff825d696d73a36aab5833e27bf0520f180181915a68a1b",
+    "uploader": "foodless",
+    "revision": "front_uz-1-5"
+  },
+  "4610274540032": {
+    "id": "4610274540032",
+    "name": "סוכריות לל\"ס ט.פירות יער",
+    "size": "14 גרם",
+    "brand": "טורגובי דום אנרגון רוס",
+    "code": "4610274540032",
+    "hash": "66d2abeb81492495c798892ffaaf637a9fdb4d2906f40aa845b29dbf3e2ca160",
+    "uploader": "libra",
+    "revision": "front_he-5-20"
+  },
+  "4740098079323": {
+    "id": "4740098079323",
+    "name": "סיידר בטעם אגס 4.5%",
+    "size": "500 מיליליטר",
+    "brand": "",
+    "code": "4740098079323",
+    "hash": "0ed2e2bf6648239c009da624cc45a49a6119424d3298349f7b2569de2987e91b",
+    "uploader": "kiliweb",
+    "revision": "front_en-1-7"
+  },
+  "4740098084440": {
+    "id": "4740098084440",
+    "name": "פיז סיידר תפוח עץ 4.",
+    "size": "500 מיליליטר",
+    "brand": "",
+    "code": "4740098084440",
+    "hash": "3a6312665612b07375fd68288718c75d4c5a96eef839b7a6c49372442a468cca",
+    "uploader": "tacinte",
+    "revision": "front_en-1-4"
+  },
+  "4779039731143": {
+    "id": "4779039731143",
+    "name": "מרק עדשים אורגני",
+    "size": "400 גרם",
+    "brand": "קיי בי גרייבאי אל טי",
+    "code": "4779039731143",
+    "hash": "cf85c7a3d56fe41feebc026522877099fb367a45f085aa9cb2d65f87062f6bef",
+    "uploader": "macrofactor",
+    "revision": "front_en-11-45"
+  },
+  "4792038504044": {
+    "id": "4792038504044",
+    "name": "מי קוקוס אורגני 1 לי",
+    "size": "1 ליטר",
+    "brand": "",
+    "code": "4792038504044",
+    "hash": "93e00e492e5ba811df5e29c05ba26084ec5cab132405bcb1d8881a64c1f600a2",
+    "uploader": "kiliweb",
+    "revision": "front_fr-3-13"
+  },
+  "4792344000803": {
+    "id": "4792344000803",
+    "name": "חטיף רולים קוקוס בטעם טבעי אורגני ללא גל",
+    "size": "100 גרם",
+    "brand": "",
+    "code": "4792344000803",
+    "hash": "0e43352d62dadb23c4e0a73c872a6faed95560f65cd26d64ce007198dbdff10d",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3"
+  },
+  "4810168001056": {
+    "id": "4810168001056",
+    "name": "חתיכות הרינג מלוח מצונן",
+    "size": "260 גרם",
+    "brand": "סנטה ברמור",
+    "code": "4810168001056",
+    "hash": "13f0439eb6049ca25a7c0afffcaa029ddbba2eeb86a2cde7dce30c281dfcb74d",
+    "uploader": "foodless",
+    "revision": "front_en-3-10"
+  },
+  "4823077618161": {
+    "id": "4823077618161",
+    "name": "גליליות רושן חלב 140 גרם",
+    "size": "140 גרם",
+    "brand": "ROSHEN",
+    "code": "4823077618161",
+    "hash": "edc4c153e3bd169a42e4e61d5b4bde4895086b75afaed54429d65f611845ba42",
+    "uploader": "ayyyvocado",
+    "revision": "front_bg-10-23"
+  },
+  "4823077624247": {
+    "id": "4823077624247",
+    "name": "סוכריות גלי הדרים200ג",
+    "size": "200 גרם",
+    "brand": "רושן",
+    "code": "4823077624247",
+    "hash": "b007da4bc207e0bf4d025adce04105e17f25d81822a24e65f6a5675cd3e8530b",
+    "uploader": "foodless",
+    "revision": "front_fr-7-35"
+  },
+  "4823077624261": {
+    "id": "4823077624261",
+    "name": "סוכר.גלי פירות יער 200ג",
+    "size": "200 גרם",
+    "brand": "רושן",
+    "code": "4823077624261",
+    "hash": "1f1ebd6eda8a576960532f31f10585e5cd83a78aaba7ac3017d516c14f662d11",
+    "uploader": "foodless",
+    "revision": "front_es-5-23"
+  },
+  "4823077626203": {
+    "id": "4823077626203",
+    "name": "שוקולד אוורירי מריר 80גר",
+    "size": "80 גרם",
+    "brand": "",
+    "code": "4823077626203",
+    "hash": "b3e5868c2a871fc23ef2b4c7318a0b74606b536f9a4bb297a23de61dfc6fc5a2",
+    "uploader": "yana1973",
+    "revision": "front_bg-20-116"
+  },
+  "4823077626227": {
+    "id": "4823077626227",
+    "name": "שוקולד חלב אוורירי 80 גר",
+    "size": "80 גרם",
+    "brand": "",
+    "code": "4823077626227",
+    "hash": "e13f87b3816b03275b407d6c69009bfdf037c001cc0aba86492c94198843347a",
+    "uploader": "foodless",
+    "revision": "front_en-13-69"
+  },
+  "4823077626364": {
+    "id": "4823077626364",
+    "name": "שוקולד אוורירי לבן 80גרם",
+    "size": "80 גרם",
+    "brand": "",
+    "code": "4823077626364",
+    "hash": "6ef67787aa1900a2a70fe1203090f2a304635f9113c05c305c18b20616c4eaa7",
+    "uploader": "kiliweb",
+    "revision": "front_ro-4-18"
+  },
+  "4823077634222": {
+    "id": "4823077634222",
+    "name": "עוגיות LOVITA תפוז 135ג",
+    "size": "135 גרם",
+    "brand": "",
+    "code": "4823077634222",
+    "hash": "2707758ad1741f0db41c1c774204517796642ab6edd6e1bdd57aca8fba9ac882",
+    "uploader": "kiliweb",
+    "revision": "front_en-1-3"
+  },
+  "4823077634246": {
+    "id": "4823077634246",
+    "name": "עוגיות LOVITA פטל 135ג",
+    "size": "135 גרם",
+    "brand": "",
+    "code": "4823077634246",
+    "hash": "eab6b8ea8f3da0dfade15dccfad1cf9a2f5bd31cb908203413d255d17a186ad3",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "4823077639852": {
+    "id": "4823077639852",
+    "name": "חט.שוקולד קרם בוטן39רושן",
+    "size": "39 גרם",
+    "brand": "ROSHEN",
+    "code": "4823077639852",
+    "hash": "35c3884834134f9ec546e8d5a9ca6238d32ff5bb3bddbc6edeb262c512515a96",
+    "uploader": "foodless",
+    "revision": "front_en-4-36"
+  },
+  "4860019001414": {
+    "id": "4860019001414",
+    "name": "מים מינרלים בורזומי750מ",
+    "size": "750 מיליליטר",
+    "brand": "",
+    "code": "4860019001414",
+    "hash": "cca6ebe0dbd94d5cc5959041e370961b149cd47c15f4d08824a5d9714248ab65",
+    "uploader": "kiliweb",
+    "revision": "front_en-2-9"
+  },
+  "5000277000982": {
+    "id": "5000277000982",
+    "name": "וויסקי אברפלדי 12 שנ",
+    "size": "700 מיליליטר",
+    "brand": "",
+    "code": "5000277000982",
+    "hash": "4d63c454dfb0eb7e7b181e5a1af39e2ab636cb708393f71a92bfb9de03247385",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_en-1-13"
+  },
+  "5000396020687": {
+    "id": "5000396020687",
+    "name": "אוראו מיני בכוס 115",
+    "size": "115 גרם",
+    "brand": "אוראו",
+    "code": "5000396020687",
+    "hash": "3d812e459088d36e85e666facd5de7266ee2adfa0422dcdeb4a0a506371cc62d",
+    "uploader": "foodless",
+    "revision": "front_fr-3-26"
+  },
+  "5000396037944": {
+    "id": "5000396037944",
+    "name": "מקוויטיס ביסקוויט קל",
+    "size": "250 גרם",
+    "brand": "יונייטד ביסקוויטס",
+    "code": "5000396037944",
+    "hash": "d0efeaa210d42af24b34c59c4cdfd8a14c283829daa1d493ee0b199d2e3cc274",
+    "uploader": "kiliweb",
+    "revision": "front_fr-3-24"
+  },
+  "5014271560427": {
+    "id": "5014271560427",
+    "name": "מעדן תפוז+גינגר 284גרם",
+    "size": "284 גרם",
+    "brand": "סאן דלפור - שמבור",
+    "code": "5014271560427",
+    "hash": "6e8669a659ce0ca2b7a33238eefbb1d06c108464734131b0a6f22e1dbc98c958",
+    "uploader": "org-database-sciensano",
+    "revision": "front_nl-3-90"
+  },
+  "5200133120933": {
+    "id": "5200133120933",
+    "name": "גליליות וופלים וניל 375",
+    "size": "375 גרם",
+    "brand": "",
+    "code": "5200133120933",
+    "hash": "36f519c3573d0bf98b1807d20d0d8b6ee27d88a587ac7e758a448147ef1cb407",
+    "uploader": "dedmoroz",
+    "revision": "front_he-1-3"
+  },
+  "5202175001515": {
+    "id": "5202175001515",
+    "name": "נאצוס בטעם מלוח 225",
+    "size": "225 גרם",
+    "brand": "",
+    "code": "5202175001515",
+    "hash": "9a4c864e5164eff7d2d714b2c4fd25d60d6b664e839f62e275a510885f34ffd8",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-4"
+  },
+  "5202175001539": {
+    "id": "5202175001539",
+    "name": "נאצוס בטעם צ'ילי 225",
+    "size": "225 גרם",
+    "brand": "",
+    "code": "5202175001539",
+    "hash": "7a789648bd77dc471722a8fc97ddd8348608cbee6104e87611035756396926e4",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "5202390015885": {
+    "id": "5202390015885",
+    "name": "ויולייפ צד'ר פרוסות",
+    "size": "200 גרם",
+    "brand": "אריביה אס.אי,",
+    "code": "5202390015885",
+    "hash": "1cfd1880d32bf23174a66fb122c7c9beba29615425271c87b442bd1d40121e99",
+    "uploader": "mismer",
+    "revision": "front_fr-12-60"
+  },
+  "5202390016011": {
+    "id": "5202390016011",
+    "name": "ויולייף מוצרלה פרוסה",
+    "size": "200 גרם",
+    "brand": "",
+    "code": "5202390016011",
+    "hash": "61b10d21948f553161018335975c2aa9722404ef76bd04217da9b74d4b81b72d",
+    "uploader": "kiliweb",
+    "revision": "front_fr-7-29"
+  },
+  "5202390021121": {
+    "id": "5202390021121",
+    "name": "ויולייף קרמי טבעוני 150ג",
+    "size": "150 גרם",
+    "brand": "אפפילד",
+    "code": "5202390021121",
+    "hash": "5380721910e992afd25dc3c7be4167a5567baec75cc3cc0a18759611d6df31aa",
+    "uploader": "foodless",
+    "revision": "front_en-15-64"
+  },
+  "5290074002221": {
+    "id": "5290074002221",
+    "name": "מיץ תפוזים 100% 1לי",
+    "size": "1000 מיליליטר",
+    "brand": "",
+    "code": "5290074002221",
+    "hash": "be2a6dccd761d8849893597572fa372f2311699dd1ff0f0d44b9ff352b088457",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-4"
+  },
+  "5410126116953": {
+    "id": "5410126116953",
+    "name": "ממרח עוגיות לוטוס 400ג",
+    "size": "400 גרם",
+    "brand": "לוטוס ביקרי בלגיה נ.וי",
+    "code": "5410126116953",
+    "hash": "7346ad859e9c6ae1d1a0a48cabb657d687b80071d34f96af21fa9c8f80660f69",
+    "uploader": "nutrielyapp",
+    "revision": "front_cs-33-183"
+  },
+  "5410126716016": {
+    "id": "5410126716016",
+    "name": "עוגיות לוטוס ביסקויט",
+    "size": "250 גרם",
+    "brand": "לוטוס",
+    "code": "5410126716016",
+    "hash": "99604ff6e75847b7dd6333de7889cab00ed489b0d508233c078ddfbdca4c68e3",
+    "uploader": "foodless",
+    "revision": "front_en-63-363"
+  },
+  "5410291022752": {
+    "id": "5410291022752",
+    "name": "ממרח אגוזי לוז עם קק",
+    "size": "350 גרם",
+    "brand": "נאטרא מאלה",
+    "code": "5410291022752",
+    "hash": "36df8c4e77364c7218936a10a51d7e38e3a1f59abe60d2c3811524d49c05aa7f",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "5410291022776": {
+    "id": "5410291022776",
+    "name": "צוקטה ממרח אגוזי לוז",
+    "size": "700 גרם",
+    "brand": "נאטרא מאלה",
+    "code": "5410291022776",
+    "hash": "daa1bf29ce9640d34b14fa45028f804cc775eb928646c12823060b66561e6c2d",
+    "uploader": "kiliweb",
+    "revision": "front_en-4-12"
+  },
+  "5411188081852": {
+    "id": "5411188081852",
+    "name": "משקה סויה בטעם וניל 1 ל",
+    "size": "1 ליטר",
+    "brand": "אלפרו אן.וי\\/אס.איי",
+    "code": "5411188081852",
+    "hash": "a467b515219017b060589ee99ce3db8d6a8e47e8599e523d1611edd6fecd20dc",
+    "uploader": "anonymous-aaagwbl5vdw6c",
+    "revision": "front_fr-9-56"
+  },
+  "5411188112709": {
+    "id": "5411188112709",
+    "name": "משקה שקדים לל\"ס1ל אלפרו",
+    "size": "1 ליטר",
+    "brand": "אלפרו אן.וי/אס.איי",
+    "code": "5411188112709",
+    "hash": "42d93922f92e4f0559f6b47c4584adfb6df350ff31da172c663d337eee6c3218",
+    "uploader": "macrofactor",
+    "revision": "front_en-193-1065"
+  },
+  "5411188115434": {
+    "id": "5411188115434",
+    "name": "משקה סויה בריסטה אלפרו1ל",
+    "size": "1 ליטר",
+    "brand": "אלפרו אן.וי\\/אס.איי",
+    "code": "5411188115434",
+    "hash": "8846596b9edb960f20391d0e1140c736d06f656bd1e7cb7ef971df86bcedb7ec",
+    "uploader": "mvainola",
+    "revision": "front_fi-18-63"
+  },
+  "5411188124689": {
+    "id": "5411188124689",
+    "name": "משקה שיבולת ללתס1ל אלפרו",
+    "size": "1 ליטר",
+    "brand": "אלפרו C.V.A",
+    "code": "5411188124689",
+    "hash": "b188e3439d1424c434b3515254eaf8c644128b661b3e32725526b957dbe592f8",
+    "uploader": "org-database-sciensano",
+    "revision": "front_hu-92-541"
+  },
+  "5411188129899": {
+    "id": "5411188129899",
+    "name": "משקה שקד בריסטה1ל אלפרו",
+    "size": "1 ליטר",
+    "brand": "אלפרו אן.וי/אס.איי",
+    "code": "5411188129899",
+    "hash": "52c79fdec4421ad93df071f229d304f9ef96ad1c270c9f66defba4a9ab4ca144",
+    "uploader": "foodless",
+    "revision": "front_de-18-81"
+  },
+  "5411188543398": {
+    "id": "5411188543398",
+    "name": "משקה סויה לל\"ס אלפרו 1 ל",
+    "size": "1 ליטר",
+    "brand": "אלפרו אן.וי\\/אס.איי",
+    "code": "5411188543398",
+    "hash": "95f171f6457f344a9a316f054d80305dc07e37674b5328f98f233a3b8de986c7",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_cs-8-46"
+  },
+  "5413121355105": {
+    "id": "5413121355105",
+    "name": "שוקולד בלגי חלב משוב",
+    "size": "100 גרם",
+    "brand": "ק.א שוקולד",
+    "code": "5413121355105",
+    "hash": "a33afff8f3ffd550476c23511441f189b55f5c510741b281dd6a7f3bbd640021",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-4"
+  },
+  "5900020041142": {
+    "id": "5900020041142",
+    "name": "פיטנס קורנפלקס 500 ג",
+    "size": "500 גרם",
+    "brand": "סי.פי פולין",
+    "code": "5900020041142",
+    "hash": "bd06ee585345d8cc1e8e69fc626ce80de2b63b7776c3b93a228aa039672a86db",
+    "uploader": "foodless",
+    "revision": "front_en-1-3"
+  },
+  "5900020046833": {
+    "id": "5900020046833",
+    "name": "צ'יריוס שיבולת שועל",
+    "size": "500 גרם",
+    "brand": "סי. פי. פולין",
+    "code": "5900020046833",
+    "hash": "6556c41f0c5d125196886235442cd2e26757fa77788adc7d1af0006bea51436c",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "5901576058622": {
+    "id": "5901576058622",
+    "name": "פילה סלמון מעושן מצונן 200 גרם",
+    "size": "200 גרם",
+    "brand": "",
+    "code": "5901576058622",
+    "hash": "accd8a1a216e35617c8583abb064e8b05b20e33ebf31dfec0c0157f4f01a863c",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3"
+  },
+  "5907222657423": {
+    "id": "5907222657423",
+    "name": "תחליף ביצה ללא גלוטן תערובת על אפונה 180",
+    "size": "180 גרם",
+    "brand": "",
+    "code": "5907222657423",
+    "hash": "47de7f60d444048658e514d39d7ad32d6b9cdd941b3a66138b5d53ddd7e95980",
+    "uploader": "risajanda",
+    "revision": "front_en-1-18"
+  },
+  "5941021001674": {
+    "id": "5941021001674",
+    "name": "שוקולד מריר85% 80ג היידי",
+    "size": "80 גרם",
+    "brand": "היידי שוקולד בירונטי",
+    "code": "5941021001674",
+    "hash": "fcd7fefa2014cd70f146fce9a151227a671004f715f780e9b0a3e3e23fbbd5e7",
+    "uploader": "rexton",
+    "revision": "front_ro-9-35"
+  },
+  "5941021005122": {
+    "id": "5941021005122",
+    "name": "היידי שוקולד מריר חמ",
+    "size": "80 גרם",
+    "brand": "היידי שוקולד",
+    "code": "5941021005122",
+    "hash": "e2e58217ead79d2bed932c1164057668ead2cc0adbb0d90d6d0980208d4dc539",
+    "uploader": "risajanda",
+    "revision": "front_en-2-39"
+  },
+  "5941021010317": {
+    "id": "5941021010317",
+    "name": "היידי שוקולד חלב אגו",
+    "size": "80 גרם",
+    "brand": "היידי שוקולד",
+    "code": "5941021010317",
+    "hash": "95a6026abd39f5558b383a31c4aa0ad3fecc9d6c96e1aba9f35504d8b4c30f7a",
+    "uploader": "foodless",
+    "revision": "front_ro-2-9"
+  },
+  "5941021010324": {
+    "id": "5941021010324",
+    "name": "היידי שוקולד מריר אג",
+    "size": "80 גרם",
+    "brand": "היידי שוקולד",
+    "code": "5941021010324",
+    "hash": "7b00e89070bfac2bf94a9ef249d7b25a4ee01b17bf818b3f37405471e0ce26d6",
+    "uploader": "bassel777",
+    "revision": "front_en-2-9"
+  },
+  "5941021025175": {
+    "id": "5941021025175",
+    "name": "היידי שוקולד גורמה ד",
+    "size": "100 גרם",
+    "brand": "",
+    "code": "5941021025175",
+    "hash": "128f98a133cdc74dab69cae5d0ef76740c7e843ce4952cc9c5ef9b7e635bbe4c",
+    "uploader": "smoothie-app",
+    "revision": "front_en-1-16"
+  },
+  "5941021025564": {
+    "id": "5941021025564",
+    "name": "שוקולד היידי פיסטוקי",
+    "size": "80 גרם",
+    "brand": "היידי שוקולד",
+    "code": "5941021025564",
+    "hash": "2f60f6e264dca87d1dbd077edf9507e785d3c2b6ac07fba0d20d12bf1ee390ba",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3"
+  },
+  "5941021025571": {
+    "id": "5941021025571",
+    "name": "היידי- שוקולד חלב עם אגו",
+    "size": "80 גרם",
+    "brand": "היידי שוקולר בירונטי",
+    "code": "5941021025571",
+    "hash": "8ca39ea51272b35b64f46e1ab375192386434a2b1edaa4121905167ab568ac00",
+    "uploader": "anonymous-2wwss2bv74",
+    "revision": "front_ro-6-14"
+  },
+  "5941021025588": {
+    "id": "5941021025588",
+    "name": "היידי- שוקולד חלב עם שקד",
+    "size": "80 גרם",
+    "brand": "היידי שוקולר בירונטי",
+    "code": "5941021025588",
+    "hash": "351054d67609e33ffd48755ced6e0acfb49fd1578877f5706004856213e9f49f",
+    "uploader": "smoothie-app",
+    "revision": "front_en-1-9"
+  },
+  "6001087363815": {
+    "id": "6001087363815",
+    "name": "ספריי אקס דארק 150מ\"ל",
+    "size": "150 מיליליטר",
+    "brand": "יוניליוור ישראל טיפוח",
+    "code": "6001087363815",
+    "hash": "3b03f6ebd54693e846eb9ce35c682272e056e5e47e5fb9f81000264c80738bf9",
+    "uploader": "foodless",
+    "revision": "front_en-2-8"
+  },
+  "6936745600462": {
+    "id": "6936745600462",
+    "name": "מירין 500 מ\"ל (דאניי",
+    "size": "500 מיליליטר",
+    "brand": "מזרח ומערב",
+    "code": "6936745600462",
+    "hash": "a4838eecb800feb87e9788d096059c66cd4cdcfb328a895f960d8be5154ca189",
+    "uploader": "libreto",
+    "revision": "front_he-3-10"
+  },
+  "7290000040974": {
+    "id": "7290000040974",
+    "name": "חלב טרי 2% דל לקטוז 1 ל",
+    "size": "1 ליטר",
+    "brand": "תנובה בע\"מ",
+    "code": "7290000040974",
+    "hash": "b8ca05108ffedeaef0aad6f25d693ca4c5a97d10b5e0d520806e3987b7c1bf95",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_he-1-4"
+  },
+  "7290000042435": {
+    "id": "7290000042435",
+    "name": "חלב מפוסטר 1% בקרטון 1ל",
+    "size": "1 ליטר",
+    "brand": "תנובה בע\"מ",
+    "code": "7290000042435",
+    "hash": "74bab0a90477e4006763c6e678e35b9a150daae673ec70db364c07b378364f9b",
+    "uploader": "macrofactor",
+    "revision": "front_da-5-13"
+  },
+  "7290000048437": {
+    "id": "7290000048437",
+    "name": "צפתית פיראוס 5% שומן",
+    "size": "200 גרם",
+    "brand": "תנובה",
+    "code": "7290000048437",
+    "hash": "55eba7613008f7ae7f4136f8259f942243d788dc6b71807d97ce16d23ec2631c",
+    "uploader": "sky100",
+    "revision": "front_en-1-3"
+  },
+  "7290000049458": {
+    "id": "7290000049458",
+    "name": "פיראוס פטה עזים 16%",
+    "size": "250 גרם",
+    "brand": "תנובה",
+    "code": "7290000049458",
+    "hash": "d5dc3c4f153983747e3c846ab831ad4a90997ac6f94cf30b1e92a71d0ab1fef5",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_it-1-4"
+  },
+  "7290000052311": {
+    "id": "7290000052311",
+    "name": "גבינת עמק 15% פרוס 200ג",
+    "size": "200 גרם",
+    "brand": "תנובה בע\"מ",
+    "code": "7290000052311",
+    "hash": "dc00a2c6a1a284d16830adc64f4e221cbe3d7e3c4d1c7e3ee6e721d33ea96d0f",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-8"
+  },
+  "7290000055015": {
+    "id": "7290000055015",
+    "name": "פטה כבשים פיראוס 5%",
+    "size": "250 גרם",
+    "brand": "תנובה",
+    "code": "7290000055015",
+    "hash": "d232f751fd3a2d0b17c23879f8460a2c7f6a2671a23bf1693922eba0b5a8a559",
+    "uploader": "municorn-calorie-counter-app",
+    "revision": "front_he-7-27"
+  },
+  "7290000057149": {
+    "id": "7290000057149",
+    "name": "יוגורט ביו 3% 200ג תנובה",
+    "size": "200 גרם",
+    "brand": "מחלבת אלון תבור",
+    "code": "7290000057149",
+    "hash": "8c7cf1de7f7db45f24b79a3f7a3fb3080c9b6f771f2e63b3d3516fc31ce4be31",
+    "uploader": "smoothie-app",
+    "revision": "front_he-1-3"
+  },
+  "7290000057477": {
+    "id": "7290000057477",
+    "name": "חלב 3% בד\"צ 1.5 ליטר",
+    "size": "1.5 ליטר",
+    "brand": "תנובה",
+    "code": "7290000057477",
+    "hash": "30639063e06d28fd5535df337471b8473f0479b622becbd6642725f81dae6d33",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_iw-1-4"
+  },
+  "7290000066141": {
+    "id": "7290000066141",
+    "name": "ביסלי גריל 70 גרם",
+    "size": "70 גרם",
+    "brand": "אסם תעשיות מזון בע\"מ",
+    "code": "7290000066141",
+    "hash": "15bbf793c172dbe05801c0d775405be917e89a17e9ebb144c4a179c5527ca74d",
+    "uploader": "libreto",
+    "revision": "front_he-4-18"
+  },
+  "7290000066172": {
+    "id": "7290000066172",
+    "name": "ביסלי פיצה 70 גרם",
+    "size": "70 גרם",
+    "brand": "אסם תעשיות מזון בע\"מ",
+    "code": "7290000066172",
+    "hash": "21fbb7263852c571f8aff7e25e2be69cd17ce4a54abdeb95b0f4fbb898c1a40f",
+    "uploader": "foodless",
+    "revision": "front_en-1-3"
+  },
+  "7290000066318": {
+    "id": "7290000066318",
+    "name": "במבה קלאסית",
+    "size": "80 גרם",
+    "brand": "אסם",
+    "code": "7290000066318",
+    "hash": "7fc46d2aaee3b8bc3e5673b3194715d4b3ba55d7e2e1a11be99f87c00058e00a",
+    "uploader": "qalzy",
+    "revision": "front_he-9-29"
+  },
+  "7290000067742": {
+    "id": "7290000067742",
+    "name": "פודינג וניל 80ג אסם",
+    "size": "80 גרם",
+    "brand": "אסם",
+    "code": "7290000067742",
+    "hash": "302c84713ca0b89629aa8943a3e56efb2b7caf4237ffaa1ae8aa74330e420e27",
+    "uploader": "sky100",
+    "revision": "front_en-1-3"
+  },
+  "7290000068138": {
+    "id": "7290000068138",
+    "name": "אינסטנט פודינג וניל 80גר",
+    "size": "80 גרם",
+    "brand": "אסם תעשיות מזון בע\"מ",
+    "code": "7290000068138",
+    "hash": "af2aa5e4688c1b46a4ffe346ecec223a0336fd7ab8d808261a4b6bdfc773a24d",
+    "uploader": "foodless",
+    "revision": "front_en-1-3"
+  },
+  "7290000072067": {
+    "id": "7290000072067",
+    "name": "במבה חטיף בוטנים במי",
+    "size": "60 גרם",
+    "brand": "אסם",
+    "code": "7290000072067",
+    "hash": "e611c8b9f6e2b2ef552e4b4b05c7f747ef238a7c37238fc063dc5cdc1dcf3f65",
+    "uploader": "libra",
+    "revision": "front_he-2-9"
+  },
+  "7290000074696": {
+    "id": "7290000074696",
+    "name": "קרם קרקר אסם 1 ק\"ג",
+    "size": "1 קילוגרם",
+    "brand": "אסם",
+    "code": "7290000074696",
+    "hash": "9e5bfc06b887920e643ab4ba7707cc98071a4c07334252c2631e6c507d9e832c",
+    "uploader": "smoothie-app",
+    "revision": "front_he-1-8"
+  },
+  "7290000075143": {
+    "id": "7290000075143",
+    "name": "עוג.שוקוציפס קלאסי200אסם",
+    "size": "200 גרם",
+    "brand": "אסם תעשיות מזון בע\"מ",
+    "code": "7290000075143",
+    "hash": "347972e1a7241fb716aa8dd73383bda2f95fb0020ba8419b8457e13876e69626",
+    "uploader": "yifrah",
+    "revision": "front_en-2-5"
+  },
+  "7290000080758": {
+    "id": "7290000080758",
+    "name": "טוסטעים פת קלויה 100 גרם",
+    "size": "100 גרם",
+    "brand": "ון דר מולן",
+    "code": "7290000080758",
+    "hash": "815ed49a63082abb840f809bd5a24ca9075068cae2062a212751284c15552f5a",
+    "uploader": "smoothie-app",
+    "revision": "front_he-1-3"
+  },
+  "7290000080765": {
+    "id": "7290000080765",
+    "name": "טוסטעים פת קלוי+שומשו100",
+    "size": "100 גרם",
+    "brand": "ון דר מולן",
+    "code": "7290000080765",
+    "hash": "200487bc91878fa62df9bb38046bcbfd6ce113adf53e987b77d389c854b19c13",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7290000104676": {
+    "id": "7290000104676",
+    "name": "אפונה ירוקה מוקפאת 800גר",
+    "size": "800 גרם",
+    "brand": "סנפרוסט",
+    "code": "7290000104676",
+    "hash": "688eb017a193a062a00a4e19d00231cab9d1da8c4845df1eda8723379525ea94",
+    "uploader": "hq",
+    "revision": "front_he-1-3"
+  },
+  "7290000111360": {
+    "id": "7290000111360",
+    "name": "חרדל אמיתי תלמה 250 גרם",
+    "size": "250 גרם",
+    "brand": "יוניליוור ישראל מזון",
+    "code": "7290000111360",
+    "hash": "2a9393e8ac04332eef870614872ecaf153d30cc205a0e9ee231e73bfae5ea516",
+    "uploader": "ransctr",
+    "revision": "front_he-1-5"
+  },
+  "7290000134314": {
+    "id": "7290000134314",
+    "name": "תיבול לפיצה 120 גרם",
+    "size": "120 גרם",
+    "brand": "תבליני טעם וריח",
+    "code": "7290000134314",
+    "hash": "3a34b0d362b8affe59f78122a9439fddff2a99cb4b72dbd413724ca27ac8456a",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "7290000134987": {
+    "id": "7290000134987",
+    "name": "פלפל שחור גרוס במיכל90גר",
+    "size": "90 גרם",
+    "brand": "תבליני טעם וריח",
+    "code": "7290000134987",
+    "hash": "ac3e2eef19a06cbdeb6553fb242bcb1f23e3123e04cd268904fbf4106f71933f",
+    "uploader": "kiliweb",
+    "revision": "front_en-1-3"
+  },
+  "7290000144467": {
+    "id": "7290000144467",
+    "name": "שמן חמניות+נוגדי חמצון1ל",
+    "size": "1 ליטר",
+    "brand": "שמן תעשיות",
+    "code": "7290000144467",
+    "hash": "996e0ceba2f9973669bb0a16d110dc0de7246b3a8d8e9486a2189f68f32e062e",
+    "uploader": "macrofactor",
+    "revision": "front_he-3-8"
+  },
+  "7290000144474": {
+    "id": "7290000144474",
+    "name": "שמן קנולה+נוגדי חימצון1ל",
+    "size": "1 ליטר",
+    "brand": "שמן תעשיות",
+    "code": "7290000144474",
+    "hash": "2ec8dfff5dcd7e4b370eeeea51dab344e1a312b7c13982316d0d62ce974206bd",
+    "uploader": "xpiry",
+    "revision": "front_ru-1-9"
+  },
+  "7290000176420": {
+    "id": "7290000176420",
+    "name": "קפה נמס",
+    "size": "200 גרם",
+    "brand": "עלית",
+    "code": "7290000176420",
+    "hash": "05d73cdc042d50f0f8835e9021b4d4013981e326bfc9c13e5038f9c36906a942",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_iw-4-12"
+  },
+  "7290000209012": {
+    "id": "7290000209012",
+    "name": "חומץ 5% 1 ליטר",
+    "size": "1000 מיליליטר",
+    "brand": "זנלכל בע\"מ",
+    "code": "7290000209012",
+    "hash": "76e8777f6a6269ee418556245a94aaaba146f227b83bbd13aecbdd9543539301",
+    "uploader": "erik7372",
+    "revision": "front_he-1-3"
+  },
+  "7290000211169": {
+    "id": "7290000211169",
+    "name": "אורז תאילנדי סוגת 1 ק\"ג",
+    "size": "1 קילוגרם",
+    "brand": "סוגת תעשיות בע\"מ",
+    "code": "7290000211169",
+    "hash": "3402e6f15e0908d92c1d043c002ee97fc96ce904251826edeebab956c7d442ba",
+    "uploader": "foodless",
+    "revision": "front_en-1-3"
+  },
+  "7290000211503": {
+    "id": "7290000211503",
+    "name": "סוכר לבן סוגת 1 ק\"ג",
+    "size": "1 קילוגרם",
+    "brand": "סוגת",
+    "code": "7290000211503",
+    "hash": "8c90281b6bd3b6a62effabec846aa92e636b4d439b5f9109245ffafcdfcd4203",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_he-1-14"
+  },
+  "7290000238180": {
+    "id": "7290000238180",
+    "name": "בורקס תפו\"א 800 גרם",
+    "size": "800 גרם",
+    "brand": "מעדנות בע\"מ",
+    "code": "7290000238180",
+    "hash": "d5052b61bb95371452567c46c239cf47c640a44a083a91daec8c7ba19779862b",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_fr-2-9"
+  },
+  "7290000240541": {
+    "id": "7290000240541",
+    "name": "ריבועי בצק עלים מעדנ",
+    "size": "800 גרם",
+    "brand": "מעדנות",
+    "code": "7290000240541",
+    "hash": "739327c63440a22887859cfbb1fede0b96523d0942dbe810ef40adf84905594e",
+    "uploader": "org-app-foodbowel",
+    "revision": "front_fr-2-8"
+  },
+  "7290000287621": {
+    "id": "7290000287621",
+    "name": "אנטי קאלק נוזל לניקו",
+    "size": "750 מיליליטר",
+    "brand": "סנו",
+    "code": "7290000287621",
+    "hash": "618408fadc274780b82b6b061de05511530eebd700b5f697b22ea388389ed9b0",
+    "uploader": "smoothie-app",
+    "revision": "front_he-1-3"
+  },
+  "7290000289069": {
+    "id": "7290000289069",
+    "name": "סנו ג'אוול מרסס לימון 1ל",
+    "size": "1 ליטר",
+    "brand": "סנו",
+    "code": "7290000289069",
+    "hash": "e0dda4876568639109f62e957d21dc2c3667b388cc8dd2dcc92ccd2951071f58",
+    "uploader": "ransctr",
+    "revision": "front_he-2-8"
+  },
+  "7290000311128": {
+    "id": "7290000311128",
+    "name": "עוגיות מן בטעם חמאה",
+    "size": "300 גרם",
+    "brand": "מן עוגיות",
+    "code": "7290000311128",
+    "hash": "0fb7eec4d8421ffed6f379f92ae67ab15c81e0943704474841f8bd9fff0281cc",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "7290000311272": {
+    "id": "7290000311272",
+    "name": "וופלים מן בטעם חלבה",
+    "size": "180 גרם",
+    "brand": "מן",
+    "code": "7290000311272",
+    "hash": "be00eaa933dd8eb0363c83ff6fb469a9688f769eb6a2479fcf546199808a9ec6",
+    "uploader": "org-app-foodbowel",
+    "revision": "front_fr-2-8"
+  },
+  "7290000311708": {
+    "id": "7290000311708",
+    "name": "עוגיות מחיטה מלאה מן300ג",
+    "size": "300 גרם",
+    "brand": "רוקחמן",
+    "code": "7290000311708",
+    "hash": "47bae5ec50c3b63cb673977d0c8d109df6275c7e029d33a55891d01d05153f1f",
+    "uploader": "kiliweb",
+    "revision": "front_en-1-3"
+  },
+  "7290000319803": {
+    "id": "7290000319803",
+    "name": "קבנוס קלאסי125ג יחיעם",
+    "size": "125 גרם",
+    "brand": "מעדני יחיעם (1993) בעמ",
+    "code": "7290000319803",
+    "hash": "ecc5b94623ce4ac43f319d2c065f900cdfd63ff189671ddd5d4c7243c7fb4a82",
+    "uploader": "foodless",
+    "revision": "front_en-1-4"
+  },
+  "7290000467153": {
+    "id": "7290000467153",
+    "name": "מלך החומוס סמיר הגדול400",
+    "size": "400 גרם",
+    "brand": "צבר",
+    "code": "7290000467153",
+    "hash": "e8ce482b9ab27755c9484fe5789beb1ceef447c88d0e63d69b8226ce372ba884",
+    "uploader": "xpiry",
+    "revision": "front_ru-1-7"
+  },
+  "7290000490601": {
+    "id": "7290000490601",
+    "name": "גלידל וניל 8 יחידות",
+    "size": "400 גרם",
+    "brand": "פלקו בעמ",
+    "code": "7290000490601",
+    "hash": "6122910fbe34d0f510c73a759b9ef6940cadd6d39508a9775d4652854d54443c",
+    "uploader": "yuvalsadeh4",
+    "revision": "front_he-1-5"
+  },
+  "7290000522326": {
+    "id": "7290000522326",
+    "name": "חלב טרי מהגולן 1% 1 ליטר",
+    "size": "1 ליטר",
+    "brand": "מחלבות רמת הגולן",
+    "code": "7290000522326",
+    "hash": "628d6fcb618d4dbd3be04cab5e8bc6a2537ee1177600843e16a0462b0ac69921",
+    "uploader": "macrofactor",
+    "revision": "front_he-4-12"
+  },
+  "7290000572086": {
+    "id": "7290000572086",
+    "name": "אחוה טחינה אורגנית 5",
+    "size": "500 גרם",
+    "brand": "אחדות",
+    "code": "7290000572086",
+    "hash": "2a2775f8136b8ba712f762b2dc3b0676d1c322cbb8dc4d349993148fb9919c82",
+    "uploader": "kiliweb",
+    "revision": "front_fr-8-19"
+  },
+  "7290001216057": {
+    "id": "7290001216057",
+    "name": "טחינה גולמית 1קג אל ארז",
+    "size": "1 קילוגרם",
+    "brand": "סוגת תעשיות בע\"מ",
+    "code": "7290001216057",
+    "hash": "5188f4f6ae34a12f54e8fcfa7ba0aee9d99cad842f29f7662d9757f39ecadbec",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7290001247068": {
+    "id": "7290001247068",
+    "name": "ספרינג קרטון תות בננה 1ל",
+    "size": "1 ליטר",
+    "brand": "יפאורה תבורי בעמ",
+    "code": "7290001247068",
+    "hash": "2a91c00ecfcc05f02089fa3696fa3f2ec7f1717204a8645669a7ed41ab2e1780",
+    "uploader": "dedmoroz",
+    "revision": "front_he-10-30"
+  },
+  "7290001247099": {
+    "id": "7290001247099",
+    "name": "ספרינג קרטוניות מנגו 1 ל",
+    "size": "1 ליטר",
+    "brand": "יפאורה תבורי בעמ",
+    "code": "7290001247099",
+    "hash": "ad9e1d7fb3233ba0b83bb69f47e2e81fc11c2520b46b832f7ed06e2196201256",
+    "uploader": "org-app-foodbowel",
+    "revision": "front_fr-6-21"
+  },
+  "7290001247105": {
+    "id": "7290001247105",
+    "name": "ספרינג קרטוניות אפרסק 1",
+    "size": "1 ליטר",
+    "brand": "יפאורה תבורי בעמ",
+    "code": "7290001247105",
+    "hash": "c2005fd984585b64e1fd00a2dfeb3b5a3b5762a04f1eb4003655a0d5db13875f",
+    "uploader": "org-app-foodbowel",
+    "revision": "front_fr-4-14"
+  },
+  "7290001247112": {
+    "id": "7290001247112",
+    "name": "ספרינג קרטוניות לימונענע",
+    "size": "1 ליטר",
+    "brand": "יפאורה תבורי בעמ",
+    "code": "7290001247112",
+    "hash": "8d5427907fc6da767770db8d1ab1759c4f2522d14609cd3791bc00234eb8fa98",
+    "uploader": "gala-nafikova",
+    "revision": "front_fr-8-21"
+  },
+  "7290001407936": {
+    "id": "7290001407936",
+    "name": "בארכה טחינה מעודנת 3",
+    "size": "310 גרם",
+    "brand": "רושדי תעשיות מזון",
+    "code": "7290001407936",
+    "hash": "b1bd121e7f4fb6dc2712e0523dd798f8910861add542f7e09ab80e28a0cbf687",
+    "uploader": "macrofactor",
+    "revision": "front_en-4-10"
+  },
+  "7290001419618": {
+    "id": "7290001419618",
+    "name": "וופל קראנץ במילוי קר",
+    "size": "200 גרם",
+    "brand": "",
+    "code": "7290001419618",
+    "hash": "db839d06fb4cfd2f91c362b3da5eb5326351a8d0212b9cffa0363f981c0505d6",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "7290002014225": {
+    "id": "7290002014225",
+    "name": "חציל במיונז 200 גרם",
+    "size": "200 גרם",
+    "brand": "מעדני מיקי",
+    "code": "7290002014225",
+    "hash": "5928a1851cfc31344f78d8923ed3dd6489996e83de27b7c15d55b591e5d6cc01",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_en-1-3"
+  },
+  "7290002019794": {
+    "id": "7290002019794",
+    "name": "רוטב עגבניות פריניר100גר",
+    "size": "100 גרם",
+    "brand": "פריניר",
+    "code": "7290002019794",
+    "hash": "b62099e870777d5fedc147f762ad4ba6c2c5d5a49f65eeb21ab99e8353b5b58c",
+    "uploader": "qalzy",
+    "revision": "front_en-4-19"
+  },
+  "7290002130567": {
+    "id": "7290002130567",
+    "name": "דבש טהור יד מרדכי 350גרם",
+    "size": "350 גרם",
+    "brand": "מכוורת יד מרדכי שטראוס ב",
+    "code": "7290002130567",
+    "hash": "38ecfb7049fb4f9ec5fa94e7b62347a42c807c818e038001035d9da8df6391a7",
+    "uploader": "osh100",
+    "revision": "front_he-2-7"
+  },
+  "7290002319429": {
+    "id": "7290002319429",
+    "name": "פפריקה מתוקה מיה 80",
+    "size": "80 גרם",
+    "brand": "מיה",
+    "code": "7290002319429",
+    "hash": "40fe85af70df19fe4f140d0cf1b5be4c2ba440705c65e690c46a1a5863292c8e",
+    "uploader": "foodless",
+    "revision": "front_en-1-3"
+  },
+  "7290002319467": {
+    "id": "7290002319467",
+    "name": "אורגנו מיה 35 גרם",
+    "size": "35 גרם",
+    "brand": "מיה",
+    "code": "7290002319467",
+    "hash": "5a26162e052e2e6b9edf781d7f4959633f67abfaae6ccff36a5150e08515b86f",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-4"
+  },
+  "7290002348276": {
+    "id": "7290002348276",
+    "name": "פרוסות מנגו מקולפות בסירופ קל",
+    "size": "425 גרם",
+    "brand": "",
+    "code": "7290002348276",
+    "hash": "48bb7327f593d5097805c07a34b9847d614bcf7bb5e36e25c7c5c1064929f79f",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3"
+  },
+  "7290002881414": {
+    "id": "7290002881414",
+    "name": "אטריות ביצים עבות 400 גרם",
+    "size": "400 גרם",
+    "brand": "",
+    "code": "7290002881414",
+    "hash": "21e663a82aa7e74516a1d7760a544505bb1e053197b625000f04e67cd78d6168",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "7290003009640": {
+    "id": "7290003009640",
+    "name": "מיץ תפוזים סחוט 1 ליטר",
+    "size": "1 ליטר",
+    "brand": "גת",
+    "code": "7290003009640",
+    "hash": "7b6596b014f71ca2f19995fa99b5182491ab2eadacb4144c1d9b20681e12cdf0",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-4"
+  },
+  "7290003029181": {
+    "id": "7290003029181",
+    "name": "שוקו בבקבוק 1 ליטר יטבתה",
+    "size": "1 ליטר",
+    "brand": "מחלבת יטבתה",
+    "code": "7290003029181",
+    "hash": "d359c2eaf85b550015253456af4d08b8b326d577ce7609dc5ed9d6fa51ca0bbd",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_fr-1-3"
+  },
+  "7290003029389": {
+    "id": "7290003029389",
+    "name": "משקה בננה יטבתה+פקק 250מ",
+    "size": "250 מיליליטר",
+    "brand": "מחלבת יטבתה",
+    "code": "7290003029389",
+    "hash": "eeacf7669a120eacbf8b7eb0018c79c77f6fd46aee6821e593cd887c54c4f36f",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_he-1-6"
+  },
+  "7290003029532": {
+    "id": "7290003029532",
+    "name": "משקה מוקה1ליטר יטבתה",
+    "size": "1 ליטר",
+    "brand": "מחלבת יטבתה",
+    "code": "7290003029532",
+    "hash": "ec426e30176f4cb3619466595f8bf67ced7629e92bc0f8e17c9cfac711a3e3cb",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "7290003078066": {
+    "id": "7290003078066",
+    "name": "שום כתוש",
+    "size": "250 גרם",
+    "brand": "תבליני פרג בע\"מ",
+    "code": "7290003078066",
+    "hash": "0c8a7d1473d8e1f3c47c4f912f50ef1c0cdbc7edc1711636bbd7c87604ffd89f",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3"
+  },
+  "7290003078738": {
+    "id": "7290003078738",
+    "name": "לימון בלאדי",
+    "size": "250 גרם",
+    "brand": "תבליני פרג בע\"מ",
+    "code": "7290003078738",
+    "hash": "abd1d4c813318361772dd94b40c70b0ea9c94213de238eeaecc82b5404140d5f",
+    "uploader": "macrofactor",
+    "revision": "front_he-4-12"
+  },
+  "7290003143146": {
+    "id": "7290003143146",
+    "name": "ממרח תמרים 450ג קליית גת",
+    "size": "450 גרם",
+    "brand": "טעמי הגליל בע\"מ",
+    "code": "7290003143146",
+    "hash": "bd8f99665193a8e1fc1501294ef1b5bd632fc720e5bdf8fc9039adf347e9e6de",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-4"
+  },
+  "7290003143337": {
+    "id": "7290003143337",
+    "name": "סילאן טבעי לחיץ 350",
+    "size": "350 גרם",
+    "brand": "קליית גת",
+    "code": "7290003143337",
+    "hash": "6874e113f87c8bdb2d30db5be9741841a9be0c9f47f9ee47fa34fc0971cff48c",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "7290003185719": {
+    "id": "7290003185719",
+    "name": "קבב רומני טיבון ויל",
+    "size": "500 גרם",
+    "brand": "טיבון ויל",
+    "code": "7290003185719",
+    "hash": "729077d288ac83659b70b03bb302067bddb8a220d6c285e652786c4ca96ec1ab",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7290003229123": {
+    "id": "7290003229123",
+    "name": "פסטרמה הודו גחלים 2%",
+    "size": "400 גרם",
+    "brand": "טירת צבי",
+    "code": "7290003229123",
+    "hash": "a2d7a4ec3a0236a9b2ad63dd7f32aa5bcba7843eaabb62567a438ee2a8c8059e",
+    "uploader": "yaron",
+    "revision": "front_he-2-6"
+  },
+  "7290003229154": {
+    "id": "7290003229154",
+    "name": "נקניק סלמי קוניאק טי",
+    "size": "300 גרם",
+    "brand": "טירת צבי",
+    "code": "7290003229154",
+    "hash": "8ec3867a265e15f502f9bc4cb20e9b901ea8baba43d628cf24e917654cdca3c0",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3"
+  },
+  "7290003229208": {
+    "id": "7290003229208",
+    "name": "פסטרמה ספרדית 2% טיר",
+    "size": "360 גרם",
+    "brand": "טירת צבי",
+    "code": "7290003229208",
+    "hash": "a6d546c81ed0b4c126881008c61467a4c2d013f4768cd984716ca46c1258c7f3",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7290003578061": {
+    "id": "7290003578061",
+    "name": "לבבות דקל שלם400 ויליפוד",
+    "size": "400 גרם",
+    "brand": "וילי פוד",
+    "code": "7290003578061",
+    "hash": "451a512dd530ef528b965cb150ec4e9b1d8ecace621175088c970d29a0d5980d",
+    "uploader": "foodvisor",
+    "revision": "front_en-1-3"
+  },
+  "7290003578177": {
+    "id": "7290003578177",
+    "name": "תירס גמדי שלם410 ויליפוד",
+    "size": "410 גרם",
+    "brand": "וילי פוד",
+    "code": "7290003578177",
+    "hash": "ad8e88722aeb07e5b6f93797d3cf797f5e3fad29238cf2090f4613a4a0baa936",
+    "uploader": "kiliweb",
+    "revision": "front_en-2-8"
+  },
+  "7290003643004": {
+    "id": "7290003643004",
+    "name": "אורז בסמטי",
+    "size": "1 ק״ג",
+    "brand": "סוגת",
+    "code": "7290003643004",
+    "hash": "7866aa751ca6c5fe301b969a10ec4e231a9ea9c06667af6b9a12c17d0821e9d4",
+    "uploader": "foodless",
+    "revision": "front_he-1-9"
+  },
+  "7290003643769": {
+    "id": "7290003643769",
+    "name": "עדשים אדומות500ג סוגת",
+    "size": "500 גרם",
+    "brand": "סוגת תעשיות בע\"מ",
+    "code": "7290003643769",
+    "hash": "f0e669e73edaa3cfef604fa2e6dc7dd2adff2adb4e78ea2efac6afbfa640a42f",
+    "uploader": "oferlit",
+    "revision": "front_he-1-3"
+  },
+  "7290003726516": {
+    "id": "7290003726516",
+    "name": "טופו קשה משפחתי 500 גרם",
+    "size": "500 גרם",
+    "brand": "משק ווילר בע\"מ",
+    "code": "7290003726516",
+    "hash": "53738ff98cc42ef06482814899103a7bcb4fa0cbee0037414a2ed58a7fc8eeeb",
+    "uploader": "macrofactor",
+    "revision": "front_he-3-8"
+  },
+  "7290004030223": {
+    "id": "7290004030223",
+    "name": "מיץ תפוחים סחוט 100% 1 ל",
+    "size": "1 ליטר",
+    "brand": "פריניב בעמ",
+    "code": "7290004030223",
+    "hash": "2e85c13c816a2aca0bb37d367b89b8f0e3862c561641be0de90993e167398740",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7290004064181": {
+    "id": "7290004064181",
+    "name": "מלח הארץ גס הימלאיה 1ק",
+    "size": "1 קילוגרם",
+    "brand": "חברת מלח הארץ אילת בע\"מ",
+    "code": "7290004064181",
+    "hash": "5693dff004215135a685772f8bb8034ba4159d8d715a0008b9230ce39bf1c16d",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_ar-1-3"
+  },
+  "7290004125721": {
+    "id": "7290004125721",
+    "name": "שמנת בישול15%-שף לבן250מ",
+    "size": "250 מיליליטר",
+    "brand": "תנובה בע\"מ",
+    "code": "7290004125721",
+    "hash": "15a44d9861a53fc0a710be704d95cc943695cf9e84a7b4847ffbe859030c456b",
+    "uploader": "foodless",
+    "revision": "front_en-1-4"
+  },
+  "7290004127800": {
+    "id": "7290004127800",
+    "name": "גב.לבנה 5% שומן 500 גרם",
+    "size": "500 גרם",
+    "brand": "מחלבת אלון תבור",
+    "code": "7290004127800",
+    "hash": "ea3d4a0abcfe2ec04c6d046dff895d67ea00d08860bf1668ab95ebb859a11552",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7290004127817": {
+    "id": "7290004127817",
+    "name": "גב.לבנה 9% שומן 500 גרם",
+    "size": "500 גרם",
+    "brand": "מחלבת אלון תבור",
+    "code": "7290004127817",
+    "hash": "7c9f254ebc129dfdac179762748eb1a552c0e4ead2101a65fa239fb8e6853d79",
+    "uploader": "foodvisor",
+    "revision": "front_en-1-3"
+  },
+  "7290004127862": {
+    "id": "7290004127862",
+    "name": "גבינה לבנה 5% 750 גרם",
+    "size": "750 גרם",
+    "brand": "מחלבת אלון תבור",
+    "code": "7290004127862",
+    "hash": "448038574b0792a775976c0310ca6c931e4e43abc64133d4d03a13a836e8a696",
+    "uploader": "smoothie-app",
+    "revision": "front_he-2-5"
+  },
+  "7290004128432": {
+    "id": "7290004128432",
+    "name": "פתיתי גבינה השף הלבן500ג",
+    "size": "500 גרם",
+    "brand": "תנובה בע\"מ",
+    "code": "7290004128432",
+    "hash": "e40c7cf32171dd6898525325c0771a589f8833e0127250ffd6f96a9cec8936bb",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_he-1-4"
+  },
+  "7290004131814": {
+    "id": "7290004131814",
+    "name": "צפתית מעודנת פיראוס",
+    "size": "200 גרם",
+    "brand": "תנובה",
+    "code": "7290004131814",
+    "hash": "3825aa60f46ee0f792d38565f2b94b6142ca923c585b35ce41c1359eca31b0d6",
+    "uploader": "sky100",
+    "revision": "front_en-2-7"
+  },
+  "7290004137809": {
+    "id": "7290004137809",
+    "name": "לאבנה פיראוס 5% שומן",
+    "size": "250 גרם",
+    "brand": "תנובה",
+    "code": "7290004137809",
+    "hash": "48ec70e0839c907ddd46a9d809d8d57bfbd2a0ba718bfba48b424653d6451b4e",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_he-1-4"
+  },
+  "7290004267759": {
+    "id": "7290004267759",
+    "name": "ברמן שקית עוגיות מפנ",
+    "size": "180 גרם",
+    "brand": "ברמן",
+    "code": "7290004267759",
+    "hash": "b3dab1c049aa18239358a740b09ada01ca327480343ebf103f2036267f625461",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "7290005174551": {
+    "id": "7290005174551",
+    "name": "חומוס אחלה 125 גרם",
+    "size": "125 גרם",
+    "brand": "אחלה",
+    "code": "7290005174551",
+    "hash": "9d5b7bf93e6311ca0af6ebc03014a342b8b4a99836a4db5f6f9070c607557368",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_en-1-3"
+  },
+  "7290005200786": {
+    "id": "7290005200786",
+    "name": "תפוציפס ט.שמנת ובצל50גר",
+    "size": "50 גרם",
+    "brand": "פפסיקו הלאס בע\"מ",
+    "code": "7290005200786",
+    "hash": "f4e9a88a9894ea9b9b67f5a22343d4240f2a049a2811419204278adde9af8531",
+    "uploader": "foodless",
+    "revision": "front_en-1-13"
+  },
+  "7290005287251": {
+    "id": "7290005287251",
+    "name": "טונה סטארקיסט במים4*160ג",
+    "size": "640 גרם",
+    "brand": "טונה ויאטנם אל.טי.די",
+    "code": "7290005287251",
+    "hash": "025909d58d7936472fa3a7221add66cdb9d82cae569386985a30506c14c8d9fe",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-5"
+  },
+  "7290005431906": {
+    "id": "7290005431906",
+    "name": "קדאיף 82 גרם",
+    "size": "82 גרם",
+    "brand": "עדן קינוחים",
+    "code": "7290005431906",
+    "hash": "7c426735e5f1a06c15edf8d7de9dcb054c7c4b9f41f7bc6af5cb61bc83e1000b",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3"
+  },
+  "7290005437212": {
+    "id": "7290005437212",
+    "name": "שמן זית כתית ספרדי 7",
+    "size": "750 מיליליטר",
+    "brand": "טעמן",
+    "code": "7290005437212",
+    "hash": "b878a5f4682c4c9a2648373b826b2bc085973945611090878b9164ab2b34eda7",
+    "uploader": "yuvalsadeh4",
+    "revision": "front_he-2-5"
+  },
+  "7290005591761": {
+    "id": "7290005591761",
+    "name": "דבש טהור לחיץ 400 גר",
+    "size": "400 גרם",
+    "brand": "יד מרדכי",
+    "code": "7290005591761",
+    "hash": "1934d085332fead36d88d2823befe64f2153c5fe6612735c0c51462fd8e81147",
+    "uploader": "qalzy",
+    "revision": "front_fr-3-11"
+  },
+  "7290006243577": {
+    "id": "7290006243577",
+    "name": "בורקס תפוח אדמה שחף",
+    "size": "800 גרם",
+    "brand": "שחף",
+    "code": "7290006243577",
+    "hash": "8767a6193a739d475f451159197e54e3bcc468a7ab90a189193b57b339accf5c",
+    "uploader": "kiliweb",
+    "revision": "front_he-1-3"
+  },
+  "7290006243713": {
+    "id": "7290006243713",
+    "name": "בורקס גבינה שחף 800",
+    "size": "800 גרם",
+    "brand": "שחף",
+    "code": "7290006243713",
+    "hash": "38e02aaa4167fe14e966c324fd953825945b028a307cb015602673171405974e",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "7290006511157": {
+    "id": "7290006511157",
+    "name": "פטריות שמפניון שלמות400ג",
+    "size": "400 גרם",
+    "brand": "וילי פוד",
+    "code": "7290006511157",
+    "hash": "579782534b5c0010713d5070dfac398eff3f0a86732aaf7d65641b8adf7ba856",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-4"
+  },
+  "7290010002030": {
+    "id": "7290010002030",
+    "name": "תבלין כמון טחון תבלי",
+    "size": "100 גרם",
+    "brand": "א.ל ייצור ושיווק תבל",
+    "code": "7290010002030",
+    "hash": "f986e994f0a5d4e52aa121b53a0c3d63826a7f2048d9de49a2244cd0082e8db7",
+    "uploader": "smoothie-app",
+    "revision": "front_he-1-5"
+  },
+  "7290010154005": {
+    "id": "7290010154005",
+    "name": "סחוג תימני 250ג ביטון",
+    "size": "250 גרם",
+    "brand": "נטו",
+    "code": "7290010154005",
+    "hash": "509b6d601708134d5d3636366ba2e157fb61f11b817b2470e5c915d0b891d2cd",
+    "uploader": "macrofactor",
+    "revision": "front_he-2-7"
+  },
+  "7290010328246": {
+    "id": "7290010328246",
+    "name": "אחוה טחינה גולמית מל",
+    "size": "500 גרם",
+    "brand": "אחוה",
+    "code": "7290010328246",
+    "hash": "184c31aa79701278bb5e3e6c4102579f34f11d4a7b19e5de9d623d99dbf0f685",
+    "uploader": "greenmoose",
+    "revision": "front_en-4-16"
+  },
+  "7290010328819": {
+    "id": "7290010328819",
+    "name": "ממרח טחינה שוק.ללת\"ס400ג",
+    "size": "400 גרם",
+    "brand": "אחדות ביח\"ר לטחינה",
+    "code": "7290010328819",
+    "hash": "d0dbc9cdc5e43d1a3d421c83d860305659e82a1e7f1c74c4399cd9620671273c",
+    "uploader": "kiliweb",
+    "revision": "front_he-3-8"
+  },
+  "7290010627004": {
+    "id": "7290010627004",
+    "name": "טחינה ירושלים 500 גר",
+    "size": "500 גרם",
+    "brand": "בראשית",
+    "code": "7290010627004",
+    "hash": "160d77b35b65f7393bf852131f8db3c2e94822d34bb279cc973a65a2c34dd37e",
+    "uploader": "macrofactor",
+    "revision": "front_en-2-7"
+  },
+  "7290011249748": {
+    "id": "7290011249748",
+    "name": "עלמה רולים שוקו 100ג",
+    "size": "100 גרם",
+    "brand": "",
+    "code": "7290011249748",
+    "hash": "428bd9f3d6cd7a45be8525f18275a7c7e5f1c05adafb9347a612447fca3cc79b",
+    "uploader": "kiliweb",
+    "revision": "front_fr-3-11"
+  },
+  "7290011593087": {
+    "id": "7290011593087",
+    "name": "סבא חביב שמן זית כתי",
+    "size": "750 מיליליטר",
+    "brand": "סאן אויל עיבוד ושיווק שמנים 2012 בע\"מ",
+    "code": "7290011593087",
+    "hash": "ffe6f60149b6980a3d32a216ab1e0b9eb0408361601502a4d4cd773ce91794db",
+    "uploader": "osh100",
+    "revision": "front_iw-1-4"
+  },
+  "7290011923273": {
+    "id": "7290011923273",
+    "name": "טופו אורגני 300גרם ל",
+    "size": "300 גרם",
+    "brand": "",
+    "code": "7290011923273",
+    "hash": "caa37eb92bd6220b4a4410ce8e3c833079f65d57fae911cfe23f7bf090ad353b",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3"
+  },
+  "7290011923303": {
+    "id": "7290011923303",
+    "name": "טופו טבעי 300גרם ליב",
+    "size": "300 גרם",
+    "brand": "",
+    "code": "7290011923303",
+    "hash": "3c404e7fcd32900a72f3406c94991c9931785a2adaf01fd9c1f1b72f86806197",
+    "uploader": "xpiry",
+    "revision": "front_ru-1-4"
+  },
+  "7290012227608": {
+    "id": "7290012227608",
+    "name": "זוג חרמון כפרית וחרמון ברבקיו-מחפוד",
+    "size": "600 גרם",
+    "brand": "זוגלובק",
+    "code": "7290012227608",
+    "hash": "e8db13450d27258d9a7447d80954f29998794e48e567cec349a04b2cb77bc79f",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7290013117243": {
+    "id": "7290013117243",
+    "name": "בורקס פילו בולגרית מ",
+    "size": "600 גרם",
+    "brand": "מעדנות",
+    "code": "7290013117243",
+    "hash": "a222f7196d173d0280960299d1ea2a6c897d11edcb904b31cb17630627fe99fd",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7290013284310": {
+    "id": "7290013284310",
+    "name": "פריניר רוטב לפסטה 240גר",
+    "size": "240 גרם",
+    "brand": "פרי ניב",
+    "code": "7290013284310",
+    "hash": "602ff9611276664d46f3b5a94aec1dfd8ffd5f78530602a801f31b605dba8053",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-5"
+  },
+  "7290013725752": {
+    "id": "7290013725752",
+    "name": "נודלס דק להכנה מהירה400ג",
+    "size": "400 גרם",
+    "brand": "כללי",
+    "code": "7290013725752",
+    "hash": "c694cb337210c6534a9d84c6d72b7bc582d2baf1f86a9ce15eb9f1ce1860ad4a",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "7290013771384": {
+    "id": "7290013771384",
+    "name": "יוגורט יווני6.5%שומן400ג",
+    "size": "400 גרם",
+    "brand": "מחלבות רמת הגולן",
+    "code": "7290013771384",
+    "hash": "c93181508612b5c22885f8290d05aef8337c4671a565508b95d589ed5ec5ca02",
+    "uploader": "municorn-calorie-counter-app",
+    "revision": "front_he-1-5"
+  },
+  "7290013903327": {
+    "id": "7290013903327",
+    "name": "טופו 500גרם ליב טבעי",
+    "size": "500 גרם",
+    "brand": "",
+    "code": "7290013903327",
+    "hash": "4035672166befe90b2cda225087fd518e3d36dc86b39d693c65a3b398b17dd46",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3"
+  },
+  "7290014217003": {
+    "id": "7290014217003",
+    "name": "פפריקה מעושנת במיכל90ג",
+    "size": "90 גרם",
+    "brand": "תבליני טעם וריח",
+    "code": "7290014217003",
+    "hash": "923fbadaf0bcf436a25a4a80b95bb6c3030fc22928a3fc96d1da6b8bcdb1c969",
+    "uploader": "foodless",
+    "revision": "front_en-1-3"
+  },
+  "7290014692299": {
+    "id": "7290014692299",
+    "name": "גבינת ברי 125 גרם",
+    "size": "125 גרם",
+    "brand": "וילי פוד",
+    "code": "7290014692299",
+    "hash": "8c9e2b4d6f31d535af8c203c63d779f9d7a28ccdf0cd2574257512c5f6d659d4",
+    "uploader": "foodless",
+    "revision": "front_en-1-5"
+  },
+  "7290014759534": {
+    "id": "7290014759534",
+    "name": "בולגרית למריחה פיראו",
+    "size": "200 גרם",
+    "brand": "תנובה",
+    "code": "7290014759534",
+    "hash": "880032384ea2f446cec6ca42c88d8bd65a2119494f9b611b7df9e0f04e63eff4",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_he-2-9"
+  },
+  "7290014761438": {
+    "id": "7290014761438",
+    "name": "בולגרית פיראוס 24% ש",
+    "size": "400 גרם",
+    "brand": "פיראוס",
+    "code": "7290014761438",
+    "hash": "d2fdbde8c290f078e722e0826edcc6679ddf0028c83a467409d7b2a0bb62e131",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-4"
+  },
+  "7290015130776": {
+    "id": "7290015130776",
+    "name": "שייק חלבון ווין טעם",
+    "size": "500 מיליליטר",
+    "brand": "אלב-מילק",
+    "code": "7290015130776",
+    "hash": "d77bc46cb58e3e9d83b3a784882387240a6f1c6f4fa36db3cf775c3cc0a90c80",
+    "uploader": "macrofactor",
+    "revision": "front_en-3-8"
+  },
+  "7290015835633": {
+    "id": "7290015835633",
+    "name": "וופל טעם שוקולד רמי",
+    "size": "1 קילוגרם",
+    "brand": "",
+    "code": "7290015835633",
+    "hash": "3f5914f5f4dbde3bfb57bd50eda9e18f42b21dc621ae071f9e39e3b0f42a005c",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3"
+  },
+  "7290015879712": {
+    "id": "7290015879712",
+    "name": "תער.לעוגות ללג500 מולינו",
+    "size": "500 גרם",
+    "brand": "כללי",
+    "code": "7290015879712",
+    "hash": "610ef5b29b14f678aba02554cd3004c51e6059c87f46e4746782091c87dc93da",
+    "uploader": "foodless",
+    "revision": "front_en-1-3"
+  },
+  "7290016005318": {
+    "id": "7290016005318",
+    "name": "פנקו בטעם טבעי 200 ג",
+    "size": "200 גרם",
+    "brand": "כרמל רקיקי מצות",
+    "code": "7290016005318",
+    "hash": "faad1b3a102734318d8eca203a33b7344b5494e8883e7f6ffdd54e42345545d1",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3"
+  },
+  "7290016273007": {
+    "id": "7290016273007",
+    "name": "דקדקים שטוח מלח 200ג",
+    "size": "200 גרם",
+    "brand": "",
+    "code": "7290016273007",
+    "hash": "7cbd5755e3d4fe716ae506698e7204aa0da3180ef2dfa4e8e37f51866720ef63",
+    "uploader": "smoothie-app",
+    "revision": "front_he-1-3"
+  },
+  "7290016505177": {
+    "id": "7290016505177",
+    "name": "פנדה קרם אגוזים 100 גרם",
+    "size": "100 גרם",
+    "brand": "פנדה מוצרים טבעונים בע\"מ",
+    "code": "7290016505177",
+    "hash": "172dd047e5dc75ec3b81eda0c07f67b184ded833ad35c26891bee588c53fd7fa",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3"
+  },
+  "7290016682441": {
+    "id": "7290016682441",
+    "name": "מיץ תפוזים עשוי מרכז",
+    "size": "1 ליטר",
+    "brand": "",
+    "code": "7290016682441",
+    "hash": "117c3d7c0756874a03bd72bad58ece60d3033e289adde56f26adc93b0d4ac9bd",
+    "uploader": "libra",
+    "revision": "front_he-1-3"
+  },
+  "7290016682687": {
+    "id": "7290016682687",
+    "name": "שייק מנגו חלבון 400",
+    "size": "400 מיליליטר",
+    "brand": "",
+    "code": "7290016682687",
+    "hash": "2fed5a192f8460b8890747c52be90620054e062bcd9c8bdcaf41dfc1ef524b7d",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-4"
+  },
+  "7290017406367": {
+    "id": "7290017406367",
+    "name": "אורז פרסי 1קג זיפר ר",
+    "size": "1 קילוגרם",
+    "brand": "רייסלנד פודס לימיטד",
+    "code": "7290017406367",
+    "hash": "2f1a867b36f898b95237c4752c60f44a605b94d82a9cd6ec8e4a9070b794134e",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_fr-1-7"
+  },
+  "7290017932439": {
+    "id": "7290017932439",
+    "name": "ארוח.אטריות אורז ללג170",
+    "size": "170 גרם",
+    "brand": "",
+    "code": "7290017932439",
+    "hash": "8803c487006a2302d98200b18726e52dbfa3a8d30d49f360e5ab7a15e5624290",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3"
+  },
+  "7290018091883": {
+    "id": "7290018091883",
+    "name": "בצק פילו 500 גרם",
+    "size": "500 גרם",
+    "brand": "אראבאטזיס",
+    "code": "7290018091883",
+    "hash": "f75024ade9b95ac32674a00c24acbadca5f24ec9e89f73fe71abb56a69d609dd",
+    "uploader": "macrofactor",
+    "revision": "front_he-2-6"
+  },
+  "7290018195536": {
+    "id": "7290018195536",
+    "name": "ארוחת אורז בסגנון אי",
+    "size": "250 גרם",
+    "brand": "",
+    "code": "7290018195536",
+    "hash": "66d5be59da7461df97de5f11f137fe9965d83f89aa293ebc29985ae70da6bc7b",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7290018249994": {
+    "id": "7290018249994",
+    "name": "ממתיק שולחני700 סוויטנגו",
+    "size": "700 גרם",
+    "brand": "דרך לחיות ד.י בע\"מ",
+    "code": "7290018249994",
+    "hash": "c9b4d32c69b2269296d20cfcabe301dc8b212e41af6754dc95b72dc553e19df9",
+    "uploader": "libreto",
+    "revision": "front_he-1-5"
+  },
+  "7290018703236": {
+    "id": "7290018703236",
+    "name": "חטיף חלבון קרמל קראנץ'",
+    "size": "60 גרם",
+    "brand": "Hearthside",
+    "code": "7290018703236",
+    "hash": "6238328dad1efa9aecc0bb0943aaa3f1899af348e041b6ee41bad445f12fe47e",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3"
+  },
+  "7290018703489": {
+    "id": "7290018703489",
+    "name": "חטיף חלבון בננה טופי",
+    "size": "60 גרם",
+    "brand": "Hearthside",
+    "code": "7290018703489",
+    "hash": "27085cb5c7ad09d7d4aeb815dbdaea41ab557078cf882b2377c53da5dffc8141",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-4"
+  },
+  "7290018757574": {
+    "id": "7290018757574",
+    "name": "זרעי ציה 230 גרם",
+    "size": "230 גרם",
+    "brand": "",
+    "code": "7290018757574",
+    "hash": "24bea7f9cb5cc91162ad0a1e4179409084b3581ac50e2c192601956892a48cf3",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7290019204084": {
+    "id": "7290019204084",
+    "name": "נגיסי בקר ישרל'ה מחב",
+    "size": "600 גרם",
+    "brand": "",
+    "code": "7290019204084",
+    "hash": "dbe4807e2a606b6b7fed8aa936e37d688813fcd38836cb7dbb0eec72a02d6e63",
+    "uploader": "macrofactor",
+    "revision": "front_he-2-6"
+  },
+  "7290019401025": {
+    "id": "7290019401025",
+    "name": "חטיף בטעם קרמל מלוח",
+    "size": "62 גרם",
+    "brand": "הלטי פוד סופלימנט אס.אר.או.",
+    "code": "7290019401025",
+    "hash": "3cb42166338c5e81c0bcea2b71cd29a0c23ed1ce321a7e4829432b6a2da10b1e",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3"
+  },
+  "7290019431770": {
+    "id": "7290019431770",
+    "name": "שמן קוקוס אורגנ.בישול500",
+    "size": "500 מיליליטר",
+    "brand": "",
+    "code": "7290019431770",
+    "hash": "17e8fc392c942032eb9dd7e24356fd2877095b01caa39c9d0596af97d68166db",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7290019621492": {
+    "id": "7290019621492",
+    "name": "מנת פסטה נפוליטנה בר",
+    "size": "55 גרם",
+    "brand": "",
+    "code": "7290019621492",
+    "hash": "7b1ca3e16074ed374af12024a0adb4a770961f35c2d81b9d349364bf5c300c0e",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3"
+  },
+  "7290019635116": {
+    "id": "7290019635116",
+    "name": "גב.שמנת זיתים 5%גד 200ג",
+    "size": "200 גרם",
+    "brand": "מחלבות גד",
+    "code": "7290019635116",
+    "hash": "ba86543ecf0ca2b49eae4090cdd8e833177ab04fef598b7e30b7993708d692aa",
+    "uploader": "macrofactor",
+    "revision": "front_he-3-9"
+  },
+  "7290019644927": {
+    "id": "7290019644927",
+    "name": "מיקס בייגלה שוקולד ל",
+    "size": "55 גרם",
+    "brand": "כרמית",
+    "code": "7290019644927",
+    "hash": "4bc342ab8cbe238a8860dd69dff7b56527c18547c23f1397cd2d7b53428bf481",
+    "uploader": "libra",
+    "revision": "front_he-1-3"
+  },
+  "7290019644972": {
+    "id": "7290019644972",
+    "name": "מיקס בייגלה שוקולד ח",
+    "size": "55 גרם",
+    "brand": "כרמית",
+    "code": "7290019644972",
+    "hash": "c857b4da48628e7f8fe769b830eb485b579d9a48c70dc4d337958c21d030c14c",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7290019790174": {
+    "id": "7290019790174",
+    "name": "שוקו 1.5% רמת הגולן 1ל",
+    "size": "1000 מיליליטר",
+    "brand": "מחלבות רמת הגולן",
+    "code": "7290019790174",
+    "hash": "bbd08ea43eadc9145bd5d9b4a72297e7861dc92e1968fb5952a4cc36e1ca6841",
+    "uploader": "libra",
+    "revision": "front_he-1-4"
+  },
+  "7290019790259": {
+    "id": "7290019790259",
+    "name": "חלב טבעי 4% שומן 1 ליטר",
+    "size": "1 ליטר",
+    "brand": "זנלכל בע\"מ",
+    "code": "7290019790259",
+    "hash": "3f7b15477c33081a787bf540893d89fd34c6de6b0b4a40e52dee6260a9410964",
+    "uploader": "macrofactor",
+    "revision": "front_he-2-6"
+  },
+  "7290019790280": {
+    "id": "7290019790280",
+    "name": "חלב נטול לקטז2% 1ל הגולן",
+    "size": "1 ליטר",
+    "brand": "זנלכל בע\"מ",
+    "code": "7290019790280",
+    "hash": "7b650b0174dcbf1072a20fc8e88ec3e32a363122953befaec11d58f54a1d1a1c",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7290020452108": {
+    "id": "7290020452108",
+    "name": "מארז קרואסונים איטלקי",
+    "size": "225 גרם",
+    "brand": "",
+    "code": "7290020452108",
+    "hash": "5248da37043203cca1f8ec80d9aed9c52450b2d3d743910d9f9adf6033b5f22f",
+    "uploader": "libra",
+    "revision": "front_he-1-3"
+  },
+  "7290100703007": {
+    "id": "7290100703007",
+    "name": "עדשים שחורות בלוגה 500ג",
+    "size": "500 גרם",
+    "brand": "סוגת תעשיות בע\"מ",
+    "code": "7290100703007",
+    "hash": "aa37d90eebd64670c264123ef555348561a0778dec9720bfd589b369e5fdd484",
+    "uploader": "foodless",
+    "revision": "front_en-1-6"
+  },
+  "7290102394463": {
+    "id": "7290102394463",
+    "name": "ג.צהובה נעם ואקום28% 500",
+    "size": "500 גרם",
+    "brand": "טרה",
+    "code": "7290102394463",
+    "hash": "b8026d252b045881c7e5ba71bbea5067eac037f67b395911da94a794deee651e",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3"
+  },
+  "7290103401429": {
+    "id": "7290103401429",
+    "name": "קפה פליטנום ברזילאי",
+    "size": "200 גרם",
+    "brand": "עלית",
+    "code": "7290103401429",
+    "hash": "6b6ed89c678983837e04c029dcd2b088d4567b4bba81d39236fecefffd42040f",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_en-1-4"
+  },
+  "7290104722530": {
+    "id": "7290104722530",
+    "name": "תפוצ'יפס שמנת בצל 200גרם",
+    "size": "200 גרם",
+    "brand": "פפסיקו הלאס בע\"מ",
+    "code": "7290104722530",
+    "hash": "07deab82d87349dae92f64800e8312d73951a0a17e9123ff1cb74dd7dd014a05",
+    "uploader": "kiliweb",
+    "revision": "front_en-2-11"
+  },
+  "7290105362377": {
+    "id": "7290105362377",
+    "name": "כיף כף מגדים 45 גרם",
+    "size": "45 גרם",
+    "brand": "עלית",
+    "code": "7290105362377",
+    "hash": "1208f08181f19201ed1102efc93ac707cd4bd98d0737dea8599a7630ce69f489",
+    "uploader": "libra",
+    "revision": "front_he-1-6"
+  },
+  "7290105368959": {
+    "id": "7290105368959",
+    "name": "פונץ' בננה 250 מ\"ל",
+    "size": "250 מיליליטר",
+    "brand": "יטבתה",
+    "code": "7290105368959",
+    "hash": "8afcd88db134aeeff5a27c8a910dfa947e347165fc6f188d3636423987c35b42",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_en-1-3"
+  },
+  "7290106668577": {
+    "id": "7290106668577",
+    "name": "מיץ לימון 250 מ\"ל",
+    "size": "250 מיליליטר",
+    "brand": "יורופוד",
+    "code": "7290106668577",
+    "hash": "55d8b9e23c56316564b910b9325b1897ff4d500451041f8ff79a91640df16525",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "7290107647854": {
+    "id": "7290107647854",
+    "name": "דגני בוקר שוגי 500ג תלמה",
+    "size": "500 גרם",
+    "brand": "יוניליוור שפע ישראל בע\"מ",
+    "code": "7290107647854",
+    "hash": "3003a0d454e44b0a021bbb54bce1a866e8de2a94a79e325d7727d76adfa9a0a6",
+    "uploader": "sky100",
+    "revision": "front_en-1-3"
+  },
+  "7290107942355": {
+    "id": "7290107942355",
+    "name": "תפוצ'יפס מקלות בטעם",
+    "size": "60 גרם",
+    "brand": "שטראוס פריטו ליי בע\"מ (פפסיקו)",
+    "code": "7290107942355",
+    "hash": "6a5bfe72239f40ad301c39b150ac41e041771ddfcca9b78cf6226f04a81b40be",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_iw-1-4"
+  },
+  "7290107944243": {
+    "id": "7290107944243",
+    "name": "אפיפית שוקולד ללג200עלית",
+    "size": "200 גרם",
+    "brand": "שטראוס גרופ בע\"מ",
+    "code": "7290107944243",
+    "hash": "c1fc30dc0f2083a521ac15dd0baef9faebeb10da89327b425ea5dfdff9af2b82",
+    "uploader": "libra",
+    "revision": "front_he-3-11"
+  },
+  "7290107951548": {
+    "id": "7290107951548",
+    "name": "שוקולד בלונדי שקדים",
+    "size": "100 גרם",
+    "brand": "שטראוס",
+    "code": "7290107951548",
+    "hash": "8e111952c021b026c784fd24569e22ec614aa673ea4fa353ba4401548a7135dc",
+    "uploader": "macrofactor",
+    "revision": "front_en-3-8"
+  },
+  "7290108509090": {
+    "id": "7290108509090",
+    "name": "גבינה מותכת משולשים",
+    "size": "200 גרם",
+    "brand": "",
+    "code": "7290108509090",
+    "hash": "6874099d55cdc39b3086821a59f9c956a6efadc060b56bc74a6e076cf1294c2d",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3"
+  },
+  "7290108509137": {
+    "id": "7290108509137",
+    "name": "גבינה בולגרית מעודנת",
+    "size": "250 גרם",
+    "brand": "היצרן: קוליוס אס. איי, גריק דיירי",
+    "code": "7290108509137",
+    "hash": "c3d90c439809af8eee0b87624ae2d6c30148da2b1e6b240a5a8b6998dfcc14d3",
+    "uploader": "kiliweb",
+    "revision": "front_he-3-10"
+  },
+  "7290108509755": {
+    "id": "7290108509755",
+    "name": "גבינת חלומי 250ג יורו",
+    "size": "250 גרם",
+    "brand": "ארדן גידה",
+    "code": "7290108509755",
+    "hash": "bf7cc6acd54e000edc04c85302aecff5013885d8df695db3533e796b325a85f2",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3"
+  },
+  "7290109354996": {
+    "id": "7290109354996",
+    "name": "פתי בר לל.גלוטן שוקו200ג",
+    "size": "200 גרם",
+    "brand": "אסם תעשיות מזון בע\"מ",
+    "code": "7290109354996",
+    "hash": "8b2dd54ed6a09380dfffd2f2d71d8b1e74fbf1c2adcf748adff2bd28f400857f",
+    "uploader": "smoothie-app",
+    "revision": "front_ru-1-4"
+  },
+  "7290109641355": {
+    "id": "7290109641355",
+    "name": "פרוסות סגנון פסטרמה",
+    "size": "160 גרם",
+    "brand": "וי גרדן",
+    "code": "7290109641355",
+    "hash": "842c7bbeb57253a821562edb556c8c52a844a0e1954a79dd6871935fe13bf4be",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7290110114893": {
+    "id": "7290110114893",
+    "name": "מיץ תפוזים סחוט טבעי 2 ל",
+    "size": "2 ליטר",
+    "brand": "",
+    "code": "7290110114893",
+    "hash": "16874b28482775c7a7b74b0c18e6ffd4a5a904321b6c550ea6c74bbe36b56b5e",
+    "uploader": "libra",
+    "revision": "front_he-1-3"
+  },
+  "7290111352430": {
+    "id": "7290111352430",
+    "name": "ממרח תמרים טבעי קלית",
+    "size": "440 גרם",
+    "brand": "טעמי",
+    "code": "7290111352430",
+    "hash": "1b5943a1ea7882a2fa779c8938ef7e0705aa085d474ad9d8274f7a2f2018a7cc",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7290111357305": {
+    "id": "7290111357305",
+    "name": "יוגטה גומי נחשים מסו",
+    "size": "150 גרם",
+    "brand": "ייק צ'י קונפקטיונארי קומפני לימיטד",
+    "code": "7290111357305",
+    "hash": "044a646dc52fa709a4e677218dfc74df58c7f9a25c9a3e451835f651da6abf4b",
+    "uploader": "kiliweb",
+    "revision": "front_en-1-4"
+  },
+  "7290111357886": {
+    "id": "7290111357886",
+    "name": "יוגטה גומי המבורגר ו",
+    "size": "150 גרם",
+    "brand": "ייק צ'י קונפקטיונארי קומפני לימיטד",
+    "code": "7290111357886",
+    "hash": "a551974f33bf8e557962c7c4c3d6ee47da06d7f98fb03be4e4c224376636fa45",
+    "uploader": "qalzy",
+    "revision": "front_en-1-3"
+  },
+  "7290111564727": {
+    "id": "7290111564727",
+    "name": "קרמוגית עם קרם אגוז200גר",
+    "size": "200 גרם",
+    "brand": "אסם תעשיות מזון בע\"מ",
+    "code": "7290111564727",
+    "hash": "9ac16e7352b15d920950b5b8fecd66b68a2be1e219ed756889bb85c931f73e99",
+    "uploader": "libra",
+    "revision": "front_he-1-4"
+  },
+  "7290112191335": {
+    "id": "7290112191335",
+    "name": "מיני ניוקי 500 ג רמי",
+    "size": "500 גרם",
+    "brand": "קרלו",
+    "code": "7290112191335",
+    "hash": "99909865eeae33bb9940e2f243de30177d9d72aa07ef921decfdea259a29e536",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7290112197122": {
+    "id": "7290112197122",
+    "name": "סבון ירוק 500 ח",
+    "size": "500 מיליליטר",
+    "brand": "",
+    "code": "7290112197122",
+    "hash": "f8e9bb6e77e3164f1d9533d87e03fda24c95493919398bb68ffd98cd291871dd",
+    "uploader": "smoothie-app",
+    "revision": "front_he-1-3"
+  },
+  "7290112197597": {
+    "id": "7290112197597",
+    "name": "ריבת פירות יער 250ג טרו",
+    "size": "250 גרם",
+    "brand": "סימה",
+    "code": "7290112197597",
+    "hash": "eb2d92768b86a38a225d826e14ddbe69b56035ada3b9e1e282884234d6e823d5",
+    "uploader": "qalzy",
+    "revision": "front_en-1-3"
+  },
+  "7290112348548": {
+    "id": "7290112348548",
+    "name": "שוקולד פרה לבן 100 גרם",
+    "size": "100 גרם",
+    "brand": "שטראוס גרופ בע\"מ",
+    "code": "7290112348548",
+    "hash": "384c0e34f6ab3a9b4582b075db12e9c447ef99e4891ed6470741fe2dc99d3d1d",
+    "uploader": "qalzy",
+    "revision": "front_en-4-14"
+  },
+  "7290112357083": {
+    "id": "7290112357083",
+    "name": "אפונה ירוקה 380 גרם",
+    "size": "380 גרם",
+    "brand": "קונסרב איטליה",
+    "code": "7290112357083",
+    "hash": "c71062545b0de85c8e33e0968c5e2addce1889ecb04a9032d3827ae14adb712b",
+    "uploader": "shawnb",
+    "revision": "front_he-1-8"
+  },
+  "7290112490698": {
+    "id": "7290112490698",
+    "name": "קונפיטורה תות לייט 7",
+    "size": "260 גרם",
+    "brand": "קונפיטורות לה-ארדניי",
+    "code": "7290112490698",
+    "hash": "7bef38437743124c1dcdb5fd974899c155572305490daa21f57d3d2c186e7410",
+    "uploader": "foodvisor",
+    "revision": "front_en-1-3"
+  },
+  "7290112492982": {
+    "id": "7290112492982",
+    "name": "מרק פטריות קנור 400 גרם",
+    "size": "400 גרם",
+    "brand": "יוניליוור ישראל מזון בע\\",
+    "code": "7290112492982",
+    "hash": "a640e13f083b1bdd7c618ed26f933b5da581ec0d3e768f56a57ba5f2068e0331",
+    "uploader": "foodless",
+    "revision": "front_en-1-3"
+  },
+  "7290112492999": {
+    "id": "7290112492999",
+    "name": "מרק בטעם עוף 400ג קנור",
+    "size": "400 גרם",
+    "brand": "יוניליוור ישראל מזון",
+    "code": "7290112492999",
+    "hash": "d310c5266e9c288d30c9688d89f13fe0248ff15e8701f5354258c95972d27076",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-4"
+  },
+  "7290112494276": {
+    "id": "7290112494276",
+    "name": "קליק כריות",
+    "size": "65 גרם",
+    "brand": "יוניליוור ישראל מזון בע\"מ דרך השוקולד 1, צפת 13404",
+    "code": "7290112494276",
+    "hash": "c224f62d2d2b0b238955e8d4306409e6efce7b9da6c0ca111669082a1bb5be07",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "7290112495006": {
+    "id": "7290112495006",
+    "name": "כריות נוגט",
+    "size": "686 גרם",
+    "brand": "יוניליוור שפע ישראל בע\"מ. רח' התעשייה 12, ערד",
+    "code": "7290112495006",
+    "hash": "377eee87275dd1f0edb83bfa51594c007faf8066a997ca6244899ecf91b69d3f",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "7290112495150": {
+    "id": "7290112495150",
+    "name": "נשנושי קרקר מלוח 300ג",
+    "size": "300 גרם",
+    "brand": "בייגל את בייגל מזון",
+    "code": "7290112495150",
+    "hash": "e23b48e4918cdc3e2ab79d4c406e5e023cd5cda05f68ec1d822f5cf1a54dbf1d",
+    "uploader": "barelgrabli",
+    "revision": "front_he-2-5"
+  },
+  "7290112495433": {
+    "id": "7290112495433",
+    "name": "דגני דליפקאן 400ג תלמה",
+    "size": "400 גרם",
+    "brand": "יוניליוור שפע ישראל בע\"מ",
+    "code": "7290112495433",
+    "hash": "fe7b153698d5e2602b9ebc2c6ccc6aee4d5943ea9fef43df0e0ff0337df49918",
+    "uploader": "foodless",
+    "revision": "front_so-1-5"
+  },
+  "7290113192355": {
+    "id": "7290113192355",
+    "name": "זיתים חרוזית 560 גרם",
+    "size": "560 גרם",
+    "brand": "בית-השיטה תעשיות בע\"מ",
+    "code": "7290113192355",
+    "hash": "bb22a9893e61f73b5cdb21173f291fa72821a619aa09dc19a97d33efe6cdbe72",
+    "uploader": "osh100",
+    "revision": "front_iw-1-4"
+  },
+  "7290113192515": {
+    "id": "7290113192515",
+    "name": "מלפפון במלח 18-25 560 גר",
+    "size": "560 גרם",
+    "brand": "בית-השיטה תעשיות בע\"מ",
+    "code": "7290113192515",
+    "hash": "07414393b2652707bc254b58575385b6e2c28a2418daf06cb894e142d8eedcfe",
+    "uploader": "macrofactor",
+    "revision": "front_he-2-7"
+  },
+  "7290114313278": {
+    "id": "7290114313278",
+    "name": "משקה חלבון קפה פרוטא350מ",
+    "size": "350 מיליליטר",
+    "brand": "מילקו תעשיות בעמ",
+    "code": "7290114313278",
+    "hash": "d6742caa1b9fa37d710fe5366c3c998673079de58d83f4dd56bd26908a3d6690",
+    "uploader": "macrofactor",
+    "revision": "front_en-5-19"
+  },
+  "7290115203134": {
+    "id": "7290115203134",
+    "name": "פופקו פופקורן במבה א",
+    "size": "80 גרם",
+    "brand": "אסם",
+    "code": "7290115203134",
+    "hash": "608f098737cc096dc647b8497d8bafc5410e5e5ab3e7d799c7078d5f36bfa509",
+    "uploader": "kiliweb",
+    "revision": "front_en-2-8"
+  },
+  "7290115203172": {
+    "id": "7290115203172",
+    "name": "במבה פרו אסם 80 גרם",
+    "size": "80 גרם",
+    "brand": "אסם",
+    "code": "7290115203172",
+    "hash": "4db5002ad8a6dd7461fa2eac57f5db0a319a305f8c466eb886dd046aefca17ae",
+    "uploader": "kiliweb",
+    "revision": "front_en-2-8"
+  },
+  "7290116533704": {
+    "id": "7290116533704",
+    "name": "דגדג חטיף אפוי מלוח 250",
+    "size": "250 גרם",
+    "brand": "בייגל את בייגל (1985) בע",
+    "code": "7290116533704",
+    "hash": "bc300c3a77961dc36ee6aae91d7f5d67f397fda682e139ee727f6146e2b1860c",
+    "uploader": "macrofactor",
+    "revision": "front_en-2-6"
+  },
+  "7290116534619": {
+    "id": "7290116534619",
+    "name": "גרנולה פרוטאין שוק285גרם",
+    "size": "285 גרם",
+    "brand": "כרמית תעשיות ממתקים בע\"מ",
+    "code": "7290116534619",
+    "hash": "a74f7951ab304f23cfab95fc3ca21b6fd9afd403e87f05b007c2d9eaf4a34802",
+    "uploader": "dedmoroz",
+    "revision": "front_he-1-3"
+  },
+  "7290116537351": {
+    "id": "7290116537351",
+    "name": "כריות נוגט 686 גרם תלמה",
+    "size": "686 גרם",
+    "brand": "יוניליוור שפע ישראל בע\"מ",
+    "code": "7290116537351",
+    "hash": "3d7fe3deaaf8a64346135b543b0e29117255c38edae290831fdc3a22a601135a",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7290116930695": {
+    "id": "7290116930695",
+    "name": "חלב נטול לקטז2% 1ל תנובה",
+    "size": "1 ליטר",
+    "brand": "תנובה בע\"מ",
+    "code": "7290116930695",
+    "hash": "170735ee32634308c9dd864ec4db3c2877104fbc028df7cfcbb1e2a716c72343",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_he-1-5"
+  },
+  "7290116933191": {
+    "id": "7290116933191",
+    "name": "משקה גו קפה אגוזי לוז340",
+    "size": "340 מיליליטר",
+    "brand": "תנובה בע\"מ",
+    "code": "7290116933191",
+    "hash": "00c629727df412499cd82beb3f64f2633c045842c2457f0ce0d9aea1a3eb861a",
+    "uploader": "municorn-calorie-counter-app",
+    "revision": "front_en-1-6"
+  },
+  "7290116933825": {
+    "id": "7290116933825",
+    "name": "משקה יופלה בננה תות750מל",
+    "size": "750 מיליליטר",
+    "brand": "תנובה בע\"מ",
+    "code": "7290116933825",
+    "hash": "4e073deb778a5a7c196b6a6dd27dee28a826931b6dae07fabbf3a9d650b24646",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3"
+  },
+  "7290116934273": {
+    "id": "7290116934273",
+    "name": "חלב וניל2% 1ליטר תנובה",
+    "size": "1 ליטר",
+    "brand": "תנובה בע\"מ",
+    "code": "7290116934273",
+    "hash": "9eb934c02be028a2fe2216236b200f35a9219c3891eec3003e8d420b7b4fa1f0",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_he-1-4"
+  },
+  "7290116935508": {
+    "id": "7290116935508",
+    "name": "ג.שמנת טבעי9% נפוליאון",
+    "size": "225 גרם",
+    "brand": "תנובה בע\"מ",
+    "code": "7290116935508",
+    "hash": "2f9b3be62e7264667f01fcab294913934ca8c40b80ede2325d57b8688c4da6dc",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_en-1-4"
+  },
+  "7290116936482": {
+    "id": "7290116936482",
+    "name": "משקהGO קריאטין שוקולד340",
+    "size": "340 מיליליטר",
+    "brand": "תנובה בע\"מ",
+    "code": "7290116936482",
+    "hash": "54bfcd4624e1b1b6aeeca3eb4d5ddcd4f535ed20082dddda58ce2f041e0546df",
+    "uploader": "macrofactor",
+    "revision": "front_yi-1-4"
+  },
+  "7290116936512": {
+    "id": "7290116936512",
+    "name": "יוגורט ביו טבעי 1.5% 500",
+    "size": "500 גרם",
+    "brand": "תנובה בע\"\\מ",
+    "code": "7290116936512",
+    "hash": "8122fcbb393f36ff5254c69fd4bf14e447e1e409ab71d086c1b41b8223226ece",
+    "uploader": "qalzy",
+    "revision": "front_en-1-5"
+  },
+  "7290116936765": {
+    "id": "7290116936765",
+    "name": "SIMPLE משקה ש.שועל 1ל",
+    "size": "1 ליטר",
+    "brand": "תנובה בע\"מ",
+    "code": "7290116936765",
+    "hash": "baf1323301a98cf3b753a9dc6555f09255379697dfba761e9a2f86e6d1d95901",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_he-1-4"
+  },
+  "7290117261088": {
+    "id": "7290117261088",
+    "name": "גבינת בוראטה125ג יורו",
+    "size": "125 גרם",
+    "brand": "זנטי אס.איי",
+    "code": "7290117261088",
+    "hash": "795c25722bae48eab0e07826c5e4c9148c75ecbd23052e6755ea93e40bd501ba",
+    "uploader": "xpiry",
+    "revision": "front_ru-1-4"
+  },
+  "7290117385616": {
+    "id": "7290117385616",
+    "name": "פוף אפוי לבבות גבינה",
+    "size": "40 גרם",
+    "brand": "מנה",
+    "code": "7290117385616",
+    "hash": "416b993ceb68a5021973a1546c7d01c9905cf07bb8d989e36ffb3d0fb3c94f5a",
+    "uploader": "libra",
+    "revision": "front_he-1-4"
+  },
+  "7290118422440": {
+    "id": "7290118422440",
+    "name": "ציפס קלאסי 150 גר אסם",
+    "size": "150 גרם",
+    "brand": "",
+    "code": "7290118422440",
+    "hash": "dc6d672fcd3311bb4d7b30324b823b8e888125290c567f86daa1ea22a1595ebd",
+    "uploader": "libra",
+    "revision": "front_he-1-3"
+  },
+  "7290118422488": {
+    "id": "7290118422488",
+    "name": "חטיף תפוחי אדמה צ'יפ",
+    "size": "150 גרם",
+    "brand": "יורופסנקס",
+    "code": "7290118422488",
+    "hash": "cc1db9f0f154fb642994b022faa1ca639895e33983181ef0f7ce2b76c28fbe02",
+    "uploader": "libra",
+    "revision": "front_he-1-3"
+  },
+  "7290118426530": {
+    "id": "7290118426530",
+    "name": "פיטנס פריכיות דקות 120 ג",
+    "size": "120 גרם",
+    "brand": "פרח",
+    "code": "7290118426530",
+    "hash": "3b61a9dd12ee93cade277eb351c1bbcd3db1881de5af60b4800f35e10462c484",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-5"
+  },
+  "7290119374045": {
+    "id": "7290119374045",
+    "name": "קפסולות טורקי נספרסו",
+    "size": "50 גרם",
+    "brand": "שטראוס",
+    "code": "7290119374045",
+    "hash": "e9978aa51a5e43361fb94e17964eeef617f859a7f631ebe2edaf0e6a3a2ef8c5",
+    "uploader": "smoothie-app",
+    "revision": "front_en-1-3"
+  },
+  "7290119380275": {
+    "id": "7290119380275",
+    "name": "קפסולות קפה אספרסו א",
+    "size": "50 גרם",
+    "brand": "שטראוס",
+    "code": "7290119380275",
+    "hash": "5bed920ff7e883bd4b5d9f53bc9ba72520fddba4b05bb0b988e4599be73ada85",
+    "uploader": "libreto",
+    "revision": "front_he-1-3"
+  },
+  "7290119385607": {
+    "id": "7290119385607",
+    "name": "משקה סויה בריסטה1ל אלפרו",
+    "size": "1 ליטר",
+    "brand": "שטראוס בריאות בע\"מ",
+    "code": "7290119385607",
+    "hash": "b8b280a15ff7a8292fcad545c06944a0b8b2d19487092c4d5dd4f5f64e54d40f",
+    "uploader": "etai",
+    "revision": "front_en-1-5"
+  },
+  "7290119385836": {
+    "id": "7290119385836",
+    "name": "וופל אפיפית שוקו 200",
+    "size": "200 גרם",
+    "brand": "גילרו",
+    "code": "7290119385836",
+    "hash": "e49e8c85fcd800379cec125424b6848df805cee7fbe66351a3a2daa1f83a655d",
+    "uploader": "libra",
+    "revision": "front_he-1-4"
+  },
+  "7290119385928": {
+    "id": "7290119385928",
+    "name": "בפלות נוסטלגיה שמנת",
+    "size": "400 גרם",
+    "brand": "שטראוס",
+    "code": "7290119385928",
+    "hash": "80bf6aa0d272246e026d21a67791c076d592724f24ae01bdaec6dfe46a3b9d6c",
+    "uploader": "dedmoroz",
+    "revision": "front_he-4-9"
+  },
+  "7290119390519": {
+    "id": "7290119390519",
+    "name": "משקה פרו ויגן קפה בק",
+    "size": "500 מיליליטר",
+    "brand": "שטראוס",
+    "code": "7290119390519",
+    "hash": "1f605fab3ad0ee9b92b2b8e15bb34ce8149208a48d3469b27c4ec383df3528a6",
+    "uploader": "xpiry",
+    "revision": "front_ru-1-4"
+  },
+  "7290119390700": {
+    "id": "7290119390700",
+    "name": "החומוסיה של אחלה 400",
+    "size": "400 גרם",
+    "brand": "שטראוס",
+    "code": "7290119390700",
+    "hash": "8b55a1b30627940fe5172daab1211fb921e3b1181cd1c0b63ab79f5ea2bc2ed2",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_en-1-3"
+  },
+  "7290122634211": {
+    "id": "7290122634211",
+    "name": "צ'וקטה שוקולד מריר 5",
+    "size": "100 גרם",
+    "brand": "",
+    "code": "7290122634211",
+    "hash": "7edae5bcb72d8cff5848fe7848390db8b523640280485db2aa25688174f36d0a",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7296073079019": {
+    "id": "7296073079019",
+    "name": "פריכיות דקות קצח 100 גרם",
+    "size": "100 גרם",
+    "brand": "פרח תעשיות מזון בע\"מ",
+    "code": "7296073079019",
+    "hash": "16dfc3dfe5cd41cf443c034f4dc45a06aa4214832c2f28078d4728595ca575bb",
+    "uploader": "smoothie-app",
+    "revision": "front_en-1-3"
+  },
+  "7296073095910": {
+    "id": "7296073095910",
+    "name": "דבש טבעי בבקבוק לחיץ350ג",
+    "size": "350 גרם",
+    "brand": "מכוורת עמק חפר בע\"מ",
+    "code": "7296073095910",
+    "hash": "0b63ed04a410b5a638e2213395efb26d2cd30aec3a130a31479b834e8e4526dc",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7296073132462": {
+    "id": "7296073132462",
+    "name": "לבבות דקל פרוסים 400ג",
+    "size": "400 גרם",
+    "brand": "אינדוסטריה אגריקולה אקספ",
+    "code": "7296073132462",
+    "hash": "e8bdda1b08a86c9ed116b23e03a1a7be5a42a9032c030153991287335c2e2041",
+    "uploader": "foodvisor",
+    "revision": "front_en-1-3"
+  },
+  "7296073173205": {
+    "id": "7296073173205",
+    "name": "שעועית ירוקה עדינה 600ג",
+    "size": "600 גרם",
+    "brand": "הסביפרוסט",
+    "code": "7296073173205",
+    "hash": "be064dfad686c0c2be926321d51efc96cbdb85552f2344dfca37d9f7444ad868",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7296073381693": {
+    "id": "7296073381693",
+    "name": "זרעי ציה אורגניים 300 ג",
+    "size": "300 גרם",
+    "brand": "",
+    "code": "7296073381693",
+    "hash": "f411818234ce1fbbf3f7b737bd75955420d8fc2d395369b33c76a60842b45e57",
+    "uploader": "smoothie-app",
+    "revision": "front_he-1-3"
+  },
+  "7296073423126": {
+    "id": "7296073423126",
+    "name": "לקט סלנובה עלי בייבי (ק)",
+    "size": "200 גרם",
+    "brand": "פרסקו חצבה 2006 בע\"מ",
+    "code": "7296073423126",
+    "hash": "a99405bdd8ca1205d7b071d405516337ac1738af92d3df2d11b6e56c5542f3d7",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7296073429814": {
+    "id": "7296073429814",
+    "name": "צימיצורי 180ג שדה אדמה",
+    "size": "180 גרם",
+    "brand": "פרסקו חצבה 2006 בע\"מ",
+    "code": "7296073429814",
+    "hash": "6a095d960924f9e92c07e23bbb74b49f87185d77a84e4c4942c4d30a5468f50c",
+    "uploader": "dedmoroz",
+    "revision": "front_he-1-3"
+  },
+  "7296073497189": {
+    "id": "7296073497189",
+    "name": "גרגירי חומוס טטרה פק380ג",
+    "size": "380 גרם",
+    "brand": "לה דוריה",
+    "code": "7296073497189",
+    "hash": "4a7b3e9ae2a34d88ef552ba2d47e08ec28d87018ac45d9ab4459a3b71f17763d",
+    "uploader": "foodless",
+    "revision": "front_en-1-3"
+  },
+  "7296073663775": {
+    "id": "7296073663775",
+    "name": "גלילי ופל אגוזים 100 גרם",
+    "size": "100 גרם",
+    "brand": "גילרו בע\"מ",
+    "code": "7296073663775",
+    "hash": "92510451097f166a59ca24a7eede98e23dd3c71dc80731841c8c287efb019eef",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "7296073747246": {
+    "id": "7296073747246",
+    "name": "המבורגר בקר400 נתח בשרים",
+    "size": "400 גרם",
+    "brand": "ציון שמכה ובניו בע\"מ",
+    "code": "7296073747246",
+    "hash": "308100814a3bd34c06bdcee97a2cd21df2c8356ec56e670ce9b8be321cf4821c",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3"
+  },
+  "7297488098398": {
+    "id": "7297488098398",
+    "name": "קסנטאן גן 300 גרם",
+    "size": "300 גרם",
+    "brand": "נווה התבלין בעמ",
+    "code": "7297488098398",
+    "hash": "4fda8036a6be0dde4ed07b97c5ae7cfbbb3be5c373a6bef1fcb1323a0a25881a",
+    "uploader": "qalzy",
+    "revision": "front_en-1-4"
+  },
+  "7394376619939": {
+    "id": "7394376619939",
+    "name": "אוטלי משקה שיבולת שו",
+    "size": "500 מיליליטר",
+    "brand": "איי.אם.סי. פליסינגן בי.וי.",
+    "code": "7394376619939",
+    "hash": "a918e47d7d08be4d34538b98b1901daedff7288fd2379a71ce923a573b58d480",
+    "uploader": "risajanda",
+    "revision": "front_cs-2-8"
+  },
+  "7394376620904": {
+    "id": "7394376620904",
+    "name": "משקה שיבול.שועל ל.סוכר1ל",
+    "size": "1 ליטר",
+    "brand": "איי.אם.סי. פליסינגן בי.ו",
+    "code": "7394376620904",
+    "hash": "e7815642f0876633754709191f2758737a03da48afb02b5ca4aefdc44f9bd88f",
+    "uploader": "macrofactor",
+    "revision": "front_en-2-9"
+  },
+  "7501023348276": {
+    "id": "7501023348276",
+    "name": "מטבל סלסה פלפל חריף",
+    "size": "230 גרם",
+    "brand": "",
+    "code": "7501023348276",
+    "hash": "a82880941102b8002f65fe3339f7f0312fc629464ee028c8549defe74f2654fe",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "7610008005346": {
+    "id": "7610008005346",
+    "name": "טבלת רגוסה לבן במילו",
+    "size": "100 גרם",
+    "brand": "קמיל בלוך",
+    "code": "7610008005346",
+    "hash": "c5e60d9f278c07bc8f4150e21e17dfb1c3a9c343c5e3d3a622004d4feeb1e84d",
+    "uploader": "foodless",
+    "revision": "front_en-21-70"
+  },
+  "7610008621508": {
+    "id": "7610008621508",
+    "name": "שוקולד קמיל בלוך מוס",
+    "size": "100 גרם",
+    "brand": "קמיל בלוך",
+    "code": "7610008621508",
+    "hash": "9b3e8962cc465b157b22e586ce9e5f1af7c066d86148381320bd98752a23d554",
+    "uploader": "k13b3r",
+    "revision": "front_fr-1-16"
+  },
+  "7610008622000": {
+    "id": "7610008622000",
+    "name": "שוקולד קמיל בלוך מוס",
+    "size": "100 גרם",
+    "brand": "קמיל בלוך",
+    "code": "7610008622000",
+    "hash": "128b64404c374d98f8814cab2c3370d7b523f0af7c6fec75c5fc7784a2ec313a",
+    "uploader": "eatshalal",
+    "revision": "front_en-5-17"
+  },
+  "7610008641001": {
+    "id": "7610008641001",
+    "name": "טבלת טורינו חלב במיל",
+    "size": "100 גרם",
+    "brand": "קמיל בלוך",
+    "code": "7610008641001",
+    "hash": "e98fe4884a971c1e524847a0bee5da1409b03022aba368d95ba35953eb2674d3",
+    "uploader": "sebleouf",
+    "revision": "front_de-13-41"
+  },
+  "7610008700807": {
+    "id": "7610008700807",
+    "name": "טבלת רגוסה שוקולד חל",
+    "size": "100 גרם",
+    "brand": "קמיל בלוך",
+    "code": "7610008700807",
+    "hash": "d81bed8c34488d3c2ed732c74b914875e1e31c22625bd0691ae6fd3151cbec51",
+    "uploader": "openfood-ch-import",
+    "revision": "front_de-6-37"
+  },
+  "7610008760009": {
+    "id": "7610008760009",
+    "name": "טבלת רגוסה מריר 100ג",
+    "size": "100 גרם",
+    "brand": "קמיל בלוך",
+    "code": "7610008760009",
+    "hash": "9b3d9eeb2f7e25644d91e0e25293faa94d2e7b4032ba77d2bfdccf52c8e4d841",
+    "uploader": "macrofactor",
+    "revision": "front_en-18-58"
+  },
+  "7610046000266": {
+    "id": "7610046000266",
+    "name": "וופל בציפוי שוקולד ח",
+    "size": "25 גרם",
+    "brand": "",
+    "code": "7610046000266",
+    "hash": "8db2100c741a0fdaf07666d73f93d489974c6d4d3b6cebf05d1e13f1c8fdd638",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-4"
+  },
+  "7610400068505": {
+    "id": "7610400068505",
+    "name": "בונבונ.לינדור מילק 200גר",
+    "size": "200 גרם",
+    "brand": "לינדט ושפרונגלי",
+    "code": "7610400068505",
+    "hash": "89ef36bedf54b6ae8fd96c93dd747c44be50c28c88837f6b8883dba576b52fc4",
+    "uploader": "foodless",
+    "revision": "front_fr-4-15"
+  },
+  "7613036314114": {
+    "id": "7613036314114",
+    "name": "קפה נמס גולד 200 גרם",
+    "size": "200 גרם",
+    "brand": "נסטלה אנגליה, טטבורי",
+    "code": "7613036314114",
+    "hash": "78f3879297f266a30e5bdbda0bd88925fe410d760a23c53a5efc0fd6f9321985",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_es-1-4"
+  },
+  "7622010001858": {
+    "id": "7622010001858",
+    "name": "עוג.אוראו קרם וניל 176ג",
+    "size": "176 גרם",
+    "brand": "פי אר ג\\יי אס אי מנדלז",
+    "code": "7622010001858",
+    "hash": "bfcfd19dc4a884b4812b2ec06e5805d185328197741bb217d5ef66cfe9175cc6",
+    "uploader": "kiliweb",
+    "revision": "front_he-4-11"
+  },
+  "7622201137052": {
+    "id": "7622201137052",
+    "name": "מילקה מיני קוקיז 110 גרם",
+    "size": "110 גרם",
+    "brand": "מונדלז אספנה גלטאס פרודקשן אס.אל יו",
+    "code": "7622201137052",
+    "hash": "30f685c7cd5622c11972c17cfae03a75f95e9f93693b7009bfb99e40af202c0f",
+    "uploader": "kiliweb",
+    "revision": "front_it-4-13"
+  },
+  "7622210593047": {
+    "id": "7622210593047",
+    "name": "מילקה מו עוגות רכות 140",
+    "size": "140 גרם",
+    "brand": "מונדלייז",
+    "code": "7622210593047",
+    "hash": "a3f642f626ec458f89df99485112d7c7d2a026e5c72190a6ad2165018f902c9c",
+    "uploader": "moon-rabbit",
+    "revision": "front_es-3-25"
+  },
+  "7622210836687": {
+    "id": "7622210836687",
+    "name": "אוראו בראוניז 154 גר",
+    "size": "154 גרם",
+    "brand": "",
+    "code": "7622210836687",
+    "hash": "8bc6209efe7c2a81e2b3dc2be74403cbf7c20e262847c24706276ba10955e0e9",
+    "uploader": "vlory73",
+    "revision": "front_en-14-92"
+  },
+  "7622300489434": {
+    "id": "7622300489434",
+    "name": "אוראו מצופה שוק.חלב246ג",
+    "size": "246 גרם",
+    "brand": "מונדלייז",
+    "code": "7622300489434",
+    "hash": "c20e56ebbd0dc3406e0f518a794c7f6452c821ce0b6addb3228a826899a41741",
+    "uploader": "jumati",
+    "revision": "front_da-5-41"
+  },
+  "7622400005190": {
+    "id": "7622400005190",
+    "name": "שוקולד חלב ולבן מילקה (100 גרם)",
+    "size": "100 גרם",
+    "brand": "",
+    "code": "7622400005190",
+    "hash": "4254c7690745fd6aac8e91e8d5caa33f6b5e07b5bd4363c0ebe2b1d57b4448e9",
+    "uploader": "random-banana",
+    "revision": "front_en-13-92"
+  },
+  "7790580109646": {
+    "id": "7790580109646",
+    "name": "וופל בון בון 45 גר",
+    "size": "45 גרם",
+    "brand": "",
+    "code": "7790580109646",
+    "hash": "fe3477682b251e11864d21fec1974d1772790f6aa598e850fee5d82fc6dea4ef",
+    "uploader": "foodless",
+    "revision": "front_en-1-4"
+  },
+  "8000070038868": {
+    "id": "8000070038868",
+    "name": "לוואצה קרמה גוסטו קל",
+    "size": "250 גרם",
+    "brand": "לוואצה",
+    "code": "8000070038868",
+    "hash": "833c507db501e79346504b91516a59216e12ffea6bcc763629c03e68db626812",
+    "uploader": "richc",
+    "revision": "front_en-14-87"
+  },
+  "8000380003761": {
+    "id": "8000380003761",
+    "name": "וופל פטיסרי קוקוס100ג",
+    "size": "100 גרם",
+    "brand": "א. לואקר",
+    "code": "8000380003761",
+    "hash": "ef60114505faa4e5ea2044956cbdc8cc82d67517f1a42f11221f832d66d5938c",
+    "uploader": "citrullus28",
+    "revision": "front_de-23-96"
+  },
+  "8000380004669": {
+    "id": "8000380004669",
+    "name": "וופל קוביות קואדרטינ",
+    "size": "200 גרם",
+    "brand": "לואקר",
+    "code": "8000380004669",
+    "hash": "fa74ed149cb7b56f9717b094a0a05692b9544337739c98794d29f55e30fccd95",
+    "uploader": "foodless",
+    "revision": "front_en-2-7"
+  },
+  "8000380007264": {
+    "id": "8000380007264",
+    "name": "ופלים לואקר ט.קקאו 175גר",
+    "size": "175 גרם",
+    "brand": "א. לואקר",
+    "code": "8000380007264",
+    "hash": "0a528a08875ba7ee1e80b64c52c503c9c43d0e25a6ded44f0af253aa3263fb27",
+    "uploader": "lerieur",
+    "revision": "front_fr-1-3"
+  },
+  "8000380156009": {
+    "id": "8000380156009",
+    "name": "דולומיטים חלב 150 גר",
+    "size": "150 גרם",
+    "brand": "לואקר",
+    "code": "8000380156009",
+    "hash": "754784a516d77836e9124d9d1d67a360e26fc73ac12bf010ed11aaa352f324e7",
+    "uploader": "macrofactor",
+    "revision": "front_en-2-7"
+  },
+  "8000380156573": {
+    "id": "8000380156573",
+    "name": "דולומיטים מגוון 150",
+    "size": "150 גרם",
+    "brand": "לואקר",
+    "code": "8000380156573",
+    "hash": "f61fa5467ac336c5cf693ded96ec2d0be86cd9c54c93a9a23af6fe31602aa17d",
+    "uploader": "atnoin",
+    "revision": "front_it-3-9"
+  },
+  "8000380180745": {
+    "id": "8000380180745",
+    "name": "ופל קואדרטיני שוק/חלב250",
+    "size": "250 גרם",
+    "brand": "לואקר",
+    "code": "8000380180745",
+    "hash": "654ef829fc9678b7e88e58c9a4fe2eb64f4b1f497d2bdd0d0e14b05045366772",
+    "uploader": "kiliweb",
+    "revision": "front_it-1-3"
+  },
+  "8000500023976": {
+    "id": "8000500023976",
+    "name": "בונבוניירת רפאלו 150 גרם",
+    "size": "150 גרם",
+    "brand": "פררו - אלבה",
+    "code": "8000500023976",
+    "hash": "7d9442d6ea26571749a7cf48f7bdd5dd201042d395cd8c69fc73f1c9026c400c",
+    "uploader": "foodless",
+    "revision": "front_nl-38-299"
+  },
+  "8000500227848": {
+    "id": "8000500227848",
+    "name": "וופל נוטלה 132 גרם",
+    "size": "132 גרם",
+    "brand": "פררו אס.פי.אי",
+    "code": "8000500227848",
+    "hash": "3d462c828d97f13c3967e2588fce969dee8eb75ac281a127a783c211b77b686d",
+    "uploader": "alia",
+    "revision": "front_en-85-455"
+  },
+  "8001160000888": {
+    "id": "8001160000888",
+    "name": "גטורייד תפוז 500 מ\"ל",
+    "size": "500 מיליליטר",
+    "brand": "סאן בנדטו אס פי איי איטליה",
+    "code": "8001160000888",
+    "hash": "d51e86bcafeeaac79a8fd390820b1fdc2f3d75a6df2632a8569596bc4181ef88",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_fr-1-4"
+  },
+  "8003340098098": {
+    "id": "8003340098098",
+    "name": "לינדור בונבוניירה תו",
+    "size": "200 גרם",
+    "brand": "לינדט",
+    "code": "8003340098098",
+    "hash": "ceb105db6b66284cbf1b82be486312981b0f8e6001c489e2cd5bd1c090a8bfbe",
+    "uploader": "foodless",
+    "revision": "front_en-1-3"
+  },
+  "8003496094029": {
+    "id": "8003496094029",
+    "name": "מחית עגבניות במרקם גס 700 גרם פטי",
+    "size": "700 גרם",
+    "brand": "",
+    "code": "8003496094029",
+    "hash": "f20c841c9e3d376a7e4cf82a5ee41a237590d7672e47d4eadce344d7266668f5",
+    "uploader": "org-app-foodbowel",
+    "revision": "front_fr-2-7"
+  },
+  "8004030022010": {
+    "id": "8004030022010",
+    "name": "ירקות גינה עם טונה160גרם",
+    "size": "160 גרם",
+    "brand": "בולטון אלימנטרי בע\"מ",
+    "code": "8004030022010",
+    "hash": "757482ec40f439c36cc54a3c7204f6e84337c045ca01d2c8af306910df85e37e",
+    "uploader": "macrofactor",
+    "revision": "front_en-31-166"
+  },
+  "8004030344938": {
+    "id": "8004030344938",
+    "name": "טונה בשמן זית3*80ג",
+    "size": "240 גרם",
+    "brand": "בולטון אלימנטרי בע\"מ",
+    "code": "8004030344938",
+    "hash": "e27dcbff010b07e8604d454ddc847f983a9b768df25332ba69c3856c627d0179",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_fr-3-10"
+  },
+  "8004800005502": {
+    "id": "8004800005502",
+    "name": "גלילי ופל בק. קקאו",
+    "size": "125 גרם",
+    "brand": "לגו גרופ ס.פ.א.",
+    "code": "8004800005502",
+    "hash": "4f10f0245cf15a7b48d55a82c292ec334e6979fa6e2102b0047efd98b5c6354f",
+    "uploader": "foodless",
+    "revision": "front_it-4-18"
+  },
+  "8004800005519": {
+    "id": "8004800005519",
+    "name": "מיני גלילי ופל במילו",
+    "size": "125 גרם",
+    "brand": "לגו גרופ ס.פ.א.",
+    "code": "8004800005519",
+    "hash": "bf90e27ebaae4d668fb5d20b96801d3169157552b9c3e2fcb1379ca2988a7d7b",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "8008698002025": {
+    "id": "8008698002025",
+    "name": "בסיס לפיצה ללא גלוטן300ג",
+    "size": "300 גרם",
+    "brand": "דר שר אי ג\\י\\/אספי איי",
+    "code": "8008698002025",
+    "hash": "45ab5ff0fe6ed43da3f3ff7a4fadd7186810b8eaa3808782dcf3f2dcb4d03494",
+    "uploader": "alpiliguri",
+    "revision": "front_it-8-61"
+  },
+  "8008698003503": {
+    "id": "8008698003503",
+    "name": "קרקרים מלבניים שר 210 גר",
+    "size": "210 גרם",
+    "brand": "ד''ר שר",
+    "code": "8008698003503",
+    "hash": "d055500064135093551ecddf18f3787271d7f44b76cf97b1017d015a1459ab36",
+    "uploader": "lisbethsalander",
+    "revision": "front_cs-39-190"
+  },
+  "8008698005347": {
+    "id": "8008698005347",
+    "name": "ביסקוויט מצופות שוקו",
+    "size": "150 גרם",
+    "brand": "",
+    "code": "8008698005347",
+    "hash": "7758ce5601e088e7545c588e5814a22c2daa011e9ff9d3d071b212ccabdf440f",
+    "uploader": "jiher",
+    "revision": "front_fr-21-72"
+  },
+  "8009915001227": {
+    "id": "8009915001227",
+    "name": "פסטה פנה ללא גלוטן 2",
+    "size": "250 גרם",
+    "brand": "",
+    "code": "8009915001227",
+    "hash": "e18b22d0040eb62959360b3a059a0f0ccb73bcb2b3753b8e30771598d62ad962",
+    "uploader": "telperion87",
+    "revision": "front_it-3-23"
+  },
+  "8009915002064": {
+    "id": "8009915002064",
+    "name": "פסטה ניוקי ללא גלוטן",
+    "size": "250 גרם",
+    "brand": "",
+    "code": "8009915002064",
+    "hash": "a782dcdedec5fbd60c2fd160b4c01bdb3b5f359c3d38dd9459c35398346738bc",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_fr-1-24"
+  },
+  "8009915008714": {
+    "id": "8009915008714",
+    "name": "לזניה מקמח תירס ואורז ללא גלוטן 250 גר א",
+    "size": "250 גרם",
+    "brand": "",
+    "code": "8009915008714",
+    "hash": "6203d5c4c3f1b6553ba8c62e9d0e58abb0c5a804d8cfa6f7aa80f3999c1022c2",
+    "uploader": "byoboff",
+    "revision": "front_en-10-29"
+  },
+  "8019428007647": {
+    "id": "8019428007647",
+    "name": "משקה סויה בריסטה אורגני 1 ליטר 12 אימפור",
+    "size": "1 ליטר",
+    "brand": "",
+    "code": "8019428007647",
+    "hash": "57193b800149ba75df118dbc4af15f70c66f022da18b446f27f8ea1646a49d2f",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "8032804430761": {
+    "id": "8032804430761",
+    "name": "לזניה עדשים צהובות א",
+    "size": "250 גרם",
+    "brand": "",
+    "code": "8032804430761",
+    "hash": "afdf0fd18b045163e165f9b6639bbc7a6daaa1806e40ead5e71ff6a9a7e989aa",
+    "uploader": "elcoco",
+    "revision": "front_es-1-3"
+  },
+  "8032804432024": {
+    "id": "8032804432024",
+    "name": "לזניה אורז תירס אורג",
+    "size": "250 גרם",
+    "brand": "",
+    "code": "8032804432024",
+    "hash": "7c5fa93143e3dd69b2025845b1a4e223f5787aa85ef3ef4634255ac0b2b76cd6",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_fr-1-3"
+  },
+  "8076809513692": {
+    "id": "8076809513692",
+    "name": "רוטב לפסטה נפוליטנה400גר",
+    "size": "400 גרם",
+    "brand": "ברילה גי.אי.אר פרטלי ס.פ",
+    "code": "8076809513692",
+    "hash": "05ce0a0ea56786fcffc988259cea661c54fb941270789ead6f1af5ead2d1d462",
+    "uploader": "prepperapp",
+    "revision": "front_de-60-302"
+  },
+  "8076809529419": {
+    "id": "8076809529419",
+    "name": "ספגטי מחיטה מלאה 500 גרם",
+    "size": "500 גרם",
+    "brand": "ברילה גי.אי.אר. פרטלי",
+    "code": "8076809529419",
+    "hash": "4da97ad98185eb33ee9ba69fda89dc9af15aa93d49e2613b9da56667578a2da5",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_de-43-1375"
+  },
+  "8076809584920": {
+    "id": "8076809584920",
+    "name": "פסטה טורטליוני500ג ברילה",
+    "size": "500 גרם",
+    "brand": "ברילה גי.אי.אר פרטלי ס.פ",
+    "code": "8076809584920",
+    "hash": "3130643d49829bc6497f1bb6b5acf45120aa8117008113245ec34e9623edef04",
+    "uploader": "moon-rabbit",
+    "revision": "front_en-4-7"
+  },
+  "8121300207004": {
+    "id": "8121300207004",
+    "name": "טרוביה סטיביה בצנצנת270ג",
+    "size": "270 גרם",
+    "brand": "קארגיל",
+    "code": "8121300207004",
+    "hash": "8a245bcf8beae6020581fd457ad1662e91887dbcd87f2ecf3c163e99e906432c",
+    "uploader": "waistline-app",
+    "revision": "front_en-1-6"
+  },
+  "8410342005595": {
+    "id": "8410342005595",
+    "name": "טוראס-שוקולד חלב 75",
+    "size": "75 גרם",
+    "brand": "",
+    "code": "8410342005595",
+    "hash": "dee8c59b8b0138af56db88e8c0322f7f996bd16cb179be568d419b044441a388",
+    "uploader": "kiliweb",
+    "revision": "front_en-2-14"
+  },
+  "8410376045017": {
+    "id": "8410376045017",
+    "name": "קרקר מלוח ללא גלוטן200גר",
+    "size": "200 גרם",
+    "brand": "גולון",
+    "code": "8410376045017",
+    "hash": "d1e2340e2720d7baa26c139ecbe7f8c2d0cdde72ed091aadd4816a66b286102d",
+    "uploader": "kiliweb",
+    "revision": "front_fr-11-37"
+  },
+  "8410376061789": {
+    "id": "8410376061789",
+    "name": "גולון ללא גלוטן סנדו",
+    "size": "225 גרם",
+    "brand": "גולון",
+    "code": "8410376061789",
+    "hash": "41a982fa3ff77506f3b2eef0846f7615e52863dae773914155608767047088c1",
+    "uploader": "lisbethsalander",
+    "revision": "front_en-13-69"
+  },
+  "8420822132482": {
+    "id": "8420822132482",
+    "name": "kh7 מסיר כתמים 750 מ\"ל",
+    "size": "750 מיליליטר",
+    "brand": "",
+    "code": "8420822132482",
+    "hash": "a82ce19ae46abe7f4d81728bc1adc5c80a2b30c840f59aff4905e5fd2ecd05e1",
+    "uploader": "libra",
+    "revision": "front_he-1-3"
+  },
+  "8423207207362": {
+    "id": "8423207207362",
+    "name": "סלים דליס שוקולד לבן6*20",
+    "size": "120 גרם",
+    "brand": "סלים דליס",
+    "code": "8423207207362",
+    "hash": "9f792d040558b1f69350c491f761d3fe1119bbde5485399e75d2d929025ef302",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3"
+  },
+  "8445291638839": {
+    "id": "8445291638839",
+    "name": "ציריוס דבש שקד500ג נסטלה",
+    "size": "500 גרם",
+    "brand": "סי. פי. צרפת",
+    "code": "8445291638839",
+    "hash": "f2e6e350fc3028eae591bfacf39c36132319296e4a6ad0eaef447e7358d965db",
+    "uploader": "dedmoroz",
+    "revision": "front_he-7-22"
+  },
+  "8690777221405": {
+    "id": "8690777221405",
+    "name": "פלפל אדום קלוי650ג סרה",
+    "size": "650 גרם",
+    "brand": "וילי פוד",
+    "code": "8690777221405",
+    "hash": "78ee6d2929a02b8c2622b1db8b3de2e5cf4360694f51594aedb6863412438460",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_he-1-3"
+  },
+  "8693855000619": {
+    "id": "8693855000619",
+    "name": "לימון 200מל פרשר",
+    "size": "200 מיליליטר",
+    "brand": "",
+    "code": "8693855000619",
+    "hash": "0c966aef7198176e78c5b371b175e5cafec7dcc7539d034e5b28be6a449941ae",
+    "uploader": "smoothie-app",
+    "revision": "front_en-1-3"
+  },
+  "8711000362679": {
+    "id": "8711000362679",
+    "name": "לור קפסולות קפה, קולומביה (8), 10 יח'",
+    "size": "52 גרם",
+    "brand": "ג'ייקובס דאו אגרבטס צרפת",
+    "code": "8711000362679",
+    "hash": "28f910c183026c5f5ce85db97f2cede5e8362a8aef4212c89b26cccf772316a7",
+    "uploader": "kiliweb",
+    "revision": "front_en-1-3"
+  },
+  "8713800139857": {
+    "id": "8713800139857",
+    "name": "סוכריות ג'לי חמוצים",
+    "size": "90 גרם",
+    "brand": "",
+    "code": "8713800139857",
+    "hash": "35bc06b57e01adabe448c02c8951c4748c2caad15ee53a3298669f7626842d96",
+    "uploader": "kiliweb",
+    "revision": "front_en-1-3"
+  },
+  "8714599513866": {
+    "id": "8714599513866",
+    "name": "קפה נמס ג'ייקובס 200",
+    "size": "200 גרם",
+    "brand": "אל.אל.סי גייקובס דאו אגברטס רוס",
+    "code": "8714599513866",
+    "hash": "bb67e7b0fc615d62a603015b967e1dc59f88903a3e3a6e77fadfc0a99c09d4f5",
+    "uploader": "osh100",
+    "revision": "front_iw-1-4"
+  },
+  "8715700118925": {
+    "id": "8715700118925",
+    "name": "קטשופ היינץ חריף 460 גרם",
+    "size": "460 גרם",
+    "brand": "",
+    "code": "8715700118925",
+    "hash": "c986a6b0d4fa3b7f81cf233f9d38e4370218dc23fd1029b3fb8dd7bcfac66ccf",
+    "uploader": "moamon",
+    "revision": "front_en-4-16"
+  },
+  "8718951561922": {
+    "id": "8718951561922",
+    "name": "סבון ידיים 300 מל אלוורה פלמוליב",
+    "size": "300 מיליליטר",
+    "brand": "קולגייט פלמוליב",
+    "code": "8718951561922",
+    "hash": "689ba74c59832448faf4410dffeb4313528ea0504f4eddeb190f6154af056865",
+    "uploader": "smoothie-app",
+    "revision": "front_he-1-3"
+  },
+  "8720181025921": {
+    "id": "8720181025921",
+    "name": "דאודורנט ספריי גוף ל",
+    "size": "200 מיליליטר",
+    "brand": "יוניליוור",
+    "code": "8720181025921",
+    "hash": "566c531fb8d44629d274e896de7d8031f76418690783c9af230b9cbaf17e9e9f",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_en-1-8"
+  },
+  "8720181204111": {
+    "id": "8720181204111",
+    "name": "3ב1גל רחצה אקס אפיק400מ",
+    "size": "400 מיליליטר",
+    "brand": "יוניליוור גרמניה",
+    "code": "8720181204111",
+    "hash": "fd716684a843237ebe24949f42a92453db71ed270a1cefbce6c9fdf8e8a806fd",
+    "uploader": "prepperapp",
+    "revision": "front_de-1-3"
+  },
+  "8809447255101": {
+    "id": "8809447255101",
+    "name": "סרום ויטמין C עדין 30מל",
+    "size": "30 מיליליטר",
+    "brand": "כללי",
+    "code": "8809447255101",
+    "hash": "e8fed7c909a9a0941e33bed0006267c323f8e465ec97076edec15d97a3ac049d",
+    "uploader": "foodless",
+    "revision": "front_en-1-3"
+  },
+  "8850006955529": {
+    "id": "8850006955529",
+    "name": "סב.פלמוליב ארומה מסאז750",
+    "size": "750 מיליליטר",
+    "brand": "קולגייט-פלמוליב",
+    "code": "8850006955529",
+    "hash": "1f7b09a379e23149703c815583b551d1e46b50c076f6df324932e7d474bb029b",
+    "uploader": "smoothie-app",
+    "revision": "front_he-1-3"
+  },
+  "8850161161513": {
+    "id": "8850161161513",
+    "name": "קוקו מקס מי קוקוס 1 ליטר",
+    "size": "1 ליטר",
+    "brand": "מאיטה פוד אינדוסטריאל קו",
+    "code": "8850161161513",
+    "hash": "324f53049dddbd10b7109cd978f995778e1d78b62f6e4b2c8590f0085f65a6df",
+    "uploader": "tenlight",
+    "revision": "front_de-5-21"
+  },
+  "8850161166204": {
+    "id": "8850161166204",
+    "name": "קרם קוקוס 500 מ\"ל",
+    "size": "500 מיליליטר",
+    "brand": "אמפווה",
+    "code": "8850161166204",
+    "hash": "bd449df2555799f775918cf97eba7e70912f6aecf26befcf1acf7842acfd7306",
+    "uploader": "tacinte",
+    "revision": "front_en-3-14"
+  },
+  "8850389103159": {
+    "id": "8850389103159",
+    "name": "מוגו ליצי קוקוס 320 מ\"ל",
+    "size": "320 מיליליטר",
+    "brand": "סאפה פובליק קומפני לימיט",
+    "code": "8850389103159",
+    "hash": "90d78f8b23c85741cb9f42481ed2f5c27d9a0eeb6ba5fd7631304905c657ef88",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_en-7-56"
+  },
+  "8850389107515": {
+    "id": "8850389107515",
+    "name": "משקה בטעם ליצי +גלי 1 ל",
+    "size": "1 ליטר",
+    "brand": "סאפה פובליק קומפני לימיט",
+    "code": "8850389107515",
+    "hash": "dfae2c9996f8b34474c466a012b98259e3619ebec87bb38013e421ecdc6f1368",
+    "uploader": "kiliweb",
+    "revision": "front_es-1-3"
+  },
+  "8850632601081": {
+    "id": "8850632601081",
+    "name": "הארט פס טעים בטעם קו",
+    "size": "40 גרם",
+    "brand": "",
+    "code": "8850632601081",
+    "hash": "8b71f31ce9200001fc8d18c27c5d445c7a093668e22c9415e136b2e26f44403d",
+    "uploader": "kiliweb",
+    "revision": "front_fr-3-9"
+  },
+  "8853662056661": {
+    "id": "8853662056661",
+    "name": "רוטב סריריאצה מיו 455 מל אימפורט",
+    "size": "455 מיליליטר",
+    "brand": "",
+    "code": "8853662056661",
+    "hash": "e457943e019ea01797d3eca9e3e820f9391409d67a3e3f993d0153c4dc027430",
+    "uploader": "pas-grave",
+    "revision": "front_en-10-36"
+  },
+  "8901138511784": {
+    "id": "8901138511784",
+    "name": "המלאיה תרחיץ פנים150מל",
+    "size": "150 מיליליטר",
+    "brand": "נאופארם",
+    "code": "8901138511784",
+    "hash": "7a4181a626ded30f660becceb72e75a63bb8d703fc62e944c88ca6a139d9d55f",
+    "uploader": "foodless",
+    "revision": "front_en-5-24"
+  },
+  "8901138825591": {
+    "id": "8901138825591",
+    "name": "משחת שיניים הימלאיה",
+    "size": "75 מיליליטר",
+    "brand": "",
+    "code": "8901138825591",
+    "hash": "80948d2bc11e3c05971a580000ebf2585c2bafde66d8111a70b7497af4761865",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_es-1-12"
+  },
+  "8935001728047": {
+    "id": "8935001728047",
+    "name": "מנטוס מסטיק ויטמין פירות",
+    "size": "60 גרם",
+    "brand": "פרפטי ואן מלה גידה,סאן",
+    "code": "8935001728047",
+    "hash": "11f83f5b8c2a614fd431dc4cbd522cd88c090eba747bcde4710f6e1c537a91d7",
+    "uploader": "smoothie-app",
+    "revision": "front_en-1-3"
+  },
+  "8936146200269": {
+    "id": "8936146200269",
+    "name": "מי קוקוס אורגני 330 מ\"ל",
+    "size": "330 מיליליטר",
+    "brand": "",
+    "code": "8936146200269",
+    "hash": "e479d114b31b33b8d1c5c9cdeb9c067a7a5a29dfdc843352df17e667a82fdcaa",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3"
+  },
+  "9001395710018": {
+    "id": "9001395710018",
+    "name": "בננית 150",
+    "size": "150 גרם",
+    "brand": "",
+    "code": "9001395710018",
+    "hash": "4f01441e20c2c28333a700f6ecf9713795a8306d4756edf12da639ab3dd36f2c",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-4"
   }
 };

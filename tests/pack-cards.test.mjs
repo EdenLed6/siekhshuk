@@ -6,6 +6,31 @@ import {credits,validateCards} from '../scripts/verify-card-photos.mjs';
 const product={id:'12345670',name:'Sample',size:'100 g',brand:'Pack'};
 const row={...product,code:'12345670',revision:'front_en-1-2',uploader:'Jane & Co',hash:'a'.repeat(64)};
 const list={12345670:row};
+test('a verified community upload retains its product attribution without inventing a photographer',()=>{
+  const id='7290000040974';
+  assert.equal(credits[id]?.selection,'collective');
+  const html=creditHtml(rows[id]);
+  assert.match(html,/© Open Food Facts contributors/);
+  assert.ok(html.includes(credits[id].product));
+  assert.doesNotMatch(html,/openfoodfacts-contributors/);
+  for(const change of [{credit:''},{product:'https://world.openfoodfacts.org/'},{selection:'plain'},{uploader:'someone'},{sourceHash:'a'.repeat(64)}]){
+    assert.throws(()=>validateCards({...rows,[id]:{...rows[id],...change}},
+      {...credits,[id]:{...credits[id],...change}}));
+  }
+});
+
+test('package graphics do not change identity and an app upload cannot stand in for a producer',()=>{
+  const id='7290000240541';
+  assert.equal(credits[id]?.selection,'contributor-org');
+  assert.throws(()=>validateCards(rows,{...credits,[id]:{...credits[id],selection:'producer'}}));
+  const forged={selection:'plain',uploader:'someone'};
+  assert.throws(()=>validateCards({...rows,[id]:{...rows[id],...forged}},
+    {...credits,[id]:{...credits[id],...forged}}),/Embedded attribution/);
+  for(const code of ['7290000066318','80042556','80177173']){
+    assert.equal(packMatch(rows[code])?.id,code);
+    assert.equal(packMatch({...rows[code],choices:[rows[code]]}),null);
+  }
+});
 test('a known producer cannot be substituted for the reviewed uploader or front',()=>{
   const id='8076800195019';
   for(const change of [{uploader:'org-nestle-france'},{revision:'front_de-37-2344'},{selection:'plain'}]){
@@ -55,5 +80,12 @@ test('second review binds the new fronts to the exact pack and keeps unresolved 
     assert.equal(packMatch({...rows[id],size:'different'}),null);
   }
   assert.equal(credits['5413548280189'].uploader,'org-ferrero-france-commerciale');
-  for(const id of ['7290104964718','850004207789','8076809529419'])assert.equal(rows[id],undefined);
+  for(const id of ['7290104964718','850004207789'])assert.equal(rows[id],undefined);
+  const id='8076809529419';
+  assert.equal(rows[id].revision,'front_de-43-1375');
+  assert.equal(credits[id].selection,'collective');
+  const promo={uploader:'org-barilla-france-sa',revision:'front_fr-81-1694',selection:'producer',
+    source:credits[id].source.replace('/43.jpg','/81.jpg')};
+  assert.throws(()=>validateCards({...rows,[id]:{...rows[id],...promo}},
+    {...credits,[id]:{...credits[id],...promo}}),/Unreviewed producer/);
 });

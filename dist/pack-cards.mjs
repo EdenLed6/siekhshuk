@@ -14,9 +14,11 @@ const link=(url,text)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc
 export function creditHtml(r){
   if(!r)return '';
   const edit=ui('חיתוך והמרה','Cropped and converted');
+  const collective=r.uploader==='openfoodfacts-contributors';
   const refs=r.commons?
     [link(r.commons,'Wikimedia Commons'),'<bdi>'+esc(r.uploader)+'</bdi>',link(r.license,r.label)]:
-    [link('https://world.openfoodfacts.org/product/'+r.code,'© Open Food Facts'),'<bdi>'+esc(r.uploader)+'</bdi>',
+    [link('https://world.openfoodfacts.org/product/'+r.code,collective?'© Open Food Facts contributors':'© Open Food Facts'),
+     ...(collective?[]:['<bdi>'+esc(r.uploader)+'</bdi>']),
      link('https://creativecommons.org/licenses/by-sa/3.0/','CC BY-SA 3.0'),
      link('https://opendatacommons.org/licenses/odbl/1-0/','ODbL'),
      link('/assets/pack-cards/credits.json',ui('מקורות ונתונים','Sources and data'))];
