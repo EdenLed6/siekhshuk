@@ -9379,7 +9379,7 @@ export default {
   },
   "produce:lettuce": {
     "id": "produce:lettuce",
-    "name": "חסה",
+    "name": "חסה אייסברג",
     "size": "1 יחידות",
     "brand": "",
     "hash": "26c6ea70e70f8ee01559d18250fdf1d12555645f31f8eb88d0521cdff39a1845",

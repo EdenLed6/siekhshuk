@@ -7,6 +7,9 @@ import {productVisual} from './product-visuals.mjs';
 import {renderStudio} from './studio-art.mjs';
 import {departmentArt} from './department-art.mjs';
 import {packMatch,loadPackCards} from './pack-cards.mjs';
+import {fruitArt} from './fruit-art.mjs';
+import {lettuceArt} from './lettuce-art.mjs';
+import {vegetableArt} from './vegetable-art.mjs';
 
 // Local, unbranded illustrations. No product text is interpolated into an SVG.
 const cream='#fffefa',green='#368940',leaf='#75b943',sky='#9ad8ee',blue='#2666ba',red='#ec4345',gold='#f4bc52';
@@ -122,7 +125,9 @@ function illustration(visual){
   if(studio)return '<span class="sku-art" aria-hidden="true" data-art="'+art+'" data-studio="'+key+'">'+(studio.model.startsWith('pantry-')?renderPantry(studio):studio.model.startsWith('care-')?renderCare(studio):renderStudio(studio))+'</span>';
   const marker=kind==='illustration'?'':' data-visual="'+key+'"';
   const detail=pack?' data-pack="'+pack+'"'+(/^[0-9]{1,2}(?:\.[0-9])?%$/.test(mark)?' data-fat="'+mark+'"':''):'';
-  return '<span class="sku-art" aria-hidden="true" data-art="'+art+'"'+marker+detail+'>'+(labels[art]||departmentArt(category))+'</span>';
+  const drawing=art.startsWith('lettuce-')?lettuceArt(art):
+    art.startsWith('veg-')?vegetableArt(art):art.startsWith('fruit-')?fruitArt(art):labels[art];
+  return '<span class="sku-art" aria-hidden="true" data-art="'+art+'"'+marker+detail+'>'+(drawing||departmentArt(category))+'</span>';
 }
 
 export function productImage(product){
