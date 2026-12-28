@@ -41,6 +41,19 @@ const producerFronts={
   '8710447284117':'org-unilever-france-gms front_fr-5-71',
 };
 
+// These package photos show the variant and size. Pin the separate GTIN evidence.
+const packEvidence={
+  '3068320055008':'https://www.ufinternational.co.uk/products/evian-mineral-water-500ml',
+  '7290112494290':'https://www.unileverfoodsolutions.co.il/product/קליק-חטיף-שוקולד-עוגי-65-גרם-11-HE-729025.html',
+  '7290112494221':'https://www.unileverfoodsolutions.co.il/product/קליק-ביסקוויט-65-גרם-11-HE-720705.html',
+  '7290116537375':'https://www.unileverfoodsolutions.co.il/product/65-11-HE-720706.html?ptp=1719&tp=2716',
+  '7290112494238':'https://www.unileverfoodsolutions.co.il/product/קליק-כדורים-חלב-65-גרם-11-HE-834813.html',
+  '7296073121183':'https://www.pricez.co.il/Item-Prices.html?P=47429',
+  '7290000416021':'https://www.pricez.co.il/Item-Prices.html?P=63836',
+  '011210000094':'https://ntzn.co.il/wp-content/uploads/catalog/index.html',
+  '90162602':'https://www.pricez.co.il/Item-Prices.html?P=63985',
+};
+
 export function validateCards(rows=reviewed,db=credits){
   const files=new Set(readdirSync(root));
   files.delete('credits.json');
@@ -62,10 +75,10 @@ export function validateCards(rows=reviewed,db=credits){
         assert.match(id,/^produce:[a-z-]+$/);
         assert.equal(r.selection,'produce');
       }else{
-        assert.match(id,/^\d{13}$/);
+        assert.ok(Object.hasOwn(packEvidence,id));
         assert.equal(r.selection,'pack-variant');
         assert.ok(r.subject);
-        assert.ok(['www.unileverfoodsolutions.co.il','www.ufinternational.co.uk'].includes(new URL(r.identitySource).hostname));
+        assert.equal(decodeURI(r.identitySource),packEvidence[id]);
       }
       assert.equal(r.product,r.commons);
       assert.equal(decodeURIComponent(r.commons),'https://commons.wikimedia.org/wiki/File:'+r.revision);
@@ -74,6 +87,8 @@ export function validateCards(rows=reviewed,db=credits){
       const licenses={
         'Public Domain':r.commons,
         'CC0 1.0':'https://creativecommons.org/publicdomain/zero/1.0/',
+        'CC BY 3.0 us':'https://creativecommons.org/licenses/by/3.0/us/',
+        'CC BY 4.0':'https://creativecommons.org/licenses/by/4.0/',
         'CC BY-SA 3.0 de':'https://creativecommons.org/licenses/by-sa/3.0/de/',
         ...Object.fromEntries(['2.5','3.0','4.0'].map(v=>['CC BY-SA '+v,'https://creativecommons.org/licenses/by-sa/'+v+'/'])),
       };

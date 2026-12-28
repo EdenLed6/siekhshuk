@@ -2,6 +2,15 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Additional front reviews, 2026-12-28
+
+Compared with 533f86f, 411 new transparent WebP adaptations cover 412 more catalog identities. The registry has 1,298 photographs for 1,320 of 40,032 visible identities. All 887 prior records are unchanged. Counts refer to individual listings, including listings behind choices. A grouped card can retain an illustration.
+
+- 378 [Open Food Facts](https://world.openfoodfacts.org/terms-of-use) fronts. Separate reviews yielded 264 of 667 and 106 of 644 candidates, plus eight additional matches where the structured quantity was missing. Match the GTIN including leading zeros, product, variant and size. Use readable pack text or corroborating product information when fields are incomplete. For example, Yachin 7290000210469 shows 520 g drained and 800 g net. The [Prigat listing](https://foodfact.net/products/5511/mshkh-kl-btam-tpvzym-prygt-500-ml/) confirms orange drink 500 ml. The photographed EVAN almond carton was checked upright.
+- 19 Open Beauty Facts fronts and one Open Pet Food Facts front. Across all three projects, 25 of the additions use collective contributor credit. Adaptations retain [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), embedded attribution and the original product and image URLs. The separate downloadable registry carries ODbL and DbCL links. The image license does not grant ownership of brand marks or imply endorsement.
+- Four Wikimedia Commons package adaptations. Shufersal Deglet Noor 400 g, Hashahar dairy spread 500 g, red Tabasco 60 ml and Red Bull 250 ml. Brand, variant and size were cross-checked against the separate identity links in the registry. Barcodes are not visible in these photographs. Labels may vary by market, including the Italian Red Bull can. Green Tabasco already had a photo. Product evidence pages are not the photo sources.
+- Nine Commons produce adaptations for ten listings. Use the exact whole name and reviewed variety only for unbranded loose produce. Reject prepared packs, identified suppliers and ambiguous variants. The reviewed baby potato entry is sold by unit. The Salanova and New Zealand spinach images use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/) respectively. Check the per-image credit, author, edit history and license before reuse.
+
 ## Produce and additional sources, 2026-12-28
 
 Reviewed against b22280d. The release has 887 separate local photographs, covering 908 different catalog identities. It preserves the prior 576 photographs and adds 311. A photograph being available on a website is insufficient to authorize reuse.
