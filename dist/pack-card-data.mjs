@@ -1116,10 +1116,10 @@ export default {
     "size": "לפי ק״ג",
     "brand": "",
     "code": "produce:cucumber",
-    "hash": "de67fc95a02353eafd8abb45cf30293232130fadd25aa3cda98eb84a80b8ca66",
-    "uploader": "Tiia Monto",
-    "revision": "Mini_cucumber.png",
-    "commons": "https://commons.wikimedia.org/wiki/File:Mini_cucumber.png",
+    "hash": "5b794620e7c88502db58191a61d802ab3fb4c18d0654db7366cea520c3898c91",
+    "uploader": "Shams948",
+    "revision": "Cucumber_1.jpg",
+    "commons": "https://commons.wikimedia.org/wiki/File:Cucumber_1.jpg",
     "license": "https://creativecommons.org/licenses/by-sa/4.0/",
     "label": "CC BY-SA 4.0"
   },
@@ -2001,10 +2001,10 @@ export default {
     "size": "לפי ק״ג",
     "brand": "",
     "code": "produce:avocado",
-    "hash": "76aca19e86a99e6860b9fe38bd159765a052efa5e2525640f08136fc343cf6ff",
-    "uploader": "Filo gèn'",
-    "revision": "Persea_americana_fruit_on_white_background.jpg",
-    "commons": "https://commons.wikimedia.org/wiki/File:Persea_americana_fruit_on_white_background.jpg",
+    "hash": "9955e8924c600c916ca7624d9f18c32146f3e289a9d67c0a287d229038d550ed",
+    "uploader": "Ivar Leidus",
+    "revision": "Avocado_Hass_-_single_and_halved.jpg",
+    "commons": "https://commons.wikimedia.org/wiki/File:Avocado_Hass_-_single_and_halved.jpg",
     "license": "https://creativecommons.org/licenses/by-sa/4.0/",
     "label": "CC BY-SA 4.0"
   },
@@ -13412,5 +13412,55 @@ export default {
     "uploader": "etai",
     "revision": "front_he-1-4",
     "code": "7290004137021"
+  },
+  "7290008644235": {
+    "id": "7290008644235",
+    "name": "עלי בייבי טעם הטבע 1",
+    "size": "120 גרם",
+    "brand": "שטראוס",
+    "hash": "b4bca982393f922ecc1074242d502f529c0a8912cdffa620ac372a78ff59ab91",
+    "uploader": "macrofactor",
+    "revision": "front_he-3-9",
+    "code": "7290008644235"
+  },
+  "7290010051076": {
+    "id": "7290010051076",
+    "name": "לבבות קיסר א.אדמה",
+    "size": "1 יחידות",
+    "brand": "אדמה",
+    "hash": "b32d6e3231f2dc532c3f6fbfb01964320346f05cbbeb265d9a4a5329318e2f9b",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_fr-1-3",
+    "code": "7290010051076"
+  },
+  "7290016334609": {
+    "id": "7290016334609",
+    "name": "נענע ארוזה (ק)",
+    "size": "1 יחידות",
+    "brand": "א.מ.תקומה עשבי תיבול",
+    "hash": "3a42d4f1174d5edc65fe823c9521214b0b3458429c7b58393ecc6c0a1c5825fd",
+    "uploader": "dedmoroz",
+    "revision": "front_he-1-8",
+    "code": "7290016334609"
+  },
+  "7754879000410": {
+    "id": "7754879000410",
+    "name": "אוכמניות 125 גרם",
+    "size": "125 גרם",
+    "brand": "",
+    "hash": "6feaa7ae896ccaf81c208cef64ff67a2d748597c8d3e3f5435cd0e4a1b6b8d51",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-5",
+    "code": "7754879000410"
+  },
+  "7800122000420": {
+    "id": "7800122000420",
+    "name": "אוכמניות 125 גרם",
+    "size": "125 גרם",
+    "brand": "",
+    "hash": "6de2e30e62327d2354741d874fafaf442806dd4ccb3272351aa164203e2a35a1",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3",
+    "code": "7800122000420"
   }
 };
