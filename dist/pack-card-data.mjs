@@ -1,5 +1,15 @@
 // Frozen identity guard for the individually reviewed photographs.
 export default {
+  "30095656": {
+    "id": "30095656",
+    "name": "לק גוון 63 יח",
+    "size": "1 יחידות",
+    "brand": "לוריאל",
+    "code": "30095656",
+    "hash": "e01de487beb127b8da76b77a6ca986c3f5c3eb6243ecd1f16c2f780e84a774f5",
+    "uploader": "sil",
+    "revision": "front_de-1-4"
+  },
   "72961209": {
     "id": "72961209",
     "name": "שמנית 15% 200מל בדצ",
@@ -1050,5 +1060,389 @@ export default {
     "hash": "fddfa6835847ee70a94817b7453af457b0670c5d267e155eb9448fb7ce5ba9d7",
     "uploader": "foodless",
     "revision": "front_en-1-3"
+  },
+  "8710447284117": {
+    "id": "8710447284117",
+    "name": "3ב1 גל רחצה אקס בלאק400",
+    "size": "400 מיליליטר",
+    "brand": "יוניליוור גרמניה",
+    "code": "8710447284117",
+    "hash": "9ab498feaacdff2d6c456470a6f377f8eedd8de0a69818bd1cde5bf57945f778",
+    "uploader": "org-unilever-france-gms",
+    "revision": "front_fr-5-71"
+  },
+  "5411188110835": {
+    "id": "5411188110835",
+    "name": "משקה שקדים קלוי 1ל אלפרו",
+    "size": "1 ליטר",
+    "brand": "אלפרו סוג'ינל ס.א.ס",
+    "code": "5411188110835",
+    "hash": "1d193bead985fd3b595ca709aea3c175261e9852af9328836776f6e9a4f07035",
+    "uploader": "org-danone-gmbh",
+    "revision": "front_de-142-509"
+  },
+  "5411188115472": {
+    "id": "5411188115472",
+    "name": "אלפרו חלב סויה 1 לי",
+    "size": "1 ליטר",
+    "brand": "אלפרו",
+    "code": "5411188115472",
+    "hash": "6da7ecfb311b56dfe6c08182112e3943a11bab5429032a91a96cc858d48cdb70",
+    "uploader": "org-danone-ag",
+    "revision": "front_de-64-222"
+  },
+  "7613037204797": {
+    "id": "7613037204797",
+    "name": "פולי קפה Starbucks בלונד",
+    "size": "450 גרם",
+    "brand": "נסטלה ספרד",
+    "code": "7613037204797",
+    "hash": "83ac37ba649a482e3a0d5e9a4de74992c9b14e75764b313faaaf3ee1d3961e36",
+    "uploader": "org-nestle-france",
+    "revision": "front_fr-13-200"
+  },
+  "7613037204889": {
+    "id": "7613037204889",
+    "name": "פולי קפה Starbucks אספרס",
+    "size": "450 גרם",
+    "brand": "נספרסו נסטלה",
+    "code": "7613037204889",
+    "hash": "b4c6bb2c1fd2f206ce39312503f411a85d0b46bf2c8a777713d9ad391a9c4416",
+    "uploader": "org-nestle-france",
+    "revision": "front_fr-11-198"
+  },
+  "8445290183286": {
+    "id": "8445290183286",
+    "name": "פולי קפה סטארבקס קולומביה, 450",
+    "size": "450 גרם",
+    "brand": "נסטלה ספרד",
+    "code": "8445290183286",
+    "hash": "55e3151348971673fe833054b7b3b8f79efacb47b7cfa8a83be1e64b3dcdbe7d",
+    "uploader": "org-nestle-france",
+    "revision": "front_fr-2-144"
+  },
+  "4779039730276": {
+    "id": "4779039730276",
+    "name": "מרק עגבניות אורגני",
+    "size": "400 גרם",
+    "brand": "קיי בי גרייבאי אל טי",
+    "code": "4779039730276",
+    "hash": "d5380357579b8a118c528922ae130fcc9e272bae1a0b8bcaa7895e4125733fd7",
+    "uploader": "org-auga",
+    "revision": "front_en-6-34"
+  },
+  "4779039730306": {
+    "id": "4779039730306",
+    "name": "מרק גזר עם קוקוס",
+    "size": "400 גרם",
+    "brand": "קיי בי גרייבאי אל טי",
+    "code": "4779039730306",
+    "hash": "c9ca72c0e12808c6a67922037f5ad63cff0f3c0f77a45c7836732f61d2e4438a",
+    "uploader": "org-auga",
+    "revision": "front_en-3-9"
+  },
+  "4779039731167": {
+    "id": "4779039731167",
+    "name": "מרק דלורית ובטטה אורגני",
+    "size": "400 גרם",
+    "brand": "קיי בי גרייאבי אל טי",
+    "code": "4779039731167",
+    "hash": "7ab835714591dfde8e0475d090168dffeedc08c6eeb59f167e63edead9142651",
+    "uploader": "org-auga",
+    "revision": "front_en-3-8"
+  },
+  "8076809585644": {
+    "id": "8076809585644",
+    "name": "פסטה לבבות 400 גרם",
+    "size": "400 גרם",
+    "brand": "",
+    "code": "8076809585644",
+    "hash": "2f5cce958ca677fd918458abf677dc5df910c61dc45231bfc52d5069d522d68d",
+    "uploader": "org-barilla-france-sa",
+    "revision": "front_fr-2-26"
+  },
+  "8000500129890": {
+    "id": "8000500129890",
+    "name": "קינדר מיני אגס אגוזי",
+    "size": "182 גרם",
+    "brand": "",
+    "code": "8000500129890",
+    "hash": "1ea226c9742fbb7f97ff16cdd240900edc1d889f416dd4b3a34d93e4d1847e6c",
+    "uploader": "org-ferrero-france-commerciale",
+    "revision": "front_fr-36-201"
+  },
+  "8000500289877": {
+    "id": "8000500289877",
+    "name": "קינדר שוקובון לבן 20",
+    "size": "200 גרם",
+    "brand": "פררו רושר",
+    "code": "8000500289877",
+    "hash": "2785ab68fa7c8ac6492c433474bbf181f01d304d0f327c96cf435b003b4b8691",
+    "uploader": "org-ferrero-france-commerciale",
+    "revision": "front_en-11-75"
+  },
+  "5017818800116": {
+    "id": "5017818800116",
+    "name": "ד\"ר פפר פחית 330 מ\"ל",
+    "size": "330 מיליליטר",
+    "brand": "",
+    "code": "5017818800116",
+    "hash": "cca482d4d7b5b4efb0982db96f8b59d3da1198e1a416bd5fe75294be7efe13ec",
+    "uploader": "kiliweb",
+    "revision": "front_fr-16-58"
+  },
+  "7290000135113": {
+    "id": "7290000135113",
+    "name": "משקה אנרגיה לל\"ס נענ",
+    "size": "250 מיליליטר",
+    "brand": "טמפו",
+    "code": "7290000135113",
+    "hash": "31d6ba68d5ad46901937ee138b94f8182a542a55a5f046d7ccffe1fd4fd165a7",
+    "uploader": "libra",
+    "revision": "front_en-1-3"
+  },
+  "8719128117232": {
+    "id": "8719128117232",
+    "name": "סירופ פפסי 440מ\"ל סו",
+    "size": "440 מיליליטר",
+    "brand": "",
+    "code": "8719128117232",
+    "hash": "71495aaa6eae4cf7a27d7dcfbe072adb5dd115e9c9d68fd0c1f73a42aed4077d",
+    "uploader": "martinb",
+    "revision": "front_cs-5-17"
+  },
+  "3337875543248": {
+    "id": "3337875543248",
+    "name": "וישי מינרל 89 50 מ\"ל",
+    "size": "50 מיליליטר",
+    "brand": "VLC INTERBEAUTY",
+    "code": "3337875543248",
+    "hash": "0cc23c48610e79952e97610d5baae46d9044f0edf6dd14cfe0d340b519d27247",
+    "uploader": "crks",
+    "revision": "front_en-3-5"
+  },
+  "3433422408586": {
+    "id": "3433422408586",
+    "name": "ליפיקאר סורגרה קרם רחצה",
+    "size": "400 מיליליטר",
+    "brand": "VLC INTERBEAUTY",
+    "code": "3433422408586",
+    "hash": "688020f09ef160500f5e4c3c8f07b4324fc5d5bc566f63b9a98e7840edd20442",
+    "uploader": "yoann59",
+    "revision": "front_fr-1-4"
+  },
+  "3474636692361": {
+    "id": "3474636692361",
+    "name": "בלונד אבסולו מרכך250מל",
+    "size": "250 מיליליטר",
+    "brand": "לוריאל פרופסיונל",
+    "code": "3474636692361",
+    "hash": "349df9f10c1e53fc7d9aea1519f15fecdbf5f3f618db69d4f425e3a377f8e1e1",
+    "uploader": "prepperapp",
+    "revision": "front_de-1-3"
+  },
+  "3474637195809": {
+    "id": "3474637195809",
+    "name": "פרמייר שמפו לשיער פגום",
+    "size": "250 מיליליטר",
+    "brand": "לוריאל פרופסיונל",
+    "code": "3474637195809",
+    "hash": "ea38a29b10a287704f6638ed71160c273fc4d916b494360467779c216b6d4ca3",
+    "uploader": "prepperapp",
+    "revision": "front_de-1-4"
+  },
+  "3474637303365": {
+    "id": "3474637303365",
+    "name": "מסכה הידרה גלייז 200 מ\"ל",
+    "size": "1 יחידות",
+    "brand": "לוריאל פרופסיונל",
+    "code": "3474637303365",
+    "hash": "e304024332e13079db5445b4b5ca4a35dd06f1e7dc575ea702d7ee12058d63b0",
+    "uploader": "marinieto",
+    "revision": "front_fr-1-5"
+  },
+  "3574660066227": {
+    "id": "3574660066227",
+    "name": "קרם ידיים נוטרוגינה 75",
+    "size": "75 מיליליטר",
+    "brand": "",
+    "code": "3574660066227",
+    "hash": "42717038a34b9cfa1da1d2de726275f19ed956b928810140bf5c1507dfe5cb80",
+    "uploader": "detrumpezvous",
+    "revision": "front_en-1-3"
+  },
+  "3574661352527": {
+    "id": "3574661352527",
+    "name": "ניטרוגינה קרם עיניים15מל",
+    "size": "15 מיליליטר",
+    "brand": "כללי",
+    "code": "3574661352527",
+    "hash": "3b3a1c2a1a3a17991dd1b8589a72f0e440a3a7c06644348f2e2e5f237093a7ce",
+    "uploader": "detrumpezvous",
+    "revision": "front_fr-1-3"
+  },
+  "3600524166694": {
+    "id": "3600524166694",
+    "name": "שמפו הידרה פיור 500מל",
+    "size": "500 מיליליטר",
+    "brand": "RAMOUILLET",
+    "code": "3600524166694",
+    "hash": "4dcc9c01fefe1da9e35882e5fe05daca05d5797216568a3cb7e3ea2d73140fdf",
+    "uploader": "libra",
+    "revision": "front_he-1-5"
+  },
+  "4005900488459": {
+    "id": "4005900488459",
+    "name": "דאו.רול דרי פרש לאישה50מ",
+    "size": "50 מיליליטר",
+    "brand": "BEIERSDORF",
+    "code": "4005900488459",
+    "hash": "759f3a2568ce16602a22e65b8b6e8cae7ae011f3a5b5738656b5ca429c474ad0",
+    "uploader": "mitxina",
+    "revision": "front_en-2-11"
+  },
+  "4005900639554": {
+    "id": "4005900639554",
+    "name": "דאו.רול און פרש נטורל50מ",
+    "size": "50 מיליליטר",
+    "brand": "",
+    "code": "4005900639554",
+    "hash": "14ef0e545c035bcfe7daf5f7fc987a9a00ea83dacd84b54804c2c5d049f4fcdf",
+    "uploader": "detrumpezvous",
+    "revision": "front_fr-2-7"
+  },
+  "7290016094008": {
+    "id": "7290016094008",
+    "name": "אולטרסול קרם פנים 50",
+    "size": "75 מיליליטר",
+    "brand": "ד\"ר פישר",
+    "code": "7290016094008",
+    "hash": "d53b62704a9e596c6ddea7e69379cc577b1199d314c534f280983918cd05ee48",
+    "uploader": "libra",
+    "revision": "front_he-1-3"
+  },
+  "8006530029797": {
+    "id": "8006530029797",
+    "name": "ג'ילט דאודורנט ג'ל ס",
+    "size": "70 מיליליטר",
+    "brand": "",
+    "code": "8006530029797",
+    "hash": "b699754a6290ee199fe03e5201b7864bfa0f8c9920e6788cfd6d0afa0ce0df74",
+    "uploader": "libra",
+    "revision": "front_he-1-3"
+  },
+  "8710847860829": {
+    "id": "8710847860829",
+    "name": "רקסונה רולאון כותנה",
+    "size": "1 יחידות",
+    "brand": "יוניליוור",
+    "code": "8710847860829",
+    "hash": "565cad2ad91d33e00fc1fde3909a973944881b868b7bac5a5d5123fa1993d5ad",
+    "uploader": "libra",
+    "revision": "front_he-1-7"
+  },
+  "produce:orange-blood": {
+    "id": "produce:orange-blood",
+    "name": "תפוזי דם",
+    "size": "לפי ק״ג",
+    "brand": "",
+    "code": "produce:orange-blood",
+    "hash": "189dc867e3d6674aeb0937c1538fa4f7330e0925fb08062589749f71f188abd0",
+    "uploader": "Rabensteiner",
+    "revision": "Blood_Orange.jpg",
+    "commons": "https://commons.wikimedia.org/wiki/File:Blood_Orange.jpg",
+    "license": "https://commons.wikimedia.org/wiki/File:Blood_Orange.jpg",
+    "label": "Public Domain"
+  },
+  "produce:onion": {
+    "id": "produce:onion",
+    "name": "בצל בתפזורת",
+    "size": "לפי ק״ג",
+    "brand": "",
+    "code": "produce:onion",
+    "hash": "ad97597f12ca56c071721dfcc2e852013281bf8aa88283a6f31a2661dea677ee",
+    "uploader": "Donovan Govan",
+    "revision": "Onion.jpg",
+    "commons": "https://commons.wikimedia.org/wiki/File:Onion.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "label": "CC BY-SA 3.0"
+  },
+  "produce:tomato": {
+    "id": "produce:tomato",
+    "name": "עגבניות בתפזורת",
+    "size": "לפי ק״ג",
+    "brand": "",
+    "code": "produce:tomato",
+    "hash": "f887d1fa0b4ee169a9b25a8fbbfd3f829f550cefa07110116a17d932e4bf9bb1",
+    "uploader": "User:FoeNyx",
+    "revision": "Tomato-top.png",
+    "commons": "https://commons.wikimedia.org/wiki/File:Tomato-top.png",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "label": "CC BY-SA 3.0"
+  },
+  "produce:avocado": {
+    "id": "produce:avocado",
+    "name": "אבוקדו בתפזורת",
+    "size": "לפי ק״ג",
+    "brand": "",
+    "code": "produce:avocado",
+    "hash": "76aca19e86a99e6860b9fe38bd159765a052efa5e2525640f08136fc343cf6ff",
+    "uploader": "Filo gèn'",
+    "revision": "Persea_americana_fruit_on_white_background.jpg",
+    "commons": "https://commons.wikimedia.org/wiki/File:Persea_americana_fruit_on_white_background.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "label": "CC BY-SA 4.0"
+  },
+  "produce:apple-pink": {
+    "id": "produce:apple-pink",
+    "name": "תפוח פינק ליידי בתפזורת",
+    "size": "לפי ק״ג",
+    "brand": "",
+    "code": "produce:apple-pink",
+    "hash": "e0635505ae4a1a0ecb51510b8e1b3a089724e6daec652bf75a2b68512781f32d",
+    "uploader": "Krzysztof Golik",
+    "revision": "Apple_Pink_Lady.jpg",
+    "commons": "https://commons.wikimedia.org/wiki/File:Apple_Pink_Lady.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "label": "CC BY-SA 4.0"
+  },
+  "produce:potato": {
+    "id": "produce:potato",
+    "name": "תפוחי אדמה בתפזורת",
+    "size": "לפי ק״ג",
+    "brand": "",
+    "code": "produce:potato",
+    "hash": "ca115e195e6dd94e8585d4d9322bd8e0df8c26aac3640e57edefce43af4dc23d",
+    "uploader": "Fk",
+    "revision": "OnePotato.jpg",
+    "commons": "https://commons.wikimedia.org/wiki/File:OnePotato.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "label": "CC BY-SA 4.0"
+  },
+  "produce:apple": {
+    "id": "produce:apple",
+    "name": "תפוחי עץ בתפזורת",
+    "size": "לפי ק״ג",
+    "brand": "",
+    "code": "produce:apple",
+    "hash": "30d0afd5ef781f8d4c5c0d3d26cba752f8776e8f982bc75bb46b1d1c2318838f",
+    "uploader": "Andrikkos",
+    "revision": "Apple_red_1.png",
+    "commons": "https://commons.wikimedia.org/wiki/File:Apple_red_1.png",
+    "license": "https://commons.wikimedia.org/wiki/File:Apple_red_1.png",
+    "label": "Public Domain"
+  },
+  "produce:orange": {
+    "id": "produce:orange",
+    "name": "תפוזים בתפזורת",
+    "size": "לפי ק״ג",
+    "brand": "",
+    "code": "produce:orange",
+    "hash": "cc981009d796d220c8f0c2ca00068492e1caa5b79f6298214b7982e44d3c85b7",
+    "uploader": "freestock.ca",
+    "revision": "Orange_Fruit_Close-up.jpg",
+    "commons": "https://commons.wikimedia.org/wiki/File:Orange_Fruit_Close-up.jpg",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "label": "CC BY-SA 3.0"
   }
 };
