@@ -2,6 +2,14 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Additional packaged fronts, 2026-12-29
+
+The follow-up review of 2,982 unmatched Open Food Facts fronts added 334 distinct photographs for 334 listings. The catalog audit found 1,637 registered photographs and 1,656 matches across 40,032 listings. Fruit and vegetable shelves now have 80 matches among 976 listings. The five additions there are specific packs of basil, Salanova mix, blueberries, asparagus and sliced jalapeños. No loose produce alias was added.
+
+- Checked the recorded GTIN against the exact front revision, package, quantity and variant. Excluded a previously withheld front, an empty catalog size, weight conflicts, unrelated graphics and a visible price sticker. A barcode match alone does not establish the photographed variant. See [Osem mini croutons](https://www.nestleprofessional.co.il/sm/qrwtwnym-myny-250-g-sm) for an example of an identity cross-check. The manufacturer page did not supply the photo.
+- The source for all additions is [Open Food Facts](https://world.openfoodfacts.org/terms-of-use). Preserve contributor attribution, original and product links, edits, and [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) on the adaptations. The 19 collective credits use Open Food Facts contributors. The separate registry retains its ODbL and DbCL notices. The two Bamba fronts also record rotation. Brand rights remain with the respective owners.
+- Run `node scripts/verify-card-photos.mjs` and `node --test tests/reviewed-package-fronts.test.mjs`. Revert the photo commit as a unit to roll back registry entries, identity guards and files together. No price or collection logic changed.
+
 ## Loose produce and packaged fronts, 2026-12-29
 
 The 20 weighed listings include 18 loose items with photographs and two netted oranges with illustrations. A unit or a kilogram on its own cannot prove loose sale. A scan of 979 fruit and vegetable listings found three non-fresh identities. The corrected shelves have 976 listings, including 69 with representative photographs and six with specific package fronts.
