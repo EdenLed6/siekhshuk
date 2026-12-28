@@ -32,3 +32,21 @@ test('photo files stay pinned to the reviewed revisions, source paths and credit
   assert.equal(rows['8076800195019'].code,'8076800195019');
   assert.match(creditHtml(rows['produce:carrot']),/Wikimedia Commons/);
 });
+
+test('a generic contributor placeholder cannot pass as a verified uploader',()=>{
+  const id='7290000042411';
+  for(const uploader of ['openfoodfacts-contributors','   ']){
+    assert.throws(()=>validateCards({...rows,[id]:{...rows[id],uploader}},
+      {...credits,[id]:{...credits[id],uploader}}),/uploader/);
+  }
+});
+
+test('second review binds the new fronts to the exact pack and keeps unresolved shots out',()=>{
+  for(const [id,revision] of [['72961209','front_ru-1-4'],['5413548280189','front_en-19-70'],['8008343200134','front_fr-21-74']]){
+    assert.equal(credits[id].revision,revision);
+    assert.equal(packMatch(rows[id]),rows[id]);
+    assert.equal(packMatch({...rows[id],size:'different'}),null);
+  }
+  assert.equal(credits['5413548280189'].uploader,'org-ferrero-france-commerciale');
+  for(const id of ['7290104964718','850004207789','8076809529419'])assert.equal(rows[id],undefined);
+});

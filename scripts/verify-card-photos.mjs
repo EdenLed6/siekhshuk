@@ -30,6 +30,7 @@ export function validateCards(rows=reviewed,db=credits){
       else assert.match(r.license,/^https:\/\/creativecommons\.org\/licenses\/by-sa\/(2\.5|3\.0|4\.0)\/$/);
       assert.equal(new URL(r.source).origin,'https://upload.wikimedia.org');
     }else{
+      assert(typeof r.uploader==='string'&&r.uploader.trim()&&r.uploader!=='openfoodfacts-contributors',`Missing specific photo uploader for ${id}`);
       assert.match(id,/^(?:\d{8}|\d{12,14})$/);
       assert.match(r.code,/^(?:\d{8}|\d{12,14})$/);
       assert.equal(r.code,row.code);
