@@ -89,3 +89,46 @@ test('second review binds the new fronts to the exact pack and keeps unresolved 
   assert.throws(()=>validateCards({...rows,[id]:{...rows[id],...promo}},
     {...credits,[id]:{...credits[id],...promo}}),/Unreviewed producer/);
 });
+
+test('loose produce uses an exact name and variety across listings, never a prepared package',()=>{
+  const leaf={id:'00000000',name:'בצל ירוק',category:'פירות וירקות',size:'1 יחידות'};
+  assert.equal(packMatch(leaf)?.id,'produce:scallion');
+  for(const change of [{brandConflict:true},{importer:'Farm'}]){
+    assert.equal(packMatch({...leaf,...change}),null);
+  }
+  assert.equal(packMatch({...leaf,id:'7290000000466',size:'1 קילוגרם'})?.id,'produce:scallion');
+  assert.equal(packMatch({...leaf,name:'תפוח גרניסמיט**'})?.id,'produce:granny-smith');
+  assert.equal(packMatch({...leaf,name:'תפוזים אורגניים בתפזורת'})?.id,'produce:orange');
+  for(const changed of [{brand:'חקלאי'},{fullName:'בצל ירוק בשקית'},{size:'500 גרם'},{category:'שימורים'},{choices:[leaf]},{manufacturer:'Farm'},{review:'x'},{identityConflict:true},{previousDate:'2025-01-01'},{unit:'ml'}]){
+    assert.equal(packMatch({...leaf,...changed}),null);
+  }
+  for(const name of ['תפוזים לסחיטה ברשת','תפוזים ברשת','מארז אבוקדו בשל האס','זוג לבבות חסה','לבבות חסה','בצל ירוק קצוץ','בצל ירוק ארוז','בצל ירוק מוקפא','כרובית 400 גרם','תפוח גרניסמיט מיובש','תפוח אדמה בייבי אורגני']){
+    assert.equal(packMatch({...leaf,name,size:'1 קילוגרם'}),null,name);
+  }
+  assert.equal(packMatch({...rows['produce:banana'],brand:'Other'}),null);
+});
+test('Commons credit changes must match the actual photo, including earlier produce files',()=>{
+  for(const id of ['7290112494221','produce:pear','produce:banana']){
+    const changed={uploader:'Different photographer'};
+    assert.throws(()=>validateCards({...rows,[id]:{...rows[id],...changed}},
+      {...credits,[id]:{...credits[id],...changed}}),/Embedded attribution/);
+  }
+});
+
+test('a packaged Commons front needs a reviewed individual pack identity',()=>{
+  const id='7290112494221',p=rows[id];
+  assert.match(creditHtml(packMatch(p)),/Daniel ya/);
+  for(const change of [{id:'7290112494222'},{size:'100 גרם'},{name:'קליק עוגי'},{brand:'Other'},{choices:[p]}])assert.equal(packMatch({...p,...change}),null);
+  assert.throws(()=>validateCards(rows,{...credits,[id]:{...credits[id],selection:'produce'}}));
+});
+test('sister projects require their own product link, source version and embedded attribution',()=>{
+  for(const [id,provider] of [['050000574988','petfood'],['3574661199894','beauty']]){
+    const r=credits[id],html=creditHtml(rows[id]);
+    assert.equal(r.provider,provider);
+    assert.ok(html.includes('https://world.open'+provider+'facts.org/product/'+r.code));
+    assert.match(html,/© Open Food Facts/);
+    for(const change of [{provider:'other'},{source:r.source.replace('.400.jpg','.100.jpg')},{product:r.product.replace(provider,'food')},{sourceHash:'0'.repeat(64)}]){
+      assert.throws(()=>validateCards({...rows,[id]:{...rows[id],...change}},{...credits,[id]:{...r,...change}}));
+    }
+  }
+});

@@ -2,7 +2,18 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
-## Review of packaging and credit
+## Produce and additional sources, 2026-12-28
+
+Reviewed against b22280d. The release has 887 separate local photographs, covering 908 different catalog identities. It preserves the prior 576 photographs and adds 311. A photograph being available on a website is insufficient to authorize reuse.
+
+- 26 additional photographs of loose produce from Wikimedia Commons. Across all 41 produce photos, 62 listings resolve by an exact Hebrew name or a reviewed whole-name alias including variety. The English site uses the same underlying identity. The 18 loose weighed entries are covered. The two bagged orange entries are excluded. Prepared avocado packs and lettuce hearts need specific photography. A declared brand, manufacturer, package, unresolved identity or ambiguous group blocks generic reuse. Fresh photographs represent the type, not a specific supplier or organic certification.
+- Five Commons photographs of packaged goods (four distinct 65 g Klik variants and one Evian 500 ml). Photo subject, pack and size are matched to one listing each. Separate identitySource records point to the product evidence. The barcode was not readable on the Commons photos. Never carry these across listings by name.
+- 275 [Open Beauty Facts](https://world.openbeautyfacts.org/terms-of-use) and 5 [Open Pet Food Facts](https://world.openpetfoodfacts.org/terms-of-use) fronts from 621 GTIN matches. The 341 other candidates remain outside the release. The original source for these adaptations is the specific 400 px front revision. The data record stores the source URL, source digest, front selector and revision, contributor, provider, product link, license, edit description and WebP digest. Attribution for the 43 collective uploads credits Open Food Facts contributors. Credit and share the changes under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Database and contents notices remain in credits.json.
+- For Commons, preserve the individual attribution, file link and license of each adaptation. This includes the German CC BY-SA 3.0 license for chard and CC0 for thyme and citron. Do not apply the OFF license to Commons images. No endorsement is implied. Packaging graphics can have separate rights. Omit advertisements, character artwork with unresolved third-party rights, and uncertain variants.
+- Recheck named matches on catalog replacement. Keep one image file per reviewed image and preserve the fallback if it cannot decode. No changes to price data, comparisons or schedules.
+
+
+## Prior review of packaging and credit
 
 This release adds 436 package photographs. Of the 1,104 initial quantity matches, 89 were already illustrated with photographs and 221 are new. Of the separate 3,540 candidates with incomplete or inconsistent quantity fields, 36 were already present and 215 are new. The resulting registry covers 561 packaged products and 15 loose produce entries.
 
@@ -41,4 +52,4 @@ The release adds 56 reviewed community shots and one alternative from Ferrero fo
 1. Check source notices at the time of review, the exact original, GTIN, variant, amount and local identity. Keep the source URL, original digest, source revision, uploader, review basis, adaptation notes and license. Never promote a photo merely because a barcode matches.
 2. Commit only selected transparent WebPs, the matching credit records and frozen identity guards. A replacement or withdrawn item must remove its old public file, guard and credit in the same patch. Record the decision privately to avoid future reimport. For a rights or matching report use chic.shuk.inquiries@gmail.com with the product code.
 3. Run node scripts/verify-card-photos.mjs, npm test, npm run build and node scripts/deploy-cloudflare.mjs --dry-run. Check bilingual search, detail, credit links, basket, refresh, group fallback, missing asset and responsive layout. Test examples include 8076800195019, 8076802085981 and 8000500009673.
-4. Runtime requires the original listing ID, name, size and normalized raw brand. Held, preserved, flexible and grouped results fall back to artwork. Changes to a normal catalog row disable the photo without requiring a price pipeline change. The build rejects an orphan file, inconsistent source or checksum mismatch. There is no automatic enrollment of new photographs.
+4. A package requires the reviewed listing ID, name, size and normalized raw brand. Only loose produce can share a reviewed photo through the whole-name mapping above. Held, preserved, flexible and grouped results fall back to artwork. The build rejects an orphan file, inconsistent source or checksum mismatch. There is no automatic enrollment of new photographs.
