@@ -52,37 +52,37 @@
     {
       "source": "retailer-shufersal",
       "status": "partial",
-      "history": "physical-shufersal/1697b64dd288c420336ec9c8685ac8ff3c6e66c75208ea5cf76603ee0155152a.json.gz",
+      "history": "physical-shufersal/e2f806f0a7f39c010b538c903802da88e61cb3c12707c699e1f0a27aa961b58c.json.gz",
       "metadataChanged": true,
-      "changedPriceFacts": 294088,
-      "removedPriceFacts": 539,
+      "changedPriceFacts": 93718,
+      "removedPriceFacts": 206,
       "candidateCoverage": {
         "barcodes": {
-          "previous": 73659,
-          "candidate": 73643,
-          "missing": 41,
-          "added": 25
+          "previous": 73643,
+          "candidate": 73624,
+          "missing": 24,
+          "added": 5
         },
         "observations": {
-          "previous": 476999,
-          "candidate": 476777,
-          "missing": 539,
-          "added": 317
+          "previous": 476777,
+          "candidate": 476667,
+          "missing": 206,
+          "added": 96
         },
         "branches": [
           {
             "id": "cerberus:ramilevi|1|1",
-            "previous": 12325,
+            "previous": 12311,
             "candidate": 12311,
-            "missing": 31,
-            "added": 17
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "cerberus:ramilevi|1|11",
-            "previous": 13406,
+            "previous": 13386,
             "candidate": 13386,
-            "missing": 33,
-            "added": 13
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "cerberus:ramilevi|1|12",
@@ -93,122 +93,122 @@
           },
           {
             "id": "cerberus:ramilevi|1|14",
-            "previous": 13521,
+            "previous": 13506,
             "candidate": 13506,
-            "missing": 31,
-            "added": 16
-          },
-          {
-            "id": "cerberus:ramilevi|1|16",
-            "previous": 12827,
-            "candidate": 12797,
-            "missing": 41,
-            "added": 11
-          },
-          {
-            "id": "cerberus:ramilevi|1|203",
-            "previous": 12297,
-            "candidate": 12290,
-            "missing": 24,
-            "added": 17
-          },
-          {
-            "id": "cerberus:ramilevi|1|22",
-            "previous": 12555,
-            "candidate": 12557,
-            "missing": 36,
-            "added": 38
-          },
-          {
-            "id": "cerberus:ramilevi|1|24",
-            "previous": 13730,
-            "candidate": 13702,
-            "missing": 49,
-            "added": 21
-          },
-          {
-            "id": "cerberus:ramilevi|1|25",
-            "previous": 12952,
-            "candidate": 12936,
-            "missing": 35,
-            "added": 19
-          },
-          {
-            "id": "cerberus:ramilevi|1|29",
-            "previous": 13433,
-            "candidate": 13437,
-            "missing": 15,
-            "added": 19
-          },
-          {
-            "id": "cerberus:ramilevi|1|34",
-            "previous": 13582,
-            "candidate": 13577,
-            "missing": 26,
-            "added": 21
-          },
-          {
-            "id": "cerberus:ramilevi|1|37",
-            "previous": 13523,
-            "candidate": 13523,
             "missing": 0,
             "added": 0
           },
           {
-            "id": "cerberus:ramilevi|1|44",
-            "previous": 14102,
-            "candidate": 14078,
-            "missing": 42,
-            "added": 18
+            "id": "cerberus:ramilevi|1|16",
+            "previous": 12797,
+            "candidate": 12797,
+            "missing": 0,
+            "added": 0
           },
           {
-            "id": "cerberus:ramilevi|1|55",
-            "previous": 13598,
-            "candidate": 13590,
-            "missing": 33,
-            "added": 25
+            "id": "cerberus:ramilevi|1|203",
+            "previous": 12290,
+            "candidate": 12290,
+            "missing": 0,
+            "added": 0
           },
           {
-            "id": "cerberus:ramilevi|1|57",
-            "previous": 13260,
-            "candidate": 13243,
-            "missing": 35,
-            "added": 18
+            "id": "cerberus:ramilevi|1|22",
+            "previous": 12557,
+            "candidate": 12557,
+            "missing": 0,
+            "added": 0
           },
           {
-            "id": "cerberus:ramilevi|1|71",
-            "previous": 11521,
-            "candidate": 11494,
-            "missing": 35,
-            "added": 8
+            "id": "cerberus:ramilevi|1|24",
+            "previous": 13702,
+            "candidate": 13702,
+            "missing": 0,
+            "added": 0
           },
           {
-            "id": "cerberus:ramilevi|1|713",
-            "previous": 7724,
-            "candidate": 7720,
-            "missing": 21,
-            "added": 17
+            "id": "cerberus:ramilevi|1|25",
+            "previous": 12936,
+            "candidate": 12936,
+            "missing": 0,
+            "added": 0
           },
           {
-            "id": "cerberus:ramilevi|1|714",
-            "previous": 4631,
-            "candidate": 4625,
-            "missing": 14,
-            "added": 8
+            "id": "cerberus:ramilevi|1|29",
+            "previous": 13437,
+            "candidate": 13437,
+            "missing": 0,
+            "added": 0
           },
           {
-            "id": "cerberus:ramilevi|1|718",
-            "previous": 3830,
-            "candidate": 3821,
-            "missing": 21,
+            "id": "cerberus:ramilevi|1|34",
+            "previous": 13577,
+            "candidate": 13577,
+            "missing": 0,
+            "added": 0
+          },
+          {
+            "id": "cerberus:ramilevi|1|37",
+            "previous": 13523,
+            "candidate": 13506,
+            "missing": 29,
             "added": 12
           },
           {
+            "id": "cerberus:ramilevi|1|44",
+            "previous": 14078,
+            "candidate": 14078,
+            "missing": 0,
+            "added": 0
+          },
+          {
+            "id": "cerberus:ramilevi|1|55",
+            "previous": 13590,
+            "candidate": 13590,
+            "missing": 0,
+            "added": 0
+          },
+          {
+            "id": "cerberus:ramilevi|1|57",
+            "previous": 13243,
+            "candidate": 13243,
+            "missing": 0,
+            "added": 0
+          },
+          {
+            "id": "cerberus:ramilevi|1|71",
+            "previous": 11494,
+            "candidate": 11494,
+            "missing": 0,
+            "added": 0
+          },
+          {
+            "id": "cerberus:ramilevi|1|713",
+            "previous": 7720,
+            "candidate": 7720,
+            "missing": 0,
+            "added": 0
+          },
+          {
+            "id": "cerberus:ramilevi|1|714",
+            "previous": 4625,
+            "candidate": 4625,
+            "missing": 0,
+            "added": 0
+          },
+          {
+            "id": "cerberus:ramilevi|1|718",
+            "previous": 3821,
+            "candidate": 3821,
+            "missing": 0,
+            "added": 0
+          },
+          {
             "id": "cerberus:ramilevi|1|731",
-            "previous": 5589,
+            "previous": 5587,
             "candidate": 5587,
-            "missing": 17,
-            "added": 15
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "citymarket:citymarket|1|1",
@@ -226,10 +226,10 @@
           },
           {
             "id": "citymarket:citymarket|1|31",
-            "previous": 25941,
+            "previous": 25945,
             "candidate": 25945,
             "missing": 0,
-            "added": 4
+            "added": 0
           },
           {
             "id": "laib:mshuk|1|1",
@@ -241,30 +241,30 @@
           {
             "id": "laib:mshuk|1|40",
             "previous": 10266,
-            "candidate": 10266,
-            "missing": 0,
-            "added": 0
+            "candidate": 10260,
+            "missing": 20,
+            "added": 14
           },
           {
             "id": "laib:mshuk|1|76",
             "previous": 9777,
-            "candidate": 9777,
-            "missing": 0,
-            "added": 0
+            "candidate": 9762,
+            "missing": 25,
+            "added": 10
           },
           {
             "id": "laib:mshuk|2|35",
             "previous": 9058,
-            "candidate": 9058,
-            "missing": 0,
-            "added": 0
+            "candidate": 9053,
+            "missing": 17,
+            "added": 12
           },
           {
             "id": "laib:mshuk|3|203",
             "previous": 8757,
-            "candidate": 8757,
-            "missing": 0,
-            "added": 0
+            "candidate": 8755,
+            "missing": 13,
+            "added": 11
           },
           {
             "id": "laib:mshuk|3|262",
@@ -276,44 +276,44 @@
           {
             "id": "laib:victory|1|1",
             "previous": 8292,
-            "candidate": 8292,
-            "missing": 0,
-            "added": 0
+            "candidate": 8271,
+            "missing": 25,
+            "added": 4
           },
           {
             "id": "laib:victory|1|35",
             "previous": 3777,
-            "candidate": 3777,
-            "missing": 0,
-            "added": 0
+            "candidate": 3782,
+            "missing": 2,
+            "added": 7
           },
           {
             "id": "laib:victory|1|75",
             "previous": 4463,
-            "candidate": 4463,
-            "missing": 0,
-            "added": 0
+            "candidate": 4456,
+            "missing": 12,
+            "added": 5
           },
           {
             "id": "laib:victory|1|76",
             "previous": 8468,
-            "candidate": 8468,
-            "missing": 0,
-            "added": 0
+            "candidate": 8460,
+            "missing": 18,
+            "added": 10
           },
           {
             "id": "laib:victory|1|83",
             "previous": 8757,
-            "candidate": 8757,
-            "missing": 0,
-            "added": 0
+            "candidate": 8745,
+            "missing": 18,
+            "added": 6
           },
           {
             "id": "laib:victory|1|92",
             "previous": 8690,
-            "candidate": 8690,
-            "missing": 0,
-            "added": 0
+            "candidate": 8668,
+            "missing": 27,
+            "added": 5
           },
           {
             "id": "shufersal:shufersal|2|114",
@@ -382,19 +382,8 @@
       },
       "retainedBranches": [
         "cerberus:ramilevi|1|12",
-        "cerberus:ramilevi|1|37",
         "laib:mshuk|1|1",
-        "laib:mshuk|1|40",
-        "laib:mshuk|1|76",
-        "laib:mshuk|2|35",
-        "laib:mshuk|3|203",
-        "laib:mshuk|3|262",
-        "laib:victory|1|1",
-        "laib:victory|1|35",
-        "laib:victory|1|75",
-        "laib:victory|1|76",
-        "laib:victory|1|83",
-        "laib:victory|1|92"
+        "laib:mshuk|3|262"
       ],
       "verifiedBranches": [
         "cerberus:ramilevi|1|1",
@@ -407,6 +396,7 @@
         "cerberus:ramilevi|1|25",
         "cerberus:ramilevi|1|29",
         "cerberus:ramilevi|1|34",
+        "cerberus:ramilevi|1|37",
         "cerberus:ramilevi|1|44",
         "cerberus:ramilevi|1|55",
         "cerberus:ramilevi|1|57",
@@ -418,6 +408,16 @@
         "citymarket:citymarket|1|1",
         "citymarket:citymarket|1|29",
         "citymarket:citymarket|1|31",
+        "laib:mshuk|1|40",
+        "laib:mshuk|1|76",
+        "laib:mshuk|2|35",
+        "laib:mshuk|3|203",
+        "laib:victory|1|1",
+        "laib:victory|1|35",
+        "laib:victory|1|75",
+        "laib:victory|1|76",
+        "laib:victory|1|83",
+        "laib:victory|1|92",
         "shufersal:shufersal|2|114",
         "shufersal:shufersal|2|118",
         "shufersal:shufersal|2|159",
@@ -430,25 +430,14 @@
       ],
       "retryBranches": [
         "cerberus:ramilevi|1|12",
-        "cerberus:ramilevi|1|37",
         "laib:mshuk|1|1",
-        "laib:mshuk|1|40",
-        "laib:mshuk|1|76",
-        "laib:mshuk|2|35",
-        "laib:mshuk|3|203",
-        "laib:mshuk|3|262",
-        "laib:victory|1|1",
-        "laib:victory|1|35",
-        "laib:victory|1|75",
-        "laib:victory|1|76",
-        "laib:victory|1|83",
-        "laib:victory|1|92"
+        "laib:mshuk|3|262"
       ],
-      "observations": 476777,
+      "observations": 476667,
       "stores": 44,
       "oldestPublication": "2026-12-27",
       "latestPublication": "2026-12-28",
-      "staleAttempts": 1
+      "staleAttempts": 2
     },
     {
       "source": "api-online",
@@ -499,7 +488,9 @@
       "reason": "Direct storefront collection paused pending permission review"
     }
   ],
-  "historyBytes": 75765809,
+  "historyBytes": 77761786,
   "historyLimitBytes": 268435456,
-  "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct"
+  "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct",
+  "verification": "direct-retailer-only",
+  "verifiedAt": "2026-12-28T06:45:14.454506+00:00"
 }
