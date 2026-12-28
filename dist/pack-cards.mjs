@@ -22,7 +22,7 @@ const freshNames=new Map(Object.entries({
   'king-oyster':['פטריות מלך היער'],'snow-peas':['אפונת שלג'],celeriac:['סלרי ראש'],
   'yellow-cherry-tomato':['עגבניות שרי צהוב','עגבניות שרי צהובות'],
   'granny-smith':['תפוח גרניסמיט','תפוח גרני סמית'],'bok-choy':['בוקצוי אורגני - יחידה','בוק צוי'],
-  lettuce:['חסה','חסה מהדרין'],'rainbow-carrot':['גזר צבעוני','גזר צבעוני מובחר'],
+  lettuce:['חסה אייסברג','חסת אייסברג'],'rainbow-carrot':['גזר צבעוני','גזר צבעוני מובחר'],
   chili:['פלפל צלי','פלפל צילי'],citron:['אתרוג'],sage:['מרווה'],
   'parsley-root':['שורש פטרוזיליה','שורש פטרוזליה'],'horseradish-root':['שורש חזרת'],
   champignon:['פטריות שמפיניון'],'white-potato':['תפוח אדמה לבן','תפוח אדמה לבן אורגני'],
@@ -31,11 +31,18 @@ const freshNames=new Map(Object.entries({
   'new-zealand-spinach':['תרד ניו זילנדי','תרד ניוזילנדי'],chives:['עירית','עירית מהדרין'],
 }).flatMap(([key,names])=>names.map(name=>[name,'produce:'+key])));
 const freshKey=name=>freshNames.get(String(name).trim().replace(/["'״׳]/g,'').replace(/\*\*$/,'').replace(/\s+/g,' '));
+function singleIdentity(p){
+  return p&&!p.choices&&!p.review&&!p.previousDate&&!p.family&&!p.flexible&&
+    !p.identityConflict&&!p.brandBlocked&&!p.brandConflict&&!packSizeConflict(p);
+}
+export function looseProduceCandidate(p){
+  return ['פירות וירקות','מוצרים נוספים'].includes(p.category)&&
+    ['לפי ק״ג','1 קילוגרם','1 יחידות'].includes(p.size)&&
+    (!p.brand||p.brand==='כללי')&&!p.manufacturer&&!p.maker&&!p.importer&&!p.packaged&&
+    (!p.unit||p.unit==='kg')&&(!p.kind||p.kind==='weighed')&&singleIdentity(p);
+}
 function freshPhoto(p,index){
-  if(!['פירות וירקות','מוצרים נוספים'].includes(p.category)||
-    !['לפי ק״ג','1 קילוגרם','1 יחידות'].includes(p.size)||
-    (p.brand&&p.brand!=='כללי')||p.manufacturer||p.maker||p.importer||p.packaged||
-    (p.unit&&p.unit!=='kg')||(p.kind&&p.kind!=='weighed'))return null;
+  if(!looseProduceCandidate(p))return null;
   const id=freshKey(p.name);
   if(id==='produce:baby-potato'&&p.size!=='1 יחידות')return null;
   if(!id||(p.fullName&&freshKey(p.fullName)!==id)||(p.alias&&freshKey(p.alias)!==id))return null;
@@ -45,11 +52,10 @@ function freshPhoto(p,index){
 const providers={beauty:'openbeautyfacts.org',petfood:'openpetfoodfacts.org'};
 
 export function packMatch(p,index=rows){
-  if(!p||p.choices||p.review||p.previousDate||p.family||p.flexible||
-    p.identityConflict||p.brandBlocked||p.brandConflict||packSizeConflict(p))return null;
+  if(!p)return null;
   const r=Object.hasOwn(index,p.id)?index[p.id]:null;
   if(!r||String(p.id).startsWith('produce:'))return freshPhoto(p,index);
-  if(r.id!==String(p.id)||r.name!==p.name||r.size!==(p.size||'')||r.brand!==(p.brand||''))return null;
+  if(!singleIdentity(p)||r.id!==String(p.id)||r.name!==p.name||r.size!==(p.size||'')||r.brand!==(p.brand||''))return null;
   return r;
 }
 

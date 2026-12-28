@@ -2,6 +2,14 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Produce variant review, 2026-12-28
+
+Keep a reviewed SKU front ahead of illustrations, including 7296073423126. A loose photograph needs a matching variety and unpackaged form. Both the photo registry and the secondary visual selector must enforce that boundary. Do not reuse the iceberg photograph for unspecified lettuce (7290006265845), or loose images for ready avocado (7290018732601) or blueberry packs (1230000292009).
+
+Original SVG drawings in lettuce-art, vegetable-art and fruit-art distinguish known varieties, colors and forms. Chopped iceberg (7290003996544) and hearts have separate drawings. Shared drawings represent the stated type, without claiming an exact brand or package. No third-party photographs were added or removed in this correction. The existing credits and licenses still apply.
+
+Recheck with `node --test tests/produce-photo-safety.test.mjs tests/produce-variants.test.mjs tests/lettuce-art.test.mjs tests/vegetable-art.test.mjs` and `node scripts/catalog-visual-audit.mjs`. For a report of a mismatched image, reproduce the product by barcode and check its source, variant and preparation before changing the shared rule.
+
 ## Additional front reviews, 2026-12-28
 
 Compared with 533f86f, 411 new transparent WebP adaptations cover 412 more catalog identities. The registry has 1,298 photographs for 1,320 of 40,032 visible identities. All 887 prior records are unchanged. Counts refer to individual listings, including listings behind choices. A grouped card can retain an illustration.

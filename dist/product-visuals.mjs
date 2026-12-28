@@ -6,6 +6,10 @@ import {productShape} from './product-shapes.mjs';
 import {packFacts} from './pack-facts.mjs';
 import {reviewedPacks} from './pack-library.mjs';
 import {visualKind} from './visual-library.mjs';
+import {looseProduceCandidate} from './pack-cards.mjs';
+import {lettuceKey} from './lettuce-art.mjs';
+import {fruitKey} from './fruit-art.mjs';
+import {vegetableKey} from './vegetable-art.mjs';
 import {studioRecipe,studioKey} from './studio-art.mjs';
 
 const rules=[
@@ -31,13 +35,15 @@ const rules=[
 
 // Only an explicit fresh-produce name can select a photograph. Do not use aliases,
 // search terms or historical matches to identify a product after a catalog refresh.
-function photo(t,category){
-  if(!['fruit','vegetables'].includes(category))return '';
-  if(/^(?:אוכמניות(?: כחולות)?(?: טריות)?|fresh blueberries)(?: 125(?: ג| גר| גרם|g)?)?$/.test(t))return 'fresh-blueberry';
-  if(/^אבוקדו(?: בתפזורת| מוכן לאכילה)?$/.test(t))return 'fresh-avocado';
-  if(/^תפוח(?:י עץ בתפזורת| עץ אדום| האניקריספ)$/.test(t))return 'fresh-apple';
-  if(/^ברוקולי(?: ארוז(?: א אדמה| א\.אדמה)?| טרי)$/.test(t))return 'fresh-broccoli';
-  if(/^(?:קישוא )?זוקיני(?: ארוז| טרי)?$/.test(t))return 'fresh-zucchini';
+function photo(item,category){
+  if(!['fruit','vegetables'].includes(category)||!looseProduceCandidate(item))return '';
+  const t=catalogText(item.name);
+  if((item.fullName&&catalogText(item.fullName)!==t)||(item.alias&&catalogText(item.alias)!==t))return '';
+  if(/^(?:אוכמניות(?: כחולות)?(?: טריות| בתפזורת)?|fresh blueberries)$/.test(t))return 'fresh-blueberry';
+  if(t==='אבוקדו בתפזורת')return 'fresh-avocado';
+  if(t==='תפוחי עץ בתפזורת')return 'fresh-apple';
+  if(/^ברוקולי(?: טרי| בתפזורת)?$/.test(t))return 'fresh-broccoli';
+  if(/^(?:קישוא )?זוקיני(?: טרי| בתפזורת)?$/.test(t))return 'fresh-zucchini';
   return '';
 }
 
@@ -71,17 +77,26 @@ function packFor(item,category){
   if(visualKind(key))return {kind:'render',key,pack:'form'};
 }
 
-function single(item,individual=true){
+function single(item,individual=true,allowLoose=individual){
   const title=catalogText(item.name||item.titleKey||'').replace(/^(?:מארז |סלסלת |סלסילת |שקית |אריזת |רשת )/,'');
   const category=classifyProduct(item).id;
   let art=rules.find(([pattern])=>pattern.test(title))?.[1]||'neutral';
   if(fresh.has(art)&&(!['fruit','vegetables'].includes(category)||/מיובש|קפוא|מצופה|בטעם|dried|frozen|yogurt/.test(title)))art='neutral';
   const pack=individual&&packFor(item,category);
   if(pack?.pack==='reviewed')return {...pack,art,category};
+  const loose=allowLoose&&photo(item,category);
+  if(loose)return {kind:'photo',key:loose,art,category};
+  const prepared=/בחומ|כבו(?:ש|$)|במלח|מיונז|ממולא|מיוב|מקורמל|קפוא|בהקפאה|מבוש|מוחמ|חמיצ|וואקום|^עגבני.*(?:קלופ|חתוכ|לתוכ)|^חציל אש|שום שאטה/;
+  if(category==='vegetables'&&prepared.test(title)){
+    return pack?{...pack,art:'neutral',category}:{kind:'illustration',key:'art-neutral',art:'neutral',category};
+  }
+  const drawing=lettuceKey(item)||vegetableKey(item,category)||(category==='fruit'&&fruitKey(catalogText(item.name)));
+  if(drawing)return {kind:'illustration',key:drawing,art:drawing,category};
   const studio=studioRecipe(title,category)||pantryRecipe(title,category)||careRecipe(title,category);
   if(studio)return {kind:'illustration',key:studioKey(studio),studio,art,category};
   if(pack)return {...pack,art,category};
-  const key=photo(title,category)||(!specific.has(art)&&productShape(item));
+  if(art==='blueberry')return {kind:'illustration',key:'art-blueberry',art,category};
+  const key=!specific.has(art)&&productShape(item);
   const kind=visualKind(key);
   return kind?{kind,key,art,category}:{kind:'illustration',key:'art-'+art,art,category};
 }
@@ -89,7 +104,7 @@ function single(item,individual=true){
 export function productVisual(product){
   const items=product?.choices;
   if(!items?.length)return single(product||{});
-  if(items.length===1)return single(items[0]);
+  if(items.length===1)return single(items[0],true,false);
   // A reviewed egg family can include trays with different colors and arrangements.
   if(product.family?.id?.startsWith('family:eggs-')&&items.every(item=>classifyProduct(item).id==='eggs')){
     return {kind:'render',key:'eggs',category:'eggs',art:'eggs'};

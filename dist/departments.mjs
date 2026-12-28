@@ -179,6 +179,13 @@ export function creamTableware(t){
     /^(?:סכין מהודר קרם רמי |כוס מרוקאי קרם |מפה .*אלבד קרם|\d*לפתני(?:ה|ות) (?:נוגה )?קרם |מגש אובלי .*קרם \d)/.test(t);
 }
 function explicitType(t,brand){
+  // The Hebrew word for washed contains the word for toffee.
+  if(/^עלי (?:חסה(?: לאליק| סלנובה| ערבית)?|כוסברה|פטרוזיליה|רוקט|שמיר) שטופים?(?: |$)/.test(t))return 'vegetables/greens';
+  if(/^זוג לבבות קיסר$/.test(t))return 'vegetables/greens';
+  if(/^(?:ברוקלי וכרובית|פרחי (?:ברוקולי|כרובית)) שטופים?(?: |$)/.test(t))return 'vegetables/more';
+  if(/^שבבי גזר שטופים?(?: |$)/.test(t))return 'vegetables/roots';
+  if(/^סלקטד פרנץ גוורצטרמי/.test(t)&&brand==='יקבי כרמל')return 'drinks/alcohol';
+  if(/^מאגדת דובדבן אננס /.test(t)&&/^גלידות נסטלה/.test(brand))return 'frozen/ice';
   if(creamTableware(t))return 'occasion/table';
   if(/^סוללות(?: |$)/.test(t))return 'electronics/power';
   if(/^מגבוני(?:ם)? (?:ל)?הסרת איפור/.test(t))return 'care/beauty';

@@ -11,7 +11,8 @@ test('separate milk variants, never carry a specific pack across a mixed family'
   assert.match(productImage({choices:[choices[0],{...choices[0],id:'2'}]}),/data-visual="milk-free"/);
 });
 test('no fresh blueberry pack for flavored or processed products',()=>{
-  assert.match(productImage({name:'אוכמניות 125 גרם'}),/data-visual="fresh-blueberry"/);
+  assert.match(productImage({name:'אוכמניות בתפזורת',category:'פירות וירקות',size:'לפי ק״ג',kind:'weighed',unit:'kg'}),/data-visual="fresh-blueberry"/);
+  assert.doesNotMatch(productImage({name:'אוכמניות 125 גרם'}),/data-visual="fresh-blueberry"/);
   for(const name of ['אוכמניות קפואות','אוכמניות מיובשות','אוכמניות בציפוי שוקולד','יוגורט אוכמניות']){
     assert.doesNotMatch(productImage({name}),/data-visual="fresh-blueberry"/,name);
   }

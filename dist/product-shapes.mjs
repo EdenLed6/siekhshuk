@@ -42,7 +42,7 @@ const english=[
 function produce(t,sub){
   if(/מיובש|שימור|קפוא|חמוצ|מרוסק|מלח|חומץ|כבוש|מטוגן|מסוכר|טחון|ציפוי|מצופ|שוקולד|קצוצ|בטעם|מילוי|ריבה|מיץ|משקה|קינוח|יוגורט|שמפו|זרעי|קרם|סוכריות|סבון/.test(t))return '';
   if(sub==='greens'&&/חסה|עלים|עלי |סלנובה|קייל|תרד/.test(t))return 'greens';
-  if(sub==='mushrooms')return 'mushroom';
+  if(sub==='mushrooms'&&/שמפיניון|שמפניון/.test(t))return 'mushroom';
   if(sub==='roots'&&/^גזר/.test(t))return 'root';
   if(/^אוכמניות(?: |$)/.test(t))return 'blueberry';
   if(sub==='berries'&&/פטל|פירות יער/.test(t))return 'berry';
@@ -81,7 +81,7 @@ function snacks(t,sub){
   if(/תפוציפס|ציפס תפוחי אדמה/.test(t)&&!/שוקו|עוג|מאפין|קפוא|מיקס|במבה|ביסלי|מתוק|בטטה|מקלות|חישוק|ירקות|פופס/.test(t))return 'chips';
   if(/ציפס/.test(t))return '';
   if(sub==='salty'||/פופקורן|קרקר|בייגלה|פריכיות/.test(t))return 'pantry-pack';
-  if(/סוכרי|טופי/.test(t))return 'candy';
+  if(/סוכרי|(?:^| )טופי/.test(t))return 'candy';
   if(/^(?:שוקולד|שוקולדה|טבלת שוקולד|פרה שוקולד)/.test(t))return 'chocolate';
   if(sub==='sweet'||/קינדר|בונבוני|פרלינ|ממתק|חטיף שוקולד|חלבה|חלווה|מרשמלו|מסטיק|קיט קט|לקקן|גומי|סוכריות/.test(t))return 'sweets';
   if(sub==='cookies'||/וו?פל|חטיף|חטיפי/.test(t))return 'pantry-pack';
@@ -169,7 +169,7 @@ export function productShape(product){
       if(/^תה קר(?: |$)|חוואי|תבלין לקפה|מלבין קפה|מכונת קפה/.test(t))return '';
       if(sub==='hot')return /תה |חליט|ליפטון|פומפדור|צמחים/.test(t)?'tea':/קפה|קפסול|אספרסו|קפוצינו|נספרסו|טורקי/.test(t)?'coffee':'';
       if(/בירה|הייניקן|קרלסברג|טובורג|גולדסטאר/.test(t))return 'beer';
-      if(sub==='alcohol')return /יין |יינות|קברנה|למברוסקו|מרלו|שמפניה|סוביניון|ריזלינג|שרדונה|רוזה|שיראז|פרוסקו/.test(t)?'wine':'spirit';
+      if(sub==='alcohol')return /יין |יינות|קברנה|למברוסקו|מרלו|שמפניה|סוביניון|ריזלינג|שרדונה|רוזה|שיראז|פרוסקו|גוורצטרמי/.test(t)?'wine':'spirit';
       if(sub==='water')return 'water';
       if(sub==='juice')return 'juice';
       return 'soda';
