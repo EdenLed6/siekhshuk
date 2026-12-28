@@ -24,6 +24,11 @@ const freshNames=new Map(Object.entries({
   'granny-smith':['תפוח גרניסמיט','תפוח גרני סמית'],'bok-choy':['בוקצוי אורגני - יחידה','בוק צוי'],
   lettuce:['חסה','חסה מהדרין'],'rainbow-carrot':['גזר צבעוני','גזר צבעוני מובחר'],
   chili:['פלפל צלי','פלפל צילי'],citron:['אתרוג'],sage:['מרווה'],
+  'parsley-root':['שורש פטרוזיליה','שורש פטרוזליה'],'horseradish-root':['שורש חזרת'],
+  champignon:['פטריות שמפיניון'],'white-potato':['תפוח אדמה לבן','תפוח אדמה לבן אורגני'],
+  'baby-potato':['תפוח אדמה בייבי','תפוח אדמה בייבי אורגני'],'plum-cherry-tomato':['עגבניות שרי תמר'],
+  'salanova-lettuce':['חסה סלנובה','חסה סלנובה מהדרין יח'],
+  'new-zealand-spinach':['תרד ניו זילנדי','תרד ניוזילנדי'],chives:['עירית','עירית מהדרין'],
 }).flatMap(([key,names])=>names.map(name=>[name,'produce:'+key])));
 const freshKey=name=>freshNames.get(String(name).trim().replace(/["'״׳]/g,'').replace(/\*\*$/,'').replace(/\s+/g,' '));
 function freshPhoto(p,index){
@@ -32,6 +37,7 @@ function freshPhoto(p,index){
     (p.brand&&p.brand!=='כללי')||p.manufacturer||p.maker||p.importer||p.packaged||
     (p.unit&&p.unit!=='kg')||(p.kind&&p.kind!=='weighed'))return null;
   const id=freshKey(p.name);
+  if(id==='produce:baby-potato'&&p.size!=='1 יחידות')return null;
   if(!id||(p.fullName&&freshKey(p.fullName)!==id)||(p.alias&&freshKey(p.alias)!==id))return null;
   const r=index[id];
   return r?.commons&&r.id===id&&freshKey(r.name)===id?r:null;

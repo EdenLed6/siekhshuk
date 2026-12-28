@@ -90,6 +90,23 @@ test('second review binds the new fronts to the exact pack and keeps unresolved 
     {...credits,[id]:{...credits[id],...promo}}),/Unreviewed producer/);
 });
 
+test('new loose produce photos require the reviewed variety and exclude prepared packs',()=>{
+  const leaf={id:'00000000',name:'חסה סלנובה',category:'פירות וירקות',size:'1 יחידות'};
+  assert.equal(packMatch(leaf)?.id,'produce:salanova-lettuce');
+  assert.equal(packMatch({...leaf,name:'תרד ניוזילנדי'})?.label,'CC BY 3.0 us');
+  assert.equal(packMatch({...leaf,name:'תפוח אדמה בייבי אורגני'})?.id,'produce:baby-potato');
+  for(const change of [{packaged:true},{brand:'Farm'},{alias:'זוג חסות סלנובה'},{name:'פטריות שמפיניון פרוסות'},{name:'שקית עירית'},{name:'חסה סלנובה ארוזה'}]){
+    assert.equal(packMatch({...leaf,...change}),null);
+  }
+});
+test('Commons evidence cannot be swapped for a different product at the same host',()=>{
+  const id='7290112494221',identitySource=credits['7290112494290'].identitySource;
+  assert.throws(()=>validateCards(rows,{...credits,[id]:{...credits[id],identitySource}}));
+  for(const code of ['011210000094','90162602','7296073121183','7290000416021']){
+    assert.equal(packMatch(rows[code])?.id,code);
+    assert.equal(packMatch({...rows[code],size:'2 ליטר'}),null);
+  }
+});
 test('loose produce uses an exact name and variety across listings, never a prepared package',()=>{
   const leaf={id:'00000000',name:'בצל ירוק',category:'פירות וירקות',size:'1 יחידות'};
   assert.equal(packMatch(leaf)?.id,'produce:scallion');
