@@ -63,7 +63,8 @@ export function validateCards(rows=reviewed,db=credits){
       else assert.match(r.license,/^https:\/\/creativecommons\.org\/licenses\/by-sa\/(2\.5|3\.0|4\.0)\/$/);
       assert.equal(new URL(r.source).origin,'https://upload.wikimedia.org');
     }else{
-      assert(typeof r.uploader==='string'&&r.uploader.trim()&&r.uploader!=='openfoodfacts-contributors',`Missing specific photo uploader for ${id}`);
+      assert(typeof r.uploader==='string'&&r.uploader.trim(),`Missing photo uploader for ${id}`);
+      assert.equal(r.selection==='collective',r.uploader==='openfoodfacts-contributors',`Collective uploader mismatch for ${id}`);
       assert.match(id,/^(?:\d{8}|\d{12,14})$/);
       assert.match(r.code,/^(?:\d{8}|\d{12,14})$/);
       assert.equal(r.code,row.code);
@@ -74,8 +75,10 @@ export function validateCards(rows=reviewed,db=credits){
       assert.match(r.revision,/^front_[a-z]+-\d+-\d+$/);
       assert.equal(r.source,'https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/'+
         r.code.padStart(13,'0').replace(/^(...)(...)(...)/,'$1/$2/$3/')+'/'+r.revision.split('-')[1]+'.jpg');
-      assert.ok(['producer','plain'].includes(r.selection));
-      if(r.selection==='producer'||producerFronts[r.code]||r.uploader.startsWith('org-')){
+      assert.ok(['producer','plain','community','collective','contributor-org'].includes(r.selection));
+      const organization=['org-app-foodbowel','org-database-sciensano'].includes(r.uploader);
+      assert.equal(r.selection==='contributor-org',organization,`Organization uploader mismatch for ${id}`);
+      if(r.selection==='producer'||producerFronts[r.code]||(!organization&&r.uploader.startsWith('org-'))){
         assert.equal(r.selection,'producer',`Producer classification for ${id}`);
         assert.equal(producerFronts[r.code],r.uploader+' '+r.revision,`Unreviewed producer front for ${id}`);
       }
@@ -87,6 +90,13 @@ export function validateCards(rows=reviewed,db=credits){
     assert.equal(image.toString('ascii',8,16),'WEBPVP8X');
     assert.equal(image[20]&20,20);
     assert(image.includes(r.license)&&image.includes(r.source),id);
+    if(['community','collective','contributor-org'].includes(r.selection)||image.includes(' | community | ')||image.includes(' | collective | ')||image.includes(' | contributor-org | ')){
+      assert.equal(r.credit,'© Open Food Facts contributors');
+      assert.equal(r.label,'CC BY-SA 3.0');
+      const attribution=[r.credit,r.uploader,r.product,r.source,r.revision,r.label,r.license,r.changes,r.selection,r.sourceHash].join(' | ')
+        .replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+      assert(image.includes(attribution),`Embedded attribution mismatch for ${id}`);
+    }
   }
   assert.equal(files.size,0);
 }
