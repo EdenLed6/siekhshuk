@@ -2,10 +2,37 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import rows from '../dist/pack-card-data.mjs';
-import {loadPackCards,packMatch} from '../dist/pack-cards.mjs';
+import {creditHtml,loadPackCards,packMatch} from '../dist/pack-cards.mjs';
 import {productImage} from '../dist/catalog-images.mjs';
+import {validateCards} from '../scripts/verify-card-photos.mjs';
 
 const credits=JSON.parse(readFileSync(new URL('../dist/assets/pack-cards/credits.json',import.meta.url)));
+test('reviewed originals stay bound to their exact listing, revision and digest',()=>{
+  const id='7290110557478';
+  assert.equal(credits['033617322616'].code,'0033617322616');
+  assert.throws(()=>validateCards(rows,{...credits,[id]:{...credits[id],sourceHash:'1'.repeat(64)}}),/Unreviewed original/);
+  const other='8076800195019',revision=credits[id].revision;
+  assert.throws(()=>validateCards({...rows,[other]:{...rows[other],revision}},
+    {...credits,[other]:{...credits[other],revision}}),/Unreviewed original/);
+});
+
+test('household variants retain distinct pictures and cannot switch their source',()=>{
+  const id='7290116536262',a=rows[id],b=rows['7290116536279'];
+  assert.equal(a.provider,'products');
+  assert.notEqual(a.hash,b.hash);
+  assert.equal(packMatch({...a,id:b.id}),null);
+  assert.throws(()=>validateCards({...rows,[id]:{...a,provider:'food'}},
+    {...credits,[id]:{...credits[id],provider:'food'}}),/openproductsfacts/);
+});
+
+test('a household front links only to its exact Open Products Facts record',()=>{
+  const r={provider:'products',code:'8720181043093',uploader:'libra'};
+  const html=creditHtml(r);
+  assert.ok(html.includes('https://world.openproductsfacts.org/product/'+r.code));
+  assert.ok(html.includes('Open Products Facts'));
+  assert.ok(html.includes('CC BY-SA 3.0'));
+  assert.ok(!creditHtml({...r,provider:'unknown'}).includes('world.unknown'));
+});
 const packs=['7290017487557','7290107933155','8437005015180','7290115209174','7290115209198','7290110563462'];
 
 test('alternative languages and zero-padded GTINs retain the reviewed front and provider',()=>{
