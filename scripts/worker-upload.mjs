@@ -1,7 +1,22 @@
 import {accountLimits} from '../server/account-limits.mjs';
 
+const maxBytes=64*1024*1024;
+function checkSize(role,size,selected=true){
+  if(!Number.isSafeInteger(size)||size<=0||(selected&&size>maxBytes))
+    throw Error('Invalid '+role+' Worker size: '+size+' bytes');
+}
+
+// Both layouts run smoke checks. Only the selected modules go to Cloudflare.
+export function checkWorkerBundles(sizes,useCombined){
+  for(const role of ['combined','site','prices']){
+    checkSize(role,sizes[role],role==='combined'?useCombined:!useCombined);
+  }
+  return sizes.combined<=maxBytes;
+}
+
 export function workerUpload(bytes, compatibilityDate, {role='combined',service,tags}={}) {
   if(!['combined','site','prices'].includes(role))throw Error('Unexpected Worker role');
+  checkSize(role,Buffer.byteLength(bytes));
   if(role==='site' ? typeof service!=='string'||!/^[a-z0-9][a-z0-9-]*$/.test(service) : service!==undefined)
     throw Error('Invalid price service binding');
   const form = new FormData();

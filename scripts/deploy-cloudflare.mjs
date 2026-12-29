@@ -3,13 +3,18 @@
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {publishSplit,publishCombined} from './price-deployment.mjs';
+import {checkWorkerBundles} from './worker-upload.mjs';
 import {reportURL,verifyRollout} from './production-rollout.mjs';
 
 const name = 'siekhshuk';
 const compatibilityDate = '2026-12-06';
 const sourcePath = new URL('../dist/server/index.js', import.meta.url);
 const bytes = await readFile(sourcePath);
-assert(bytes.length > 0 && bytes.length <= 64 * 1024 * 1024, 'Invalid Worker bundle size');
+const site=await readFile(new URL('site.js',sourcePath));
+const prices=await readFile(new URL('prices.js',sourcePath));
+const combined=process.env.CHICSHUK_COMBINED_WORKER==='1';
+const canCombine=checkWorkerBundles({combined:bytes.length,site:site.length,prices:prices.length},combined);
+if(!canCombine)console.warn('Combined rollback exceeds 64 MiB. Use a verified split build for rollback.');
 
 // Verify that the exact deployment artifact handles pages and the API.
 const {default: worker} = await import(sourcePath.href);
@@ -101,9 +106,6 @@ async function smoke(handler,origin=origins[0],checkReport=true) {
 }
 await smoke(request => worker.fetch(request));
 console.log('Built Worker smoke checks passed; bundle bytes:', bytes.length);
-const site=await readFile(new URL('site.js',sourcePath));
-const prices=await readFile(new URL('prices.js',sourcePath));
-for(const bundle of [site,prices])assert(bundle.length>0&&bundle.length<=64*1024*1024,'Invalid split Worker size');
 const shell=(await import(new URL('site.js',sourcePath))).default;
 const service=(await import(new URL('prices.js',sourcePath))).default;
 const split=request=>shell.fetch(request,{PRICES:service});
@@ -131,7 +133,6 @@ async function call(url, method, body, extra = {}) {
   }
   return json.result;
 }
-const combined=process.env.CHICSHUK_COMBINED_WORKER==='1';
 if(combined){
   await publishCombined({endpoint,call,date:compatibilityDate,bytes});
   await call(endpoint+'/subdomain','POST',JSON.stringify({enabled:true,previews_enabled:false}),{'Content-Type':'application/json'});
