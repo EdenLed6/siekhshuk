@@ -2,6 +2,14 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Pairing package views, 2026-12-29
+
+Ten new Open Food Facts photographs cover ten additional active IDs, taking the snapshot from 2,018 to 2,028. Nine fronts had supporting pictures from the same contributor on the same product within two minutes. These views helped verify details such as the 50 g bag of grill chips and the 1.5 L light bitter lemon. Time proximity alone does not establish identity. The remaining photograph shows the 424 g Hellmann's Light jar in a packaging upload. Its original revision and digest are pinned in the verifier.
+
+The two 100 g Simcha bags have separate GTINs and photos for fruit snakes and strawberry hearts. Each catalog entry specifies one bag. The Actimel front shows 16 strawberry bottles of 108 g, matching the explicit count in the name and the rounded 1.73 kg total. The salsa retains its leading zero in the local ID. The jar says Medium and the Hebrew importer label describes the same 439 g tomato dip as חריף. These observations apply only to these reviewed records.
+
+Attribution and adaptation terms follow the [Open Food Facts image guidance](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/) and [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The credits database and WebP metadata identify the original contributor and source and describe the changes. Only the coconut wafer bag was rotated. The supporting panels remain private.
+
 ## Alternative food fronts from organization uploads, 2026-12-29
 
 Five additional listings match reviewed originals in the [Open Food Facts archive](https://registry.opendata.aws/openfoodfacts-images/). Two were contributed by Barilla France (500 g Fusilli Bucati Corti and 250 g gluten-free lasagne). Three were contributed through Foodbowel (400 g sugar-free marble cake, 100 g Ragusa Classique and 300 g dark chocolate biscuits). The app is credited as a contributor only. Each record pins the exact original upload and file digest. Crops are distributed under CC BY-SA 3.0, with attribution and adaptations in both the WebP and the separate credits database.
