@@ -116,6 +116,35 @@ const originalFronts={
   '8711000362747':['original-4-30','a4e794cb332b82a6f074f2998b5ac3b2782aaf9b893589a85bce9ba5c37a8fc8'],
 };
 
+// Only the photographer's CC0 core row is approved. The larger dataset mixes licenses.
+function verifyKeetly(row,r){
+  const revision='34cea82c9810d1be15ccfb01126a36ae146587e9';
+  const repo='https://github.com/kritikachugh/keetly_datasets';
+  const folder='product/041501519455';
+  const blob=repo+'/blob/'+revision+'/';
+  assert.equal(row.id,'041501519455');
+  assert.equal(row.provider,'keetly');
+  assert.equal(row.commons,undefined);
+  assert.equal(row.code,row.id);
+  assert.equal(r.code,row.id);
+  assert.equal(r.revision,revision);
+  assert.equal(r.selection,'own-photography');
+  assert.equal(r.uploader,'Keetly');
+  assert.equal(r.credit,'Keetly Product Dataset, original photography');
+  assert.equal(r.product,repo+'/tree/'+revision+'/'+folder);
+  assert.equal(row.product,r.product);
+  assert.equal(r.source,blob+folder+'/front_cover.jpg');
+  assert.equal(r.sourceHash,'c42f1eb074870297ca92925e236b29674eb7b5f58ba69e5d375bbf1224161d7f');
+  assert.equal(r.barcodeSource,blob+folder+'/barcode.jpg');
+  assert.equal(r.barcodeHash,'94857428619f2a9795d4e178690af39f9fd27f2092dd3bd9367c50ddcfee2838');
+  assert.equal(r.indexSource,blob+'keetly_core_65.csv');
+  assert.equal(r.licenseSource,blob+'LICENSE-DATA.md');
+  assert.equal(r.label,'CC0 1.0');
+  assert.equal(r.license,'https://creativecommons.org/publicdomain/zero/1.0/');
+  assert.equal(row.label,r.label);
+  assert.equal(row.license,r.license);
+}
+
 export function validateCards(rows=reviewed,db=credits){
   const files=new Set(readdirSync(root));
   files.delete('credits.json');
@@ -131,7 +160,9 @@ export function validateCards(rows=reviewed,db=credits){
 
     assert.equal(row.provider,r.provider);
     assert.equal(row.commons,r.commons);
-    if(r.commons){
+    if(r.provider==='keetly'||id==='041501519455'){
+      verifyKeetly(row,r);
+    }else if(r.commons){
       assert.equal(r.provider,undefined);
       if(id.startsWith('produce:')){
         assert.match(id,/^produce:[a-z-]+$/);
@@ -205,7 +236,7 @@ export function validateCards(rows=reviewed,db=credits){
       assert.equal(r.credit,r.provider==='products'?'© Open Products Facts contributors':'© Open Food Facts contributors');
       assert.equal(r.label,'CC BY-SA 3.0');
     }
-    if(contributor||r.commons){
+    if(contributor||r.commons||r.provider==='keetly'){
       const attribution=[r.credit,r.uploader,r.product,r.source,r.revision,r.label,r.license,r.changes].join(' | ')
         .replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
       // The initial produce exports ended immediately after the adaptation note.
