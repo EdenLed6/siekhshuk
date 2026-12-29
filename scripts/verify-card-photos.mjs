@@ -54,6 +54,55 @@ const packEvidence={
   '90162602':'https://www.pricez.co.il/Item-Prices.html?P=63985',
 };
 
+// Pin hashes of manually reviewed originals individually.
+const originalFronts={
+  '7290110557478':['original-1-5','14f208832c3b24e07c57150a08fe31a0310bee38373e57e4c938b067109f7a9d'],
+  '7290112349668':['original-1-20','6f99d9e11c66ac2e8697f35d47821530fa3fd740fb6e2ea9023aa6779ad7df4e'],
+  '8008660210052':['original-9-26','f932809e69e5913fbe7ecff662c6d5e4bd96dbfd608b31c246aea56d17a152d6'],
+  '5000396037531':['original-9-64','2fd5f514131d394adecc06addc5154cfd6fdf28d1602894b1d5dfdac3f83ad2d'],
+  '4014400901405':['original-15-167','087e559545a357e6cb98be3ab0bb2a0011ee7efedf7151da8d884871e4bfd086'],
+  '4014400904307':['original-11-36','61299c5fe4362a0ad899e78d9a84b4aab7a51a0919d4784afb6eb5f995c771bc'],
+  '7290001247723':['original-2-15','8099a51ed6ce7776ceacde9ecf7545743009a077fc9eddadab84dd053ea97159'],
+  '6111251460230':['original-1-27','195508b8de9f24f617200d68d95a8a02e45f53a11aa040aec9992a8766cfc790'],
+  '7290000168173':['original-4-83','5b18ab177bbe8d7b879d009b8b0ae0bd8b3a46e621c77c1552ee515b7590b50b'],
+  '033617322616':['original-7-119','d6f61cd8bcfc4deba04003dc1cb74229974b02f6ff547ed9d338811689778b87'],
+  '728229123590':['original-6-47','d5a6541561d20026a8ba2f30c107c6e813b2a8ee60f19383cee7ad57117a4d6c'],
+  '051500255162':['original-16-211','54a8a3676059329ab6a15d058c78be889bbb97f753ac64827b950612b47fdd17'],
+  '4018722343158':['original-8-32','86a95fe74b4002a9d35af20f1e2f456ead07df77dcc524a50300b991ce9a2dc6'],
+  '030000063545':['original-7-51','1147031cc9c45273587c3551d165b508e081fc790b82f6b36bf1ce5f1d260cee'],
+  '9351450004249':['original-1-14','bc39b640ac392d2041e3149e63b97462947b84b585529933f774331f257bffa8'],
+  '8000380152704':['original-1-13','5c244a046d9924d000dc734f519db219e89bb1c42fc9155b8512ba5673ffe216'],
+  '7290013121035':['original-1-15','61208f94bb7cd2418768adb572c1ea44a1318c44e1ec44123f9669e717166fe9'],
+  '7610400075794':['original-1-20','37216e01c65106dc1733bc73a01df41c8e651bb453fa76e3fb46aa1f564e7739'],
+  '7622210406354':['original-10-176','54c38547560283301fc7dfec17eb0b7fc203a4170eaa0f0387504752a51dda53'],
+  '077975095133':['original-1-29','c62ee5775182af3262b5b23d6f90635db0c6ee07230dc1c197174c92e6b17868'],
+  '7290000311135':['original-1-16','3d9afb8a19b65d24a3e027ea355f3941e431ab113a02b08c4baf0efd9ba87fea'],
+  '049000014266':['original-2-58','58b23bb7ff19f0207a41a4bc33cac421613e1533a5b740f5c8175e22090176bf'],
+  '8008698033876':['original-1-58','d414c5ac3a9221ff81a515a5d9bf8e3d3f639e1dac767346dd76e92a7e5f9c36'],
+  '3574661287201':['original-2-15','048bbaa70d2e895f2a0ffc5233a4546e6f81c34061c813a720b919cbb95d380e'],
+  '4018722343141':['original-1-35','4bba3f551c454e4a36c493728f2cc517025d5a705f150f484287b0b5d519fab9'],
+  '031200001597':['original-1-23','c5c50ed009bbe110df8ba02a2baa4b3a9440b726d8d049086d773f3abdec9f23'],
+  '043427130516':['original-1-15','8e265ae9ca30f5e64b8602b75f4e34ee1058226e55bcce1078ac48b39e741d02'],
+  '3046920023368':['original-2-17','617266c6879066b622f37cb0302901a0886076bbf27efdc2a281fb27e5eb7b60'],
+  '016000189102':['original-9-47','e0bf2617952e0469078353505292bb0bcf7c31932fbdabd48b089926038095ca'],
+  '7290010328253':['original-1-20','1daf11486292662d1a965abbb98a25be38f91b484c21ed56d432d8c36209ddef'],
+  '7290111568206':['original-2-7','6f53664f970799288dc9cfcc344864f59887d7e2ffde9b3a08d4c52fd384902c'],
+  '7290011499419':['original-1-19','0894dc65678f94e553ab1b3c74ae555f9d29e385c249b6b66d695fbdac14824e'],
+  '7622201139278':['original-1-23','feac164b594681ef13f894711fe530af03e66c19cf7830bae9e456314d6d2db9'],
+  '7290006764072':['original-1-13','56635a6e417762968c00aee2c848d750fe51f1783214e8f0ab4c7a501d47c716'],
+  '7290102399796':['original-1-25','a6950672f840611a0d1cb4bcabe1f4dfdf66da2969d9f2792182ece5c9957297'],
+  '7290110577254':['original-1-39','8a302206f11ab0fdb29813ed475cb8d63cdefa99d416c4ad1874b269d1b1c2b9'],
+  '4014400904376':['original-1-34','9f63859ab6e86fb148012eac75ea185b2830189a30a7f14a1e56d4a0103c8ef0'],
+  '7290013144768':['original-1-11','2bcb68f4096fd52a032bc927243250cd5ee733d8cac7f6cde18c176bf975e881'],
+  '7290002019787':['original-5-23','67d905af45863cc1709470fb2c3e88c5e4a390d3814cfccbbbc862c636a228ca'],
+  '8003340091280':['original-1-25','2753ed28b840cadfa35d028a8a1ff6a19560a10e52935305c35946382d1bb9e3'],
+  '7290112968807':['original-5-27','4934d1bf000315b4ea5fc2a5dd07f1913e7438b5e806af7e769bed8aa707750f'],
+  '5000189363069':['original-8-170','93f8d3b03256bdd8263dd8bead48dde714f4cfc290aba013f6c857e97355a352'],
+  '7290000040080':['original-1-17','d6d01be48fde5a02e31504a81440ae1e568fa4fd0c5e95de4aa5ae9c9b96f4ec'],
+  '8711000362631':['original-3-25','5752b088582e5c796ef8874c734593cb9f0094ffb68b81211bc9f06f8e74c5b4'],
+  '8711000362747':['original-4-30','a4e794cb332b82a6f074f2998b5ac3b2782aaf9b893589a85bce9ba5c37a8fc8'],
+};
+
 export function validateCards(rows=reviewed,db=credits){
   const files=new Set(readdirSync(root));
   files.delete('credits.json');
@@ -104,11 +153,14 @@ export function validateCards(rows=reviewed,db=credits){
       assert.equal(r.code,row.code);
       assert.equal(r.code.padStart(14,'0'),id.padStart(14,'0'));
       assert.equal([...r.code].reverse().reduce((a,x,i)=>a+Number(x)*(i%2?3:1),0)%10,0);
-      assert.ok(!r.provider||['beauty','petfood'].includes(r.provider));
+      assert.ok(!r.provider||['beauty','petfood','products','food'].includes(r.provider));
       const domain='open'+(r.provider||'food')+'facts.org';
       assert.equal(r.product,'https://world.'+domain+'/product/'+r.code);
       assert.equal(r.license,'https://creativecommons.org/licenses/by-sa/3.0/');
-      assert.match(r.revision,/^front_[a-z]+-\d+-\d+$/);
+      if(r.revision.startsWith('original-')){
+        assert.equal(r.provider,undefined);
+        assert.deepEqual([r.revision,r.sourceHash],originalFronts[id],`Unreviewed original for ${id}`);
+      }else assert.match(r.revision,/^front_[a-z]+-\d+-\d+$/);
       if(r.provider){
         assert.ok(['community','collective'].includes(r.selection));
         const [tag,,version]=r.revision.split('-');
@@ -135,7 +187,7 @@ export function validateCards(rows=reviewed,db=credits){
     assert(image.includes(r.license)&&image.includes(r.source),id);
     const contributor=['community','collective','contributor-org'].includes(r.selection)||image.includes(' | community | ')||image.includes(' | collective | ')||image.includes(' | contributor-org | ');
     if(contributor){
-      assert.equal(r.credit,'© Open Food Facts contributors');
+      assert.equal(r.credit,r.provider==='products'?'© Open Products Facts contributors':'© Open Food Facts contributors');
       assert.equal(r.label,'CC BY-SA 3.0');
     }
     if(contributor||r.commons){

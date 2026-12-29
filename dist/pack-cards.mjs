@@ -49,7 +49,8 @@ function freshPhoto(p,index){
   const r=index[id];
   return r?.commons&&r.id===id&&freshKey(r.name)===id?r:null;
 }
-const providers={beauty:'openbeautyfacts.org',petfood:'openpetfoodfacts.org'};
+const providers={beauty:'openbeautyfacts.org',petfood:'openpetfoodfacts.org',products:'openproductsfacts.org'};
+const sourceCredit=r=>r.provider==='products'?'© Open Products Facts':'© Open Food Facts';
 
 export function packMatch(p,index=rows){
   if(!p)return null;
@@ -68,7 +69,7 @@ export function creditHtml(r){
   const domain=providers[r.provider]||'openfoodfacts.org';
   const refs=r.commons?
     [link(r.commons,'Wikimedia Commons'),'<bdi>'+esc(r.uploader)+'</bdi>',link(r.license,r.label)]:
-    [link('https://world.'+domain+'/product/'+r.code,collective?'© Open Food Facts contributors':'© Open Food Facts'),
+    [link('https://world.'+domain+'/product/'+r.code,sourceCredit(r)+(collective?' contributors':'')),
      ...(collective?[]:['<bdi>'+esc(r.uploader)+'</bdi>']),
      link('https://creativecommons.org/licenses/by-sa/3.0/','CC BY-SA 3.0'),
      link('https://opendatacommons.org/licenses/odbl/1-0/','ODbL'),
@@ -93,7 +94,7 @@ export function loadPackCards(container){
       const note=document.createElement('small');
       note.className='sku-caption';
       note.dir='ltr';
-      note.textContent=r.commons?'Wikimedia Commons':'© Open Food Facts';
+      note.textContent=r.commons?'Wikimedia Commons':sourceCredit(r);
       parent.replaceChildren(img,note);
     },()=>{delete slot.dataset.loading;});
   }

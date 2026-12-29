@@ -2,6 +2,16 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Household products and manually identified fronts, 2026-12-29
+
+The 40,032 distinct catalog IDs were checked against Open Food Facts, Open Beauty Facts, Open Pet Food Facts and Open Products Facts. On this snapshot, 1,861 already displayed a photograph. Of the remainder, 28,694 had no corresponding record in the checked indexes, 2,690 had no photograph, 3,250 needed identity or eligibility review, and 3,537 had at least one image candidate. The last count includes unsuitable and explicitly excluded images. It is an upper bound on additions under the current matching rules, never a publication count.
+
+The 146 distinct additions include 34 [Open Products Facts](https://world.openproductsfacts.org/terms-of-use) fronts, 67 designated [Open Food Facts](https://world.openfoodfacts.org/terms-of-use) fronts and 45 individually reviewed originals. These originals are pinned by catalog ID, source revision and SHA-256 digest. The verifier checks GTIN equivalence including leading zeroes, provider, exact source path, attribution and adaptation bytes. A raw upload is not a front by default. The existing exclusion for 7290104964718 still applies.
+
+The separate database and contents in credits.json retain ODbL 1.0 and DbCL 1.0 notices. Each new WebP is an adaptation under CC BY-SA 3.0 with source, version, contributor and changes recorded. Eleven use collective attribution. Product links point to the contributing project's record. Packaging identification is not an endorsement. No generic substitution for packaged goods.
+
+After this release 2,007 listings resolve to a photograph. The 1,988 registry entries are not a listing count. Unpacked produce can share an exact produce match and one registered asset is unused. Count live matches with packMatch against current catalog listings, never by counting files.
+
 ## Alternate languages and recovered package fronts, 2026-12-29
 
 This pass adds 205 photographs for 205 more listings. It includes 174 Open Food Facts, 28 Open Beauty Facts and 3 Open Pet Food Facts originals. The 1,842 reviewed files cover 1,861 of 40,032 catalog listings, including 83 of 976 on the fruit and vegetable shelves. The two 125 g blueberry packs have independent source images. Neither image stands in for other blueberry packs.
