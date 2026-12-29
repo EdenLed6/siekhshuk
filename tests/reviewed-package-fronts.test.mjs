@@ -7,6 +7,28 @@ import {productImage} from '../dist/catalog-images.mjs';
 import {validateCards} from '../scripts/verify-card-photos.mjs';
 
 const credits=JSON.parse(readFileSync(new URL('../dist/assets/pack-cards/credits.json',import.meta.url)));
+test('manual food fronts preserve producer and app credits, exact unit sizes and GTIN padding',()=>{
+  for(const [id,selection,revision] of [
+    ['8076809574631','producer','original-30-168'],
+    ['8076809576352','producer','original-12-70'],
+    ['7290006775894','contributor-org','original-3-21'],
+    ['7610008056874','contributor-org','original-1-14'],
+    ['712963004390','contributor-org','original-1-15']
+  ]){
+    const r=credits[id],p=rows[id];
+    assert.equal(r.revision,revision);
+    assert.equal(r.selection,selection);
+    assert.equal(r.uploader,selection==='producer'?'org-barilla-france-sa':'org-app-foodbowel');
+    assert.ok(creditHtml(p).includes('https://world.openfoodfacts.org/product/'+r.code));
+    assert.equal(packMatch(p),p);
+    assert.equal(packMatch({...p,size:'different'}),null);
+  }
+  assert.equal(credits['712963004390'].code,'0712963004390');
+  const id='7290006775894';
+  assert.throws(()=>validateCards(rows,{...credits,[id]:{...credits[id],selection:'producer'}}),/Organization uploader mismatch/);
+  assert.throws(()=>validateCards(rows,{...credits,[id]:{...credits[id],sourceHash:credits['7610008056874'].sourceHash}}),/Unreviewed original/);
+});
+
 test('each beauty original needs a pinned provider, source file and digest',()=>{
   const id='3474636397891',r=credits[id];
   assert.equal(r.provider,'beauty');

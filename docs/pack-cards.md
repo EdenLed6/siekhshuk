@@ -2,6 +2,12 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Alternative food fronts from organization uploads, 2026-12-29
+
+Five additional listings match reviewed originals in the [Open Food Facts archive](https://registry.opendata.aws/openfoodfacts-images/). Two were contributed by Barilla France (500 g Fusilli Bucati Corti and 250 g gluten-free lasagne). Three were contributed through Foodbowel (400 g sugar-free marble cake, 100 g Ragusa Classique and 300 g dark chocolate biscuits). The app is credited as a contributor only. Each record pins the exact original upload and file digest. Crops are distributed under CC BY-SA 3.0, with attribution and adaptations in both the WebP and the separate credits database.
+
+The review covered 324 previously unseen files associated with 71 catalog IDs, including multiple views of the same packs. The five additions raise active coverage from 2,013 to 2,018 distinct catalog IDs on this snapshot. No historical prices or product identity rules changed.
+
 ## Incremental personal care review, 2026-12-29
 
 The pinned Open Food Facts database revision 027bc8b255e09b1a22b8eee0955b1d0065bae507 supplied updated beauty and pet data. The food delta ending at 1798526776 and the sister databases yielded four additional designated fronts and 145 alternative views for inspection. Six [Open Beauty Facts](https://world.openbeautyfacts.org/terms-of-use) records passed review. COSRX uses a designated front. The two Kérastase shampoos, Dove hand cream, Himalaya lip balm and Gliss shampoo use individually reviewed original uploads. Their GTIN, provider, revision, path and file digest are checked. The [credits registry](../dist/assets/pack-cards/credits.json) records each adaptation and contributor under CC BY-SA 3.0, including one collective credit. Database and contents licensing is unchanged.

@@ -20445,5 +20445,55 @@ export default {
     "revision": "original-1-4",
     "code": "9000100549837",
     "provider": "beauty"
+  },
+  "8076809574631": {
+    "id": "8076809574631",
+    "name": "פוזילי בוקטי קורטי500גר",
+    "size": "500 גרם",
+    "brand": "ברילה",
+    "hash": "cd2bb187d930ccafad5294df775e657a8276d811a36cfa341aef1567bf0ed65d",
+    "uploader": "org-barilla-france-sa",
+    "revision": "original-30-168",
+    "code": "8076809574631"
+  },
+  "7290006775894": {
+    "id": "7290006775894",
+    "name": "אחוה עוגה שיש ללא סו",
+    "size": "400 גרם",
+    "brand": "אחוה",
+    "hash": "c30fcb7f71ded576cacc6f595bc53970a06462d5802ebce71a20d2db3652de52",
+    "uploader": "org-app-foodbowel",
+    "revision": "original-3-21",
+    "code": "7290006775894"
+  },
+  "8076809576352": {
+    "id": "8076809576352",
+    "name": "לזניה לל\"ג 250ג ברילה",
+    "size": "250 גרם",
+    "brand": "ברילה גי.אי.אר פרטלי ס.פ",
+    "hash": "23bfefda1ec28dd1b20b7ddf12c6de4066e0ca385ffc39de6e424181e2f15101",
+    "uploader": "org-barilla-france-sa",
+    "revision": "original-12-70",
+    "code": "8076809576352"
+  },
+  "7610008056874": {
+    "id": "7610008056874",
+    "name": "חטיף שוקולד רגוסה פר",
+    "size": "100 גרם",
+    "brand": "קמיל בלוך",
+    "hash": "55db9ca6550f9c8b61edd185c945c241169eb823a53e8682fb34b0ec09fddff5",
+    "uploader": "org-app-foodbowel",
+    "revision": "original-1-14",
+    "code": "7610008056874"
+  },
+  "712963004390": {
+    "id": "712963004390",
+    "name": "עוגיות שוקולד מריר 3",
+    "size": "300 גרם",
+    "brand": "",
+    "hash": "fbf595a6a86a15b370808b1bbac1be104d9fffa56e7d71cbec2eabe72f79d2cc",
+    "uploader": "org-app-foodbowel",
+    "revision": "original-1-15",
+    "code": "0712963004390"
   }
 };

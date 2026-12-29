@@ -35,6 +35,8 @@ const producerFronts={
   '8076808050440':'org-barilla-france-sa front_en-44-271',
   '8076808070882':'org-barilla-france-sa front_de-15-122',
   '8076809513388':'org-barilla-france-sa front_fr-67-1823',
+  '8076809574631':'org-barilla-france-sa original-30-168',
+  '8076809576352':'org-barilla-france-sa original-12-70',
   '8076809583503':'org-barilla-france-sa front_fr-2-18',
   '8076809585644':'org-barilla-france-sa front_fr-2-26',
   '8445290183286':'org-nestle-france front_fr-2-144',
@@ -56,6 +58,11 @@ const packEvidence={
 
 // Pin hashes of manually reviewed originals individually.
 const originalFronts={
+  '8076809574631':['original-30-168','39f3549d4908cec8ab38d22208617a3c6a5651f0775a6ce795fe547f81598d99'],
+  '8076809576352':['original-12-70','6a5f71e29edfbed709808c1d0adf855008806b90ebbd1daf120b7fddca16be99'],
+  '7290006775894':['original-3-21','3133231090ea91a24cc1fac51a6b4c88795584b111692314c0a0ad877a512274'],
+  '7610008056874':['original-1-14','ee31252c41fe48afe61fa5f266325fae00ce0cb2fd820f14997665a3cb6e50b8'],
+  '712963004390':['original-1-15','2c443e0e4e4294116e1ca7ef4f08312b48f3783dacc6a7216183ca8820d95e5a'],
   '3474636397891':['original-3-19','5c10bd4217cc3f07203471845f12d62d874aeb0561f7c60eedad4c8a01ba3314','beauty'],
   '3474636954766':['original-1-10','abb1b2f141eca01153d81d5c90fe805ca5e63c7d765b3e0d5061c5a5a41e8c00','beauty'],
   '8710447275313':['original-1-14','c86da8b9309c944305082014414c2a8de1f6c1d372c284559f5cb2f4e6423657','beauty'],
