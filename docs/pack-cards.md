@@ -2,6 +2,16 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Alternate languages and recovered package fronts, 2026-12-29
+
+This pass adds 205 photographs for 205 more listings. It includes 174 Open Food Facts, 28 Open Beauty Facts and 3 Open Pet Food Facts originals. The 1,842 reviewed files cover 1,861 of 40,032 catalog listings, including 83 of 976 on the fruit and vegetable shelves. The two 125 g blueberry packs have independent source images. Neither image stands in for other blueberry packs.
+
+We compared alternative front selections, package text and source revisions against the local item, checked the original and adapted file digests and removed duplicate matches. We withheld cases including a 90 g versus 92 g chocolate tablet, an ambiguous pastry description and an unresolved 700 g versus 700 ml sauce. An alternate language on its own does not establish equivalence.
+
+The [separate downloadable registry](../dist/assets/pack-cards/credits.json) includes the original image and product URLs, contributor, source revision, edits, license and checksums. There are 17 collective credits in this batch. All adaptations retain [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) and embedded attribution. The 25 rotations are noted alongside background isolation, resizing and conversion. The registry retains ODbL and DbCL notices. No product or price data was imported from those projects.
+
+Verify with `node scripts/verify-card-photos.mjs` and `node --test tests/reviewed-package-fronts.test.mjs`. Revert the release commit together with its files and registry changes if needed.
+
 ## Additional packaged fronts, 2026-12-29
 
 The follow-up review of 2,982 unmatched Open Food Facts fronts added 334 distinct photographs for 334 listings. The catalog audit found 1,637 registered photographs and 1,656 matches across 40,032 listings. Fruit and vegetable shelves now have 80 matches among 976 listings. The five additions there are specific packs of basil, Salanova mix, blueberries, asparagus and sliced jalapeños. No loose produce alias was added.
