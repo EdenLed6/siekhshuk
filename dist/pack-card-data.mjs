@@ -20495,5 +20495,105 @@ export default {
     "uploader": "org-app-foodbowel",
     "revision": "original-1-15",
     "code": "0712963004390"
+  },
+  "7290008752244": {
+    "id": "7290008752244",
+    "name": "תפוציפס קראנצ גריל 50ג",
+    "size": "50 גרם",
+    "brand": "שטראוס פריטו ליי בע\"מ",
+    "hash": "6e49a5da013e16d4d8253a70ef8c785addc325913284c29635ee6253ef3f9216",
+    "uploader": "kiliweb",
+    "revision": "front_en-2-8",
+    "code": "7290008752244"
+  },
+  "7290018893401": {
+    "id": "7290018893401",
+    "name": "צוקטה שוקול.מריר70% 100ג",
+    "size": "1 יחידות",
+    "brand": "צ'וקולטס דל נורטה אס.איי",
+    "hash": "a10826e205929d07a9e1bae65779ef3c1d48561cec920d0042232973d96c31fb",
+    "uploader": "municorn-calorie-counter-app",
+    "revision": "front_en-1-3",
+    "code": "7290018893401"
+  },
+  "7290019153078": {
+    "id": "7290019153078",
+    "name": "שוופס ביטר למון לייט1.5ל",
+    "size": "1.50 ליטר",
+    "brand": "יפאורה תבורי בעמ",
+    "hash": "2c670bf08423f0414636bb2cda9bf4fc142984912aa1e3013cf26703bde6e53a",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3",
+    "code": "7290019153078"
+  },
+  "7290119380916": {
+    "id": "7290119380916",
+    "name": "אקטימל תות 16*108ג",
+    "size": "1.73 קילוגרם",
+    "brand": "שטראוס בריאות בע\"מ",
+    "hash": "5d152e067e057d9081b8ac39f48ad7a9f40c8defe2b23b6c4ea6ed65993bf91b",
+    "uploader": "shmuelzon",
+    "revision": "front_he-1-3",
+    "code": "7290119380916"
+  },
+  "7290019790167": {
+    "id": "7290019790167",
+    "name": "חלב קפה וניל800 רמת גולן",
+    "size": "800 מיליליטר",
+    "brand": "מחלבות רמת הגולן",
+    "hash": "d28357b489fb9b3bf80eb9316014ac365571203591357075351b8a8b6a0b2dac",
+    "uploader": "macrofactor",
+    "revision": "front_he-3-8",
+    "code": "7290019790167"
+  },
+  "7290120669697": {
+    "id": "7290120669697",
+    "name": "גומי 100 גרם - נחש",
+    "size": "1 יחידות",
+    "brand": "",
+    "hash": "a0b051da0e303c07e3fcf0a83fabe8ce1f6063a6e9c9c528372c2ea1e6eda228",
+    "uploader": "libra",
+    "revision": "front_he-1-3",
+    "code": "7290120669697"
+  },
+  "7290120669895": {
+    "id": "7290120669895",
+    "name": "גומי 100 גרם - לב",
+    "size": "1 יחידות",
+    "brand": "",
+    "hash": "f002da6220d94d2484941d0b1f399defe79e1befcef27fae4a319c447bddde2a",
+    "uploader": "libra",
+    "revision": "front_he-1-3",
+    "code": "7290120669895"
+  },
+  "037600297943": {
+    "id": "037600297943",
+    "name": "מטבל סלסה חריפה 439 גרם",
+    "size": "439 גרם",
+    "brand": "הורמל",
+    "hash": "b6f506234b81028d8e4080f3851bd921d19bebea36115d9c5ffd59c76bcadf62",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3",
+    "code": "0037600297943"
+  },
+  "4823077647567": {
+    "id": "4823077647567",
+    "name": "חטיף פתיתי וופל עם קוקוס",
+    "size": "500 גרם",
+    "brand": "",
+    "hash": "e5a074facdc2ea5cb6c9590bd268313588bc8dbc4f8d5ffd1c96177af24d9c79",
+    "uploader": "zyxxy",
+    "revision": "front_uk-1-25",
+    "code": "4823077647567"
+  },
+  "7290000120874": {
+    "id": "7290000120874",
+    "name": "ממרח הלמנס לייט 424ג",
+    "size": "424 גרם",
+    "brand": "יוניליוור ארה\"ב שיקאגו",
+    "hash": "525fa41c530d75969d2c47ed2ad97a8ba0530ef0f90580b26641fceb746785d0",
+    "uploader": "negev1",
+    "revision": "original-4-29",
+    "code": "7290000120874"
   }
 };

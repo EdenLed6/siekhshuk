@@ -7,6 +7,29 @@ import {productImage} from '../dist/catalog-images.mjs';
 import {validateCards} from '../scripts/verify-card-photos.mjs';
 
 const credits=JSON.parse(readFileSync(new URL('../dist/assets/pack-cards/credits.json',import.meta.url)));
+test('paired evidence stays with its exact front and unit count',()=>{
+  const ids=['7290008752244','7290018893401','7290019153078','7290119380916','7290019790167',
+    '7290120669697','7290120669895','037600297943','4823077647567','7290000120874'];
+  for(const id of ids){
+    const p=rows[id],r=credits[id];
+    assert.ok(p&&r,id);
+    assert.equal(packMatch(p),p);
+    assert.equal(r.selection,'community');
+    assert.equal(r.code.padStart(14,'0'),id.padStart(14,'0'));
+    assert.equal(r.sourceHash.length,64);
+    assert.ok(creditHtml(p).includes(r.product));
+    assert.equal(packMatch({...p,name:p.name+' אחר'}),null);
+    assert.equal(packMatch({...p,size:'different'}),null);
+  }
+  assert.equal(new Set(ids.map(id=>credits[id].sourceHash)).size,ids.length);
+  const snakes=rows['7290120669697'],hearts=rows['7290120669895'];
+  assert.notEqual(snakes.hash,hearts.hash);
+  assert.equal(packMatch({...snakes,id:hearts.id}),null);
+  assert.equal(packMatch({...rows['7290119380916'],name:'אקטימל תות 8*108ג'}),null);
+  assert.equal(credits['7290000120874'].revision,'original-4-29');
+  assert.match(credits['4823077647567'].changes,/rotation/i);
+});
+
 test('manual food fronts preserve producer and app credits, exact unit sizes and GTIN padding',()=>{
   for(const [id,selection,revision] of [
     ['8076809574631','producer','original-30-168'],
