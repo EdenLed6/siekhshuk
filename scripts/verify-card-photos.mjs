@@ -56,6 +56,11 @@ const packEvidence={
 
 // Pin hashes of manually reviewed originals individually.
 const originalFronts={
+  '3474636397891':['original-3-19','5c10bd4217cc3f07203471845f12d62d874aeb0561f7c60eedad4c8a01ba3314','beauty'],
+  '3474636954766':['original-1-10','abb1b2f141eca01153d81d5c90fe805ca5e63c7d765b3e0d5061c5a5a41e8c00','beauty'],
+  '8710447275313':['original-1-14','c86da8b9309c944305082014414c2a8de1f6c1d372c284559f5cb2f4e6423657','beauty'],
+  '8901138509231':['original-7-34','e7a3d3c6bfb31dfd274f905ef8e3e540aea41c601a99b246c95fcc641c35d508','beauty'],
+  '9000100549837':['original-1-4','fce17c8581576bcb8e8fc430f50a3b1cff8a5fe0c728d26372a217dbdc58c5d8','beauty'],
   '7290110557478':['original-1-5','14f208832c3b24e07c57150a08fe31a0310bee38373e57e4c938b067109f7a9d'],
   '7290112349668':['original-1-20','6f99d9e11c66ac2e8697f35d47821530fa3fd740fb6e2ea9023aa6779ad7df4e'],
   '8008660210052':['original-9-26','f932809e69e5913fbe7ecff662c6d5e4bd96dbfd608b31c246aea56d17a152d6'],
@@ -157,15 +162,17 @@ export function validateCards(rows=reviewed,db=credits){
       const domain='open'+(r.provider||'food')+'facts.org';
       assert.equal(r.product,'https://world.'+domain+'/product/'+r.code);
       assert.equal(r.license,'https://creativecommons.org/licenses/by-sa/3.0/');
-      if(r.revision.startsWith('original-')){
-        assert.equal(r.provider,undefined);
-        assert.deepEqual([r.revision,r.sourceHash],originalFronts[id],`Unreviewed original for ${id}`);
+      const original=r.revision.startsWith('original-');
+      if(original||Object.hasOwn(originalFronts,id)){
+        const [revision,hash,provider]=originalFronts[id]||[];
+        assert.deepEqual([r.revision,r.sourceHash,r.provider],[revision,hash,provider],`Unreviewed original for ${id}`);
       }else assert.match(r.revision,/^front_[a-z]+-\d+-\d+$/);
       if(r.provider){
         assert.ok(['community','collective'].includes(r.selection));
-        const [tag,,version]=r.revision.split('-');
+        const [tag,number,version]=r.revision.split('-');
         const folder=r.code.length>9?r.code.replace(/^(...)(...)(...)/,'$1/$2/$3/'):r.code;
-        assert.equal(r.source,'https://images.'+domain+'/images/products/'+folder+'/'+tag+'.'+version+'.400.jpg');
+        const fileStem=original?number:tag+'.'+version;
+        assert.equal(r.source,'https://images.'+domain+'/images/products/'+folder+'/'+fileStem+'.400.jpg');
       }else{
         assert.equal(r.source,'https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/'+
           r.code.padStart(13,'0').replace(/^(...)(...)(...)/,'$1/$2/$3/')+'/'+r.revision.split('-')[1]+'.jpg');

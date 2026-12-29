@@ -2,6 +2,12 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Incremental personal care review, 2026-12-29
+
+The pinned Open Food Facts database revision 027bc8b255e09b1a22b8eee0955b1d0065bae507 supplied updated beauty and pet data. The food delta ending at 1798526776 and the sister databases yielded four additional designated fronts and 145 alternative views for inspection. Six [Open Beauty Facts](https://world.openbeautyfacts.org/terms-of-use) records passed review. COSRX uses a designated front. The two Kérastase shampoos, Dove hand cream, Himalaya lip balm and Gliss shampoo use individually reviewed original uploads. Their GTIN, provider, revision, path and file digest are checked. The [credits registry](../dist/assets/pack-cards/credits.json) records each adaptation and contributor under CC BY-SA 3.0, including one collective credit. Database and contents licensing is unchanged.
+
+The active snapshot now matches 2,013 of 40,032 IDs. The other 143 checked views are not approved. A new upload, a matching product family or a matching barcode alone cannot override an unresolved package, quality or rights issue.
+
 ## Household products and manually identified fronts, 2026-12-29
 
 The 40,032 distinct catalog IDs were checked against Open Food Facts, Open Beauty Facts, Open Pet Food Facts and Open Products Facts. On this snapshot, 1,861 already displayed a photograph. Of the remainder, 28,692 had no corresponding record in the checked indexes, 2,690 had no photograph, 3,252 needed identity or eligibility review (including two Open Products Facts matches with inconsistent pack sizes found when auditing the provider exclusions), and 3,537 had at least one image candidate. The last count includes unsuitable and explicitly excluded images. It is an upper bound on additions under the current matching rules, never a publication count.

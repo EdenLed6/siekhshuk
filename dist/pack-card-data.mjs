@@ -20379,5 +20379,71 @@ export default {
     "uploader": "tacinte",
     "revision": "original-4-30",
     "code": "8711000362747"
+  },
+  "8809598454644": {
+    "id": "8809598454644",
+    "name": "שמן רטינול 20 מ\"ל",
+    "size": "20 מיליליטר",
+    "brand": "COSRX",
+    "hash": "3b954063b3bbbda61a8ce6edd4811b6d12ca0bf6a5d3bfdc33badc6c2e7c0d53",
+    "uploader": "dmnats",
+    "revision": "front_es-1-3",
+    "code": "8809598454644",
+    "provider": "beauty"
+  },
+  "3474636397891": {
+    "id": "3474636397891",
+    "name": "ווליומיפיק שמפו",
+    "size": "250 מיליליטר",
+    "brand": "לוריאל פרופסיונל",
+    "hash": "8951b9c2fc9604a4d7cd72e94ebc6760f7f4402e67e3e1a213b9043c584ca9e2",
+    "uploader": "smoothie-app",
+    "revision": "original-3-19",
+    "code": "3474636397891",
+    "provider": "beauty"
+  },
+  "3474636954766": {
+    "id": "3474636954766",
+    "name": "ספסיפיק בן דיוולנט שמפו",
+    "size": "250 מיליליטר",
+    "brand": "לוריאל פרופסיונל",
+    "hash": "47d02eddfff3dcfc40b3ee930cfee0449b2bfc606085fc6874298e3b6e1e1222",
+    "uploader": "smoothie-app",
+    "revision": "original-1-10",
+    "code": "3474636954766",
+    "provider": "beauty"
+  },
+  "8710447275313": {
+    "id": "8710447275313",
+    "name": "דאב ק.ידיים שמן קוקוס75מ",
+    "size": "75 מיליליטר",
+    "brand": "יוניליוור פולין",
+    "hash": "1f66e02d3e9e165850115195869ad32e61f8d2cfe6e1ab0272eab946a46f9a32",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "original-1-14",
+    "code": "8710447275313",
+    "provider": "beauty"
+  },
+  "8901138509231": {
+    "id": "8901138509231",
+    "name": "הימאליה שפתון מרגיע",
+    "size": "1 יחידות",
+    "brand": "נאופארם",
+    "hash": "570542a145c74a32717cf88c4ada88decb6c98b72db5d037f00b0065fde1f84d",
+    "uploader": "personn",
+    "revision": "original-7-34",
+    "code": "8901138509231",
+    "provider": "beauty"
+  },
+  "9000100549837": {
+    "id": "9000100549837",
+    "name": "שמפו שמני הזנה 400 מ\"ל",
+    "size": "400 מיליליטר",
+    "brand": "הנקל סוד",
+    "hash": "7265863e9878c26f868837d539dd046f50e79c7557972d8c5b8dbf4e78a96308",
+    "uploader": "smoothie-app",
+    "revision": "original-1-4",
+    "code": "9000100549837",
+    "provider": "beauty"
   }
 };

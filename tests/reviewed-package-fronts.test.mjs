@@ -7,6 +7,22 @@ import {productImage} from '../dist/catalog-images.mjs';
 import {validateCards} from '../scripts/verify-card-photos.mjs';
 
 const credits=JSON.parse(readFileSync(new URL('../dist/assets/pack-cards/credits.json',import.meta.url)));
+test('each beauty original needs a pinned provider, source file and digest',()=>{
+  const id='3474636397891',r=credits[id];
+  assert.equal(r.provider,'beauty');
+  assert.match(r.source,/\/3\.400\.jpg$/);
+  assert.match(creditHtml(rows[id]),/world\.openbeautyfacts\.org\/product\/3474636397891/);
+  for(const change of [{source:r.source.replace('/3.400.jpg','/4.400.jpg')},{sourceHash:'0'.repeat(64)}]){
+    assert.throws(()=>validateCards(rows,{...credits,[id]:{...r,...change}}),/Unreviewed original|400\.jpg/);
+  }
+  assert.throws(()=>validateCards({...rows,[id]:{...rows[id],provider:'petfood'}},
+    {...credits,[id]:{...r,provider:'petfood',product:r.product.replace('beauty','petfood'),source:r.source.replace('beauty','petfood')}}),/Unreviewed original/);
+  for(const key of [id,'3474636954766','8710447275313','8901138509231','9000100549837','8809598454644']){
+    assert.equal(packMatch(rows[key]),rows[key]);
+    assert.equal(packMatch({...rows[key],size:'other'}),null);
+  }
+});
+
 test('reviewed originals stay bound to their exact listing, revision and digest',()=>{
   const id='7290110557478';
   assert.equal(credits['033617322616'].code,'0033617322616');
