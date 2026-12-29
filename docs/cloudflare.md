@@ -6,7 +6,9 @@ The production build account must be able to read script settings, manage both W
 
 Run `node scripts/check-regional-delivery.mjs` after building. The same revision covers the branch directory, report and grouped bundles. The browser requests a single batch of up to 32 regional groups. It refetches the directory once on a 409. Older clients keep both legacy formats. A stale report still blocks every saved offer route.
 
-For a combined rollback from a verified main revision, set `CHICSHUK_COMBINED_WORKER=1` for the deployment and verify the exact refresh report and regional revision. The private service remains disconnected. Unset the flag for the next reviewed split deployment. Never restore an older price snapshot to fix a site issue.
+The dry run exercises both layouts and enforces the 64 MiB limit per selected upload before any publish. An oversized combined artifact prevents combined rollback. In that case revert the affected code or assets on current main, retain the latest verified data and use a validated split build.
+
+For a combined rollback from a verified main revision, set `CHICSHUK_COMBINED_WORKER=1` for both the dry run and deployment and verify the exact refresh report and regional revision. The private service remains disconnected. Unset the flag for the next reviewed split deployment. Never restore an older price snapshot to fix a site issue.
 
 Existing Worker: `siekhshuk`. Production branch: `main`. Intended URL: https://siekhshuk.edenledom6.workers.dev/
 
