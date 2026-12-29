@@ -7,6 +7,27 @@ import {productImage} from '../dist/catalog-images.mjs';
 import {validateCards} from '../scripts/verify-card-photos.mjs';
 
 const credits=JSON.parse(readFileSync(new URL('../dist/assets/pack-cards/credits.json',import.meta.url)));
+test('alternate panels stay pinned to the reviewed originals and listing sizes',()=>{
+  const ids=['7290000474502','7290114310536','4750616001217','5000289925440','5411681014005'];
+  for(const id of ids){
+    const p=rows[id],r=credits[id];
+    assert.ok(p&&r,id);
+    assert.equal(packMatch(p),p);
+    assert.equal(packMatch({...p,size:'different'}),null);
+    assert.equal(r.code,id);
+    assert.match(r.revision,/^original-[0-9]+-[0-9]+$/);
+    assert.equal(r.selection,id==='4750616001217'?'collective':'community');
+    assert.ok(creditHtml(p).includes(r.product));
+  }
+  const id=ids[0];
+  const swapped={...credits,[id]:{...credits[id],sourceHash:credits[ids[1]].sourceHash}};
+  assert.throws(()=>validateCards(rows,swapped),/Unreviewed original/);
+  assert.match(credits['5411681014005'].changes,/Rotation/);
+  const drained=rows['7290011587307'];
+  assert.equal(drained.size,'200 גרם');
+  assert.equal(packMatch({...drained,size:'400 גרם'}),null);
+});
+
 test('paired evidence stays with its exact front and unit count',()=>{
   const ids=['7290008752244','7290018893401','7290019153078','7290119380916','7290019790167',
     '7290120669697','7290120669895','037600297943','4823077647567','7290000120874'];
