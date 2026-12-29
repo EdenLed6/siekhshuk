@@ -2,6 +2,15 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Verifying the exact mix and mint variant, 2026-12-30
+
+Two community photographs add two active products, reaching 2,040 of 40,032 distinct listings. The following sources confirm the identities. The photographs come from Open Food Facts.
+
+- [Osem](<https://www.nestleprofessional.co.il/sm/htyp-bmbh-bysly-myqs>) identifies 7290106578692 as the 80 g Bamba and Bissli Grill mix. The [front by kiliweb](https://world.openfoodfacts.org/product/7290106578692) shows both snacks, the mix name and 80 g. Revision `front_fr-1-3`.
+- [Super-Pharm](<https://shop.super-pharm.co.il/food-and-drinks/snacks-and-sweets/gum/%D7%92%D7%95%D7%9E%D7%99-%D7%9C%D7%A2%D7%99%D7%A1%D7%94-%D7%9C%D7%9C%D7%90-%D7%A1%D7%95%D7%9B%D7%A8-%D7%91%D7%98%D7%A2%D7%9D-%D7%A1%D7%A4%D7%99%D7%A8%D7%9E%D7%99%D7%A0%D7%98-%D7%A2%D7%93%D7%99%D7%9F/p/504702>) links 7290106721920 to one 66 g jar of sugar-free MUST spearmint, described as mild mint. The [front by ransctr](https://world.openfoodfacts.org/product/7290106721920) shows the same variant, jar and weight. Revision `front_en-2-5`.
+
+Both original file digests, uploader records and selected revisions were checked. Each photo depicts ordinary packaging with no separate advertisement or character artwork. The package names were checked independently of raw supplier labels. The isolated, resized WebP adaptations retain [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) attribution in their metadata and the [credits registry](../dist/assets/pack-cards/credits.json).
+
 ## Verifying photos outside the front view, 2026-12-29
 
 Six additional photos match active products, reaching 2,038 of 40,032 listings. Five were uploaded under ingredient or nutrition tags. Each original is pinned by product, revision and digest in the verifier. A tag alone never qualifies a photograph.

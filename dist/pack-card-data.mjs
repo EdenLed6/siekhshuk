@@ -20699,5 +20699,25 @@ export default {
     "uploader": "beerdecoded",
     "revision": "original-14-119",
     "code": "5411681014005"
+  },
+  "7290106578692": {
+    "id": "7290106578692",
+    "name": "חטיף במבה ביסלי מיקס",
+    "size": "80 גרם",
+    "brand": "פרו מן יו פתרונות אריזה מתקדמים לענף המזון",
+    "hash": "2270544c4cdd9f48a80c2a217aa22ac1a09a689a3b3cc2779c2ae9f625bbb9a2",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3",
+    "code": "7290106578692"
+  },
+  "7290106721920": {
+    "id": "7290106721920",
+    "name": "מסטיק ספירמינט ציקלט66ג",
+    "size": "66 גרם",
+    "brand": "אסקום קונפקשיין",
+    "hash": "c51f12314f8e08ca5be475e8a5dee918bff15f41004c5e683b9e762d795d14d0",
+    "uploader": "ransctr",
+    "revision": "front_en-2-5",
+    "code": "7290106721920"
   }
 };
