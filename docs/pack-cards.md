@@ -2,6 +2,12 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Keetly and drained quantities, 2026-12-29
+
+Four additional active products have photographs, giving 2,032 of 40,032 in this snapshot. For Ortega yellow corn taco shells (041501519455, 12 shells, 140 g), the front and barcode views match the same record in [Keetly's own photography subset](https://github.com/kritikachugh/keetly_datasets/blob/34cea82c9810d1be15ccfb01126a36ae146587e9/LICENSE-DATA.md). Only this reviewed front is included under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The credit identifies the source, revision, supporting barcode image, digests and edits. The verifier pins this record so the permission cannot extend to unrelated items in a mixed collection.
+
+Three Open Food Facts fronts use the drained weight printed on the matching packaging. The green olives (7290016272031) show 560 g and 275 g drained, the smoked salmon (7290117261569) 120 g and 72 g drained, and the corn (7290119670918) 340 g and 285 g drained. The original photographs and edited versions are credited under CC BY-SA 3.0. No weight conversion or tolerance was added to matching.
+
 ## Pairing package views, 2026-12-29
 
 Ten new Open Food Facts photographs cover ten additional active IDs, taking the snapshot from 2,018 to 2,028. Nine fronts had supporting pictures from the same contributor on the same product within two minutes. These views helped verify details such as the 50 g bag of grill chips and the 1.5 L light bitter lemon. Time proximity alone does not establish identity. The remaining photograph shows the 424 g Hellmann's Light jar in a packaging upload. Its original revision and digest are pinned in the verifier.

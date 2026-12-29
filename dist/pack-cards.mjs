@@ -50,7 +50,7 @@ function freshPhoto(p,index){
   return r?.commons&&r.id===id&&freshKey(r.name)===id?r:null;
 }
 const providers={beauty:'openbeautyfacts.org',petfood:'openpetfoodfacts.org',products:'openproductsfacts.org'};
-const sourceCredit=r=>r.provider==='products'?'© Open Products Facts':'© Open Food Facts';
+const sourceCredit=r=>r.provider==='keetly'?'Keetly':r.provider==='products'?'© Open Products Facts':'© Open Food Facts';
 
 export function packMatch(p,index=rows){
   if(!p)return null;
@@ -67,13 +67,16 @@ export function creditHtml(r){
   const edit=ui('חיתוך והמרה','Cropped and converted');
   const collective=r.uploader==='openfoodfacts-contributors';
   const domain=providers[r.provider]||'openfoodfacts.org';
-  const refs=r.commons?
+  const registry=link('/assets/pack-cards/credits.json',ui('מקורות ונתונים','Sources and data'));
+  const refs=r.provider==='keetly'?
+    [link(r.product,sourceCredit(r)),link(r.license,r.label),registry]:
+    r.commons?
     [link(r.commons,'Wikimedia Commons'),'<bdi>'+esc(r.uploader)+'</bdi>',link(r.license,r.label)]:
     [link('https://world.'+domain+'/product/'+r.code,sourceCredit(r)+(collective?' contributors':'')),
      ...(collective?[]:['<bdi>'+esc(r.uploader)+'</bdi>']),
      link('https://creativecommons.org/licenses/by-sa/3.0/','CC BY-SA 3.0'),
      link('https://opendatacommons.org/licenses/odbl/1-0/','ODbL'),
-     link('/assets/pack-cards/credits.json',ui('מקורות ונתונים','Sources and data'))];
+     registry];
   return '<div class="pack-credit">'+refs.concat(edit).join(' · ')+'</div>';
 }
 
