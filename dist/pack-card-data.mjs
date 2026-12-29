@@ -20639,5 +20639,65 @@ export default {
     "product": "https://github.com/kritikachugh/keetly_datasets/tree/34cea82c9810d1be15ccfb01126a36ae146587e9/product/041501519455",
     "license": "https://creativecommons.org/publicdomain/zero/1.0/",
     "label": "CC0 1.0"
+  },
+  "7290011587307": {
+    "id": "7290011587307",
+    "name": "ארטישוק תחתיות 200גר",
+    "size": "200 גרם",
+    "brand": "תומר",
+    "hash": "1413547f726576924447a0f35984a29fd6ea676a184389bd8547fe7fcd7a2bac",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3",
+    "code": "7290011587307"
+  },
+  "7290000474502": {
+    "id": "7290000474502",
+    "name": "גבינה לבנה 5% שומן 250 ג",
+    "size": "250 גרם",
+    "brand": "טרה",
+    "hash": "02267cf30470a22bc72fdecc444fe0152ec3f2c0f0d814eb9afeff89e07b84d6",
+    "uploader": "municorn-calorie-counter-app",
+    "revision": "original-2-7",
+    "code": "7290000474502"
+  },
+  "7290114310536": {
+    "id": "7290114310536",
+    "name": "מולר אקטיב לייט וניל200ג",
+    "size": "200 גרם",
+    "brand": "",
+    "hash": "d4236d69ac96e94557488bf71844ca24b8ac5876f469487243d2371f4f37da42",
+    "uploader": "municorn-calorie-counter-app",
+    "revision": "original-2-12",
+    "code": "7290114310536"
+  },
+  "4750616001217": {
+    "id": "4750616001217",
+    "name": "סרדינים בשמן 240 גר",
+    "size": "240 גרם",
+    "brand": "",
+    "hash": "90a370b1d8b0b7e91e715dd415aaac057fb87c99967355d85a2fa1bfc65f8ae9",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "original-1-9",
+    "code": "4750616001217"
+  },
+  "5000289925440": {
+    "id": "5000289925440",
+    "name": "גין גורדון 700 מ\"ל",
+    "size": "700 מיליליטר",
+    "brand": "אלכסנדר גורדון",
+    "hash": "6c5e7f9d0419b4ac3c511706032370de8b288f3bf30bc8b55ea009ec00118f23",
+    "uploader": "twoflower",
+    "revision": "original-2-64",
+    "code": "5000289925440"
+  },
+  "5411681014005": {
+    "id": "5411681014005",
+    "name": "דובל בירה 8.5% 330 מ",
+    "size": "330 מיליליטר",
+    "brand": "מבשלת דובל",
+    "hash": "137cf7b2f1b7c5cdeaf74726d3b8c854639457277624091abdf2825963652cef",
+    "uploader": "beerdecoded",
+    "revision": "original-14-119",
+    "code": "5411681014005"
   }
 };

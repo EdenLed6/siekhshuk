@@ -2,6 +2,16 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Verifying photos outside the front view, 2026-12-29
+
+Six additional photos match active products, reaching 2,038 of 40,032 listings. Five were uploaded under ingredient or nutrition tags. Each original is pinned by product, revision and digest in the verifier. A tag alone never qualifies a photograph.
+
+- The [Tomer importer listing](https://www.tomerltd.co.il/product-page/%D7%AA%D7%97%D7%AA%D7%99%D7%95%D7%AA-%D7%90%D7%A8%D7%98%D7%99%D7%A9%D7%95%D7%A7-5-7-%D7%99%D7%97%D7%99%D7%93%D7%95%D7%AA-400-%D7%92%D7%A8%D7%9D) confirms 7290011587307 and 400 g. The photographed can shows 200 g drained, which matches the catalog. The rear panel shows the same barcode.
+- The [Tara 5% tub](https://mizol.co.il/product/7290000474502) and [Müller 0% vanilla yogurt](https://mizol.co.il/product/7290114310536) have matching GTINs and sizes of 250 g and 200 g. The Müller tub also shows 25 g protein.
+- [Sardines in oil](https://www.pricez.co.il/Item-Prices.html?P=319205) show 240 g on the lid. The original contributor is credited collectively. [Gordon's London Dry](https://letzshop.lu/en/winseler/products/gordons-21222d) shows 70 cl and 37.5% ABV. The [Duvel bottle](https://www.auchan.fr/duvel-biere-blonde-8-5-bouteille/pr-C1222001) matches 33 cl and 8.5% ABV.
+
+These links support identification only. The six photos come from Open Food Facts. [Source records and adaptation credits](../dist/assets/pack-cards/credits.json) accompany the images under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+
 ## Keetly and drained quantities, 2026-12-29
 
 Four additional active products have photographs, giving 2,032 of 40,032 in this snapshot. For Ortega yellow corn taco shells (041501519455, 12 shells, 140 g), the front and barcode views match the same record in [Keetly's own photography subset](https://github.com/kritikachugh/keetly_datasets/blob/34cea82c9810d1be15ccfb01126a36ae146587e9/LICENSE-DATA.md). Only this reviewed front is included under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The credit identifies the source, revision, supporting barcode image, digests and edits. The verifier pins this record so the permission cannot extend to unrelated items in a mixed collection.
