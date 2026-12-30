@@ -21019,5 +21019,55 @@ export default {
     "uploader": "kiliweb",
     "revision": "front_fr-1-3",
     "code": "8850389103111"
+  },
+  "7290000134840": {
+    "id": "7290000134840",
+    "name": "כורכום טחון 100 גרם",
+    "size": "100 גרם",
+    "brand": "תבליני טעם וריח",
+    "hash": "c38593b92e78bbc4ba2fd3b9ae384865adf3289d4cb3783095cf4d46d6a94499",
+    "uploader": "foodless",
+    "revision": "front_en-1-6",
+    "code": "7290000134840"
+  },
+  "7290001247891": {
+    "id": "7290001247891",
+    "name": "ספרינג פחית אפרסק 33",
+    "size": "330 מיליליטר",
+    "brand": "יפאורה",
+    "hash": "17e5c7f9c2780b012cf6b33b4eacd70fb539d893dec7c6c70756f1d2758b58b7",
+    "uploader": "municorn-calorie-counter-app",
+    "revision": "front_en-1-3",
+    "code": "7290001247891"
+  },
+  "7290002079316": {
+    "id": "7290002079316",
+    "name": "חלה פרוסה 500 גר",
+    "size": "500 גרם",
+    "brand": "",
+    "hash": "755e686389841afdcf73f13ecfe38a1933e56b6a0ab28685da82e22777c33984",
+    "uploader": "macrofactor",
+    "revision": "front_he-1-3",
+    "code": "7290002079316"
+  },
+  "7290003744855": {
+    "id": "7290003744855",
+    "name": "אובלטים שומשום 300 גרם",
+    "size": "300 גרם",
+    "brand": "ברט בע\"מ",
+    "hash": "e5a32f1b52503a59503f7a53aa604bc176acf8b56ffc0bd96d550e421bf223ae",
+    "uploader": "foodless",
+    "revision": "front_en-1-5",
+    "code": "7290003744855"
+  },
+  "8888111555013": {
+    "id": "8888111555013",
+    "name": "מיץ אננס 100% 240 מ\"",
+    "size": "240 מיליליטר",
+    "brand": "",
+    "hash": "98ce2fbfbc014d3af469c930303e5bb736ec4ddc93dc843e67e43f87bfd33398",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3",
+    "code": "8888111555013"
   }
 };
