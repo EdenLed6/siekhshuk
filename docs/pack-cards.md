@@ -15,6 +15,8 @@ The two Essie photos come from [Open Beauty Facts](https://github.com/openfoodfa
 | 5900352004891 | [Goplana Klasyczna Gorzka, 90 g](https://leclerc.com.pl/goplana-klasyczna-gorzka-czekolada) | kiliweb | front_pl-5-15 |
 | 7290000060859 | [Osem small shells, 500 g](https://mizol.co.il/product/7290000060859) | foodless | front_en-1-3 |
 
+Open Beauty Facts and Open Pet Food Facts product links display their respective collection names alongside the Open Food Facts credit. Contributor, licence and registry links remain available on the same card.
+
 The Essie finish and shade follow the selected product record and exact GTIN. [Matte 01](https://www.dm.cz/p/d/1458666/essie-lak-na-nehty-gel-couture-01-matte-top-coat) has a different GTIN. Keif shows 1 L on the label and in the product name even where search omits the separate size field.
 
 Active coverage increases from 2,099 to 2,105 of 40,032 product IDs. Existing photos and identity rules are unchanged.
