@@ -2,6 +2,19 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Four additional fronts on 2026-12-30
+
+These [Open Food Facts originals](https://registry.opendata.aws/openfoodfacts-images/) were isolated, resized and converted to transparent WebP under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each photograph carries its source, contributor, revision and changes in both the registry and embedded credits. Retail and distributor documents provided product identity evidence only.
+
+| GTIN | Package and evidence | Contributor | Selected front |
+| --- | --- | --- | --- |
+| 7622300617820 | [Milka Oreo milk chocolate bar, 100 g](https://dokumente.kastner.at/lmiv/kastner/282446.pdf#page=1) | aasami | front_sk-21-96 |
+| 7622201401900 | [Milka Sensations Oreo Creme cookies, 156 g](https://deligro.pl/slodycze/ciastka/cookie-sensations-ciastka-kakaowe-z-kawalkami-czekolady-i-nadzieniem-o-smaku-waniliowym-156-g-milka-2369) | moon-rabbit | front_pl-8-42 |
+| 8888351100073 | [Unicurd pressed tofu, 300 g net](https://stonemillcoop.com/wp-content/uploads/2025/08/קטלוג-טחנת-האבן-2025-מעודכן.pdf#page=97), also [listed under Taste of Asia](https://www.nizat.com/productinfo.aspx?prodid=23401). The printed GTIN confirms a single tub. | kiliweb | front_fr-2-6 |
+| 7290011587758 | [Tomer thin egg noodles, 200 g](https://rabanimarket.co.il/catalog.asp?page=newshowprod.asp&prodid=2933473). The wrapper and GTIN confirm the brand. [Opal is listed as manufacturer](https://avrum.online/price/7290011587758). | kiliweb | front_fr-8-19 |
+
+Active coverage increases from 2,095 to 2,099 of 40,032 product IDs. Existing photos and identity rules are unchanged.
+
 ## Seven alternate package photographs on 2026-12-30
 
 The [Open Food Facts archive](https://registry.opendata.aws/openfoodfacts-images/) includes more than one selected front for some GTINs. Each entry below uses a different original image from the previously reviewed view. The registry and embedded credits document the original, contributor, revision, isolation, resizing and WebP conversion under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The candy roll was also rotated. External listings served only as identity evidence.
