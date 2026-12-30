@@ -4,6 +4,8 @@ import {setTimeout as sleep} from 'node:timers/promises';
 import {chromium} from 'playwright';
 
 const origin = 'http://127.0.0.1:3418';
+// The install offer depends on the view selected after catalog initialization.
+const waitForCatalog = page => page.locator('html[data-shop-view="catalog"]').waitFor({state:'attached'});
 const server = spawn(process.execPath, ['scripts/preview.mjs','--port','3418'], {stdio:'inherit'});
 let browser;
 try {
@@ -32,6 +34,7 @@ try {
       const url = origin + path + '?lang=' + lang;
       await page.goto(url);
       await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller));
+      await waitForCatalog(page);
       const manifest = await context.request.get(origin + '/manifest-' + lang + '.webmanifest');
       assert.match(manifest.headers()['content-type'], /application\/manifest\+json/);
       assert.equal((await manifest.json()).display, 'standalone');
@@ -64,6 +67,7 @@ try {
       await page.locator('#city-form button[type=submit]').click();
       await page.locator('#dialog').waitFor({state:'hidden'});
       await page.reload();
+      await waitForCatalog(page);
       assert.equal(await offer.isVisible(), false);
       await page.locator('#shop-menu summary').click();
       assert.equal(await page.locator('#pwa-menu-install').isVisible(), true);
@@ -116,9 +120,22 @@ try {
     });
     const page = await desktop.newPage();
     await page.goto(origin + '/?standalone');
+    await waitForCatalog(page);
     assert.equal(await page.locator('#pwa-offer').isVisible(), false);
     assert.equal(await page.locator('#pwa-menu-install').getAttribute('hidden'), '');
-    await page.goto(origin);
+    // Exercise the initial load before the catalog response arrives.
+    let releaseCatalog;
+    const catalogGate = new Promise(resolve => { releaseCatalog = resolve; });
+    await page.route(origin + '/data/catalog.json', async route => {
+      await catalogGate;
+      await route.continue();
+    }, {times:1});
+    try {
+      await page.goto(origin);
+    } finally {
+      releaseCatalog();
+    }
+    await waitForCatalog(page);
     const offer = page.locator('#pwa-home #pwa-offer');
     assert.equal(await offer.isVisible(), true);
     assert.ok((await offer.boundingBox()).y < 170);
@@ -135,6 +152,7 @@ try {
     await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
     assert.equal(await page.locator('#pwa-menu-install').getAttribute('hidden'), '');
     await page.reload();
+    await waitForCatalog(page);
     assert.equal(await offer.isVisible(), false);
     const footerInstall = page.locator('footer #pwa-footer-install');
     assert.equal(await footerInstall.isVisible(), true);
