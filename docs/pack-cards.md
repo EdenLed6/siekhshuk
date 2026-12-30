@@ -2,6 +2,29 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Fourteen individually checked packs on 2026-12-30
+
+The active catalog now matches 2,060 of 40,032 distinct product IDs. Each [Open Food Facts photograph](https://registry.opendata.aws/openfoodfacts-images/) has a recorded source hash, uploader credit, front revision and [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) adaptation notice in the registry and in the WebP metadata. The identity references below supplied no photographs. Product matching still requires the catalog's original identity fields.
+
+| Product and retail pack | GTIN and photo source | Identity evidence |
+| --- | --- | --- |
+| Monster Energy Original, 500 ml can | [5060517886486](https://world.openfoodfacts.org/product/5060517886486) | [Retail appendix](<https://d226b0iufwcjmj.cloudfront.net/retailers/1062/resources/1703662815384-0.7489471519697144.pdf#page=15>) |
+| Osem whole rice cakes, 140 g | [7290000068343](https://world.openfoodfacts.org/product/7290000068343) | [Retail appendix](<https://d226b0iufwcjmj.cloudfront.net/retailers/1062/resources/1703662815384-0.7489471519697144.pdf#page=53>) |
+| Fanta Orange, 330 ml slim can | [7290011018443](https://world.openfoodfacts.org/product/7290011018443) | [Retail appendix](<https://d226b0iufwcjmj.cloudfront.net/retailers/1062/resources/1703662815384-0.7489471519697144.pdf#page=52>) |
+| Fanta Exotic, 330 ml slim can | [7290011018467](https://world.openfoodfacts.org/product/7290011018467) | [Retail appendix](<https://d226b0iufwcjmj.cloudfront.net/retailers/1062/resources/1703662815384-0.7489471519697144.pdf#page=52>) |
+| Shamir red ikra, 200 g | [7290015282000](https://world.openfoodfacts.org/product/7290015282000) | [Shamir catalog](<https://shamirsalads.co.il/wp-content/uploads/2026/09/%D7%A7%D7%98%D7%9C%D7%95%D7%92-%D7%A9%D7%9E%D7%99%D7%A8-%D7%97%D7%93%D7%A9.pdf#page=13>) |
+| Shamir egg salad, 200 g | [7290015282611](https://world.openfoodfacts.org/product/7290015282611) | [Shamir catalog](<https://shamirsalads.co.il/wp-content/uploads/2026/09/%D7%A7%D7%98%D7%9C%D7%95%D7%92-%D7%A9%D7%9E%D7%99%D7%A8-%D7%97%D7%93%D7%A9.pdf#page=4>) |
+| Teperberg Vision Malbec, 750 ml | [7290015781015](https://world.openfoodfacts.org/product/7290015781015) | [Retail appendix](<https://d226b0iufwcjmj.cloudfront.net/retailers/1062/resources/1703662815384-0.7489471519697144.pdf#page=22>) |
+| Shamir eggplant delicacy, 200 g | [7290017094199](https://world.openfoodfacts.org/product/7290017094199) | [Shamir catalog](<https://shamirsalads.co.il/wp-content/uploads/2026/09/%D7%A7%D7%98%D7%9C%D7%95%D7%92-%D7%A9%D7%9E%D7%99%D7%A8-%D7%97%D7%93%D7%A9.pdf#page=3>) |
+| Mei Eden water, six 1.5 L bottles | [7290019056973](https://world.openfoodfacts.org/product/7290019056973) | [Retail appendix](<https://d226b0iufwcjmj.cloudfront.net/retailers/1062/resources/1703662815384-0.7489471519697144.pdf#page=64>) |
+| Finish rinse aid, 800 ml | [7290101865261](https://world.openfoodfacts.org/product/7290101865261) | [Retail appendix](<https://d226b0iufwcjmj.cloudfront.net/retailers/1062/resources/1703662815384-0.7489471519697144.pdf#page=2>) |
+| Elite halva wafer rolls, 120 g | [7290106725423](https://world.openfoodfacts.org/product/7290106725423) | [Netunim](<https://www.netunim.co.il/kesef/mechirei-mazon/mutzar/7290106725423>) |
+| Loacker Gardena Hazelnut, 200 g | [8000380007257](https://world.openfoodfacts.org/product/8000380007257) | [Retail appendix](<https://d226b0iufwcjmj.cloudfront.net/retailers/1062/resources/1703662815384-0.7489471519697144.pdf#page=31>) |
+| Jacobs Espresso Intenso, 10 capsules, 52 g | [8711000371183](https://world.openfoodfacts.org/product/8711000371183) | [AQJ catalog](<https://www.aqjltd.com/web/content/2628#page=157>) |
+| Colgate Optic White Coffee, Tea and Tobacco, 75 ml | [8718951509627](https://world.openfoodfacts.org/product/8718951509627) | [Retail appendix](<https://d226b0iufwcjmj.cloudfront.net/retailers/1062/resources/1703662815384-0.7489471519697144.pdf#page=2>) |
+
+The rice cakes and wafers were rotated for display. The two Fanta cans were checked separately. The six bottles form one 9 L retail pack. The Finish label's 80 refers to washes. The wine photograph shows the 2021 label and does not establish the vintage in any store. Jacobs and Colgate use collective Open Food Facts attribution as recorded on those exact uploads.
+
 ## Four retail packs verified on 2026-12-30
 
 The active catalog matches 2,046 of 40,032 products. These four entries use contributor photographs from [Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/). The links below identify the products. The registry and WebP metadata identify the photographer account, original file, revision, source hash, changes and [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) license for each adaptation.
