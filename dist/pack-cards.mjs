@@ -67,12 +67,14 @@ export function creditHtml(r){
   const edit=ui('חיתוך והמרה','Cropped and converted');
   const collective=r.uploader==='openfoodfacts-contributors';
   const domain=providers[r.provider]||'openfoodfacts.org';
+  const collection=r.provider==='beauty'?'Open Beauty Facts':r.provider==='petfood'?'Open Pet Food Facts':'';
+  const credit=sourceCredit(r)+(collective?' contributors':'');
   const registry=link('/assets/pack-cards/credits.json',ui('מקורות ונתונים','Sources and data'));
   const refs=r.provider==='keetly'?
     [link(r.product,sourceCredit(r)),link(r.license,r.label),registry]:
     r.commons?
     [link(r.commons,'Wikimedia Commons'),'<bdi>'+esc(r.uploader)+'</bdi>',link(r.license,r.label)]:
-    [link('https://world.'+domain+'/product/'+r.code,sourceCredit(r)+(collective?' contributors':'')),
+    [link('https://world.'+domain+'/product/'+r.code,collection||credit)+(collection?' ('+esc(credit)+')':''),
      ...(collective?[]:['<bdi>'+esc(r.uploader)+'</bdi>']),
      link('https://creativecommons.org/licenses/by-sa/3.0/','CC BY-SA 3.0'),
      link('https://opendatacommons.org/licenses/odbl/1-0/','ODbL'),

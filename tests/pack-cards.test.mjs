@@ -149,3 +149,17 @@ test('sister projects require their own product link, source version and embedde
     }
   }
 });
+
+test('sister projects show their collection name on each product link and retain attribution',()=>{
+  for(const [provider,label] of [['beauty','Open Beauty Facts'],['petfood','Open Pet Food Facts']]){
+    const entries=Object.values(rows).filter(row=>row.provider===provider);
+    assert.ok(entries.length);
+    for(const row of entries){
+      const html=creditHtml(row);
+      assert.ok(html.includes('href="'+credits[row.id].product+'">'+label+'</a>'),row.id);
+      assert.ok(html.includes('© Open Food Facts'));
+      assert.ok(html.includes(row.uploader==='openfoodfacts-contributors'?'© Open Food Facts contributors':row.uploader));
+      assert.ok(html.includes('ODbL')&&html.includes('CC BY-SA 3.0'));
+    }
+  }
+});
