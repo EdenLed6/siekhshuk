@@ -2,6 +2,22 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Seven additional retail packs on 2026-12-30
+
+Seven distinct GTINs bring the active count to 2,067 of 40,032. The [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) and background cutouts use [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The public credits and embedded WebP metadata identify the source, contributor, revision and changes. The references in the last column were used only for product identity.
+
+| Retail pack | GTIN and photo source | Supporting record |
+| --- | --- | --- |
+| Pri Nir crushed tomatoes in tomato concentrate, 800 g | [7290002019763](https://world.openfoodfacts.org/product/7290002019763) | [Kusher World](<https://kusher.world/en/product/%D7%A4%D7%A8%D7%99%D7%A0%D7%99%D7%A8-%D7%A9%D7%99%D7%9E%D7%95%D7%A8%D7%99-%D7%A2%D7%92%D7%91%D7%A0%D7%99%D7%95%D7%AA-%D7%9E%D7%A8%D7%95%D7%A1%D7%A7%D7%95%D7%AA-%D7%91%D7%AA%D7%A8%D7%9B%D7%99%D7%96/>) |
+| Willi Food Chef’s Meal spicy Chinese noodles, 70 g | [7290010259830](https://world.openfoodfacts.org/product/7290010259830) | [Willi Food 2026, p. 19](<https://www.willi-food.co.il/wp-content/uploads/2026/03/2026_Product_CATALOGUE.pdf#page=19>) |
+| Sugat sushi rice, 1 kg | [7290100701157](https://world.openfoodfacts.org/product/7290100701157) | [Retail appendix](<https://d226b0iufwcjmj.cloudfront.net/retailers/1062/resources/1703662815384-0.7489471519697144.pdf#page=64>) |
+| Elite Splendid Ecuador 62% dark chocolate with mousse, 105 g | [7290105965493](https://world.openfoodfacts.org/product/7290105965493) | [Retail appendix](<https://d226b0iufwcjmj.cloudfront.net/retailers/1062/resources/1703662815384-0.7489471519697144.pdf#page=49>) |
+| Tnuva Alternative Bio soy dessert with pineapple, 150 g | [7290116936758](https://world.openfoodfacts.org/product/7290116936758) | [Pricez](<https://www.pricez.co.il/Item-Prices.html?P=1810082>) |
+| Merba soft lemon cookies with chocolate chips, 175 g | [8710502285509](https://world.openfoodfacts.org/product/8710502285509) | [Retail appendix](<https://d226b0iufwcjmj.cloudfront.net/retailers/1062/resources/1703662815384-0.7489471519697144.pdf#page=48>) |
+| Dove Rich Nourishment cream, 250 ml | [8886467049484](https://world.openfoodfacts.org/product/8886467049484) | [BioGaya](<https://www.biogaya.co.il/dove-rich-nourishment-cream-250ml>) |
+
+The tomato can and cream tub each have a second photograph with a readable, matching barcode. The importer lists separate 70 g and 85 g versions of the spicy noodles. Only the 70 g code is mapped. The rice bag was rotated a quarter turn. A review of the chocolate and lemon cookie fronts confirmed that their labels remain readable after isolation.
+
 ## Fourteen individually checked packs on 2026-12-30
 
 The active catalog now matches 2,060 of 40,032 distinct product IDs. Each [Open Food Facts photograph](https://registry.opendata.aws/openfoodfacts-images/) has a recorded source hash, uploader credit, front revision and [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) adaptation notice in the registry and in the WebP metadata. The identity references below supplied no photographs. Product matching still requires the catalog's original identity fields.

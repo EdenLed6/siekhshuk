@@ -20919,5 +20919,75 @@ export default {
     "uploader": "openfoodfacts-contributors",
     "revision": "front_en-1-3",
     "code": "8718951509627"
+  },
+  "7290002019763": {
+    "id": "7290002019763",
+    "name": "עגבנ.מרוסקות פרי ניר800ג",
+    "size": "800 גרם",
+    "brand": "פריניר",
+    "hash": "3cf19a23c0cb1eb088c66b862e0435f15fa3d85ca5e8149a2b7109fc76c2cd44",
+    "uploader": "smoothie-app",
+    "revision": "front_ru-1-3",
+    "code": "7290002019763"
+  },
+  "7290010259830": {
+    "id": "7290010259830",
+    "name": "מנת השף נודלס טעם סיני70",
+    "size": "70 גרם",
+    "brand": "וילי פוד",
+    "hash": "9d20efc83cd0d558e2b9949addd6d71be69f1325dc0a06072d330bf3fa9331d3",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3",
+    "code": "7290010259830"
+  },
+  "7290100701157": {
+    "id": "7290100701157",
+    "name": "אורז להכנת סושי 1ק סוגת",
+    "size": "1 קילוגרם",
+    "brand": "סוגת תעשיות בע\"מ",
+    "hash": "ff8d153522102b57d7dc1efcd731d04516b0812b3d652b38891196c7aa1ec550",
+    "uploader": "foodless",
+    "revision": "front_en-6-19",
+    "code": "7290100701157"
+  },
+  "7290105965493": {
+    "id": "7290105965493",
+    "name": "ספלנדיד מריר 62% אקו",
+    "size": "105 גרם",
+    "brand": "עלית",
+    "hash": "574774d4f58adbbe240317454917c722b300a48315fd1d1b15d2e80add753671",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3",
+    "code": "7290105965493"
+  },
+  "7290116936758": {
+    "id": "7290116936758",
+    "name": "מעדן סויה ביו אננס150ג",
+    "size": "150 גרם",
+    "brand": "תנובה בע\"מ",
+    "hash": "8216c479ee90897d6d8947aa301355c705a452bad7cce445ec6175422a7c7f4b",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3",
+    "code": "7290116936758"
+  },
+  "8710502285509": {
+    "id": "8710502285509",
+    "name": "מרבה עוגיות לימון וש",
+    "size": "175 גרם",
+    "brand": "",
+    "hash": "482baeebba13df0fc64bf2877b28c4a718cf96478f78a0f654aa60268a67dff2",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3",
+    "code": "8710502285509"
+  },
+  "8886467049484": {
+    "id": "8886467049484",
+    "name": "דאב קרם גוף אינטינסיבית 250 מל",
+    "size": "250 מיליליטר",
+    "brand": "",
+    "hash": "501db6c34b3ec83d75f996bb7f3d1737bec25a38502a00059520c8be2ba4178a",
+    "uploader": "foodless",
+    "revision": "front_ro-4-15",
+    "code": "8886467049484"
   }
 };
