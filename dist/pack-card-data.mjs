@@ -20719,5 +20719,25 @@ export default {
     "uploader": "ransctr",
     "revision": "front_en-2-5",
     "code": "7290106721920"
+  },
+  "7290107950190": {
+    "id": "7290107950190",
+    "name": "מעדן דיאט שוקולד מריר130",
+    "size": "130 גרם",
+    "brand": "שטראוס בריאות בע\"מ",
+    "hash": "851d840be8a9048c0915673f3371931c910dfb5f62c9b516b25bb6b65959e77c",
+    "uploader": "macrofactor",
+    "revision": "front_he-3-14",
+    "code": "7290107950190"
+  },
+  "7290112961266": {
+    "id": "7290112961266",
+    "name": "בייגלה כפיות איטלקי",
+    "size": "1 יחידות",
+    "brand": "אסם",
+    "hash": "b992e994b1483be40aead2bc0c6915b4d6b9ae92e85bcc91e242fe08a4896a2e",
+    "uploader": "foodless",
+    "revision": "front_he-2-5",
+    "code": "7290112961266"
   }
 };
