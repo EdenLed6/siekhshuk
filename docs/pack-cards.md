@@ -2,6 +2,15 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Matching a dessert cup and a single snack bag, 2026-12-30
+
+Two more products have reviewed photographs, bringing the active count to 2,042 of 40,032. Manufacturer lists provided identity evidence only.
+
+- [Strauss](https://www.strauss-group.co.il/wp-content/blogs.dir/3/files/lalag-list-accessible-2018.pdf#page=19) lists the dark chocolate dessert under 7290107950190. The [130 g cup](https://sekershook.com/p/7290107950190) matches the front and the ingredient panel photographed three seconds apart. The latter identifies Strauss and the dark chocolate flavor at 0.5% fat. Only [macrofactor's front](https://world.openfoodfacts.org/product/7290107950190), revision `front_he-3-14`, appears in the catalog.
+- [Osem](https://www.nestleprofessional.co.il/sm/byyglh-sm-kpywt-ytlqy) identifies 7290112961266 as Italian-style pretzel spoons. Its [case listing](<https://www.osem-nestle.co.il/sites/site.prod.osem-nestle.co.il/files/2026-02/%D7%AA%D7%A7%D7%A0%D7%95%D7%9F%20%D7%A4%D7%A2%D7%99%D7%9C%D7%95%D7%AA%20%D7%A4%D7%95%D7%A8%D7%99%D7%9D%202026%20.pdf#page=12>) confirms twelve 300 g bags per case. The listing represents one retail bag. The [foodless front](https://world.openfoodfacts.org/product/7290112961266), revision `front_he-2-5`, was rotated clockwise.
+
+The two Open Food Facts uploads show ordinary retail packaging without separate promotional art. The isolated, resized WebP adaptations retain [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) attribution, source digests and changes in the [registry](../dist/assets/pack-cards/credits.json) and embedded metadata.
+
 ## Verifying the exact mix and mint variant, 2026-12-30
 
 Two community photographs add two active products, reaching 2,040 of 40,032 distinct listings. The following sources confirm the identities. The photographs come from Open Food Facts.
