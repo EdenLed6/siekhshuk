@@ -2,6 +2,20 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Two cans, two pantry products and sliced challah on 2026-12-30
+
+Five new matches bring coverage to 2,075 of 40,032 distinct active products. These [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) were checked on 2026-12-30. Their WebP adaptations retain [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The credit registry and embedded metadata record the contributor, original URL, source digest, revision, background isolation and resizing. The turmeric and sesame packages were also rotated clockwise.
+
+| Retail product | Photograph and GTIN | Identity evidence |
+| --- | --- | --- |
+| Taam Vareach ground turmeric, 100 g | [7290000134840](https://world.openfoodfacts.org/product/7290000134840) | [Manufacturer SKU and weight](https://www.tv-spices.co.il/product/%D7%9B%D7%95%D7%A8%D7%9B%D7%95%D7%9D-%D7%98%D7%97%D7%95%D7%9F-2/) |
+| Spring peach, 330 ml can | [7290001247891](https://world.openfoodfacts.org/product/7290001247891) | [Jafora](https://www.jafora.co.il/product/spring-peach-330-ml/) |
+| Davidovich sliced challah, 500 g | [7290002079316](https://world.openfoodfacts.org/product/7290002079316) | [Pricez](https://www.pricez.co.il/Item-Prices.html?P=28050) |
+| Barth sesame wafers, 300 g | [7290003744855](https://world.openfoodfacts.org/product/7290003744855) | [Barth](https://barth.store/products/sesames-oblates) and [distributor list](https://anyflip.com/ulwhe/cmwu/basic/51-100) |
+| S&W pineapple juice, 240 ml can | [8888111555013](https://world.openfoodfacts.org/product/8888111555013) | [Bana](https://www.banamashkaot.co.il/product/%D7%A4%D7%97%D7%99%D7%AA-%D7%9E%D7%99%D7%A5-%D7%90%D7%A0%D7%A0%D7%A1-240-%D7%9E%D7%9C/) |
+
+The manufacturer and distributor records support the retail units independently of conflicting quantity fields in historical feeds. The sesame and caraway varieties have different GTINs. All five mappings retain the existing identity checks. Reference sites supplied identification only.
+
 ## Orbit and Sappé on 2026-12-30
 
 Three new matches bring active coverage to 2,070 of 40,032 distinct product IDs. The source photographs come from [Open Food Facts Images](https://registry.opendata.aws/openfoodfacts-images/), accessed 2026-12-30. The isolated and resized WebP adaptations retain [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The two Orbit originals identify the collective contributor account. The drink credits kiliweb. Each file embeds its own credit, source, revision, digest of the original and changes.
