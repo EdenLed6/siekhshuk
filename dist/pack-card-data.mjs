@@ -172,6 +172,17 @@ export default {
     "code": "30149311",
     "provider": "beauty"
   },
+  "30149397": {
+    "id": "30149397",
+    "name": "אססי גל קוטור TOP COAT",
+    "size": "1 יחידות",
+    "brand": "קובלסה",
+    "hash": "49a6a51643fe485025944dfba8475da021b169d20ce1cc3bca98adb599de20cc",
+    "uploader": "bentren",
+    "revision": "front_de-1-4",
+    "code": "30149397",
+    "provider": "beauty"
+  },
   "30149502": {
     "id": "30149502",
     "name": "שפתון עמיד מאט רזיטנס420",
@@ -192,6 +203,17 @@ export default {
     "uploader": "thaialagata",
     "revision": "front_de-1-7",
     "code": "30149649",
+    "provider": "beauty"
+  },
+  "30151932": {
+    "id": "30151932",
+    "name": "אססי. גל קוטור 345",
+    "size": "1 יחידות",
+    "brand": "לוריאל",
+    "hash": "861f945eca5ef44721fa17d65ba6b770377c92b7671bc6dc256d7de7f03832d6",
+    "uploader": "bentren",
+    "revision": "front_de-1-4",
+    "code": "30151932",
     "provider": "beauty"
   },
   "30152038": {
@@ -21309,5 +21331,45 @@ export default {
     "uploader": "moon-rabbit",
     "revision": "front_pl-8-42",
     "code": "7622201401900"
+  },
+  "8720181482748": {
+    "id": "8720181482748",
+    "name": "אקס ס.גוף.פרימיום אק",
+    "size": "150 מיליליטר",
+    "brand": "יוניליוור",
+    "hash": "fa7793f927159326c6d2fbdf48eab5f4eb07b09d20b07102d350c472ddac5a81",
+    "uploader": "libra",
+    "revision": "front_en-1-12",
+    "code": "8720181482748"
+  },
+  "7290108357899": {
+    "id": "7290108357899",
+    "name": "כיף 1 ליטר כותון טאצ",
+    "size": "1 ליטר",
+    "brand": "קוסמופארם",
+    "hash": "d6f923691d015e1123e4436bc7d422872c7c8f4d0b6e4b60b3bdbf0892eac3dc",
+    "uploader": "smoothie-app",
+    "revision": "front_he-1-3",
+    "code": "7290108357899"
+  },
+  "5900352004891": {
+    "id": "5900352004891",
+    "name": "שוקולד מריר 90 גרם",
+    "size": "90 גרם",
+    "brand": "",
+    "hash": "690b34a6003e4a876fa33405ca67cb419d3ff2e461663acfa429261388f2a408",
+    "uploader": "kiliweb",
+    "revision": "front_pl-5-15",
+    "code": "5900352004891"
+  },
+  "7290000060859": {
+    "id": "7290000060859",
+    "name": "פסטה צדפים אסם 500 גרם",
+    "size": "500 גרם",
+    "brand": "פסטה זארה",
+    "hash": "f6bea11093320dffef056551973a4dc1d7906b17d91e1eb8a1f56919b4430719",
+    "uploader": "foodless",
+    "revision": "front_en-1-3",
+    "code": "7290000060859"
   }
 };

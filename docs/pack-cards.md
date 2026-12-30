@@ -2,6 +2,23 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Six additional fronts on 2026-12-31
+
+The two Essie photos come from [Open Beauty Facts](https://github.com/openfoodfacts/openfoodfacts-web/blob/cb5a4b2015723d507e290b7a4c475ce8feea04ea/lang/obf/en/texts/data.html#L4-L9). The other four use [Open Food Facts originals](https://registry.opendata.aws/openfoodfacts-images/). Each crop retains [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), its source, contributor, revision and changes in the registry and in WebP metadata. All six have transparent backgrounds and resized fronts. The Osem wrapper was rotated clockwise. The links below corroborate product identity only.
+
+| GTIN | Package and evidence | Contributor | Selected front |
+| --- | --- | --- | --- |
+| 30149397 | [Essie Gel Couture Top Coat 00, 13.5 ml](https://www.dm.at/p/d/1435759/essie-top-coat-gel-couture-00) | bentren | front_de-1-4 |
+| 30151932 | [Essie Gel Couture 345 Bubbles Only, 13.5 ml](https://www.dm.de/p/d/1435766/essie-nagellack-gel-by-essie-345-bubbles-only) | bentren | front_de-1-4 |
+| 8720181482748 | [AXE Aqua Bergamot spray, 150 ml](https://www.supermedica.co.il/web/?itemid=340919&pagetype=9) | libra | front_en-1-12 |
+| 7290108357899 | [Keif Cotton Touch, 1 L](https://shop.sano.co.il/כיף-אל-סבון-cotton-touch-לעור-רגיש/) | smoothie-app | front_he-1-3 |
+| 5900352004891 | [Goplana Klasyczna Gorzka, 90 g](https://leclerc.com.pl/goplana-klasyczna-gorzka-czekolada) | kiliweb | front_pl-5-15 |
+| 7290000060859 | [Osem small shells, 500 g](https://mizol.co.il/product/7290000060859) | foodless | front_en-1-3 |
+
+The Essie finish and shade follow the selected product record and exact GTIN. [Matte 01](https://www.dm.cz/p/d/1458666/essie-lak-na-nehty-gel-couture-01-matte-top-coat) has a different GTIN. Keif shows 1 L on the label and in the product name even where search omits the separate size field.
+
+Active coverage increases from 2,099 to 2,105 of 40,032 product IDs. Existing photos and identity rules are unchanged.
+
 ## Four additional fronts on 2026-12-30
 
 These [Open Food Facts originals](https://registry.opendata.aws/openfoodfacts-images/) were isolated, resized and converted to transparent WebP under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each photograph carries its source, contributor, revision and changes in both the registry and embedded credits. Retail and distributor documents provided product identity evidence only.
