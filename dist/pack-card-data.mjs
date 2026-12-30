@@ -20779,5 +20779,145 @@ export default {
     "uploader": "libreto",
     "revision": "front_he-36-232",
     "code": "8715035110502"
+  },
+  "5060517886486": {
+    "id": "5060517886486",
+    "name": "משקה אנרגיה בטעם מתו",
+    "size": "500 מיליליטר",
+    "brand": "",
+    "hash": "f184fc17047eb83f300d6bca002c90e466008f1658aaaece8417cf570bab5937",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3",
+    "code": "5060517886486"
+  },
+  "7290000068343": {
+    "id": "7290000068343",
+    "name": "פריכונים מאורז מלא 140גר",
+    "size": "140 גרם",
+    "brand": "פרח תעשיות מזון בע\"מ",
+    "hash": "7bebf02c468687dc64b08ba833dad911eaf97b3e51679f34bbe53cd4330ca09b",
+    "uploader": "foodless",
+    "revision": "front_en-1-3",
+    "code": "7290000068343"
+  },
+  "7290011018443": {
+    "id": "7290011018443",
+    "name": "סליק פאנטה אורנג פחי",
+    "size": "330 מיליליטר",
+    "brand": "",
+    "hash": "d5f6777a740e9a4b96cc4b856d6b99fb89cf759d9211740316bc869caef173ab",
+    "uploader": "foodless",
+    "revision": "front_en-1-3",
+    "code": "7290011018443"
+  },
+  "7290011018467": {
+    "id": "7290011018467",
+    "name": "פחית אקזוטי 330 מל סילק פאנטה",
+    "size": "330 מיליליטר",
+    "brand": "",
+    "hash": "3c6664c3a96f0805e0432e72a329e2e054d540a518d74d5f90c66de61e76069a",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3",
+    "code": "7290011018467"
+  },
+  "7290015282000": {
+    "id": "7290015282000",
+    "name": "איקרה אדומה 200גר",
+    "size": "200 גרם",
+    "brand": "",
+    "hash": "63fe640be183ca7ca98499f43441927f7c8b4c690cbed6ea184448225b8109fc",
+    "uploader": "xpiry",
+    "revision": "front_ru-1-3",
+    "code": "7290015282000"
+  },
+  "7290015282611": {
+    "id": "7290015282611",
+    "name": "סלט ביצים 200גר",
+    "size": "200 גרם",
+    "brand": "סלטי שמיר 2006 בעמ",
+    "hash": "89fce9429cf0ce852d267e4a2073011f316ebce3aabf4d4537e59be8f7c73f59",
+    "uploader": "xpiry",
+    "revision": "front_ru-1-3",
+    "code": "7290015282611"
+  },
+  "7290015781015": {
+    "id": "7290015781015",
+    "name": "יין ויזן מלבק 750 מ\"ל",
+    "size": "750 מיליליטר",
+    "brand": "יקב טפרברג 1870 בע\"מ",
+    "hash": "87b232192d648fa9a826bcce2fcd4ec1747d9039b3a6e82207aba0c51c17b1af",
+    "uploader": "kiliweb",
+    "revision": "front_en-1-3",
+    "code": "7290015781015"
+  },
+  "7290017094199": {
+    "id": "7290017094199",
+    "name": "מעדן חצילים 200 גר ש",
+    "size": "200 גרם",
+    "brand": "",
+    "hash": "d7da56ea5132f2c72f1584c373f97efc498cd2aa2ca7c4d54b74bcb8ca213cdb",
+    "uploader": "foodless",
+    "revision": "front_en-1-3",
+    "code": "7290017094199"
+  },
+  "7290019056973": {
+    "id": "7290019056973",
+    "name": "מים מינרליים מי עדן6*1.5",
+    "size": "9 ליטר",
+    "brand": "מופק ממקור בזלתי עדן 1,",
+    "hash": "b82ab9fb3a8934cfc4b2d33cd51ac5bd9f040cafbc986edbee7e21c244db44cd",
+    "uploader": "smoothie-app",
+    "revision": "front_he-1-3",
+    "code": "7290019056973"
+  },
+  "7290101865261": {
+    "id": "7290101865261",
+    "name": "פיניש נוזל הברקה 800 מ\"ל",
+    "size": "800 מיליליטר",
+    "brand": "רקיט בנקיזר",
+    "hash": "3d77581f6392e212479052b1724dc86233cbaf7105f67c71889c81c946dd87b4",
+    "uploader": "shmuelzon",
+    "revision": "front_he-1-3",
+    "code": "7290101865261"
+  },
+  "7290106725423": {
+    "id": "7290106725423",
+    "name": "רבע לשבע חלבה 120 גר",
+    "size": "120 גרם",
+    "brand": "עלית",
+    "hash": "d8cca47ed67f313192925aec4d82a1c8b6f582b594f8c23b374c5a9998c49d00",
+    "uploader": "kiliweb",
+    "revision": "front_en-1-4",
+    "code": "7290106725423"
+  },
+  "8000380007257": {
+    "id": "8000380007257",
+    "name": "ופלים גרדנה 200 גרם",
+    "size": "200 גרם",
+    "brand": "א. לואקר",
+    "hash": "fd3548b2a8b1b5e8d878d5d50bbd737c56252cbde0e71c389abd20ee95b456ac",
+    "uploader": "foodless",
+    "revision": "front_en-3-15",
+    "code": "8000380007257"
+  },
+  "8711000371183": {
+    "id": "8711000371183",
+    "name": "קפסולות קפה אינטנסו52גרם",
+    "size": "52 גרם",
+    "brand": "גיקובס דאו אגברטס צרפת",
+    "hash": "d73485ba9052e031606de4b5e0875a822b498c001aaad0c4203f1177b3253153",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_en-2-7",
+    "code": "8711000371183"
+  },
+  "8718951509627": {
+    "id": "8718951509627",
+    "name": "קולגייט אופטיק וויט",
+    "size": "75 מיליליטר",
+    "brand": "",
+    "hash": "1214229cfbafa88e3fdebe00572fc9c22584bd61372cb02614dd11b29b9f9a1d",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_en-1-3",
+    "code": "8718951509627"
   }
 };
