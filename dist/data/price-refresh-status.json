@@ -52,22 +52,22 @@
     {
       "source": "retailer-shufersal",
       "status": "partial",
-      "history": "physical-shufersal/e43819a232cba6ec617f29b3a30ba037d766df75012c6ee89ec7f262e8351be8.json.gz",
-      "metadataChanged": false,
-      "changedPriceFacts": 0,
-      "removedPriceFacts": 0,
+      "history": "physical-shufersal/02abfd5da1318d62d200994fec46642d03421bd44a02b7ae5ba9ac7bb68e8d2d.json.gz",
+      "metadataChanged": true,
+      "changedPriceFacts": 28707,
+      "removedPriceFacts": 83,
       "candidateCoverage": {
         "barcodes": {
           "previous": 73027,
           "candidate": 73027,
-          "missing": 0,
-          "added": 0
+          "missing": 7,
+          "added": 7
         },
         "observations": {
           "previous": 474889,
-          "candidate": 474889,
-          "missing": 0,
-          "added": 0
+          "candidate": 474861,
+          "missing": 83,
+          "added": 55
         },
         "branches": [
           {
@@ -235,8 +235,8 @@
             "id": "laib:mshuk|1|1",
             "previous": 10550,
             "candidate": 10550,
-            "missing": 0,
-            "added": 0
+            "missing": 30,
+            "added": 30
           },
           {
             "id": "laib:mshuk|1|40",
@@ -248,9 +248,9 @@
           {
             "id": "laib:mshuk|1|76",
             "previous": 9750,
-            "candidate": 9750,
-            "missing": 0,
-            "added": 0
+            "candidate": 9748,
+            "missing": 20,
+            "added": 18
           },
           {
             "id": "laib:mshuk|2|35",
@@ -297,9 +297,9 @@
           {
             "id": "laib:victory|1|76",
             "previous": 8435,
-            "candidate": 8435,
-            "missing": 0,
-            "added": 0
+            "candidate": 8409,
+            "missing": 33,
+            "added": 7
           },
           {
             "id": "laib:victory|1|83",
@@ -381,11 +381,8 @@
         ]
       },
       "retainedBranches": [
-        "laib:mshuk|1|1",
-        "laib:mshuk|1|76",
         "laib:mshuk|3|203",
-        "laib:mshuk|3|262",
-        "laib:victory|1|76"
+        "laib:mshuk|3|262"
       ],
       "verifiedBranches": [
         "cerberus:ramilevi|1|1",
@@ -411,11 +408,14 @@
         "citymarket:citymarket|1|1",
         "citymarket:citymarket|1|29",
         "citymarket:citymarket|1|31",
+        "laib:mshuk|1|1",
         "laib:mshuk|1|40",
+        "laib:mshuk|1|76",
         "laib:mshuk|2|35",
         "laib:victory|1|1",
         "laib:victory|1|35",
         "laib:victory|1|75",
+        "laib:victory|1|76",
         "laib:victory|1|83",
         "laib:victory|1|92",
         "shufersal:shufersal|2|114",
@@ -429,17 +429,14 @@
         "shufersal:shufersal|8|269"
       ],
       "retryBranches": [
-        "laib:mshuk|1|1",
-        "laib:mshuk|1|76",
         "laib:mshuk|3|203",
-        "laib:mshuk|3|262",
-        "laib:victory|1|76"
+        "laib:mshuk|3|262"
       ],
-      "observations": 474889,
+      "observations": 474861,
       "stores": 44,
       "oldestPublication": "2026-12-29",
       "latestPublication": "2026-12-30",
-      "staleAttempts": 4
+      "staleAttempts": 5
     },
     {
       "source": "api-online",
@@ -490,9 +487,9 @@
       "reason": "Direct storefront collection paused pending permission review"
     }
   ],
-  "historyBytes": 95990083,
+  "historyBytes": 98013439,
   "historyLimitBytes": 268435456,
   "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct",
   "verification": "direct-retailer-only",
-  "verifiedAt": "2026-12-30T11:16:22.272567+00:00"
+  "verifiedAt": "2026-12-30T11:35:19.969155+00:00"
 }
