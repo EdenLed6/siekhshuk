@@ -20989,5 +20989,35 @@ export default {
     "uploader": "foodless",
     "revision": "front_ro-4-15",
     "code": "8886467049484"
+  },
+  "4009900402965": {
+    "id": "4009900402965",
+    "name": "אורביט וייט פירות 64גרם",
+    "size": "64 גרם",
+    "brand": "ריגלי פולין",
+    "hash": "877d4974d574f1627d9f2ec2a132451e8ba993220ed7a5303ae4478a0390838f",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_en-2-6",
+    "code": "4009900402965"
+  },
+  "4009900531122": {
+    "id": "4009900531122",
+    "name": "מסטיק אורביט בקבוקון",
+    "size": "64 גרם",
+    "brand": "קוז'ושקי פרסל ,42 96-500 סוצ'אציו פולין",
+    "hash": "612a935dad290b63bf82414aaccf9d0dcb85a3654f004031f5c9a0f2075e1fa8",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_en-1-3",
+    "code": "4009900531122"
+  },
+  "8850389103111": {
+    "id": "8850389103111",
+    "name": "משקה סאפה ענבים 300 מ\"ל",
+    "size": "300 מיליליטר",
+    "brand": "סאפה פובליק קומפני לימייטיד",
+    "hash": "82cb26e4f5009d3b581e752de2ebd58f5d1d51093bec6f72b0d9ea44d4c1207c",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3",
+    "code": "8850389103111"
   }
 };

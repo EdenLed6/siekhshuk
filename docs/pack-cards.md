@@ -2,6 +2,18 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Orbit and Sappé on 2026-12-30
+
+Three new matches bring active coverage to 2,070 of 40,032 distinct product IDs. The source photographs come from [Open Food Facts Images](https://registry.opendata.aws/openfoodfacts-images/), accessed 2026-12-30. The isolated and resized WebP adaptations retain [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The two Orbit originals identify the collective contributor account. The drink credits kiliweb. Each file embeds its own credit, source, revision, digest of the original and changes.
+
+| Product | GTIN and photograph | Pack size reference |
+| --- | --- | --- |
+| Orbit White fruit, 64 g | [4009900402965](https://world.openfoodfacts.org/product/4009900402965) | [Pharma Plus](https://pharma-plus.co.il/product/white-gum-fruit-flavor-sugar-free-64-g-orbit/) |
+| Orbit Professional spearmint, 64 g | [4009900531122](https://world.openfoodfacts.org/product/4009900531122) | [Savy](https://www.savy.co.il/product/6044) |
+| Sappé Aloe Vera grape, 300 ml | [8850389103111](https://world.openfoodfacts.org/product/8850389103111) | [Mizol](https://mizol.co.il/product/8850389103111) |
+
+The [Dor Alon product list](<https://www.doralon.co.il/wp-content/uploads/2023/02/%D7%AA%D7%A7%D7%A0%D7%95%D7%9F.pdf>) provides additional GTIN evidence on pages 2 and 4. Retail references were used for identification only. Each bottle matches a separate catalog identity, including the two gum flavors sold at the same weight.
+
 ## Seven additional retail packs on 2026-12-30
 
 Seven distinct GTINs bring the active count to 2,067 of 40,032. The [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) and background cutouts use [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The public credits and embedded WebP metadata identify the source, contributor, revision and changes. The references in the last column were used only for product identity.
