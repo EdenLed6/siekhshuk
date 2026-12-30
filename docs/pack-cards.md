@@ -2,6 +2,22 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Seven alternate package photographs on 2026-12-30
+
+The [Open Food Facts archive](https://registry.opendata.aws/openfoodfacts-images/) includes more than one selected front for some GTINs. Each entry below uses a different original image from the previously reviewed view. The registry and embedded credits document the original, contributor, revision, isolation, resizing and WebP conversion under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The candy roll was also rotated. External listings served only as identity evidence.
+
+| GTIN | Pack and evidence | Contributor | Selected front |
+| --- | --- | --- | --- |
+| 076840100583 | [Ben & Jerry's Chocolate Chip Cookie Dough, 473 ml](https://smartlabel.unileverusa.com/076840100583-0003-en-US/index.html) | openfoodfactsmx | front_es-1-9 |
+| 40144016 | [Werther's Original roll, 50 g](https://leclerc-online.pl/werthers-original-cukierki-smietankowe-50-g/1764) | Open Food Facts contributors | front_fr-2-15 |
+| 5201003110702 | [Ouzo 12 bottle, 70 cl](https://www.bestwaywholesale.co.uk/product/973289-4) | Open Food Facts contributors | front_nl-12-26 |
+| 8024985008037 | [Frullà Bio Mela, 100 g](https://www.dietisur.es/tienda/pure-de-manzana-bio-doypack-100g-frulla/) and [importer catalog](https://www.naturafood.com/wp-content/uploads/2024/08/Naturafood_Cat_F.pdf#page=11) | martuccia | front_it-3-11 |
+| 4009900532327 | [Skittles Smoothies, 38 g](https://cheapfood.co.uk/skittles-smoothies-38g/) | kiliweb | front_es-4-10 |
+| 4066600611028 | [Paulaner Münchner Hell single bottle, 500 ml](https://www.unitedbeverages.pl/upload/infolog/paulaner_munchner-hell_karta-produktu.pdf#page=1) | telperion87 | front_it-6-26 |
+| 7290011017866 | [Coca-Cola Classic can, 330 ml](https://www.banamashkaot.co.il/product/פחית-קוקה-קולה-330-מל/) | foodless | front_en-3-11 |
+
+Active photo coverage moves from 2,088 to 2,095 of 40,032 product IDs. The matching rules and all existing photographs are unchanged.
+
 ## Eight verified package fronts on 2026-12-30
 
 These [Open Food Facts originals](https://registry.opendata.aws/openfoodfacts-images/) were isolated, resized and converted to transparent WebP under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The wafer and cake photos were also rotated. The registry and embedded credits identify the uploader, original image, revision and changes. Retail pages were used only to confirm identity.
