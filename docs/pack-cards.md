@@ -2,6 +2,12 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Weleda and Mateo on 2026-12-30
+
+Two Open Food Facts front photographs by thaialagata (4001638095105, front_nl-1-4) and kiliweb (5902175840854, front_fr-1-3) were isolated, resized and converted to transparent WebP under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The registry and embedded credits identify the original files and changes. Retail references provide identity evidence only.
+
+The [exact EAN sheet](https://xcdn.next.co.uk/pdfs/ingredients/AE8928.pdf) and [Weleda listing](https://www.naturkost.com/weleda-damm-massageoel-50ml) confirm 50 ml for Perineum Massage Oil despite a gram entry in the source metadata. The [Mateo listing](https://piliethnicfoods.gr/kerasia-me-epikalyri-sokolatas-170g-mateo) and [second listing](https://hamiltoneuromarkets.com/collections/chocolate/products/mateo-cherry-in-chocolate-5902175840854) identify the single cherry in chocolate carton as 170 g. Neither amount was inferred from the front photo. Active coverage increased from 2,078 to 2,080 of 40,032 IDs. Both additions match a single ID each.
+
 ## Two yogurt cups and a Monarch can on 2026-12-30
 
 These three [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) bring coverage to 2,078 of 40,032 active product IDs. We checked each original on 2026-12-30 against the archived GTIN, front revision, uploader and digest. The isolated, resized WebPs carry the source, contributor and changes in XMP and retain [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The retail references below support identification only.
