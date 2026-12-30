@@ -21269,5 +21269,45 @@ export default {
     "uploader": "foodless",
     "revision": "front_en-3-11",
     "code": "7290011017866"
+  },
+  "7622300617820": {
+    "id": "7622300617820",
+    "name": "שוקולד מילקה אוראו 100 ג",
+    "size": "100 גרם",
+    "brand": "מונדלז דויצ'לנד סנקס",
+    "hash": "cef20cc31a174effebfdbbf6d48a842518d2e7babc52c77118a1f5f07bfc23df",
+    "uploader": "aasami",
+    "revision": "front_sk-21-96",
+    "code": "7622300617820"
+  },
+  "8888351100073": {
+    "id": "8888351100073",
+    "name": "טופו במרקם דחוס 300 גר טעמי אסיה",
+    "size": "300 גרם",
+    "brand": "",
+    "hash": "5157d63789bb0fe3f4b9d1ac267acfb61f58dec40bfc8a0f5906007b63f292e0",
+    "uploader": "kiliweb",
+    "revision": "front_fr-2-6",
+    "code": "8888351100073"
+  },
+  "7290011587758": {
+    "id": "7290011587758",
+    "name": "נודלס דק תומר 200 גר",
+    "size": "200 גרם",
+    "brand": "תומר",
+    "hash": "eb62f099a53573d9d929c26983f2709ceb36cf51179bc57c252312a480822ab1",
+    "uploader": "kiliweb",
+    "revision": "front_fr-8-19",
+    "code": "7290011587758"
+  },
+  "7622201401900": {
+    "id": "7622201401900",
+    "name": "עוג.מילקה סנס.אוראו 156ג",
+    "size": "156 גרם",
+    "brand": "מונדלז פולסקה פרודקשן",
+    "hash": "aa1777bd442d50b3141477ccec583df597e6275a92ee7d1908a24406e453ac7e",
+    "uploader": "moon-rabbit",
+    "revision": "front_pl-8-42",
+    "code": "7622201401900"
   }
 };
