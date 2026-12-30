@@ -733,6 +733,16 @@ export default {
     "uploader": "smoothie-app",
     "revision": "front_he-1-3"
   },
+  "87370485": {
+    "id": "87370485",
+    "name": "מסטיק מנטוס קוביה טע",
+    "size": "56 גרם",
+    "brand": "",
+    "hash": "8d18739367d4ce967a0c3794c7d67f2d1a61c0d48e23e1165b06f2e1d1babdce",
+    "uploader": "qalzy",
+    "revision": "front_en-1-3",
+    "code": "87370485"
+  },
   "90087011": {
     "id": "90087011",
     "name": "מיץ 100% תפוחי עץ 1 ליטר",
@@ -21119,5 +21129,75 @@ export default {
     "uploader": "kiliweb",
     "revision": "front_fr-1-3",
     "code": "5902175840854"
+  },
+  "7290000116204": {
+    "id": "7290000116204",
+    "name": "מרק דגש עוף שקית 1ק קנור",
+    "size": "1 קילוגרם",
+    "brand": "יוניליוור ישראל מזון",
+    "hash": "5d8fd41157b5ea30d6f2081ac04c24339362ccf5ef4c3beb5d91ce305a65ddf5",
+    "uploader": "org-app-foodbowel",
+    "revision": "front_fr-2-8",
+    "code": "7290000116204"
+  },
+  "7290000311234": {
+    "id": "7290000311234",
+    "name": "וופלים מן טעם וניל 2",
+    "size": "200 גרם",
+    "brand": "מן עוגיות",
+    "hash": "9da713fb3613ea340d6ae2cffdd3109e7a057b8cd14b501f8adb3a7536bd3ed6",
+    "uploader": "org-app-foodbowel",
+    "revision": "front_fr-1-3",
+    "code": "7290000311234"
+  },
+  "7290006775023": {
+    "id": "7290006775023",
+    "name": "אחוה עוגה אנגלית בחו",
+    "size": "450 גרם",
+    "brand": "אחוה",
+    "hash": "7c8c3fe697a54b4af93ca02f8e6a09b655bb8a024e3137aae31621ba0bb58a1d",
+    "uploader": "org-app-foodbowel",
+    "revision": "front_fr-1-3",
+    "code": "7290006775023"
+  },
+  "7290010207640": {
+    "id": "7290010207640",
+    "name": "NT L.C מגנזיום וויטמינים",
+    "size": "1 יחידות",
+    "brand": "נאופארם",
+    "hash": "0f3422fd811c39cdd1d3196f0c1c1f4c9e1ec0f027fd79baeaec35cbf1d08f92",
+    "uploader": "xpiry",
+    "revision": "front_ar-1-3",
+    "code": "7290010207640"
+  },
+  "7290014065482": {
+    "id": "7290014065482",
+    "name": "מגנוקר -מגבוני מגנזיום",
+    "size": "1 יחידות",
+    "brand": "נאופארם",
+    "hash": "d214edbbe2a6bae37158eef6f921018752fed3825e63f8ea3cd6543522e891e6",
+    "uploader": "xpiry",
+    "revision": "front_ar-1-3",
+    "code": "7290014065482"
+  },
+  "7290014233645": {
+    "id": "7290014233645",
+    "name": "סנסיB12 מטילקובלמין120טב",
+    "size": "1 יחידות",
+    "brand": "SENSI TEVA",
+    "hash": "7b444a2e0e7c1cd52f308a62509e58117f242049dff1280957df6db914e86418",
+    "uploader": "xpiry",
+    "revision": "front_ar-1-3",
+    "code": "7290014233645"
+  },
+  "7290015765985": {
+    "id": "7290015765985",
+    "name": "סידרל F30 ברזל 30כמוסות",
+    "size": "1 יחידות",
+    "brand": "אלטמן",
+    "hash": "598afd6b024b3f7efcdca9f44939eb5550d049facca67918dc2b3389042422ba",
+    "uploader": "xpiry",
+    "revision": "front_ar-1-3",
+    "code": "7290015765985"
   }
 };

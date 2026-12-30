@@ -2,6 +2,18 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Eight verified package fronts on 2026-12-30
+
+These [Open Food Facts originals](https://registry.opendata.aws/openfoodfacts-images/) were isolated, resized and converted to transparent WebP under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The wafer and cake photos were also rotated. The registry and embedded credits identify the uploader, original image, revision and changes. Retail pages were used only to confirm identity.
+
+| Contributor | Package and GTIN | Additional checks |
+| --- | --- | --- |
+| org-app-foodbowel | Knorr Dagesh chicken flavor 7290000116204, Man vanilla wafers 7290000311234, Achva English Cake 7290006775023 | [1 kg pouch](https://www.netunim.co.il/kesef/mechirei-mazon/mutzar/7290000116204), [200 g wafers](https://www.pricez.co.il/Item-Prices.html?P=55217), 450 g on cake wrapper |
+| xpiry | NT L.C. 7290010207640, MagnoCare 7290014065482, Sensi Teva B12 7290014233645, SiderAL F30 7290015765985 | Single retail boxes containing [50 capsules](https://www.tevaspot.co.il/products/naveh-nt-lc-3), [5 compresses](https://tevaspot.co.il/products/naveh-edema-swelling-compress), [120 tablets](https://www.bteva.co.il/b12-methylcobalamin-sensi-teva) and 30 capsules respectively |
+| qalzy | Mentos Cube grape 87370485 | Single 56 g tub, 30 pieces on the label |
+
+For the five xpiry and qalzy records, the smaller preview and original have different digests. The selected image ID, uploader and revision matched. The published source hash is for the original. Coverage increased from 2,080 to 2,088 of 40,032 active IDs. Listings without a catalog size remain excluded.
+
 ## Weleda and Mateo on 2026-12-30
 
 Two Open Food Facts front photographs by thaialagata (4001638095105, front_nl-1-4) and kiliweb (5902175840854, front_fr-1-3) were isolated, resized and converted to transparent WebP under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The registry and embedded credits identify the original files and changes. Retail references provide identity evidence only.
