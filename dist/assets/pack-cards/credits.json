@@ -33057,5 +33057,53 @@
     "license": "https://creativecommons.org/licenses/by-sa/3.0/",
     "changes": "Background isolation, transparent margins, resize and WebP conversion.",
     "hash": "501db6c34b3ec83d75f996bb7f3d1737bec25a38502a00059520c8be2ba4178a"
+  },
+  "4009900402965": {
+    "code": "4009900402965",
+    "source": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/400/990/040/2965/2.jpg",
+    "product": "https://world.openfoodfacts.org/product/4009900402965",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_en-2-6",
+    "version": 14,
+    "uploaded": 1605518585,
+    "sourceHash": "fefb120776206263e9696d1201dfe663f91b1c89a5d079de07c9cd408b14f6ea",
+    "selection": "collective",
+    "credit": "© Open Food Facts contributors",
+    "label": "CC BY-SA 3.0",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Background isolation, transparent margins, resize and WebP conversion.",
+    "hash": "877d4974d574f1627d9f2ec2a132451e8ba993220ed7a5303ae4478a0390838f"
+  },
+  "4009900531122": {
+    "code": "4009900531122",
+    "source": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/400/990/053/1122/1.jpg",
+    "product": "https://world.openfoodfacts.org/product/4009900531122",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_en-1-3",
+    "version": 5,
+    "uploaded": 1605518958,
+    "sourceHash": "736a2166a580d0b1a25c76385dd45897778ff32347f869cae5ded8ddaede6fac",
+    "selection": "collective",
+    "credit": "© Open Food Facts contributors",
+    "label": "CC BY-SA 3.0",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Background isolation, transparent margins, resize and WebP conversion.",
+    "hash": "612a935dad290b63bf82414aaccf9d0dcb85a3654f004031f5c9a0f2075e1fa8"
+  },
+  "8850389103111": {
+    "code": "8850389103111",
+    "source": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/885/038/910/3111/1.jpg",
+    "product": "https://world.openfoodfacts.org/product/8850389103111",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3",
+    "version": 5,
+    "uploaded": 1712080815,
+    "sourceHash": "76bdbc369fecf0c5af8ca1b3a0ee25fd329b8448bfd72a94d289fb1c30870024",
+    "selection": "community",
+    "credit": "© Open Food Facts contributors",
+    "label": "CC BY-SA 3.0",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Background isolation, transparent margins, resize and WebP conversion.",
+    "hash": "82cb26e4f5009d3b581e752de2ebd58f5d1d51093bec6f72b0d9ea44d4c1207c"
   }
 }
