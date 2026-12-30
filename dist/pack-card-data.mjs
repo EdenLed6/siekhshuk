@@ -20739,5 +20739,45 @@ export default {
     "uploader": "foodless",
     "revision": "front_he-2-5",
     "code": "7290112961266"
+  },
+  "7290010883356": {
+    "id": "7290010883356",
+    "name": "כפפות אלוורה רב שימו",
+    "size": "1 יחידות",
+    "brand": "סנו",
+    "hash": "be8f2faea11bff4e26d8a85acf5249c40d062db63a320311d21730e919efdb8d",
+    "uploader": "smoothie-app",
+    "revision": "front_he-1-3",
+    "code": "7290010883356"
+  },
+  "7296073124382": {
+    "id": "7296073124382",
+    "name": "ספגטיני מספר 3 500 גרם",
+    "size": "500 גרם",
+    "brand": "פסטה ברוטו",
+    "hash": "1629bc85567417ccbde2b7f19e479b632c8c863d409ca10fc51ac100400418f1",
+    "uploader": "foodless",
+    "revision": "front_en-1-3",
+    "code": "7296073124382"
+  },
+  "7622202268298": {
+    "id": "7622202268298",
+    "name": "שוקולד חלב מילקה 90",
+    "size": "1 יחידות",
+    "brand": "",
+    "hash": "fcff740672707dff448f11b86003318e75b6b1934b59672d0535fa4d871b8189",
+    "uploader": "smoothie-app",
+    "revision": "front_en-1-5",
+    "code": "7622202268298"
+  },
+  "8715035110502": {
+    "id": "8715035110502",
+    "name": "רוטב סויה קיקומן 500 מ\"ל",
+    "size": "500 מיליליטר",
+    "brand": "ראקוטו",
+    "hash": "5b02a7d6cae6d11e07b0d67882217afa8331b5be9dcaff46bee9ad604181e1ef",
+    "uploader": "libreto",
+    "revision": "front_he-36-232",
+    "code": "8715035110502"
   }
 };

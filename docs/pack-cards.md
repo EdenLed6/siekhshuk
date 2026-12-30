@@ -2,6 +2,17 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Four retail packs verified on 2026-12-30
+
+The active catalog matches 2,046 of 40,032 products. These four entries use contributor photographs from [Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/). The links below identify the products. The registry and WebP metadata identify the photographer account, original file, revision, source hash, changes and [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) license for each adaptation.
+
+- [Kikkoman soy sauce](https://world.openfoodfacts.org/product/8715035110502), libreto, `front_he-36-232`. The center bottle reads 500 ml. The [manufacturer table](https://www.kikkoman.de/fileadmin/user_upload/kikkoman.eu/Professionals/Food_Service/RZ01_KKM-31088_Rezeptheft_Kikkoman_Foodservice_Einzelseiten_15.pdf#page=16) confirms the individual GTIN and distinguishes it from the outer case. Conflicting quantity fields in historical community records were disregarded for this specific photo. Neighboring bottles were excluded.
+- [Sano Sushi aloe gloves](https://world.openfoodfacts.org/product/7290010883356), smoothie-app, `front_he-1-3`. One pack contains one pair. The printed L matches [Sano's size L listing](<https://shop.sano.co.il/%D7%A2%D7%96%D7%A8%D7%99-%D7%91%D7%99%D7%A9%D7%95%D7%9C-%D7%90%D7%99%D7%A8%D7%95%D7%97-%D7%95%D7%A0%D7%99%D7%A7%D7%99%D7%95%D7%9F/%D7%96%D7%95%D7%92-%D7%9B%D7%A4%D7%A4%D7%95%D7%AA-%D7%92%D7%95%D7%9E%D7%99-%D7%91%D7%AA%D7%95%D7%A1%D7%A4%D7%AA-%D7%90%D7%9C%D7%95%D7%95%D7%A8%D7%94-%D7%9E%D7%99%D7%93%D7%94-l/?order=ASC&sort=price>). The size M pack has its own GTIN and no link to this photograph.
+- [Shufersal Spaghettini](https://world.openfoodfacts.org/product/7296073124382), foodless, `front_en-1-3`. The front identifies the brand, pasta and 500 g weight. A [historical Shufersal list](https://www.gov.il/BlobFolder/news/rcl-05122019/he/NEWS_recalls_food_RCL_05122019.pdf#page=1) and [itemized report](https://www.globes.co.il/news/article.aspx?did=1001309806) corroborate number 3 for this GTIN. These sources establish identity only.
+- [Milka Alpine milk chocolate](https://world.openfoodfacts.org/product/7622202268298), smoothie-app, `front_en-1-5`. One retail unit is a single bar. The net weight on the front and the [GTIN listing](https://www.netunim.co.il/kesef/mechirei-mazon/mutzar/7622202268298) agree on 90 g. The wrapper also mentions a previous weight of 100 g.
+
+Only the photographed retail packs are included. Each has ordinary branding without a separate advertisement. The matching checks retain the catalog's original identity fields. No source listing or package label overrides the quantities or prices used in comparisons.
+
 ## Matching a dessert cup and a single snack bag, 2026-12-30
 
 Two more products have reviewed photographs, bringing the active count to 2,042 of 40,032. Manufacturer lists provided identity evidence only.
