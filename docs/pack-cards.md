@@ -2,6 +2,18 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Two yogurt cups and a Monarch can on 2026-12-30
+
+These three [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) bring coverage to 2,078 of 40,032 active product IDs. We checked each original on 2026-12-30 against the archived GTIN, front revision, uploader and digest. The isolated, resized WebPs carry the source, contributor and changes in XMP and retain [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The retail references below support identification only.
+
+| Retail unit | Original and contributor | GTIN corroboration |
+| --- | --- | --- |
+| Danone PRO forest fruits, 0% fat, 20 g protein, 200 g cup | [foodvisor, front_fr-3-7](https://world.openfoodfacts.org/product/7290112330390) | [Pricez](https://www.pricez.co.il/Item-Prices.html?P=986657) |
+| GO by Yoplait airy mango, 1% fat, 20 g protein, 200 g cup | [macrofactor, front_en-2-10](https://world.openfoodfacts.org/product/7290116934402) | [Agam](https://macolet.net/product/יוגורט-חלבון-גו-20-גרם-אוורירי-עם-מנגו-1-שו/) |
+| Monster Juiced Monarch, 500 ml can | [macrofactor, front_en-1-3](https://world.openfoodfacts.org/product/5060947547100) | [Pricez](https://www.pricez.co.il/Item-Prices.html?P=1478254) |
+
+The two yogurt images are alternate views of the same respective GTINs. The language suffix describes the source selection. We checked the visible Hebrew labels, flavor and size independently. The review also checks the displayed title for conflicting case quantities before including a single-unit photo.
+
 ## Two cans, two pantry products and sliced challah on 2026-12-30
 
 Five new matches bring coverage to 2,075 of 40,032 distinct active products. These [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) were checked on 2026-12-30. Their WebP adaptations retain [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The credit registry and embedded metadata record the contributor, original URL, source digest, revision, background isolation and resizing. The turmeric and sesame packages were also rotated clockwise.

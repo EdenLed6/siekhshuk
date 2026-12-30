@@ -21069,5 +21069,35 @@ export default {
     "uploader": "kiliweb",
     "revision": "front_fr-1-3",
     "code": "8888111555013"
+  },
+  "5060947547100": {
+    "id": "5060947547100",
+    "name": "משקה אנרגיה בטעם אפר",
+    "size": "500 מיליליטר",
+    "brand": "",
+    "hash": "240010ffbd29d9eb38900fa6dbd372c1c4fe5887fda86657da76022b89fb84ee",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3",
+    "code": "5060947547100"
+  },
+  "7290112330390": {
+    "id": "7290112330390",
+    "name": "דנונה פרו 20פ.יער0% 200ג",
+    "size": "200 גרם",
+    "brand": "שטראוס בריאות בע\"מ",
+    "hash": "bf92fd165e49ef82260464bc05799ef4b2852e40a979513cb900171407246a4c",
+    "uploader": "foodvisor",
+    "revision": "front_fr-3-7",
+    "code": "7290112330390"
+  },
+  "7290116934402": {
+    "id": "7290116934402",
+    "name": "יוגורט GO חלבון 20 גרם",
+    "size": "200 גרם",
+    "brand": "תנובה בע\"מ",
+    "hash": "0a7a83c8805f13762a0371cb0945fbe34af9ce7800ae060325fa63c3b5bcdaf3",
+    "uploader": "macrofactor",
+    "revision": "front_en-2-10",
+    "code": "7290116934402"
   }
 };
