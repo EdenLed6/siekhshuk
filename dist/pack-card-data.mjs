@@ -401,6 +401,16 @@ export default {
     "revision": "front_de-31-239",
     "code": "40084107"
   },
+  "40144016": {
+    "id": "40144016",
+    "name": "סוכריות חמאה 50 גרם ורטר",
+    "size": "50 גרם",
+    "brand": "שטורק",
+    "hash": "e0f59cbc335fb3f15b76a945a98a6e149c31248601e17c51d4a597eed4b94943",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_fr-2-15",
+    "code": "40144016"
+  },
   "42123866": {
     "id": "42123866",
     "name": "הובה בובה קלאסי צ'אנ",
@@ -21199,5 +21209,65 @@ export default {
     "uploader": "xpiry",
     "revision": "front_ar-1-3",
     "code": "7290015765985"
+  },
+  "076840100583": {
+    "id": "076840100583",
+    "name": "גלידה בצק עוגיות",
+    "size": "473 מיליליטר",
+    "brand": "מוצרי איכות אמריקאיים",
+    "hash": "e925d955dee80bf804a103273d611f0570dd86385480f688ad042e07da040a9e",
+    "uploader": "openfoodfactsmx",
+    "revision": "front_es-1-9",
+    "code": "0076840100583"
+  },
+  "5201003110702": {
+    "id": "5201003110702",
+    "name": "אוזו 12 700 מ\"ל",
+    "size": "700 מיליליטר",
+    "brand": "",
+    "hash": "ceb1abe27e3fb52e818543b992576cc966463e7184bf5e61689e6d21aadcdd96",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_nl-12-26",
+    "code": "5201003110702"
+  },
+  "8024985008037": {
+    "id": "8024985008037",
+    "name": "סמוזי תפוח אורגני 100 גר",
+    "size": "100 גרם",
+    "brand": "נטורה נובה",
+    "hash": "5b380f51253293c751e3e1dc22bf8f6fccbc3194885f7eb486d66701cd678043",
+    "uploader": "martuccia",
+    "revision": "front_it-3-11",
+    "code": "8024985008037"
+  },
+  "4009900532327": {
+    "id": "4009900532327",
+    "name": "סקיטלס סוכריות סמודי",
+    "size": "38 גרם",
+    "brand": "",
+    "hash": "e002ba64cace475dbad1b0a84f445d7f4049626e549567335f22384cb2277612",
+    "uploader": "kiliweb",
+    "revision": "front_es-4-10",
+    "code": "4009900532327"
+  },
+  "4066600611028": {
+    "id": "4066600611028",
+    "name": "פאולנר מינכן הל 500",
+    "size": "500 מיליליטר",
+    "brand": "מבשלת פאולנר",
+    "hash": "ffc38153d54074af9059fcedba26dcd2d18d48513c4816647996da5a3c43b977",
+    "uploader": "telperion87",
+    "revision": "front_it-6-26",
+    "code": "4066600611028"
+  },
+  "7290011017866": {
+    "id": "7290011017866",
+    "name": "פחית קוקה קולה 330 מ\"ל",
+    "size": "330 מיליליטר",
+    "brand": "",
+    "hash": "09f4cfd51a4dcb7cd2dbd54e8d644e7f2ad4f52126fe793b008ea78eaf42a940",
+    "uploader": "foodless",
+    "revision": "front_en-3-11",
+    "code": "7290011017866"
   }
 };
