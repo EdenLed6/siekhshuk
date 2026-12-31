@@ -2,6 +2,25 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Eight verified package fronts on 2026-12-31
+
+These [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) retain [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The credit registry and WebP metadata record the source URL, contributor, revision, digest and changes. Each cutout was isolated, resized and converted to WebP. The links below are identity references only.
+
+| GTIN | Package and evidence | Contributor | Source revision |
+| --- | --- | --- | --- |
+| 4066600211815 | [Paulaner Münchner Hell can, 500 ml](https://www.auchan.fr/paulaner-biere-blonde-muncher-hell-4-9-boite/pr-C1387516) | kiliweb | front_de-1-21 |
+| 0038000845536 | [Pringles Cheddar Cheese, 40 g](https://www.kellanovaawayfromhome.com/en-us/products/pringles-grab-go-cheddar-cheese-product.00038000845567.html) | bredowmax | front_fr-5-18 |
+| 4066600601920 | [Paulaner Weissbier Naturtrüb can, 500 ml](https://www.elcorteingles.es/supermercado/B001018606001297-paulaner-cerveza-rubia-de-trigo-alemana-hefe-weissbier-naturtrub-lata-50-cl/) | tacinte | front_hr-18-58 |
+| 4072700003649 | [Franziskaner Weissbier Hell bottle, 500 ml](https://italiaverace.com/en/prodotto/franziskaner-hefe-hell-bottiglia-50cl/) | tacinte | front_de-12-38 |
+| 5000108478119 | [Quaker White Oats tin, 500 g](https://candcjo.com/products/quaker-white-oats-tin-500g) | openfoodfacts-contributors | front_ar-1-106 |
+| 7622210413147 | [Milka Choc & Choc, 150 g](https://katalog.pbspolska.eu/589393-ciastka-milka-choc-choc-150g.pdf#page=1) | foodless | front_bg-27-165 |
+| 8014601026354 | [Caputo Cuoco 00 flour, 1 kg](https://kuchnieswiata.connector-b2b.com/wheat-flour-00-cuoco-1kg-10-caputo) | openfoodfacts-contributors | front_de-3-19 |
+| 4061445096726 | [Davidoff Rich Aroma jar, 100 g](https://www.morele.net/davidoff-kawa-rozpuszczalna-rich-aroma-100g-15670266/) | foodless | front_pl-1-3 |
+
+The lager and wheat beer cans have different labels and GTINs. The Franziskaner photo shows the bottle. The [Pringles unit UPC](https://www.kellanovaawayfromhome.com/en-us/products/pringles-grab-go-cheddar-cheese-product.00038000845567.html) is 038000845536. The source uses a zero-padded GTIN. Quaker and Caputo use collective contributor attribution. The photos show the whole packages for identification.
+
+Active coverage increases from 2,117 to 2,125 of 40,032 listings. Existing photos and product data are unchanged.
+
 ## Five more package fronts on 2026-12-31
 
 These [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) retain [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The credit registry and WebP metadata record the source URL, contributor, revision, digest and changes. Each cutout was isolated, resized and converted to WebP. The links below are identity references only.
