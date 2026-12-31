@@ -21441,5 +21441,55 @@ export default {
     "uploader": "foodless",
     "revision": "front_lt-2-47",
     "code": "4823077633195"
+  },
+  "8850206011124": {
+    "id": "8850206011124",
+    "name": "רוטב סויה בהירה הלתי",
+    "size": "300 מיליליטר",
+    "brand": "",
+    "hash": "df76416fcf91f1a5d981d08c4b702e8d239ca4bf24e1c40d833f36b64cb1dffc",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_de-2-7",
+    "code": "8850206011124"
+  },
+  "7290111564956": {
+    "id": "7290111564956",
+    "name": "ביסלי במבה מיקס 200",
+    "size": "200 גרם",
+    "brand": "אסם",
+    "hash": "48e8074a377ed72ce0a3e17d8b7f21a74775fa6c7fb7bfb7f6f90b1716efc25d",
+    "uploader": "kiliweb",
+    "revision": "front_en-2-5",
+    "code": "7290111564956"
+  },
+  "7290118426240": {
+    "id": "7290118426240",
+    "name": "במבה ביסלי ברביקיו מיק70",
+    "size": "70 גרם",
+    "brand": "אסם נסטלה",
+    "hash": "3c6901347ab06f854f4d889ff3a045d8f683971a22534074058f45686db2d4d0",
+    "uploader": "foodless",
+    "revision": "front_en-1-3",
+    "code": "7290118426240"
+  },
+  "7290116537832": {
+    "id": "7290116537832",
+    "name": "קליק שקית דג דג חלב",
+    "size": "1 יחידות",
+    "brand": "יוניליוור",
+    "hash": "5a4b14369eeea0d1675363f4c371437a36a42d7e36afbfe7ab794e6ceeb46c18",
+    "uploader": "libra",
+    "revision": "front_he-1-6",
+    "code": "7290116537832"
+  },
+  "7290000554686": {
+    "id": "7290000554686",
+    "name": "לבנה בשמן זית+זעתר5% 250",
+    "size": "250 גרם",
+    "brand": "מחלבות גד",
+    "hash": "cfb1889223c5ccd8051b0503fe49ceeb4e0215c837de2b567ffe522b3d1975b3",
+    "uploader": "macrofactor",
+    "revision": "front_en-5-15",
+    "code": "7290000554686"
   }
 };

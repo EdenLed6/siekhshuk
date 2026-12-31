@@ -2,6 +2,22 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Five more package fronts on 2026-12-31
+
+These [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) retain [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The credit registry and WebP metadata record the source URL, contributor, revision, digest and changes. Each cutout was isolated, resized and converted to WebP. The links below are identity references only.
+
+| GTIN | Package and evidence | Contributor | Source revision |
+| --- | --- | --- | --- |
+| 8850206011124 | [Healthy Boy thin soy sauce A, 300 ml](https://halalthai.or.th/en/product/detail/360217) | openfoodfacts-contributors | front_de-2-7 |
+| 7290111564956 | [Osem Bissli Grill and Bamba mix, 200 g](https://comuni.co.il/en/p/7290111564956/Bamba-Peanut-Snacks-and-Bissli-Grill-Flavored-Wheat-Snacks-M) | kiliweb | front_en-2-5 |
+| 7290118426240 | [Osem Bamba and Bissli BBQ mix, 70 g](https://www.nestleprofessional.co.il/brands/osem/bamba-bissli-mix-barbecue) | foodless | front_en-1-3 |
+| 7290116537832 | [Klik Dag Dag milk chocolate, 65 g](https://www.pricez.co.il/Item-Prices.html?P=1708668) | libra | front_he-1-6 |
+| 7290000554686 | [Gad labneh with olive oil and zaatar, 250 g](https://wwwlong.pricez.co.il/Item-Prices.html?P=63604) | macrofactor | front_en-5-15 |
+
+The two Osem bags have different recipes, weights and GTINs. Each has its own photo. The Klik listing is one bag. The Gad label identifies the labneh as 5% fat and the mixture with oil as 10% fat. The soy sauce image uses the source's collective contributor credit. No brand or quantity field was changed.
+
+Active coverage increases from 2,112 to 2,117 of 40,032 product IDs. All earlier matches remain unchanged.
+
 ## Seven additional fronts on 2026-12-31
 
 These [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) retain [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The credit registry and WebP metadata record the source URL, contributor, revision, digest and changes. Each cutout was isolated, resized and converted to WebP. The wafer bar was also rotated. The links below are identity references only.
