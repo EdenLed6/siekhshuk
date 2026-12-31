@@ -2,6 +2,26 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Nine package fronts verified against barcode panels on 2026-12-31
+
+[Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) are shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each WebP and the registry give the original URL, contributor, revision, license and changes. Backgrounds were removed and the products were resized with transparent margins. The product links identify the items.
+
+| GTIN | Product and reference | Contributor | Revision |
+| --- | --- | --- | --- |
+| 0049000067729 | [Fanta Berry, 355 ml](https://b2b.kuchnieswiata.com.pl/fanta-berry-355ml-12) | odinh | original-10-88 |
+| 7290108353006 | [Sano Sushi XL tie bags, 250 pcs](https://ksp.co.il/mob/item/194700) | smoothie-app | original-3-10 |
+| 8004030352612 | [Rio Mare Insalatissime Messicana, 2 x 160 g](https://leclerc.com.pl/rio-mare-insalatissime-messicana-gotowe-danie-z-warzyw-i-tunczyka-2-x-160-g) | openfood-ch-import | original-8-105 |
+| 4000417013002 | [Ritter Sport Weisse Voll-Nuss, 100 g](https://marketdavid.co.il/shop/%D7%A8%D7%99%D7%98%D7%A8-%D7%9C%D7%91%D7%9F/) | bitnapper | original-1-67 |
+| 5014271330426 | [St Dalfour wild blueberry, 284 g](https://www.earthfare.co.uk/products/st-dalfour-wild-blueberry) | openfoodfactsmx4 | original-5-35 |
+| 72909768 | [Elite Pesek Zman 4 Play, 40 g](https://www.netunim.co.il/kesef/mechirei-mazon/mutzar/72909768) | libra | original-1-21 |
+| 8001250861764 | [De Cecco Semola Rimacinata, 1 kg](https://en.imaspa.com/products/flour/semola-rimacinata-de-cecco-10-x-1-kg/) | manuc66 | original-1-84 |
+| 0070970475337 | [Mike and Ike Original Fruits, 120 g](https://www.nassaucandy.com/mike-ike-original-theater-box-4-25oz.html) | macrofactor | original-2-52 |
+| 8008698005231 | [Schär Chocolate O’s, 165 g](https://www.docmorris.de/schaer-chocolate-os-kakaokekse-mit-milchcremefuellung/KHNJF84G) | lisbethsalander | original-15-145 |
+
+The barcode decoded from a separate photo by the same contributor for each product. Each front was also checked against the label and listing. Rio Mare shows two 160 g units. The reverse of the St Dalfour jar confirms the blueberry variety. The Fanta can is the 355 ml Berry version. These nine photos bring active coverage to 2,152 of 40,032 listings.
+
+Additional credit for the Rio Mare import by openfood-ch-import via Open Food Facts goes to [FoodRepo](https://github.com/digitalepidemiologylab/foodrepo_api) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The cutout is shared under CC BY-SA 3.0 with the other adaptations.
+
 ## Lovita and Soft on 2026-12-31
 
 [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) are shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each WebP and the registry give the original URL, contributor, revision, license and changes. Backgrounds were removed and the products were resized with transparent margins. The product links identify the items.

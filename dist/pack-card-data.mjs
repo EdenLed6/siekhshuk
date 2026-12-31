@@ -495,6 +495,16 @@ export default {
     "code": "60024664",
     "provider": "beauty"
   },
+  "72909768": {
+    "id": "72909768",
+    "name": "חטיף שוקולד במילוי ו",
+    "size": "40 גרם",
+    "brand": "עלית",
+    "hash": "22b985277f4a87fc9389f04a44b1660bfada903d1485698d55d1a3c4f33d8e3e",
+    "uploader": "libra",
+    "revision": "original-1-21",
+    "code": "72909768"
+  },
   "72917367": {
     "id": "72917367",
     "name": "חטיף טעמי 40ג עלית",
@@ -21751,5 +21761,85 @@ export default {
     "uploader": "smoothie-app",
     "revision": "front_he-1-3",
     "code": "7290019612650"
+  },
+  "049000067729": {
+    "id": "049000067729",
+    "name": "פחית פאנטה אוכמניות",
+    "size": "1 יחידות",
+    "brand": "",
+    "hash": "22937ba7e87ee354dc9a48bb80079cf17b10e97cd0119fe10f5829c9fe1589ab",
+    "uploader": "odinh",
+    "revision": "original-10-88",
+    "code": "0049000067729"
+  },
+  "7290108353006": {
+    "id": "7290108353006",
+    "name": "סנו סושי - שקיות אוכ",
+    "size": "1 יחידות",
+    "brand": "וויפנג הנגשנג, סין",
+    "hash": "75dd3df6f3a836b62eb89ad31fa1fba7bbacb99d0b337b56e2b01a1c1b92a858",
+    "uploader": "smoothie-app",
+    "revision": "original-3-10",
+    "code": "7290108353006"
+  },
+  "8004030352612": {
+    "id": "8004030352612",
+    "name": "ארוחה+טונה מקסיקני160*2ג",
+    "size": "320 גרם",
+    "brand": "בולטון פוד אס.פי.איי",
+    "hash": "bf1c53f80d4ba12084abdb221e90079fc45a71a182c866667df71b705922117a",
+    "uploader": "openfood-ch-import",
+    "revision": "original-8-105",
+    "code": "8004030352612"
+  },
+  "4000417013002": {
+    "id": "4000417013002",
+    "name": "שוקולד לבן אגוזי לוז",
+    "size": "100 גרם",
+    "brand": "אלפרד ריטר",
+    "hash": "2da7a8f07bed61061c5e904a1ff6c9e4d87dc84a8d67266459cee3ef6bae3c1b",
+    "uploader": "bitnapper",
+    "revision": "original-1-67",
+    "code": "4000417013002"
+  },
+  "5014271330426": {
+    "id": "5014271330426",
+    "name": "מעדן אוכמניות כחולות284ג",
+    "size": "284 גרם",
+    "brand": "סנדלפור",
+    "hash": "5aedbbeb06f9f96186b7ca9d17ee5f096ca308b2592e9260c3a55b080bceee61",
+    "uploader": "openfoodfactsmx4",
+    "revision": "original-5-35",
+    "code": "5014271330426"
+  },
+  "8001250861764": {
+    "id": "8001250861764",
+    "name": "קמח מחיטת דורום",
+    "size": "1 קילוגרם",
+    "brand": "אחים דה צ'יקו די פיליפו",
+    "hash": "ae9bb274a7b1e1652d319234be6d1e542f766437100409ca899efd8ff443c704",
+    "uploader": "manuc66",
+    "revision": "original-1-84",
+    "code": "8001250861764"
+  },
+  "070970475337": {
+    "id": "070970475337",
+    "name": "סוכריות גלי אורגינל 120",
+    "size": "120 גרם",
+    "brand": "JUST BORN INC",
+    "hash": "ae736382f775622bdb1414d270c462f843c67e8ad3eb2c6492f2b75cd8727286",
+    "uploader": "macrofactor",
+    "revision": "original-2-52",
+    "code": "0070970475337"
+  },
+  "8008698005231": {
+    "id": "8008698005231",
+    "name": "עוגיות סנדויץ שוקולד165ג",
+    "size": "165 גרם",
+    "brand": "",
+    "hash": "c5910700bb9e637240423477c26a3b26605257ec4ac8b8e7b5ffb186f1e96e9e",
+    "uploader": "lisbethsalander",
+    "revision": "original-15-145",
+    "code": "8008698005231"
   }
 };
