@@ -21571,5 +21571,105 @@ export default {
     "uploader": "foodless",
     "revision": "front_pl-1-3",
     "code": "4061445096726"
+  },
+  "033984028203": {
+    "id": "033984028203",
+    "name": "סולגאר ויטמין A יבש 100",
+    "size": "1 יחידות",
+    "brand": "AMBROZIA LTD.",
+    "hash": "0e0c72830f0281a982e1d5f2632d5458c486bfc7be945acfc0dee23b0ecb1743",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_fr-1-3",
+    "code": "0033984028203"
+  },
+  "8014601034168": {
+    "id": "8014601034168",
+    "name": "קמח מניטובה 1קג קאפו",
+    "size": "1000 גרם",
+    "brand": "",
+    "hash": "1bc0c6cd2afe685b1708fde0a29e996bb5de8a09101d4cbf7f292278ae8f0a46",
+    "uploader": "kiliweb",
+    "revision": "front_fr-11-36",
+    "code": "8014601034168"
+  },
+  "8853602001263": {
+    "id": "8853602001263",
+    "name": "קמח אורז דביק 500 גר טעמי אסיה",
+    "size": "500 גרם",
+    "brand": "",
+    "hash": "b153e844dd52421e51f8b698ff339f6eae5bceabb38a9a2a59b4972b57e6b18c",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3",
+    "code": "8853602001263"
+  },
+  "033984041042": {
+    "id": "033984041042",
+    "name": "תמצית שורש אשווגנדה 60כמ",
+    "size": "1 יחידות",
+    "brand": "AMBROZIA LTD.",
+    "hash": "10667e53479b0ef4838ebfc1bb650dfedf047ce64fd1d3c58dd26620dbbfe156",
+    "uploader": "kiliweb",
+    "revision": "front_en-1-5",
+    "code": "0033984041042"
+  },
+  "5410228267508": {
+    "id": "5410228267508",
+    "name": "בירה בדוויזר 330 מל",
+    "size": "330 מיליליטר",
+    "brand": "איי, בי, אינבוו",
+    "hash": "a1e070493c7ad3491c18cef64547777b23bfed2321c36d5d83093a3f639f1267",
+    "uploader": "foodless",
+    "revision": "front_en-1-3",
+    "code": "5410228267508"
+  },
+  "7290118426202": {
+    "id": "7290118426202",
+    "name": "במבה ביסלי גריל מיקס 70ג",
+    "size": "70 גרם",
+    "brand": "אסם נסטלה",
+    "hash": "144ed6cc7ac5cec75b46b5187ff6dd08c4aed7e3bb1de941520c96f8e6a116d1",
+    "uploader": "macrofactor",
+    "revision": "front_he-2-6",
+    "code": "7290118426202"
+  },
+  "8014601036100": {
+    "id": "8014601036100",
+    "name": "קמח פיצריה אדום 1קג",
+    "size": "1000 גרם",
+    "brand": "",
+    "hash": "c99187b59094f0fbda94297b68d8621ef6dec879d15f91ed46afd6c8b8269868",
+    "uploader": "fffood",
+    "revision": "front_de-20-99",
+    "code": "8014601036100"
+  },
+  "5035766060253": {
+    "id": "5035766060253",
+    "name": "בירה מרפיס סטאוט 500 מ\"ל",
+    "size": "500 מיליליטר",
+    "brand": "הייניקן",
+    "hash": "a1535dbab6357ec339fc440ceba3ac61e1038052f10c8cc319725594552aa0e1",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_de-1-4",
+    "code": "5035766060253"
+  },
+  "7290115675696": {
+    "id": "7290115675696",
+    "name": "קוואקר דגני בוקר קרנצי`ם ואגוזים 375 גרם",
+    "size": "375 גרם",
+    "brand": "",
+    "hash": "b7dbd5e6bde57936e0bdd6d68549a02f37725e38080016d14548b9573bab966d",
+    "uploader": "lolixfluuck",
+    "revision": "front_en-1-4",
+    "code": "7290115675696"
+  },
+  "033984041387": {
+    "id": "033984041387",
+    "name": "תמצית גינסנג קוראני60כמו",
+    "size": "1 יחידות",
+    "brand": "AMBROZIA LTD.",
+    "hash": "8b7e329caefcc8086b4258221c4209b67b1abd0779fbea7e69aa7a65f7538433",
+    "uploader": "xpiry",
+    "revision": "front_ar-1-3",
+    "code": "0033984041387"
   }
 };
