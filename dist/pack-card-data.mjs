@@ -21371,5 +21371,75 @@ export default {
     "uploader": "foodless",
     "revision": "front_en-1-3",
     "code": "7290000060859"
+  },
+  "7290000135045": {
+    "id": "7290000135045",
+    "name": "XL פחית 250 מ\"ל",
+    "size": "250 מיליליטר",
+    "brand": "טמפו",
+    "hash": "90005c3268fe01a12ea1bf48c6c2c2a6e615219015b3a683d60d8ff52ce54c9a",
+    "uploader": "libra",
+    "revision": "front_he-1-10",
+    "code": "7290000135045"
+  },
+  "4823077645891": {
+    "id": "4823077645891",
+    "name": "שוקולד עם מילוי קרם חלב, פתיתי קורנפלקס ופירורי עו",
+    "size": "83 גרם",
+    "brand": "",
+    "hash": "4d5cd3d2287fad58e8ae8cb55f994b5edfdad529351334e2bc54b8bf7ecdd358",
+    "uploader": "zyxxy",
+    "revision": "original-1-36",
+    "code": "4823077645891"
+  },
+  "7290000523125": {
+    "id": "7290000523125",
+    "name": "מלח ים דק250ג מלח הארץ",
+    "size": "250 גרם",
+    "brand": "חברת מלח הארץ אילת בע\"מ",
+    "hash": "1b296630d8c5615c579299782dd96ea216faced99106d1216eaeb5585ce33180",
+    "uploader": "stamchik",
+    "revision": "front_en-1-18",
+    "code": "7290000523125"
+  },
+  "7290112490674": {
+    "id": "7290112490674",
+    "name": "קונפיטורת דובדבנים 7",
+    "size": "340 גרם",
+    "brand": "קונפיטורות לה-ארדניי",
+    "hash": "58bb6cef6f85d5cb6c2698063cb0d7c890faecf3d04527628a8432e89e05eaf3",
+    "uploader": "libra",
+    "revision": "front_he-1-3",
+    "code": "7290112490674"
+  },
+  "3161911366429": {
+    "id": "3161911366429",
+    "name": "חמאה מלוחה רכה 250גרם",
+    "size": "250 גרם",
+    "brand": "אלוויר",
+    "hash": "94d5e5c7e59c790224a530f38fd0daa197efa56654f0090134cb4c6ce31225e1",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_fr-1-8",
+    "code": "3161911366429"
+  },
+  "8000920704998": {
+    "id": "8000920704998",
+    "name": "שורטי בצק עוגיות 150",
+    "size": "150 מיליליטר",
+    "brand": "",
+    "hash": "f876682e65ea3559fcbcde48ccbda6c8f077f53e6cc5ff0572dcd73f03b064c4",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_fr-1-5",
+    "code": "8000920704998"
+  },
+  "4823077633195": {
+    "id": "4823077633195",
+    "name": "שוקולד חלב עם מילוי וופל וקרם חלב",
+    "size": "90 גרם",
+    "brand": "",
+    "hash": "c206d2cedd67dd1e8de76a7c3427cac94d719c6862808482105c14efb6cd6e7b",
+    "uploader": "foodless",
+    "revision": "front_lt-2-47",
+    "code": "4823077633195"
   }
 };

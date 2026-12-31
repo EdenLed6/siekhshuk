@@ -2,6 +2,24 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Seven additional fronts on 2026-12-31
+
+These [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) retain [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The credit registry and WebP metadata record the source URL, contributor, revision, digest and changes. Each cutout was isolated, resized and converted to WebP. The wafer bar was also rotated. The links below are identity references only.
+
+| GTIN | Package and evidence | Contributor | Source revision |
+| --- | --- | --- | --- |
+| 7290000135045 | [XL TEN Apple, 250 ml](https://www.banamashkaot.co.il/product/פחית-אקס-אל-טן-תפוח-250-מל/) | libra | front_he-1-10 |
+| 4823077645891 | [Roshen Lacmi Crumble Bumble, 83 g](https://www.stama.co/products/chocolate-roshen-lacmi-crumble-bumble-83g/) | zyxxy | original-1-36 |
+| 7290000523125 | [Salt of the Earth fine Red Sea salt, 250 g](https://hamdanmarket.com/product/250-18-7290000523125) | stamchik | front_en-1-18 |
+| 7290112490674 | [778 cherry jam, 340 g](https://www.unileverfoodsolutions.co.il/product/קונפיטורת-דובדבנים-778-צנצנת-340-גרם-11-HE-849717.html) | libra | front_he-1-3 |
+| 3161911366429 | [Elle & Vire salted spreadable butter, 250 g](https://www.taam-apri.co.il/product/חמאה-רכה-מלוחה-למריחה) | openfoodfacts-contributors | front_fr-1-8 |
+| 8000920704998 | [Ben & Jerry’s Cookie Dough, 150 ml](https://www.chocolateworld.co.il/product/bj-בן-אנד-גריס-שורטי-בצק-עוגיות) | openfoodfacts-contributors | front_fr-1-5 |
+| 4823077633195 | [Roshen Lacmi milk filling and cocoa wafers, 90 g](https://kompas.ge/en/product/roshen-shokfila-lakmi-rdzn-vafli-90g4823077633195-1ts) | foodless | front_lt-2-47 |
+
+For the 83 g bar, original 1 shows a single wrapped unit. The same contributor’s [reverse panel](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/482/307/764/5891/2.jpg) confirms the printed GTIN. The selected display carton stays excluded. The 90 g wafer bar has a different GTIN and photograph. The salt uses only image 1. A different upload for that GTIN shows an unrelated product. The ice cream reverse label confirms 150 ml and 110 g for the same cup.
+
+Active coverage increases from 2,105 to 2,112 of 40,032 product IDs. All earlier matches remain unchanged.
+
 ## Six additional fronts on 2026-12-31
 
 The two Essie photos come from [Open Beauty Facts](https://github.com/openfoodfacts/openfoodfacts-web/blob/cb5a4b2015723d507e290b7a4c475ce8feea04ea/lang/obf/en/texts/data.html#L4-L9). The other four use [Open Food Facts originals](https://registry.opendata.aws/openfoodfacts-images/). Each crop retains [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), its source, contributor, revision and changes in the registry and in WebP metadata. All six have transparent backgrounds and resized fronts. The Osem wrapper was rotated clockwise. The links below corroborate product identity only.
