@@ -1,5 +1,5 @@
 {
-  "runId": "52957525433-1",
+  "runId": "52971649126-1",
   "attemptedAt": "2026-12-31T07:57:19.774025+00:00",
   "localDate": "2026-12-31",
   "pendingWeekly": [],
@@ -440,7 +440,7 @@
       "stores": 44,
       "oldestPublication": "2026-12-30",
       "latestPublication": "2026-12-31",
-      "staleAttempts": 4
+      "staleAttempts": 5
     },
     {
       "source": "api-online",
@@ -495,5 +495,5 @@
   "historyLimitBytes": 268435456,
   "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct",
   "verification": "direct-retailer-only",
-  "verifiedAt": "2026-12-31T11:36:55.612023+00:00"
+  "verifiedAt": "2026-12-31T13:18:28.636144+00:00"
 }
