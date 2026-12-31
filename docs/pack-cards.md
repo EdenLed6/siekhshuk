@@ -2,6 +2,17 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Salep mix and cleansing oil on 2026-12-31
+
+Both fronts are photographs by smoothie-app via [Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/), adapted under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each WebP includes the contributor, original URL, digest, revision, license and changes in XMP. The crops isolate the packages on transparent backgrounds. The salep crop excludes the price sticker on the top flap.
+
+| GTIN | Product identification | Selected front | Original and record revision |
+| --- | --- | --- | --- |
+| 7290013144157 | [Maimon's Salep Mix, 130 g](https://maimongroup.co.il/product/%D7%A1%D7%97%D7%9C%D7%91/) | front_he-1-4 | original-1-10 |
+| 8809576261110 | [SKIN1004 Madagascar Centella Light Cleansing Oil, 200 ml](https://www.barcodespider.com/8809576261110) | front_es-1-4 | original-1-7 |
+
+The names and amounts are visible on the packages. The GTINs come from the source records and independent product references. No barcode is visible on either front. The linked product references supplied no images.
+
 ## Ten package fronts verified by GTIN and label on 2026-12-31
 
 [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) are shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each WebP and the registry give the original URL, contributor, revision, license and changes. Backgrounds were removed and the products were resized with transparent margins. The product links identify the items.

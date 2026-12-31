@@ -22091,5 +22091,25 @@ export default {
     "uploader": "foodless",
     "revision": "original-1-31",
     "code": "8003340099712"
+  },
+  "7290013144157": {
+    "id": "7290013144157",
+    "name": "סחלב 130 גרם מיימונס",
+    "size": "130 גרם",
+    "brand": "מימונס",
+    "hash": "83a88482b56af38c45acc0a201610333134a0b33ffa2911f5b3d2f867ccedaa6",
+    "uploader": "smoothie-app",
+    "revision": "original-1-10",
+    "code": "7290013144157"
+  },
+  "8809576261110": {
+    "id": "8809576261110",
+    "name": "שמן לניקוי פנים 200מ\"ל",
+    "size": "200 מיליליטר",
+    "brand": "SKIN1004",
+    "hash": "020734eed1e297790366db5239678183b69d3dbe73f56d44a5e03e43d54b5944",
+    "uploader": "smoothie-app",
+    "revision": "original-1-7",
+    "code": "8809576261110"
   }
 };
