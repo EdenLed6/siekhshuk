@@ -2,6 +2,22 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Seven package fronts on 2027-01-01
+
+These [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) are distributed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each transparent WebP includes the uploader, source URL, revision, original digest, license and changes in XMP. All seven were isolated and resized. Both Merba packs were also rotated.
+
+| GTIN | Product identification | Contributor | Original and record revision |
+| --- | --- | --- | --- |
+| 011210007253 | [Tabasco Garlic Pepper Sauce, 60 ml](https://cellshopdutyfree.com/produto/molho-tabasco-garlic-sauce-60ml/) | kiliweb | original-1-14 |
+| 7290002129479 | [Shloshet Haofim thin Margherita pizza, 320 g](https://mizol.co.il/product/7290002129479) | sky100 | original-1-12 |
+| 7290008757980 | [Spring Exotic pomegranate nectar, 1 L](https://www.jafora.co.il/product/spring-pomegranates-1-liter/) | org-app-foodbowel | original-2-21 |
+| 8710502139017 | [Merba Triple Chocolate Chips Cookies, 180 g](https://www.houra.fr/merba-cookies-triple-chocolat-180g/1428754/) | org-app-foodbowel | original-4-20 |
+| 8710502470028 | [Merba Nougatelli Cookies, 160 g](https://hahishook.com/product/%D7%A2%D7%95%D7%92%D7%99%D7%95%D7%AA-%D7%A9%D7%95%D7%A7%D7%95%D7%9C%D7%93-%D7%A6%D7%99%D7%A4%D7%A1-%D7%9E%D7%9E%D7%95%D7%9C%D7%90%D7%95%D7%AA-%D7%A7%D7%A8%D7%9D-%D7%A0%D7%95%D7%92%D7%98/) | org-app-foodbowel | original-1-12 |
+| 7290002881407 | [Tomer thin egg noodles, 400 g](https://www.tomerltd.co.il/product-page/%D7%A0%D7%95%D7%93%D7%9C%D7%A1-%D7%91%D7%99%D7%A6%D7%99%D7%9D-%D7%93%D7%A7-400-%D7%92%D7%A8%D7%9D) | org-app-foodbowel | original-1-10 |
+| 7290005317200 | [Hadar Topaz salted crackers, 110 g](https://www.pricez.co.il/Item-Prices.html?P=55133) | org-app-foodbowel | original-1-6 |
+
+The upload records and independent references establish GTINs. The barcodes are not visible on these fronts. The [110 g Topaz size](https://avrum.online/price/7290005317200) was checked separately because of glare. Only the photographed package was used from each upload. No reference site supplied a photo.
+
 ## White chocolate and bite-size sausages on 2026-12-31
 
 These two [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) are shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each WebP carries the credit, source URL, revision, original digest, license and changes in XMP. Both adaptations isolate the package on a transparent background and resize it for display.
