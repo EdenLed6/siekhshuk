@@ -2,6 +2,27 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Ten package fronts verified by GTIN and label on 2026-12-31
+
+[Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) are shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each WebP and the registry give the original URL, contributor, revision, license and changes. Backgrounds were removed and the products were resized with transparent margins. The product links identify the items.
+
+| GTIN | Product and reference | Contributor | Revision |
+| --- | --- | --- | --- |
+| 0052100002460 | [McCormick Grill Mates Montreal Chicken, 2.75 oz](https://www.target.com/p/-/A-13478694) | macrofactor | original-1-23 |
+| 0052100006260 | [McCormick Garlic Powder, 3.12 oz](https://go-upc.com/search?q=052100006260) | foodless | original-2-28 |
+| 4604248000349 | [Maheev Provencal, 380 g](https://polkilo.com/product/mayonez-makheev-provansal-50-5-380g) | anonymous-nblpgzo5da | original-3-37 |
+| 4823077634277 | [Roshen Lovita strawberry jelly cookies, 135 g](https://www.stama.co/products/biscuits-lovita-jelly-strawberry-135g/) | foodless | original-6-49 |
+| 8000380153466 | [Loacker Classic Cremkakao, 90 g](https://www.dischem.co.za/loacker-wafer-classic-90g-cremkakao-001) | kakao | original-1-48 |
+| 8006837000918 | [Morato American Sandwich Bianco, 550 g](https://www.carrefour.it/p/morato-american-sandwich-bianco-14-x-393-g/8006837000918.html) | jeanbono | original-1-77 |
+| 8410179100340 | [Borges Arbequina extra virgin olive oil, 750 ml](https://www.elcorteingles.es/supermercado/B001018045200047-aceite-de-oliva-virgen-extra-arbequina-botella-750-ml-borges/) | kiliweb | original-3-31 |
+| 8425206000142 | [Mardel Dulce de Leche squeeze bottle, 370 g](https://www.delitea.se/mardel-dulce-de-leche-clasico-370g) | kiliweb | original-4-30 |
+| 9002859033360 | [Maître Truffout praline sea shells, 250 g](https://www.gunz.cc/en/product/Maitre-Truffout/Pralines-sea-shells-250g/9002859033360) | kiliweb | original-2-23 |
+| 8003340099712 | [Lindt Lindor Pistachio tablet, 100 g](https://shop.kastner.at/305878.html) | foodless | original-1-31 |
+
+The photographs are user uploads from Open Food Facts. Product references were used for identification only. The Lovita code is the individual strawberry pack, distinct from the orange variety and the shipping carton. The two McCormick labels show 2.75 oz and 3.12 oz. Secondary references support the [77 g seasoning](https://item.rakuten.co.jp/americana/je0000851/) and [88 g garlic powder](https://ananinja.com/kw/en/product/mccormick-garlic-powder-88-g-19358874) listings.
+
+These additions bring active coverage to 2,177 of 40,032 listings.
+
 ## Fifteen package fronts verified by GTIN and label on 2026-12-31
 
 [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) are shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each WebP and the registry give the original URL, contributor, revision, license and changes. Backgrounds were removed and the products were resized with transparent margins. The product links identify the items.
