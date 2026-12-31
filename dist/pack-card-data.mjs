@@ -22111,5 +22111,25 @@ export default {
     "uploader": "smoothie-app",
     "revision": "original-1-7",
     "code": "8809576261110"
+  },
+  "7614500010310": {
+    "id": "7614500010310",
+    "name": "טובלרון לבן 100 גרם",
+    "size": "100 גרם",
+    "brand": "מונדולז",
+    "hash": "85aa95cd28ef99faa05551833725adefafd2cffd0a585a663bf33235850eee69",
+    "uploader": "kiliweb",
+    "revision": "original-12-270",
+    "code": "7614500010310"
+  },
+  "7290000318127": {
+    "id": "7290000318127",
+    "name": "נקניקיות ביס380ג יחיעם",
+    "size": "380 גרם",
+    "brand": "מעדני יחיעם",
+    "hash": "7bdb0cba140beecd78c41b9102ac9a909ab9ae6de754d9d933382b9180b1856f",
+    "uploader": "foodless",
+    "revision": "original-1-9",
+    "code": "7290000318127"
   }
 };

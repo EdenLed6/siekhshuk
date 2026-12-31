@@ -2,6 +2,17 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## White chocolate and bite-size sausages on 2026-12-31
+
+These two [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) are shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each WebP carries the credit, source URL, revision, original digest, license and changes in XMP. Both adaptations isolate the package on a transparent background and resize it for display.
+
+| GTIN | Product identification | Contributor | Original and record revision |
+| --- | --- | --- | --- |
+| 7614500010310 | [Toblerone White with honey and almond nougat, 100 g](https://www.swisschocolate-online.com/fr/toblerone/80-toblerone-chocolat-blanc-100g-7614500010310.html) | kiliweb | original-12-270 |
+| 7290000318127 | [Yehiam bite-size sausages, 380 g](https://yehiam.co.il/products/%D7%A0%D7%A7%D7%A0%D7%99%D7%A7%D7%99%D7%95%D7%AA-%D7%91%D7%99%D7%A1-380-%D7%92/) | foodless | original-1-9 |
+
+Neither front shows a barcode. The upload records and independent references identify the GTINs. The chocolate weight comes from the product record and retailer listing. Its 2018 wrapper may differ from current stock. The sausage pack shows 380 g and a use-by date specific to the photographed batch. No photos were taken from the reference sites.
+
 ## Salep mix and cleansing oil on 2026-12-31
 
 Both fronts are photographs by smoothie-app via [Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/), adapted under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each WebP includes the contributor, original URL, digest, revision, license and changes in XMP. The crops isolate the packages on transparent backgrounds. The salep crop excludes the price sticker on the top flap.
