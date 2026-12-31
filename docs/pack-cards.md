@@ -2,6 +2,17 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Lovita and Soft on 2026-12-31
+
+[Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) are shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each WebP and the registry give the original URL, contributor, revision, license and changes. Backgrounds were removed and the products were resized with transparent margins. The product links identify the items.
+
+| GTIN | Product and reference | Contributor | Revision |
+| --- | --- | --- | --- |
+| 4823077633348 | [Roshen Lovita Classic Cookies Peanuts, 150 g](https://www.stama.co/products/biscuits-lovita-peanuts-150g/) | foodless | front_en-4-14 |
+| 7290019612650 | [xpo.Luna / SPA.Luna Soft hand soap, 1 litre](https://www.pricez.co.il/Item-Prices.html?P=1639202) | smoothie-app | front_he-1-3 |
+
+The wrapper shows the 150 g peanut version. The distributor lists a different GTIN for the shipping carton. The pump bottle shows both xpo.Luna and SPA.Luna, the Soft scent and one litre on the same label. Both photos are restricted to their reviewed listings. Active coverage reaches 2,143 of 40,032 listings.
+
 ## Six individually matched package photos on 2026-12-31
 
 [Open Food Facts contributors](https://registry.opendata.aws/openfoodfacts-images/) share these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each published WebP and the credit registry identify the original, contributor, license and edits. The edits isolate each package, add transparent margins and resize it. The Lacmi wrapper was also rotated. The product links below serve as identity evidence only.

@@ -21731,5 +21731,25 @@ export default {
     "uploader": "openfoodfacts-contributors",
     "revision": "front_en-1-3",
     "code": "7290019167112"
+  },
+  "4823077633348": {
+    "id": "4823077633348",
+    "name": "עוגיות רושן \"LOVITA\" עם חתיכות בוטנים 150 גר",
+    "size": "150 גרם",
+    "brand": "",
+    "hash": "f4d6de65ef35cd20d117f4575c89bca5590ec199518793ed4eb87a344d3eb163",
+    "uploader": "foodless",
+    "revision": "front_en-4-14",
+    "code": "4823077633348"
+  },
+  "7290019612650": {
+    "id": "7290019612650",
+    "name": "אלסבון קטיפתי סופט1ל XPO",
+    "size": "1000 מיליליטר",
+    "brand": "טרופיקל דגיל תעשיות קוסמ",
+    "hash": "8a896c35fe5d5d27e4aee4fd0649ec5817ca58a953491c9f84a0c9279cea7a7f",
+    "uploader": "smoothie-app",
+    "revision": "front_he-1-3",
+    "code": "7290019612650"
   }
 };
