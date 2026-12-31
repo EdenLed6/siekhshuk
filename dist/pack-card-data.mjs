@@ -22131,5 +22131,75 @@ export default {
     "uploader": "foodless",
     "revision": "original-1-9",
     "code": "7290000318127"
+  },
+  "011210007253": {
+    "id": "011210007253",
+    "name": "רוטב שום ופלפל טבסקו",
+    "size": "60 מיליליטר",
+    "brand": "טבסקו",
+    "hash": "fc4b8228d8a08ff0b57e952f0c08856085597ea31dea5623dbd4a29403ce163f",
+    "uploader": "kiliweb",
+    "revision": "original-1-14",
+    "code": "0011210007253"
+  },
+  "7290002129479": {
+    "id": "7290002129479",
+    "name": "פיצה איטלקית דקה 320גרם",
+    "size": "320 גרם",
+    "brand": "סוילה אס.אר.אל",
+    "hash": "7531866137d80bd049c7a0d01e92ceb924c86996d83e296bc12870e86a32b746",
+    "uploader": "sky100",
+    "revision": "original-1-12",
+    "code": "7290002129479"
+  },
+  "7290008757980": {
+    "id": "7290008757980",
+    "name": "ספרינג קרטוניות רימונים",
+    "size": "1 ליטר",
+    "brand": "יפאורה תבורי בעמ",
+    "hash": "b79ed7d1311545b8873a192456aea1272f14b2415d2ab238e6877b3fd2776083",
+    "uploader": "org-app-foodbowel",
+    "revision": "original-2-21",
+    "code": "7290008757980"
+  },
+  "8710502139017": {
+    "id": "8710502139017",
+    "name": "מרבה עוגיות טריפל שו",
+    "size": "180 גרם",
+    "brand": "מרבה",
+    "hash": "828ef468346a19712df4e3df188b81bce17d558b731403561f4bdcef3299e0cc",
+    "uploader": "org-app-foodbowel",
+    "revision": "original-4-20",
+    "code": "8710502139017"
+  },
+  "8710502470028": {
+    "id": "8710502470028",
+    "name": "עוג.שוקוציפס נוגטלי160ג",
+    "size": "160 גרם",
+    "brand": "י. מרבה ישראל בע\"מ",
+    "hash": "8c54c97b3e596bfb4f08773fc95abdf19d3545b7bb5efc3db4862b7c5cc25707",
+    "uploader": "org-app-foodbowel",
+    "revision": "original-1-12",
+    "code": "8710502470028"
+  },
+  "7290002881407": {
+    "id": "7290002881407",
+    "name": "אטריות ביצים דקות",
+    "size": "400 גרם",
+    "brand": "",
+    "hash": "fb5d58d154dda9b9de7a88114d47b87320007a827a061b0def7c3e60fec79ebd",
+    "uploader": "org-app-foodbowel",
+    "revision": "original-1-10",
+    "code": "7290002881407"
+  },
+  "7290005317200": {
+    "id": "7290005317200",
+    "name": "קרקר טופז מלח הדר 110 גר",
+    "size": "110 גרם",
+    "brand": "אפיפית",
+    "hash": "5d24cab48b6aea5f6553f86f71aabe2ef5d7947c31cf9e04696fc6069dfac685",
+    "uploader": "org-app-foodbowel",
+    "revision": "original-1-6",
+    "code": "7290005317200"
   }
 };
