@@ -2,6 +2,21 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Six individually matched package photos on 2026-12-31
+
+[Open Food Facts contributors](https://registry.opendata.aws/openfoodfacts-images/) share these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each published WebP and the credit registry identify the original, contributor, license and edits. The edits isolate each package, add transparent margins and resize it. The Lacmi wrapper was also rotated. The product links below serve as identity evidence only.
+
+| GTIN | Product and reference | Contributor | Revision |
+| --- | --- | --- | --- |
+| 7790580014216 | [Arcor Bon o Bon chocolate bar, 27 g](https://www.pricez.co.il/Item-Prices.html?P=180973) | openfoodfacts-contributors | front_en-1-3 |
+| 4823077639562 | [Roshen Lacmi milk chocolate with peanuts and caramel, 87 g](https://www.stama.co/products/chocolate-roshen-milk-lacmi-peanuts-caramel-and-peanut-filling-87g/) | foodless | front_uk-6-43 |
+| 7290003411276 | [Hanamal amba sauce, 500 g](https://hanamal.co.il/store/food/%D7%A2%D7%9E%D7%91%D7%94-500-%D7%92%D7%A8%D7%9D/) | kiliweb | front_fr-1-3 |
+| 5035766044772 | [Strongbow Gold Apple 4.5%, four 330 ml bottles](https://www.tempo.co.il/wp-content/uploads/catalog%20tempo%2012-2020_.pdf#page=20) | kiliweb | front_fr-1-3 |
+| 7290114311601 | [Tara Noam sliced Gouda 30%, 200 g](https://www.pricez.co.il/Item-Prices.html?P=1508662) | macrofactor | front_en-1-3 |
+| 7290019167112 | [Eden pareve kadaif, 75 g](https://pricepilot.co.il/en/item/6c9a867b-d923-47b2-9872-fca071b9c2bf) | openfoodfacts-contributors | front_en-1-3 |
+
+The Lacmi wrapper matches the individual bar code, distinct from the shipping carton. The Strongbow photo belongs to the four-pack. The Noam label and a second photo showing the same barcode confirm the 200 g pack. The Eden photo shows the 75 g cup and applies only to that size. These six matches bring active coverage to 2,141 of 40,032 listings.
+
 ## Ten additional verified fronts on 2026-12-31
 
 These [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) retain [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The credit registry and WebP metadata record the source URL, contributor, revision, digest and changes. Each cutout was isolated, resized and converted to WebP. The links below are identity references only.

@@ -21671,5 +21671,65 @@ export default {
     "uploader": "xpiry",
     "revision": "front_ar-1-3",
     "code": "0033984041387"
+  },
+  "7790580014216": {
+    "id": "7790580014216",
+    "name": "חטיף בון בון 27 גרם",
+    "size": "27 גרם",
+    "brand": "",
+    "hash": "4ac12c1dc4aec9d95f9bdca3d926b596d4b9ae894ef9685f62d136d5dacd5e37",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_en-1-3",
+    "code": "7790580014216"
+  },
+  "4823077639562": {
+    "id": "4823077639562",
+    "name": "שוקולד עם מילוי קרם בוטנים, קרמל ושברי בוטנים קלוי",
+    "size": "87 גרם",
+    "brand": "",
+    "hash": "044df2887d0567bce3547cb6dae8d036f18f58480bb30770bd3529a27cd38db1",
+    "uploader": "foodless",
+    "revision": "front_uk-6-43",
+    "code": "4823077639562"
+  },
+  "7290003411276": {
+    "id": "7290003411276",
+    "name": "עמבה הנמל 500 גרם",
+    "size": "500 גרם",
+    "brand": "הנמל",
+    "hash": "e0e249a091804a4dd25eefd2db8d686200591e5adcd28d104529488740ee97af",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3",
+    "code": "7290003411276"
+  },
+  "5035766044772": {
+    "id": "5035766044772",
+    "name": "סטרונגבואו גולד, מארז רביעייה, בקבוק 330 מ''ל",
+    "size": "1320 מיליליטר",
+    "brand": "סטאסן ס.א",
+    "hash": "2e6fd6eb2016734a6a0422c981b6cd36b42eb73a8cece2faf486c24086fd020d",
+    "uploader": "kiliweb",
+    "revision": "front_fr-1-3",
+    "code": "5035766044772"
+  },
+  "7290114311601": {
+    "id": "7290114311601",
+    "name": "גאודה נעם 30% 200 גרם",
+    "size": "200 גרם",
+    "brand": "",
+    "hash": "0b69cfcca98080f412de6cca0c6b829ce4217914443d62eb0661add34fc12f41",
+    "uploader": "macrofactor",
+    "revision": "front_en-1-3",
+    "code": "7290114311601"
+  },
+  "7290019167112": {
+    "id": "7290019167112",
+    "name": "קדאיף פרווה 75 גרם",
+    "size": "75 גרם",
+    "brand": "עדן קינוחים",
+    "hash": "3f9ab8acb346a7216845a232e10a9f3f86bed4a31d7a81503686cb7311d8cd5c",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "front_en-1-3",
+    "code": "7290019167112"
   }
 };
