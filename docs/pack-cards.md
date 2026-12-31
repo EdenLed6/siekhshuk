@@ -2,6 +2,27 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Ten additional verified fronts on 2026-12-31
+
+These [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) retain [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The credit registry and WebP metadata record the source URL, contributor, revision, digest and changes. Each cutout was isolated, resized and converted to WebP. The links below are identity references only.
+
+| GTIN | Package and evidence | Contributor | Source revision |
+| --- | --- | --- | --- |
+| 0033984028203 | [Solgar dry vitamin A 5000 IU, 100 tablets](https://www.solgar.nl/producten/vitamine-a-5000-iu-1502-mcg) | openfoodfacts-contributors | front_fr-1-3 |
+| 8014601034168 | [Caputo Manitoba Oro type 0, 1 kg](https://b2b.kuchnieswiata.com.pl/wheat-flour-0-oro-manitoba-1kg-10-caputo) | kiliweb | front_fr-11-36 |
+| 8853602001263 | [Star Lion glutinous rice flour, 500 g](https://areemart.com/product/mtpxy) | kiliweb | front_fr-1-3 |
+| 0033984041042 | [Solgar Ashwagandha Root Extract, 60 capsules](https://www.tevaspot.co.il/products/solgar-ashwagandha-root-extract) | kiliweb | front_en-1-5 |
+| 5410228267508 | [Budweiser bottle, 330 ml](https://www.banamashkaot.co.il/product/%D7%91%D7%99%D7%A8%D7%94-%D7%91%D7%90%D7%93%D7%95%D7%95%D7%99%D7%96%D7%A8-330-%D7%9E%D7%9C/) | foodless | front_en-1-3 |
+| 7290118426202 | [Osem Bamba Bissli Grill mix, 70 g](https://www.nestleprofessional.co.il/sm/htyp-bmbh-bysly-myqs-gryl) | macrofactor | front_he-2-6 |
+| 8014601036100 | [Caputo Pizzeria type 00, 1 kg](https://b2b.kuchnieswiata.com.pl/wheat-flour-00-pizzeria-1kg-10-caputo) | fffood | front_de-20-99 |
+| 5035766060253 | [Murphy’s Irish Stout can, 500 ml](https://www.comptoir-irlandais.com/en/beers/13753-murphy-draught-50cl-boite.html) | openfoodfacts-contributors | front_de-1-4 |
+| 7290115675696 | [Quaker Cruesli crunchy nuts, 375 g](https://wizstore.co.il/p/7290115675696) | lolixfluuck | front_en-1-4 |
+| 0033984041387 | [Solgar Korean Ginseng Root Extract, 60 capsules](https://www.medi-link.co.il/%D7%92-%D7%99%D7%A0%D7%A1%D7%A0%D7%92-%D7%A7%D7%95%D7%A8%D7%99%D7%90%D7%A0%D7%99-korean-ginseng.html) | xpiry | front_ar-1-3 |
+
+The Thai rice flour label and the Israeli listing share GTIN 8853602001263 and the 500 g pack size. The two Caputo flour types, the two 70 g Osem recipes and the larger 200 g Grill bag each retain separate identities. The Solgar listings refer to single bottles. Printed counts and individual UPCs distinguish the bottles, including the French label on the dry vitamin A. Two photographs use collective contributor credit.
+
+Active coverage increases from 2,125 to 2,135 of 40,032 listings. Existing photos, names, raw manufacturer fields and prices remain unchanged.
+
 ## Eight verified package fronts on 2026-12-31
 
 These [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) retain [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The credit registry and WebP metadata record the source URL, contributor, revision, digest and changes. Each cutout was isolated, resized and converted to WebP. The links below are identity references only.
