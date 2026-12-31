@@ -2,6 +2,32 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Fifteen package fronts verified by GTIN and label on 2026-12-31
+
+[Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) are shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each WebP and the registry give the original URL, contributor, revision, license and changes. Backgrounds were removed and the products were resized with transparent margins. The product links identify the items.
+
+| GTIN | Product and reference | Contributor | Revision |
+| --- | --- | --- | --- |
+| 5011007003005 | [Jameson Original, 700 ml](https://wecommerce.pernod-ricard.com/products/product?id=PRPECOM000418) | kirillmukhin | original-9-63 |
+| 4056489730354 | [Mister Choc Peanut Choco, 6 x 38 g](https://www.foodnutrifacts.com/products/lidl-peanut-and-choco-mister-choc-4056489730354) | smoothie-app | original-2-27 |
+| 4607001414452 | [Baker House Original tartlets, 12 pcs, 180 g](https://daily.nedostavka.net/ru/minsk/product/tartaletki-beiker-khaus-originalnye-ves-180g-rkk-samara-rossiya-66fd3b5993145c3f90d2680b) | bleakpatch | original-4-27 |
+| 5411686700118 | [Liefmans Fruitesse On The Rocks, 250 ml](https://www.tops.co.th/en/liefmans-fruitesses-on-the-rocks-beer-bottle-250ml-5411686700118) | beerdecoded | original-2-51 |
+| 8850206250592 | [Healthy Boy Sriracha, 540 g](https://www.zing-asia.co.uk/spice-sauces-pastes/15189-44204-healthy-boy-540g-thai-sriracha-hot-chilli-sauce-8850206250592.html) | waistline-app | original-3-15 |
+| 7290017617466 | [StarKist tuna in water, 4 x 84 g drained](https://tachlis.co.il/mutzar/7290017617466) | macrofactor | original-1-17 |
+| 7290100700396 | [Sugat classic jasmine rice, 1 kg](https://savy.co.il/product/652) | macrofactor | original-2-26 |
+| 7290113763043 | [SodaStream raspberry zero sugar, 440 ml](https://www.pricez.co.il/Item-Prices.html?P=1672875) | foodless | original-1-24 |
+| 0097643070248 | [Schmerling Rosemarie Harmony white praline, 100 g](https://www.chocolateworld.co.il/product/rosemarie-harmony-%D7%A9%D7%95%D7%A7%D7%95%D7%9C%D7%93-%D7%A8%D7%95%D7%96%D7%9E%D7%A8%D7%99-%D7%9C%D7%91%D7%9F-%D7%9E%D7%91%D7%99%D7%AA-%D7%A9%D7%9E%D7%A8%D7%9C%D7%99%D7%A0%D7%92-%D7%A9%D7%95%D7%95) | kiliweb | original-1-17 |
+| 0097643082548 | [Schmerling Rosemarie Parve dark praline, 100 g](https://neverwashadish.com/schmerlings-rosemarie-parve-chocolate-100g/) | kiliweb | original-1-16 |
+| 3523230038751 | [Soignon natural goat cheese, 125 g](https://casimex.fr/new/wp-content/uploads/2022/05/CATALOGUE-CASIMEX-2026-SPAR-10.pdf#page=67) | kiliweb | original-1-41 |
+| 4823077633324 | [Roshen Lovita Classic Cookies Choco, 150 g](https://www.megaalina.md/ru/catalog/cofetarie/biscuiti-roshen-lovita-classic-cu-buc-de-glazura-150g) | kiliweb | original-1-56 |
+| 7622202257506 | [Milka Zartherb, 90 g](https://www.worldofsweets.de/Milka-Zartherb-90g.332004.html) | kiliweb | original-1-35 |
+| 8017450002104 | [Limoncello Di Capri, 700 ml](https://spirit-italia.com/Limoncello-DICAPRI-Originale-Ricetta-di-Capri-30-Vol-07l_1) | mutatedhuxley | original-2-18 |
+| 3179732348913 | [Perrier green PET, 1 litre](https://mayers.com.au/Documents/PDF/Mayers-Product-Catalogue-Issue02_WebVersion.pdf#page=78) | andre | original-2-65 |
+
+The photos are original uploads linked by GTIN in Open Food Facts. We checked the fronts against product references, package quantities and shop results. A barcode on a separate upload cannot identify a particular photo by itself. Jameson Original is the 70 cl bottle per Pernod Ricard. Each of the four StarKist cans has 84 g drained weight and 120 g with water. The Mister Choc pack contains six bars totalling 228 g. The two Rosemarie bars are different varieties.
+
+These additions bring active coverage to 2,167 of 40,032 listings.
+
 ## Nine package fronts verified against barcode panels on 2026-12-31
 
 [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) are shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each WebP and the registry give the original URL, contributor, revision, license and changes. Backgrounds were removed and the products were resized with transparent margins. The product links identify the items.
