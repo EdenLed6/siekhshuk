@@ -1,6 +1,6 @@
 {
-  "runId": "52860469087-1",
-  "attemptedAt": "2026-12-30T23:17:46.109303+00:00",
+  "runId": "52927221966-1",
+  "attemptedAt": "2026-12-31T07:57:19.774025+00:00",
   "localDate": "2026-12-31",
   "pendingWeekly": [],
   "stage": "refresh",
@@ -52,22 +52,22 @@
     {
       "source": "retailer-shufersal",
       "status": "partial",
-      "history": "physical-shufersal/9d9daa283b44a3afa12ffe4b3b65c37228989ab739dd37863b4afc801ae42663.json.gz",
+      "history": "physical-shufersal/7db599500f17f08b80256d759dbd7b62a08f713327ce7402d13da87bb98c321f.json.gz",
       "metadataChanged": true,
-      "changedPriceFacts": 116296,
-      "removedPriceFacts": 342,
+      "changedPriceFacts": 60618,
+      "removedPriceFacts": 51,
       "candidateCoverage": {
         "barcodes": {
-          "previous": 73577,
-          "candidate": 73546,
-          "missing": 43,
-          "added": 12
+          "previous": 73546,
+          "candidate": 73548,
+          "missing": 3,
+          "added": 5
         },
         "observations": {
-          "previous": 476316,
-          "candidate": 476239,
-          "missing": 342,
-          "added": 265
+          "previous": 476239,
+          "candidate": 476300,
+          "missing": 51,
+          "added": 112
         },
         "branches": [
           {
@@ -156,59 +156,59 @@
           },
           {
             "id": "cerberus:ramilevi|1|44",
-            "previous": 14067,
+            "previous": 14057,
             "candidate": 14057,
-            "missing": 36,
-            "added": 26
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "cerberus:ramilevi|1|55",
-            "previous": 13585,
+            "previous": 13583,
             "candidate": 13583,
-            "missing": 31,
-            "added": 29
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "cerberus:ramilevi|1|57",
-            "previous": 13256,
+            "previous": 13244,
             "candidate": 13244,
-            "missing": 49,
-            "added": 37
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "cerberus:ramilevi|1|71",
-            "previous": 11480,
+            "previous": 11489,
             "candidate": 11489,
-            "missing": 34,
-            "added": 43
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "cerberus:ramilevi|1|713",
-            "previous": 7738,
+            "previous": 7748,
             "candidate": 7748,
-            "missing": 29,
-            "added": 39
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "cerberus:ramilevi|1|714",
-            "previous": 4626,
+            "previous": 4628,
             "candidate": 4628,
-            "missing": 13,
-            "added": 15
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "cerberus:ramilevi|1|718",
-            "previous": 3826,
+            "previous": 3831,
             "candidate": 3831,
-            "missing": 10,
-            "added": 15
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "cerberus:ramilevi|1|731",
-            "previous": 5585,
+            "previous": 5577,
             "candidate": 5577,
-            "missing": 22,
-            "added": 14
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "citymarket:citymarket|1|1",
@@ -275,108 +275,108 @@
           },
           {
             "id": "laib:victory|1|1",
-            "previous": 8200,
+            "previous": 8218,
             "candidate": 8218,
             "missing": 0,
-            "added": 18
+            "added": 0
           },
           {
             "id": "laib:victory|1|35",
-            "previous": 3799,
+            "previous": 3805,
             "candidate": 3805,
             "missing": 0,
-            "added": 6
+            "added": 0
           },
           {
             "id": "laib:victory|1|75",
-            "previous": 4450,
+            "previous": 4456,
             "candidate": 4456,
             "missing": 0,
-            "added": 6
+            "added": 0
           },
           {
             "id": "laib:victory|1|76",
-            "previous": 8409,
+            "previous": 8416,
             "candidate": 8416,
             "missing": 0,
-            "added": 7
+            "added": 0
           },
           {
             "id": "laib:victory|1|83",
-            "previous": 8701,
+            "previous": 8584,
             "candidate": 8584,
-            "missing": 118,
-            "added": 1
+            "missing": 0,
+            "added": 0
           },
           {
             "id": "laib:victory|1|92",
-            "previous": 8651,
+            "previous": 8660,
             "candidate": 8660,
             "missing": 0,
-            "added": 9
+            "added": 0
           },
           {
             "id": "shufersal:shufersal|2|114",
             "previous": 7471,
-            "candidate": 7471,
-            "missing": 0,
-            "added": 0
+            "candidate": 7478,
+            "missing": 5,
+            "added": 12
           },
           {
             "id": "shufersal:shufersal|2|118",
             "previous": 7882,
-            "candidate": 7882,
-            "missing": 0,
-            "added": 0
+            "candidate": 7885,
+            "missing": 6,
+            "added": 9
           },
           {
             "id": "shufersal:shufersal|2|159",
             "previous": 6853,
-            "candidate": 6853,
-            "missing": 0,
-            "added": 0
+            "candidate": 6861,
+            "missing": 4,
+            "added": 12
           },
           {
             "id": "shufersal:shufersal|2|226",
             "previous": 6087,
-            "candidate": 6087,
-            "missing": 0,
-            "added": 0
+            "candidate": 6096,
+            "missing": 5,
+            "added": 14
           },
           {
             "id": "shufersal:shufersal|2|229",
             "previous": 7711,
-            "candidate": 7711,
-            "missing": 0,
-            "added": 0
+            "candidate": 7716,
+            "missing": 5,
+            "added": 10
           },
           {
             "id": "shufersal:shufersal|2|248",
             "previous": 6861,
-            "candidate": 6861,
-            "missing": 0,
-            "added": 0
+            "candidate": 6865,
+            "missing": 6,
+            "added": 10
           },
           {
             "id": "shufersal:shufersal|2|92",
             "previous": 6157,
-            "candidate": 6157,
-            "missing": 0,
-            "added": 0
+            "candidate": 6175,
+            "missing": 2,
+            "added": 20
           },
           {
             "id": "shufersal:shufersal|7|380",
             "previous": 3066,
-            "candidate": 3066,
-            "missing": 0,
-            "added": 0
+            "candidate": 3067,
+            "missing": 10,
+            "added": 11
           },
           {
             "id": "shufersal:shufersal|8|269",
             "previous": 8469,
-            "candidate": 8469,
-            "missing": 0,
-            "added": 0
+            "candidate": 8475,
+            "missing": 8,
+            "added": 14
           }
         ]
       },
@@ -436,11 +436,11 @@
         "laib:mshuk|3|203",
         "laib:mshuk|3|262"
       ],
-      "observations": 476239,
+      "observations": 476300,
       "stores": 44,
       "oldestPublication": "2026-12-30",
       "latestPublication": "2026-12-31",
-      "staleAttempts": 2
+      "staleAttempts": 3
     },
     {
       "source": "api-online",
@@ -491,9 +491,7 @@
       "reason": "Direct storefront collection paused pending permission review"
     }
   ],
-  "historyBytes": 104158989,
+  "historyBytes": 106184513,
   "historyLimitBytes": 268435456,
-  "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct",
-  "verification": "direct-retailer-only",
-  "verifiedAt": "2026-12-31T06:45:20.062125+00:00"
+  "scope": "Statutory price sources, weekly assortment and broad ranges; direct storefront collection paused pending permission review; exact observations and aggregate range history are distinct"
 }
