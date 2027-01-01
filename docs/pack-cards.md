@@ -2,6 +2,26 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Eleven grocery photographs on 2027-01-01
+
+[Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
+
+| GTIN | Unit reference | Contributor | Source revision |
+| --- | --- | --- | --- |
+| 7290008754415 | [Elite MUST mild mint gum, 28 g](https://pinookim.co.il/product/%D7%9E%D7%A1%D7%98%D7%99%D7%A7-%D7%9E%D7%90%D7%A1%D7%98-%D7%9E%D7%A0%D7%98%D7%94-%D7%A2%D7%93%D7%99%D7%A0%D7%94-1-16-2/) | openfoodfacts-contributors | [original-2-5](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/000/875/4415/2.jpg) |
+| 7290000176093 | [Elite Aladdin Turkish coffee, 200 g](https://www.pythagoras.co.il/products/qph-shkhvr-ldyn-lyt-200-grm) | openfoodfacts-contributors | [original-1-3](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/000/017/6093/1.jpg) |
+| 7290018677322 | [NutraZen Nutra Fruit organic apple and almond butter, 100 g](https://nutrazen.com/product/nutra-fruit-%D7%9E%D7%97%D7%99%D7%AA-%D7%AA%D7%A4%D7%95%D7%97-%D7%A2%D7%A5-%D7%95%D7%97%D7%9E%D7%90%D7%AA-%D7%A9%D7%A7%D7%93%D7%99%D7%9D-%D7%90%D7%95%D7%A8%D7%92%D7%A0%D7%99%D7%99%D7%9D/) | lanskaya | [original-2-16](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/001/867/7322/2.jpg) |
+| 7290119760244 | [Redefine Meat plant-based shawarma, 300 g](https://www.nizat.com/%D7%A9%D7%95%D7%95%D7%90%D7%A8%D7%9E%D7%94-%D7%98%D7%91%D7%A2%D7%95%D7%A0%D7%99-%D7%A8%D7%99%D7%93%D7%99%D7%A4%D7%99%D7%99%D7%9F-%D7%9E%D7%99%D7%98-i26080) | macrofactor | [original-1-7](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/011/976/0244/1.jpg) |
+| 7290119371617 | [Yotvata PRO coffee, 40 g protein, 350 ml](https://mizol.co.il/product/7290119371617) | municorn-calorie-counter-app | [original-1-11](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/011/937/1617/1.jpg) |
+| 097643044546 | [Schmerling's dark chocolate, 72% cocoa, 100 g](https://neverwashadish.com/schmerlings-72-chocolate-100g/) | org-app-foodbowel | [original-3-22](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/009/764/304/4546/3.jpg) |
+| 7290000238029 | [Yarden Maadanot rolled puff pastry, 1 kg](https://mizol.co.il/product/7290000238029) | org-app-foodbowel | [original-2-17](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/000/023/8029/2.jpg) |
+| 7290013927101 | [Achva apple cake with no added sugar, 450 g](https://www.netunim.co.il/kesef/mechirei-mazon/mutzar/7290013927101) | org-app-foodbowel | [original-1-15](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/001/392/7101/1.jpg) |
+| 8593868000050 | [Staropramen pilsner, one 500 ml can](https://www.hipercor.es/supermercado/B001018601700703-staropramen-cerveza-rubia-checa-tipo-pilsner-lata-50-cl/) | danis1597 | [original-1-8](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/859/386/800/0050/1.jpg) |
+| 72986424 | [Ben & Jerry's Cookies and Cream, 500 ml](https://pinookim.co.il/product/%D7%91%D7%9F-%D7%92%D7%A8%D7%99%D7%A1-%D7%A7%D7%A8%D7%9D-%D7%A2%D7%95%D7%92%D7%99%D7%95%D7%AA/) | shmuelzon | [original-1-11](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/000/007/298/6424/1.jpg) |
+| 8000500359358 | [Nutella Biscuits, three biscuits, 41.4 g](https://topharm.co.il/index.php?product_id=20285&route=product%2Fproduct) | org-ferrero-france-commerciale | [front_fr-2-218](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/800/050/035/9358/2.jpg) |
+
+The two collective uploads are credited to Open Food Facts contributors. The puff pastry carries both Yarden and Maadanot marks. The apple cake and puff pastry photographs were rotated. The Staropramen crop isolates one can. The Nutella Biscuits producer image shows three biscuits. The product title, exact GTIN reference, live search and OFF all identify 41.4 g. The listing's whole-gram field displays 41 g. The public label references above contributed no photographs.
+
 ## Three grocery photographs on 2027-01-01
 
 [Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
