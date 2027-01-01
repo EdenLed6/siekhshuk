@@ -22637,5 +22637,55 @@ export default {
     "uploader": "smoothie-app",
     "revision": "original-1-5",
     "code": "0810912031968"
+  },
+  "4005900088031": {
+    "id": "4005900088031",
+    "name": "דאו רול פרש נטורל 50 מל ניוואה",
+    "size": "50 מיליליטר",
+    "brand": "",
+    "hash": "e37d9a023fc3fd7505830a765b3e248e129e24c507979a50f75b5eb2e7db65c5",
+    "uploader": "smoothie-app",
+    "revision": "original-2-7",
+    "code": "4005900088031"
+  },
+  "033984017351": {
+    "id": "033984017351",
+    "name": "סולגאר HNS קומפלקס 60 טב",
+    "size": "1 יחידות",
+    "brand": "AMBROZIA LTD.",
+    "hash": "915e3a4ce0be6452f2c34c9142218ca5ac59875e7c3cb5d0c305f8dea487275d",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "original-2-17",
+    "code": "0033984017351"
+  },
+  "033984041394": {
+    "id": "033984041394",
+    "name": "סולגאר ת.שורש רודליה 60כ",
+    "size": "1 יחידות",
+    "brand": "AMBROZIA LTD.",
+    "hash": "103b37354507ea03f26b5293d7c5def2e07d1f73e8f0ba6353ea96e0f1a49a47",
+    "uploader": "elcoco",
+    "revision": "original-1-6",
+    "code": "0033984041394"
+  },
+  "052100002453": {
+    "id": "052100002453",
+    "name": "תערובת תיבול לסטייק",
+    "size": "1 יחידות",
+    "brand": "",
+    "hash": "d74cec8bb83546da9fe7e0109ededca9e717984ee7debc0c110f597c158ac284",
+    "uploader": "chancewash",
+    "revision": "original-2-12",
+    "code": "0052100002453"
+  },
+  "7613287070722": {
+    "id": "7613287070722",
+    "name": "פנסי רבולושין פטה סל",
+    "size": "114 גרם",
+    "brand": "",
+    "hash": "477f64cc85c63a4baf843e30849d64784990cc9af80b363650c782d4b74d8ec0",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "original-1-3",
+    "code": "7613287070722"
   }
 };
