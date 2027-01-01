@@ -35095,5 +35095,39 @@
     "license": "https://creativecommons.org/licenses/by-sa/3.0/",
     "changes": "Background isolation, transparent margins, resize and WebP conversion.",
     "hash": "4b51382f962fdb4a08bb61802b855a975d6233eb84dc8f195d2775fe7ad11cf4"
+  },
+  "192333301647": {
+    "provider": "beauty",
+    "code": "0192333301647",
+    "source": "https://images.openbeautyfacts.org/images/products/019/233/330/1647/1.400.jpg",
+    "product": "https://world.openbeautyfacts.org/product/0192333301647",
+    "uploader": "maddoxschmidlkofer",
+    "revision": "original-1-5",
+    "version": 5,
+    "uploaded": 1798489803,
+    "sourceHash": "25ae756e34801aab6f4c5ce5fc6e56223f8432a7b45e5523e872b98e5f93908a",
+    "selection": "community",
+    "credit": "© Open Food Facts contributors",
+    "label": "CC BY-SA 3.0",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Background isolation, transparent margins, resize and WebP conversion.",
+    "hash": "0be8e10876bf48347a4b64d3f8163a39e604b6f0cad1c867c5a5011e2639395b"
+  },
+  "192333300381": {
+    "provider": "beauty",
+    "code": "0192333300381",
+    "source": "https://images.openbeautyfacts.org/images/products/019/233/330/0381/1.400.jpg",
+    "product": "https://world.openbeautyfacts.org/product/0192333300381",
+    "uploader": "maddoxschmidlkofer",
+    "revision": "original-1-5",
+    "version": 5,
+    "uploaded": 1798490157,
+    "sourceHash": "beec7a101bf9c9f39304f637b443d4ea931acb91c2dd0608ca11bdba2d88f3cb",
+    "selection": "community",
+    "credit": "© Open Food Facts contributors",
+    "label": "CC BY-SA 3.0",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Background isolation, transparent margins, resize and WebP conversion.",
+    "hash": "e8b4f701311fb6cc2e0d6bcb67c2a154eba250c8ac9c52e13d3c92ee12fd6b21"
   }
 }
