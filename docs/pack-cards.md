@@ -2,6 +2,20 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Soy drink, mint tea, muesli, vanilla protein bar and fragrance mist on 2027-01-01
+
+[Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
+
+| GTIN | Unit reference | Contributor | Source revision |
+| --- | --- | --- | --- |
+| 7296073675167 | [Green Vegan barista soy drink, 1 L](https://www.pricez.co.il/Item-Prices.html?P=1539680) | macrofactor | [original-1-8](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/607/367/5167/1.jpg) |
+| 7290000529851 | [Adanim organic green tea with mint, 20 bags, 30 g](https://rani-organi.co.il/%D7%A2%D7%93%D7%A0%D7%99%D7%9D-%D7%AA%D7%94-%D7%99%D7%A8%D7%95%D7%A7-%D7%A0%D7%A2%D7%A0%D7%A2-20-%D7%A9%D7%A7%D7%99%D7%A7%D7%99%D7%9D30-%D7%92%D7%A8) | kiliweb | [original-1-4](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/000/052/9851/1.jpg) |
+| 5018357805884 | [Dorset cranberry and almond muesli, 500 g](https://www.pricez.co.il/Item-Prices.html?P=1800602) | panantoni | [original-1-5](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/501/835/780/5884/1.jpg) |
+| 7290020398598 | [Protein Maxx Super Soft vanilla bar, 55 g](https://www.pricez.co.il/Item-Prices.html?P=1774815) | macrofactor | [original-1-8](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/002/039/8598/1.jpg) |
+| 810912031968 | [Sol de Janeiro Cheirosa 40 hair and body mist, 240 ml](https://www.superdrug.com/fragrance/perfume-for-women/body-mist/sol-de-janeiro-brazilian-crush-cheirosa-40-perfume-mist-240ml/p/mp-00449546) | smoothie-app | [original-1-5](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/081/091/203/1968/1.jpg) |
+
+Only single units match. The 240 ml fragrance mist is distinct from the [90 ml bottle](https://www.superdrug.com/fragrance/perfume-for-women/body-mist/sol-de-janeiro-brazilian-crush-cheirosa-40-perfume-mist-90ml/p/mp-00168073) with GTIN 0810912031555. The bar photo visibly states 55 g. It does not cover a 60 g pack. The tea box is labeled in French and contains 20 bags. The retail links corroborate identity only.
+
 ## Chocolate dessert, tahini, banana yogurt and beer on 2027-01-01
 
 [Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
