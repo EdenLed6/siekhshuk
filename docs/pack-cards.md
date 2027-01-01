@@ -2,6 +2,18 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Three grocery photographs on 2027-01-01
+
+[Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
+
+| GTIN | Unit reference | Contributor | Original and record revision |
+| --- | --- | --- | --- |
+| 4018722100188 | [ALB-GOLD organic broad spelt and egg pasta, 250 g](https://www.naturafood.com/products/%D7%90%D7%9C%D7%91-%D7%92%D7%95%D7%9C%D7%93-%D7%90%D7%98%D7%A8%D7%99%D7%95%D7%AA-%D7%9B%D7%95%D7%A1%D7%9E%D7%99%D7%9F-%D7%95%D7%91%D7%99%D7%A6%D7%99%D7%9D-%D7%A8%D7%97%D7%91%D7%95%D7%AA-%D7%90%D7%95/) | kiliweb | original-1-3 |
+| 7290004137311 | [Tnuva Emek reduced fat sliced cheese, 9%, 400 g](https://macolet.net/product/%D7%92%D7%91%D7%99%D7%A0%D7%94-%D7%A6%D7%94%D7%95%D7%91%D7%94-%D7%A2%D7%9E%D7%A7-%D7%9C%D7%99%D7%99%D7%98-400-%D7%92%D7%A8%D7%9D-9/) | municorn-calorie-counter-app | original-1-12 |
+| 7290018938850 | [Redefine Meat plant-based Beef Mince, 350 g](https://www.gov.il/he/pages/rcl-07122026) | macrofactor | original-1-6 |
+
+The pasta label shows the EAN and net weight. The cheese label confirms both 9% fat and the 400 g pack. The Redefine Meat label and search record identify a plant-based product. The Israeli government notice is a lot-specific identification reference only. No images were copied from these identification references.
+
 ## Two Clinique shade photographs on 2027-01-01
 
 [Open Beauty Facts](https://github.com/openfoodfacts/openfoodfacts-web/blob/cb5a4b2015723d507e290b7a4c475ce8feea04ea/lang/obf/en/texts/data.html#L4-L9) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.

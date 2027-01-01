@@ -22287,5 +22287,35 @@ export default {
     "revision": "original-1-5",
     "code": "0192333300381",
     "provider": "beauty"
+  },
+  "4018722100188": {
+    "id": "4018722100188",
+    "name": "אטריות רחבות כוסמין",
+    "size": "250 גרם",
+    "brand": "",
+    "hash": "4897f1302f0ffff36232b21e53b7875bd47567a595a43b90b93eab8ec9d6c8ad",
+    "uploader": "kiliweb",
+    "revision": "original-1-3",
+    "code": "4018722100188"
+  },
+  "7290004137311": {
+    "id": "7290004137311",
+    "name": "גבינת עמק 9% 400 גרם",
+    "size": "400 גרם",
+    "brand": "תנובה בע\"מ",
+    "hash": "2910a0938e55c810e7411702c6fd33683f8343dfe16a9280f463a74cafd1c220",
+    "uploader": "municorn-calorie-counter-app",
+    "revision": "original-1-12",
+    "code": "7290004137311"
+  },
+  "7290018938850": {
+    "id": "7290018938850",
+    "name": "טחון בקר350 רידיפיין מיט",
+    "size": "350 גרם",
+    "brand": "רידיפיין מיט בע\"מ",
+    "hash": "d85af6fd469a87d78a674fc9b43bd5eda7ef3cc067751a0c45094738284795bd",
+    "uploader": "macrofactor",
+    "revision": "original-1-6",
+    "code": "7290018938850"
   }
 };
