@@ -2,6 +2,17 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Two Clinique shade photographs on 2027-01-01
+
+[Open Beauty Facts](https://github.com/openfoodfacts/openfoodfacts-web/blob/cb5a4b2015723d507e290b7a4c475ce8feea04ea/lang/obf/en/texts/data.html#L4-L9) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
+
+| GTIN | Unit reference | Contributor | Original and record revision |
+| --- | --- | --- | --- |
+| 192333301647 | [Clinique Chubby Stick Cheek Color Balm, 03 Roly Poly Rosy, 6 g](https://shop.super-pharm.co.il/cosmetics/facial-makeup/blush-and-bronzer/CHUBBY-STICK-%D7%A1%D7%95%D7%9E%D7%A7-03-ROLY-POLY-ROSY/p/710725) | maddoxschmidlkofer | original-1-5 |
+| 192333300381 | [Clinique Chubby Stick Moisturizing Lip Color Balm, 13 Mighty Mimosa, 3 g](https://shop.super-pharm.co.il/cosmetics/lip-makeup/lipstick/CHUBBY-STICK-%D7%A9%D7%A4%D7%AA%D7%95%D7%9F-%D7%9C%D7%97%D7%95%D7%AA-%D7%A2%D7%9D-%D7%92%D7%95%D7%95%D7%9F-13-MIGHTY-MIMOSA/p/710720) | maddoxschmidlkofer | original-1-5 |
+
+The full-resolution end labels show 03 Roly Poly Rosy and 13 Mighty Mimosa. Super-Pharm Israel links each printed shade to the corresponding UPC. We did not import the conflicting Ruby Pop Jelly entry title or copy any retailer images. Each photograph shows one unit.
+
 ## Five package photographs on 2027-01-01
 
 [Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) and [Open Beauty Facts](https://github.com/openfoodfacts/openfoodfacts-web/blob/cb5a4b2015723d507e290b7a4c475ce8feea04ea/lang/obf/en/texts/data.html#L4-L9) provide these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
