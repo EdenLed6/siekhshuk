@@ -2,6 +2,20 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Five package photographs on 2027-01-01
+
+[Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) and [Open Beauty Facts](https://github.com/openfoodfacts/openfoodfacts-web/blob/cb5a4b2015723d507e290b7a4c475ce8feea04ea/lang/obf/en/texts/data.html#L4-L9) provide these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
+
+| GTIN | Unit reference | Contributor | Original and record revision |
+| --- | --- | --- | --- |
+| 80135876 | [Ferrero Nutella hazelnut spread with cocoa, 400 g jar](https://www.stama.co/products/nutella-400g/) | sebleouf | original-5-286 |
+| 7290020365637 | [Redefine Matcha hair mask, 500 ml](https://redefine-hair.com/products/%D7%9E%D7%A1%D7%99%D7%9B%D7%AA-%D7%9E%D7%90%D7%A6%D7%94) | maddoxschmidlkofer | original-1-5 |
+| 602004111807 | [Benefit LoveTint fiery red lip and cheek stain, 6 ml](https://www.shoppersdrugmart.ca/benefit-cosmetics-lovetint-lip-cheek-tint/p/FM77?variantCode=602004111807) | maddoxschmidlkofer | original-1-5 |
+| 602004106667 | [Benefit GoGoTint bright cherry lip and cheek stain, 6 ml](https://www.very.co.uk/benefit-gogo-tintnbsplip-amp-cheek-stain-6ml-bright-cherry/1600548086.prd) | maddoxschmidlkofer | original-1-5 |
+| 602004106643 | [Benefit ChaChaTint mango lip and cheek stain, 6 ml](https://www.magasin.dk/chachatint-cheek-og-lip-stain/S00464984.html) | maddoxschmidlkofer | original-1-5 |
+
+The Nutella EAN was decoded on [image 8](https://images.openfoodfacts.org/images/products/80135876/8.jpg), uploaded by the same contributor six seconds after [image 5](https://images.openfoodfacts.org/images/products/80135876/5.jpg). The unit reference and source record confirm 400 g. The beauty items each show a single pack. LoveTint, GoGoTint and ChaChaTint remain distinct. The identification links supply no image assets.
+
 ## Baby Doll lollipops on 2027-01-01
 
 The [Lheritier Baby Doll pack](https://mizol.co.il/product/7792860006218) contains four lollipops weighing 24 g in total. The barcode 7792860006218 was decoded directly from the [photograph by libra](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/779/286/000/6218/2.jpg), [Open Food Facts](https://world.openfoodfacts.org/product/7792860006218), revision `original-2-14`. The transparent WebP carries the attribution and source digest in XMP. Background isolation, transparent margins, resizing and format conversion are shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
