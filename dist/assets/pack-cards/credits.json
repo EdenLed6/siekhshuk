@@ -34995,5 +34995,21 @@
     "license": "https://creativecommons.org/licenses/by-sa/3.0/",
     "changes": "Background isolation, transparent margins, resize and WebP conversion.",
     "hash": "5d24cab48b6aea5f6553f86f71aabe2ef5d7947c31cf9e04696fc6069dfac685"
+  },
+  "7792860006218": {
+    "code": "7792860006218",
+    "source": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/779/286/000/6218/2.jpg",
+    "product": "https://world.openfoodfacts.org/product/7792860006218",
+    "uploader": "libra",
+    "revision": "original-2-14",
+    "version": 14,
+    "uploaded": 1780318966,
+    "sourceHash": "07eebb920e2d7c9fce458c014e4dd4a6c61125d49c0a33a644d7aa963b75409a",
+    "selection": "community",
+    "credit": "© Open Food Facts contributors",
+    "label": "CC BY-SA 3.0",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Background isolation, transparent margins, resize and WebP conversion.",
+    "hash": "c1aed3524d36d0e85127c697055632f60bd94e06619bd80bd3dbb833b126e3d7"
   }
 }
