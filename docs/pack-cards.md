@@ -2,6 +2,19 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Juice, cleansing oil, rice flour and melon lime ice pop on 2027-01-02
+
+[Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
+
+| GTIN | Unit reference | Contributor | Source revision |
+| --- | --- | --- | --- |
+| 7290001427132 | [Keshet pomegranate juice, 500 ml](https://www.taam-apri.co.il/product/%D7%9E%D7%99%D7%A5-%D7%A8%D7%99%D7%9E%D7%95%D7%A0%D7%99%D7%9D) | openfoodfacts-contributors | [original-1-3](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/000/142/7132/1.jpg) |
+| 3337875656764 | [La Roche-Posay Lipikar AP+ cleansing oil, 400 ml](https://www.vidal.fr/parapharmacie/lipikar-ap-la-roche-posay-huile-lavante-relipidante-anti-grattage-196637.html) | openfoodfacts-contributors | [original-1-12](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/333/787/565/6764/1.jpg) |
+| 4607025282914 | [Uvelka gluten-free rice flour, 500 g](https://www.pricez.co.il/Product/1573769) | foodless | [original-1-3](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/460/702/528/2914/1.jpg) |
+| 4820154727938 | [Rud melon and lime ice pop, 85 g](https://rud.ua/products/ice-cream/eskimo_standard/eskimo-dynya-laym/) | xpiry | [original-1-3](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/482/015/472/7938/1.jpg) |
+
+The Lipikar photograph was also rotated upright. The unit references corroborate the quantities on the selected packs, including the [500 ml juice bottle](https://exportil.com/?product=pomegranate-juice). Only the OFF photographs are reproduced.
+
 ## Beverages, apple cake, chocolate, supplements and personal care on 2027-01-01
 
 [Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
