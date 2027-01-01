@@ -22427,5 +22427,45 @@ export default {
     "uploader": "org-ferrero-france-commerciale",
     "revision": "front_fr-2-218",
     "code": "8000500359358"
+  },
+  "7290006775047": {
+    "id": "7290006775047",
+    "name": "עוגת שוקולד 450 גרם",
+    "size": "450 גרם",
+    "brand": "אחוה",
+    "hash": "63bbae7dd3d51e173729229455be4e55988db328d946040b2dd345cfea5b050a",
+    "uploader": "org-app-foodbowel",
+    "revision": "original-1-9",
+    "code": "7290006775047"
+  },
+  "7290006775054": {
+    "id": "7290006775054",
+    "name": "אחוה עוגה שיש בחושה",
+    "size": "450 גרם",
+    "brand": "אחוה",
+    "hash": "3a4c5cc334b9f79d3a0ce1425da674bf46b61710d159032d4ba2d93bde266c70",
+    "uploader": "org-app-foodbowel",
+    "revision": "original-3-16",
+    "code": "7290006775054"
+  },
+  "5010677554398": {
+    "id": "5010677554398",
+    "name": "בריזר אבטיח 275 מ\"ל",
+    "size": "275 מיליליטר",
+    "brand": "בקרדי בע\"מ",
+    "hash": "ebc7cab5d83c8975803d923fc0778a66cf1f6e54039ccfd5babea1fee67b4bf3",
+    "uploader": "foodless",
+    "revision": "original-1-16",
+    "code": "5010677554398"
+  },
+  "7290106724419": {
+    "id": "7290106724419",
+    "name": "עוגיות חיוכים בטעם ו",
+    "size": "150 גרם",
+    "brand": "עלית",
+    "hash": "add62f269cf183879b6b40f11d3a34c1c195c4021c85b6ea17a3b820e9ee58bd",
+    "uploader": "org-app-foodbowel",
+    "revision": "original-1-10",
+    "code": "7290106724419"
   }
 };

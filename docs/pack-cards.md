@@ -2,6 +2,19 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Four additional package photographs on 2027-01-01
+
+[Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
+
+| GTIN | Unit reference | Contributor | Source revision |
+| --- | --- | --- | --- |
+| 7290006775047 | [Achva chocolate cake, 450 g](https://macolet.net/product/%D7%90%D7%97%D7%95%D7%95%D7%94-%D7%A2%D7%95%D7%92%D7%94-%D7%91%D7%98%D7%A2%D7%9D-%D7%A9%D7%95%D7%A7%D7%95%D7%9C%D7%93-450-%D7%92%D7%A8%D7%9D/) | org-app-foodbowel | [original-1-9](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/000/677/5047/1.jpg) |
+| 7290006775054 | [Achva marble cake, 450 g](https://macolet.net/product/%D7%90%D7%97%D7%95%D7%95%D7%94-%D7%A2%D7%95%D7%92%D7%AA-%D7%A9%D7%99%D7%A9-450-%D7%92%D7%A8%D7%9D/) | org-app-foodbowel | [original-3-16](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/000/677/5054/3.jpg) |
+| 5010677554398 | [Bacardi Breezer Watermelon, 275 ml](https://www.rami-levy.co.il/he/online/market/%D7%9E%D7%A9%D7%A7%D7%90%D7%95%D7%AA/%D7%90%D7%9C%D7%9B%D7%95%D7%94%D7%95%D7%9C-%D7%95%D7%90%D7%A0%D7%A8%D7%92%D7%99%D7%94/%D7%9E%D7%A9%D7%A7%D7%90%D7%95%D7%AA-%D7%97%D7%A8%D7%99%D7%A4%D7%99%D7%9D/%D7%91%D7%A7%D7%A8%D7%93%D7%99-%D7%91%D7%A8%D7%99%D7%96%D7%A8-%D7%90%D7%91%D7%98%D7%99%D7%97-%D7%91%D7%A7%D7%91%D7%95%D7%A7) | foodless | [original-1-16](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/501/067/755/4398/1.jpg) |
+| 7290106724419 | [Elite Smiles vanilla sandwich cookies, 150 g](https://www.pricez.co.il/Item-Prices.html?P=110115) | org-app-foodbowel | [original-1-10](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/010/672/4419/1.jpg) |
+
+All four photographs were rotated. For the two cakes and the cookies, the original labels, the GTIN references and live catalog descriptions resolve differences with the aggregate brand field on OFF. Only the original OFF photographs were adapted. The linked stores supplied product identification only.
+
 ## Eleven grocery photographs on 2027-01-01
 
 [Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
