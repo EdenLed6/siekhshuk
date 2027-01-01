@@ -10,6 +10,7 @@ const digest=b=>createHash('sha256').update(b).digest('hex');
 
 // Approvals cover individual fronts, never an entire organization's uploads.
 const producerFronts={
+  '8000500359358':'org-ferrero-france-commerciale front_fr-2-218',
   '4779039730276':'org-auga front_en-6-34',
   '4779039730306':'org-auga front_en-3-9',
   '4779039731167':'org-auga front_en-3-8',
@@ -58,6 +59,16 @@ const packEvidence={
 
 // Pin hashes of manually reviewed originals individually.
 const originalFronts={
+  '72986424':['original-1-11','fff3e14bb14e0503adf0a4ecd447f85c1d7f942417ca8f9e675b5d68efcd3513'],
+  '7290008754415':['original-2-5','8fa6a21ef36e72b45e1bb20772adfff7a25560574d38c1468020010fb90f9850'],
+  '7290000176093':['original-1-3','8494502dd86ae32823cd3dd98f28050ff00cc319d8cd57a3a345cae9137adf38'],
+  '7290018677322':['original-2-16','ba341c857ce9f59321b91e9361ec8c002091644328219a2ef715333ebccaa057'],
+  '7290119760244':['original-1-7','77db377adee903c9f647cb2dadcb71696eb89ebf1aaec86a91e19ebb46b1c726'],
+  '7290119371617':['original-1-11','68fc43ca672b520c2c520077bbb79528a0ad2a0f593e1ebd7add8b387646e2ff'],
+  '097643044546':['original-3-22','2c43dac7faf57899cc55d4eee82c3a07dc52c087af4832a48f1205cd351c8970'],
+  '7290000238029':['original-2-17','2dfe0924b22695606f03f449e00d8fa7eaccc6eb7a488f4d6ce3ac665f5af0c9'],
+  '7290013927101':['original-1-15','851acdf5293730747496d4d5ddd50ec12a0725225dbbfb6fb921161d3dad44c0'],
+  '8593868000050':['original-1-8','8a09219063b2c25f1ef34020b6194711df00150bd35eac24a3f9e42af33bec6e'],
   '4018722100188':['original-1-3','b43a80eab99184fc1a45711d71cce28cc4dfe636dff43b8e32210c3c8ec2c6e1'],
   '7290004137311':['original-1-12','443870e081e2654a31f7ef118ebaeddea9f5f19bd24301d40a4f6219496c211a'],
   '7290018938850':['original-1-6','72459dc4a224e177c659717cb0c45701c93245c966230c51c2e132d2b975c3d0'],

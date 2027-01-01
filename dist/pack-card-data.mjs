@@ -575,6 +575,16 @@ export default {
     "revision": "front_en-1-3",
     "code": "72964132"
   },
+  "72986424": {
+    "id": "72986424",
+    "name": "גל.קרם עוגיות 500 מ\"ל",
+    "size": "500 מיליליטר",
+    "brand": "מוצרי איכות אמריקאיים",
+    "hash": "9549aa3998b3e7b7400494c1901028a0a17de12992ef132e6bb02690460a7056",
+    "uploader": "shmuelzon",
+    "revision": "original-1-11",
+    "code": "72986424"
+  },
   "76106071": {
     "id": "76106071",
     "name": "מיץ ליים משומר 200 מ\"ל",
@@ -22317,5 +22327,105 @@ export default {
     "uploader": "macrofactor",
     "revision": "original-1-6",
     "code": "7290018938850"
+  },
+  "7290008754415": {
+    "id": "7290008754415",
+    "name": "מסטיק MUST ללא סוכר",
+    "size": "28 גרם",
+    "brand": "עלית",
+    "hash": "0cffc2db39f1150df9c2074366a9e2eb930658c1ee69c558f622bc25cc916a0b",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "original-2-5",
+    "code": "7290008754415"
+  },
+  "7290000176093": {
+    "id": "7290000176093",
+    "name": "קפה אלדין טורקי ואקום200",
+    "size": "200 גרם",
+    "brand": "שטראוס קפה בי.וי.",
+    "hash": "826bb38faf55f285c432169cc9e0a17f611efc26853ddfcc28adc0bd3378ef74",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "original-1-3",
+    "code": "7290000176093"
+  },
+  "7290018677322": {
+    "id": "7290018677322",
+    "name": "מחית אורגנית תפוח וח",
+    "size": "100 גרם",
+    "brand": "",
+    "hash": "1ecc6c8eca13732b9e870a070e9b0fecc7b217b680215b6f13c0dbbfdde6294e",
+    "uploader": "lanskaya",
+    "revision": "original-2-16",
+    "code": "7290018677322"
+  },
+  "7290119760244": {
+    "id": "7290119760244",
+    "name": "רידיפיין שווארמה מהצ",
+    "size": "300 גרם",
+    "brand": "רידיפיין מיט",
+    "hash": "a9f0ff834e1e4d79e46218ff4a580b6bc6047b8fe3d995974ecad944d6b43d47",
+    "uploader": "macrofactor",
+    "revision": "original-1-7",
+    "code": "7290119760244"
+  },
+  "7290119371617": {
+    "id": "7290119371617",
+    "name": "משקה פרו קפה ללא סוכר350",
+    "size": "350 מיליליטר",
+    "brand": "מחלבת יטבתה",
+    "hash": "830221d7e1e66a104682eb390fae11632a76d3aad60fad97851ac71d6456e6a5",
+    "uploader": "municorn-calorie-counter-app",
+    "revision": "original-1-11",
+    "code": "7290119371617"
+  },
+  "097643044546": {
+    "id": "097643044546",
+    "name": "שוקולד מריר 72% 100",
+    "size": "100 גרם",
+    "brand": "",
+    "hash": "f4e1126d346ca564d9f05e740ab4098d1c51172569e14baf6360d6d2505fe1c1",
+    "uploader": "org-app-foodbowel",
+    "revision": "original-3-22",
+    "code": "0097643044546"
+  },
+  "7290000238029": {
+    "id": "7290000238029",
+    "name": "בצק עלים מרודד1ק מעדנות",
+    "size": "1 קילוגרם",
+    "brand": "מעדנות בע\"מ",
+    "hash": "15f623f1714011e01083610b14a8fe637502d921222d164f8dfc644a8af49ff6",
+    "uploader": "org-app-foodbowel",
+    "revision": "original-2-17",
+    "code": "7290000238029"
+  },
+  "7290013927101": {
+    "id": "7290013927101",
+    "name": "אחוה עוגה תפוחים ללא",
+    "size": "450 גרם",
+    "brand": "אחוה",
+    "hash": "29734dadaa3ccae994ba53ca1598d4d9f75ae8b22530c5a95ca04852b0ec0ecf",
+    "uploader": "org-app-foodbowel",
+    "revision": "original-1-15",
+    "code": "7290013927101"
+  },
+  "8593868000050": {
+    "id": "8593868000050",
+    "name": "בירה סטארופרמן 500 מ",
+    "size": "500 מיליליטר",
+    "brand": "סטארופרמן",
+    "hash": "8e223570ecc6ede1e1553251f5b25993047ebff9dafda28c997ed2d1c56eb87c",
+    "uploader": "danis1597",
+    "revision": "original-1-8",
+    "code": "8593868000050"
+  },
+  "8000500359358": {
+    "id": "8000500359358",
+    "name": "ביסקוויט נוטלה 41.4 גרם",
+    "size": "41 גרם",
+    "brand": "",
+    "hash": "b9a81cba38417c35980a6626b60a4024b94ce72830b36f929d58c31a6b884787",
+    "uploader": "org-ferrero-france-commerciale",
+    "revision": "front_fr-2-218",
+    "code": "8000500359358"
   }
 };
