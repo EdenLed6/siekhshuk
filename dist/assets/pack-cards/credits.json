@@ -35129,5 +35129,53 @@
     "license": "https://creativecommons.org/licenses/by-sa/3.0/",
     "changes": "Background isolation, transparent margins, resize and WebP conversion.",
     "hash": "e8b4f701311fb6cc2e0d6bcb67c2a154eba250c8ac9c52e13d3c92ee12fd6b21"
+  },
+  "4018722100188": {
+    "code": "4018722100188",
+    "source": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/401/872/210/0188/1.jpg",
+    "product": "https://world.openfoodfacts.org/product/4018722100188",
+    "uploader": "kiliweb",
+    "revision": "original-1-3",
+    "version": 3,
+    "uploaded": 1653176199,
+    "sourceHash": "b43a80eab99184fc1a45711d71cce28cc4dfe636dff43b8e32210c3c8ec2c6e1",
+    "selection": "community",
+    "credit": "© Open Food Facts contributors",
+    "label": "CC BY-SA 3.0",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Background isolation, transparent margins, resize and WebP conversion.",
+    "hash": "4897f1302f0ffff36232b21e53b7875bd47567a595a43b90b93eab8ec9d6c8ad"
+  },
+  "7290004137311": {
+    "code": "7290004137311",
+    "source": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/000/413/7311/1.jpg",
+    "product": "https://world.openfoodfacts.org/product/7290004137311",
+    "uploader": "municorn-calorie-counter-app",
+    "revision": "original-1-12",
+    "version": 12,
+    "uploaded": 1782280731,
+    "sourceHash": "443870e081e2654a31f7ef118ebaeddea9f5f19bd24301d40a4f6219496c211a",
+    "selection": "community",
+    "credit": "© Open Food Facts contributors",
+    "label": "CC BY-SA 3.0",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Background isolation, transparent margins, resize and WebP conversion.",
+    "hash": "2910a0938e55c810e7411702c6fd33683f8343dfe16a9280f463a74cafd1c220"
+  },
+  "7290018938850": {
+    "code": "7290018938850",
+    "source": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/001/893/8850/1.jpg",
+    "product": "https://world.openfoodfacts.org/product/7290018938850",
+    "uploader": "macrofactor",
+    "revision": "original-1-6",
+    "version": 6,
+    "uploaded": 1757158653,
+    "sourceHash": "72459dc4a224e177c659717cb0c45701c93245c966230c51c2e132d2b975c3d0",
+    "selection": "community",
+    "credit": "© Open Food Facts contributors",
+    "label": "CC BY-SA 3.0",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Background isolation, transparent margins, resize and WebP conversion.",
+    "hash": "d85af6fd469a87d78a674fc9b43bd5eda7ef3cc067751a0c45094738284795bd"
   }
 }
