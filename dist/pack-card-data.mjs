@@ -22687,5 +22687,95 @@ export default {
     "uploader": "openfoodfacts-contributors",
     "revision": "original-1-3",
     "code": "7613287070722"
+  },
+  "7290006644480": {
+    "id": "7290006644480",
+    "name": "תפוזינה תפוז 500 מ\"ל",
+    "size": "500 מיליליטר",
+    "brand": "יפאורה תבורי בעמ",
+    "hash": "c17e079b7a2997b1907a3a0f69feb21e93a97e7e4f5ae9b9c719bb111bf9a341",
+    "uploader": "smoothie-app",
+    "revision": "original-1-3",
+    "code": "7290006644480"
+  },
+  "7290006775795": {
+    "id": "7290006775795",
+    "name": "אחוה עוגה תפוח עץ 45",
+    "size": "450 גרם",
+    "brand": "אחדות",
+    "hash": "42aee1dbce2aedc7cf0b5aaa5ea67bc6780c793eef71a7eaa3a4175c65d3dea7",
+    "uploader": "kiliweb",
+    "revision": "original-1-10",
+    "code": "7290006775795"
+  },
+  "033984005204": {
+    "id": "033984005204",
+    "name": "קלציום מגנזיום אבץ100טבל",
+    "size": "1 יחידות",
+    "brand": "AMBROZIA LTD.",
+    "hash": "24fb4a1a65aad707366f2ebbba3688b123ca26632f1b374268a123ca890fed9b",
+    "uploader": "qalzy",
+    "revision": "original-7-24",
+    "code": "0033984005204"
+  },
+  "851621000043": {
+    "id": "851621000043",
+    "name": "בירת חיטה בהירה 5% ב",
+    "size": "1 יחידות",
+    "brand": "",
+    "hash": "182ca8eebdfa00bba8a5cb4b6b5fc022cc100f09a4d35540da6bf15a3bd27ee5",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "original-1-24",
+    "code": "0851621000043"
+  },
+  "4001638095235": {
+    "id": "4001638095235",
+    "name": "דאודורנט רול און 50מל",
+    "size": "50 מיליליטר",
+    "brand": "DR.SAMUELOV S.L.A",
+    "hash": "8b2bc7893b8cd24fb99a2bc4a26fd622520e6243f5d56acf7f1bae2112d84952",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "original-1-10",
+    "code": "4001638095235"
+  },
+  "4820229032219": {
+    "id": "4820229032219",
+    "name": "חורטיצה אייס 700 מל",
+    "size": "700 מיליליטר",
+    "brand": "",
+    "hash": "4912f35f565cdf9169ced11aa52dab0c7c420d26d246a8664b2a6cf94a2f8ae2",
+    "uploader": "kiliweb",
+    "revision": "original-1-3",
+    "code": "4820229032219"
+  },
+  "5941021010348": {
+    "id": "5941021010348",
+    "name": "היידי שוקולד חלב שקד",
+    "size": "80 גרם",
+    "brand": "היידי שוקולד",
+    "hash": "f852f986bfee0bbbba5330eebc3c4a807cb1f7bd24b627d2d561e66b25c39912",
+    "uploader": "foodless",
+    "revision": "original-1-5",
+    "code": "5941021010348"
+  },
+  "7296073363316": {
+    "id": "7296073363316",
+    "name": "פרל קרם לשיער מתולתל400",
+    "size": "400 מיליליטר",
+    "brand": "א.משי תעשיות",
+    "hash": "e0a974e0c85d4e9c730d62105eb0927e1b81feddb5502c80bc61c8887d30f254",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "original-1-5",
+    "code": "7296073363316"
+  },
+  "8594403709018": {
+    "id": "8594403709018",
+    "name": "באדוויזר לאגר פחית 500מל",
+    "size": "500 מיליליטר",
+    "brand": "מיוצר ע\"י מבשלת טוכר\\n",
+    "hash": "0babe616cdc291ee58cfe8e039f27360eacfb08a7904ba5b877891bb337c0543",
+    "uploader": "foodless",
+    "revision": "original-1-9",
+    "code": "8594403709018"
   }
 };

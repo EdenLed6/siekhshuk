@@ -2,6 +2,24 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Beverages, apple cake, chocolate, supplements and personal care on 2027-01-01
+
+[Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
+
+| GTIN | Unit reference | Contributor | Source revision |
+| --- | --- | --- | --- |
+| 7290006644480 | [Tapuzina orange drink, 500 ml](https://mizol.co.il/product/7290006644480) | smoothie-app | [original-1-3](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/000/664/4480/1.jpg) |
+| 7290006775795 | [Achva apple cake with filling, 450 g](https://www.pricez.co.il/Item-Prices.html?P=133813) | kiliweb | [original-1-10](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/000/677/5795/1.jpg) |
+| 033984005204 | [Solgar Calcium Magnesium Plus Zinc, 100 tablets](https://www.solgar.nl/producten/calcium-magnesium-plus-zink) | qalzy | [original-7-24](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/003/398/400/5204/7.jpg) |
+| 851621000043 | [Kronenbourg 1664 Blanc, 330 ml](https://blogsrl.it/it/birre/7652-kronenbourg-1664-blanc-birra-33cl-851621000043.html) | openfoodfacts-contributors | [original-1-24](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/085/162/100/0043/1.jpg) |
+| 4001638095235 | [Weleda Citrus 24h roll-on, 50 ml](https://www.buycott.com/upc/4001638095235) | openfoodfacts-contributors | [original-1-10](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/400/163/809/5235/1.jpg) |
+| 4820229032219 | [Khortytsa Ice vodka, 700 ml](https://wholesale.delicando.com/en/products/41204-khortytsa-khor-ice-vodka-40-vol-0-7l) | kiliweb | [original-1-3](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/482/022/903/2219/1.jpg) |
+| 5941021010348 | [Heidi Grand'Or Golden Almonds milk chocolate, 80 g](https://leclerc.com.pl/heidi-grandor-milk-almonds-czekolada-premium) | foodless | [original-1-5](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/594/102/101/0348/1.jpg) |
+| 7296073363316 | [Pearl Professional curl cream, 400 ml](https://www.pricez.co.il/Item-Prices.html?P=997720) | openfoodfacts-contributors | [original-1-5](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/607/336/3316/1.jpg) |
+| 8594403709018 | [Budweiser Budvar Original Czech Lager can, 500 ml](https://www.pricez.co.il/Product/1585452) | foodless | [original-1-9](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/859/440/370/9018/1.jpg) |
+
+The Weleda and Heidi fronts were also rotated upright. The unit references corroborate quantities where the front is too small to read. Each GTIN identifies a single pack, including the Solgar bottle containing 100 tablets. The [Budvar unit listing](https://ecofamily.hu/p/budweiser-budvar-original-cseh-premium-vilagos-sor-5-05-l) corroborates the Israeli listing and the photographed brand. The conflicting supplier text is unverified. Only the OFF photographs are reproduced.
+
 ## Roll-on, supplements, steak seasoning and salmon pate on 2027-01-01
 
 [Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
