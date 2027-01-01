@@ -675,6 +675,16 @@ export default {
     "uploader": "org-ferrero-france-commerciale",
     "revision": "front_fr-59-324"
   },
+  "80135876": {
+    "id": "80135876",
+    "name": "ממרח נוטלה 400 גרם",
+    "size": "400 גרם",
+    "brand": "פררו תעשיות איטליה ס.ר.ל",
+    "hash": "d193832ae51a41cccf78a480e0759a61400d8830d4a07818feaa1610c71d0372",
+    "uploader": "sebleouf",
+    "revision": "original-5-286",
+    "code": "80135876"
+  },
   "80176800": {
     "id": "80176800",
     "name": "ממרח נוטלה 750 גרם",
@@ -22211,5 +22221,49 @@ export default {
     "uploader": "libra",
     "revision": "original-2-14",
     "code": "7792860006218"
+  },
+  "7290020365637": {
+    "id": "7290020365637",
+    "name": "מסכה לשיער מאצה 500 מ\"ל",
+    "size": "500 מיליליטר",
+    "brand": "SEA OF SPA",
+    "hash": "dcb8a699ba521244f3fefa846c422777a8cd70dc41579da02f895c7e09219288",
+    "uploader": "maddoxschmidlkofer",
+    "revision": "original-1-5",
+    "code": "7290020365637",
+    "provider": "beauty"
+  },
+  "602004111807": {
+    "id": "602004111807",
+    "name": "טינט שפתיים ולחיים",
+    "size": "1 יחידות",
+    "brand": "BENEFIT",
+    "hash": "d154f9e4e565869f7864ebadb388bc62dae7cfcc7cbf09468943948a8db3515d",
+    "uploader": "maddoxschmidlkofer",
+    "revision": "original-1-5",
+    "code": "0602004111807",
+    "provider": "beauty"
+  },
+  "602004106667": {
+    "id": "602004106667",
+    "name": "טינט שפתיים ולחיים",
+    "size": "1 יחידות",
+    "brand": "BENEFIT",
+    "hash": "e6b444458faa47f77e9cf95d4dc3d4316d52ae74fdb3f56996f94129033cd0b2",
+    "uploader": "maddoxschmidlkofer",
+    "revision": "original-1-5",
+    "code": "0602004106667",
+    "provider": "beauty"
+  },
+  "602004106643": {
+    "id": "602004106643",
+    "name": "טינט בגוון מנגו",
+    "size": "1 יחידות",
+    "brand": "BENEFIT",
+    "hash": "4b51382f962fdb4a08bb61802b855a975d6233eb84dc8f195d2775fe7ad11cf4",
+    "uploader": "maddoxschmidlkofer",
+    "revision": "original-1-5",
+    "code": "0602004106643",
+    "provider": "beauty"
   }
 };
