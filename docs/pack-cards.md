@@ -2,6 +2,19 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Chocolate dessert, tahini, banana yogurt and beer on 2027-01-01
+
+[Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
+
+| GTIN | Unit reference | Contributor | Source revision |
+| --- | --- | --- | --- |
+| 7290115678376 | [Strauss Golan chocolate dairy dessert, 125 g](https://mizol.co.il/product/7290115678376) | amgarr | [original-1-5](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/011/567/8376/1.jpg) |
+| 7290122780338 | [Tzabar real tahini, 225 g](https://www.netunim.co.il/kesef/mechirei-mazon/mutzar/7290122780338) | xpiry | [original-1-3](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/012/278/0338/1.jpg) |
+| 7290119374946 | [Danone Pro Bowl banana, oats, flax and chia, 22 g protein, 200 g](https://wwwlong.pricez.co.il/Item-Prices.html?P=1798915) | xpiry | [original-1-3](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/011/937/4946/1.jpg) |
+| 5010038454831 | [Blue Moon Belgian White bottle, 330 ml](https://zakupy.auchan.pl/products/piwo-pszeniczne-belgian-white-alk-5-4-obj-blue-moon-330-ml/00322817) | sebleouf | [original-2-14](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/501/003/845/4831/2.jpg) |
+
+Only single units match. The tahini photo shows a 225 g tub. The yogurt contains 22 g of protein per 200 g cup. The retail links corroborate identity only.
+
 ## Salads, cultured milk and crushed chili on 2027-01-01
 
 [Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
