@@ -2,6 +2,23 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Salads, cultured milk and crushed chili on 2027-01-01
+
+[Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
+
+| GTIN | Unit reference | Contributor | Source revision |
+| --- | --- | --- | --- |
+| 7290122780253 | [Tzabar Turkish salad, 225 g](https://mizol.co.il/product/7290122780253) | xpiry | [original-1-4](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/012/278/0253/1.jpg) |
+| 7290122780314 | [Tzabar Abu Marwan hummus with 26% raw tahini, 225 g](https://www.pricez.co.il/Item-Prices.html?P=1732961) | xpiry | [original-1-4](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/012/278/0314/1.jpg) |
+| 7290122780352 | [Tzabar grilled eggplant with tahini, 225 g](https://mizol.co.il/product/7290122780352) | xpiry | [original-1-3](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/012/278/0352/1.jpg) |
+| 7290122780376 | [Tzabar coleslaw, 225 g](https://mizol.co.il/product/7290122780376) | xpiry | [original-1-3](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/012/278/0376/1.jpg) |
+| 7290119390717 | [Achla cabbage and corn in mayonnaise, 250 g](https://www.pricez.co.il/Item-Prices.html?P=1810873) | xpiry | [original-1-3](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/011/939/0717/1.jpg) |
+| 7290119390922 | [Achla spicy Matbuchatzil, 250 g](https://wwwlong.pricez.co.il/Item-Prices.html?P=1810872) | xpiry | [original-1-4](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/011/939/0922/1.jpg) |
+| 7290000041407 | [Tnuva Gil cultured milk, 3%, 125 ml](https://www.sekershook.com/p/7290000041407) | foodvisor | [original-1-4](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/000/004/1407/1.jpg) |
+| 7290010002214 | [Maimon crushed chili, 70 g](https://topharm.co.il/%D7%AA%D7%91%D7%9C%D7%99%D7%A0%D7%99-%D7%9E%D7%99%D7%9E%D7%95%D7%9F-%D7%A6-%D7%99%D7%9C%D7%99-%D7%92%D7%A8%D7%95%D7%A1-70-%D7%92%D7%A8%D7%9D/) | foodless | [original-3-10](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/001/000/2214/3.jpg) |
+
+The [Strauss brand directory](https://www.strauss-group.co.il/brand/achla/) identifies Achla. We checked the two Achla variants against the exact GTINs, including the spicy 250 g pack. The four Tzabar photographs show individual tubs, with 225 g per unit confirmed by retailer records and live search. The chili jar photograph was rotated. The linked unit references supplied no photographs.
+
 ## Four additional package photographs on 2027-01-01
 
 [Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
