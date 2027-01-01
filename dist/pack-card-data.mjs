@@ -22467,5 +22467,85 @@ export default {
     "uploader": "org-app-foodbowel",
     "revision": "original-1-10",
     "code": "7290106724419"
+  },
+  "7290122780253": {
+    "id": "7290122780253",
+    "name": "סלט טורקי 225 גרם",
+    "size": "225 גרם",
+    "brand": "צבר",
+    "hash": "d1f4dcd921bbeb9f7401b53cb3d9013641feee7b3e909a703920a87b04e6daa1",
+    "uploader": "xpiry",
+    "revision": "original-1-4",
+    "code": "7290122780253"
+  },
+  "7290122780314": {
+    "id": "7290122780314",
+    "name": "חומוס מרוואן26%טחינה225ג",
+    "size": "225 גרם",
+    "brand": "צבר",
+    "hash": "4668767f9171895f23735802fce5cd3a3088fd2684b349a52995d287d7624e81",
+    "uploader": "xpiry",
+    "revision": "original-1-4",
+    "code": "7290122780314"
+  },
+  "7290122780352": {
+    "id": "7290122780352",
+    "name": "ס.חציל על האש בטחינה225",
+    "size": "225 גרם",
+    "brand": "צבר",
+    "hash": "45230e79057d572292585d3d228d6b60ef8947f08823d3e860c405a398391bcc",
+    "uploader": "xpiry",
+    "revision": "original-1-3",
+    "code": "7290122780352"
+  },
+  "7290122780376": {
+    "id": "7290122780376",
+    "name": "סלט קולסלאו 225 גרם צבר",
+    "size": "225 גרם",
+    "brand": "צבר",
+    "hash": "4dbf291467df0f2533725a5b1326d0957bec4c1e5537cfed6d60681c549e2d92",
+    "uploader": "xpiry",
+    "revision": "original-1-3",
+    "code": "7290122780376"
+  },
+  "7290119390717": {
+    "id": "7290119390717",
+    "name": "סלט כרוב ותירס במיונ",
+    "size": "250 גרם",
+    "brand": "שטראוס",
+    "hash": "ad11da1a0ab914717cefdfe6035657e9ad64581488ffb1f13afa591a5be23868",
+    "uploader": "xpiry",
+    "revision": "original-1-3",
+    "code": "7290119390717"
+  },
+  "7290119390922": {
+    "id": "7290119390922",
+    "name": "סלט מטבוחציל 250גר",
+    "size": "250 גרם",
+    "brand": "שטראוס",
+    "hash": "5aec72f9c5199f2488334793bba56aabdbcdc2222fded5a23a44b7a2596710c7",
+    "uploader": "xpiry",
+    "revision": "original-1-4",
+    "code": "7290119390922"
+  },
+  "7290000041407": {
+    "id": "7290000041407",
+    "name": "גילה 125 מל",
+    "size": "125 מיליליטר",
+    "brand": "תנובה",
+    "hash": "5908d04a9e516d07f482136c3fcd34aff62b98fb054edf41c608b0cdb3ee9def",
+    "uploader": "foodvisor",
+    "revision": "original-1-4",
+    "code": "7290000041407"
+  },
+  "7290010002214": {
+    "id": "7290010002214",
+    "name": "תבלין צ'ילי גרוס 70",
+    "size": "70 גרם",
+    "brand": "תבליני מימון",
+    "hash": "47f4aebc4f44035900535a70f292f82e86667b22380e9ec6721f219382201248",
+    "uploader": "foodless",
+    "revision": "original-3-10",
+    "code": "7290010002214"
   }
 };
