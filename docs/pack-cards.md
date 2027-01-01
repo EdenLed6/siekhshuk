@@ -2,6 +2,20 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Roll-on, supplements, steak seasoning and salmon pate on 2027-01-01
+
+[Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
+
+| GTIN | Unit reference | Contributor | Source revision |
+| --- | --- | --- | --- |
+| 4005900088031 | [Nivea Fresh Natural roll-on, 50 ml](https://www.charmsuganda.com/wp-content/uploads/2024/08/Charms-Product-Catalogue.pdf#page=21) | smoothie-app | [original-2-7](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/400/590/008/8031/2.jpg) |
+| 033984017351 | [Solgar Skin Nails and Hair, 60 tablets](https://www.vidal.fr/parapharmacie/solgar-skin-nails-hair-formula-tablet-103811.html) | openfoodfacts-contributors | [original-2-17](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/003/398/401/7351/2.jpg) |
+| 033984041394 | [Solgar Rhodiola root extract, 60 capsules](https://www.redcare.it/integratori/IT902094275/solgar-fitorodiola.htm) | elcoco | [original-1-6](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/003/398/404/1394/1.jpg) |
+| 052100002453 | [McCormick Montreal Steak seasoning, 96 g](https://go-upc.com/search?q=052100002453) | chancewash | [original-2-12](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/005/210/000/2453/2.jpg) |
+| 7613287070722 | [Purina Gourmet Revelations salmon, 2 x 57 g](https://www.nestle.hu/sites/g/files/pydnoa246/files/2025-09/Tesco%20TPN-EAN%20lista%202025.pdf#page=12) | openfoodfacts-contributors | [original-1-3](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/761/328/707/0722/1.jpg) |
+
+The Solgar references identify a single bottle with 60 tablets or capsules respectively. The seasoning is a 96 g jar. Only the 114 g salmon two-pack matches this Gourmet photo. Retail links support product identification only.
+
 ## Soy drink, mint tea, muesli, vanilla protein bar and fragrance mist on 2027-01-01
 
 [Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
