@@ -22201,5 +22201,15 @@ export default {
     "uploader": "org-app-foodbowel",
     "revision": "original-1-6",
     "code": "7290005317200"
+  },
+  "7792860006218": {
+    "id": "7792860006218",
+    "name": "בייבי דול לקקן 24 גרם",
+    "size": "24 גרם",
+    "brand": "לרטייר",
+    "hash": "c1aed3524d36d0e85127c697055632f60bd94e06619bd80bd3dbb833b126e3d7",
+    "uploader": "libra",
+    "revision": "original-2-14",
+    "code": "7792860006218"
   }
 };

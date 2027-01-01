@@ -2,6 +2,10 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Baby Doll lollipops on 2027-01-01
+
+The [Lheritier Baby Doll pack](https://mizol.co.il/product/7792860006218) contains four lollipops weighing 24 g in total. The barcode 7792860006218 was decoded directly from the [photograph by libra](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/779/286/000/6218/2.jpg), [Open Food Facts](https://world.openfoodfacts.org/product/7792860006218), revision `original-2-14`. The transparent WebP carries the attribution and source digest in XMP. Background isolation, transparent margins, resizing and format conversion are shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+
 ## Seven package fronts on 2027-01-01
 
 These [Open Food Facts photographs](https://registry.opendata.aws/openfoodfacts-images/) are distributed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each transparent WebP includes the uploader, source URL, revision, original digest, license and changes in XMP. All seven were isolated and resized. Both Merba packs were also rotated.
