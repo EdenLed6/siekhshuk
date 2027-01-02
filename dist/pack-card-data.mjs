@@ -22957,5 +22957,35 @@ export default {
     "uploader": "kiliweb",
     "revision": "original-1-5",
     "code": "8693855006444"
+  },
+  "4770166219818": {
+    "id": "4770166219818",
+    "name": "גלידת שמנת בטעם מסקרפונה סירופ אוכמניות אדומות DAD",
+    "size": "440 גרם",
+    "brand": "",
+    "hash": "d4ffd47c697c0d09808a2a5d36354690ab4edb4c9d7602b6ca780a1484a34dc5",
+    "uploader": "macrofactor",
+    "revision": "original-1-5",
+    "code": "4770166219818"
+  },
+  "5900189010645": {
+    "id": "5900189010645",
+    "name": "טופי חלב ממולא בטעם",
+    "size": "80 גרם",
+    "brand": "",
+    "hash": "f3b03c15212a4c871c77cece728050eb75bdd815594689352434419946bc3aa1",
+    "uploader": "foodless",
+    "revision": "original-1-6",
+    "code": "5900189010645"
+  },
+  "7296073515357": {
+    "id": "7296073515357",
+    "name": "פיתות אסליות 100*5גרם",
+    "size": "500 גרם",
+    "brand": "מאפיית אורן משי בע\"מ",
+    "hash": "ec4f5df932bbb354384de791b4edfb04f0f8d680a2e47973e638b8f4876e1a35",
+    "uploader": "macrofactor",
+    "revision": "original-1-8",
+    "code": "7296073515357"
   }
 };
