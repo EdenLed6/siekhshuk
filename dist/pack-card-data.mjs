@@ -23047,5 +23047,107 @@ export default {
     "uploader": "tacinte",
     "revision": "original-2-72",
     "code": "8004690106600"
+  },
+  "033984009554": {
+    "id": "033984009554",
+    "name": "חמוציות+ויטמיןCסולגאר60כ",
+    "size": "1 יחידות",
+    "brand": "AMBROZIA LTD.",
+    "hash": "2a287d0389f78da778ea69f4a38a0a734778d531507b104370c4afbd48ea08a4",
+    "uploader": "foodless",
+    "revision": "original-1-19",
+    "code": "0033984009554"
+  },
+  "080432402979": {
+    "id": "080432402979",
+    "name": "וויסקי גלן גרנט 10שנ",
+    "size": "1 יחידות",
+    "brand": "",
+    "hash": "0770e48789c7ca67dc82400af4b0efdbe3544a8a45cb2587bb7a85d0266710cd",
+    "uploader": "sebleouf",
+    "revision": "original-3-18",
+    "code": "0080432402979"
+  },
+  "3614273307833": {
+    "id": "3614273307833",
+    "name": "שפתון אבסולו רוג קרם238",
+    "size": "1 יחידות",
+    "brand": "לנקום",
+    "hash": "73ad7740f88bd7ebcb38b3140dee004f3b49056d2ece8fd58ad8e3879473c870",
+    "uploader": "fooducate.680C17EC-8525-51C5-4E15-9BE9164E53E5",
+    "revision": "original-1-13",
+    "code": "3614273307833"
+  },
+  "4823077639449": {
+    "id": "4823077639449",
+    "name": "חטיף שוקולד רושן ממולא קרם שקדים 38 גר`",
+    "size": "38 גרם",
+    "brand": "",
+    "hash": "667a0337c2163af382225774e9a7e648b72ba046369119a32b5bf6b5f5963ae6",
+    "uploader": "waistline-app",
+    "revision": "original-1-46",
+    "code": "4823077639449"
+  },
+  "7290019310693": {
+    "id": "7290019310693",
+    "name": "אול אין חטיף חלבון ס",
+    "size": "55 גרם",
+    "brand": "",
+    "hash": "e3954777b0611fc9b859ac94fb58401fdf755bbc16db9cdca868d27f8557ccbd",
+    "uploader": "macrofactor",
+    "revision": "original-1-6",
+    "code": "7290019310693"
+  },
+  "7290114311069": {
+    "id": "7290114311069",
+    "name": "מולר אקטיב לבן0% 25חלבון",
+    "size": "200 גרם",
+    "brand": "",
+    "hash": "4a451a9f666f814a3677a2b42163b05d6ccc8639d64e1ce876e3dbc4cead7ae7",
+    "uploader": "municorn-calorie-counter-app",
+    "revision": "original-1-13",
+    "code": "7290114311069"
+  },
+  "7290000304663": {
+    "id": "7290000304663",
+    "name": "סלט טונה פיקנטי\"נון160\"ג",
+    "size": "160 גרם",
+    "brand": "סטארקיסט",
+    "hash": "0f8987236f5f14e00769eaa8d2005d2f9b90a591d0c158155a294c2585e0a60f",
+    "uploader": "macrofactor",
+    "revision": "original-1-8",
+    "code": "7290000304663"
+  },
+  "7290016006377": {
+    "id": "7290016006377",
+    "name": "שוופס מוגז תות ליים",
+    "size": "330 מיליליטר",
+    "brand": "יפאורה",
+    "hash": "35fc50bdcce8781c5b8234f738d12c9a73813d790a92f97284e692776125e3c9",
+    "uploader": "kiliweb",
+    "revision": "original-1-9",
+    "code": "7290016006377"
+  },
+  "4903001925784": {
+    "id": "4903001925784",
+    "name": "רוטב סויה מופחת נתרן500מ",
+    "size": "500 מיליליטר",
+    "brand": "יאמאסה",
+    "hash": "8289d1eda1beccf0af7d3ae600cd024d6c5638c860f0587a543ad70d0f460ede",
+    "uploader": "libreto",
+    "revision": "original-1-10",
+    "code": "4903001925784",
+    "provider": "food"
+  },
+  "7290107645591": {
+    "id": "7290107645591",
+    "name": "מרק בטעם עוף קנור 400ג",
+    "size": "400 גרם",
+    "brand": "יוניליוור ישראל מזון בע\\",
+    "hash": "abf2c7d57e2c6e954b93dca662d0f79e2d46ebc65e358b00de6470e809548efc",
+    "uploader": "libreto",
+    "revision": "original-1-10",
+    "code": "7290107645591",
+    "provider": "food"
   }
 };
