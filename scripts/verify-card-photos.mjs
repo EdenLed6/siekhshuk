@@ -59,6 +59,9 @@ const packEvidence={
 
 // Pin hashes of manually reviewed originals individually.
 const originalFronts={
+  '4770166219818':['original-1-5','2e3b2a9ae5ab76f0093e2fd959efac29eed4ae741ae486023f7371acc1ac6b6f'],
+  '5900189010645':['original-1-6','1ad42a05568b6bd37272006cc6ebaf8119a8263ae42147dc019c3e00608e0a73'],
+  '7296073515357':['original-1-8','6de65b7662d9ad9ba15686ba7ff38e668eecc9c7334994f67b1472243afb39e4'],
   '8850632601104':['original-4-14','687fef166fde4170e525fdbc6a6da6fccdaa645f75494b248e5579353db048af'],
   '7296073597230':['original-1-9','3e7afb6f90445977939e3b87727aa7edcaac968bf91b992252ea0f5cf043cf94'],
   '7296089000274':['original-1-11','d2457351b29556c5e0c45533a22e9526e0aee7e9b1bee95f2f3cfccc0531f7e6'],

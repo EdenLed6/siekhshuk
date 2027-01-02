@@ -2,6 +2,18 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Ice cream, coffee toffees and pitas on 2027-01-02
+
+The [Open Food Facts archive](https://registry.opendata.aws/openfoodfacts-images/) supplies these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each adaptation keeps that license. Its XMP and registry entry document the source, contributor, revision, source digest, background isolation, transparent margins, resize and WebP conversion. The pitas were also rotated upright.
+
+| GTIN | Unit reference | Contributor | Source revision |
+| --- | --- | --- | --- |
+| 4770166219818 | [Dadu Mascarpone and Lingonberries, 800 ml / 440 g](https://dadu.lt/wp-content/uploads/2021/04/A4_dadu_katalogas_2021-ENG-web-1.pdf#page=6) | macrofactor | [original-1-5](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/477/016/621/9818/1.jpg) |
+| 5900189010645 | [Goplana Toffino Caffe, 80 g](https://colian.com/wp-content/uploads/Standard-offer.pdf#page=42) | foodless | [original-1-6](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/590/018/901/0645/1.jpg) |
+| 7296073515357 | [Shufersal Bakery Asli pitas, 5 x 100 g](https://www.pricez.co.il/Item-Prices.html?P=1266335) | macrofactor | [original-1-8](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/607/351/5357/1.jpg) |
+
+The Dadu catalogue pairs 800 ml with 440 g for this GTIN. A supplier title says 400 g, while the active catalogue and the manufacturer agree on 440 g. The Colian catalogue identifies the 80 g coffee pack. The bakery bag contains five 100 g pitas. Only the photographs from the credited archive are reproduced.
+
 ## Tortillas, sweets, toothpaste and apple drink on 2027-01-02
 
 [Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
