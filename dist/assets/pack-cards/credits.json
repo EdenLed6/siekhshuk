@@ -36249,5 +36249,21 @@
     "license": "https://creativecommons.org/licenses/by-sa/3.0/",
     "changes": "Rotation. Background isolation, transparent margins, resize and WebP conversion.",
     "hash": "ec4f5df932bbb354384de791b4edfb04f0f8d680a2e47973e638b8f4876e1a35"
+  },
+  "8008857300771": {
+    "code": "8008857300771",
+    "source": "https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/800/885/730/0771/1.jpg",
+    "product": "https://world.openfoodfacts.org/product/8008857300771",
+    "uploader": "kiliweb",
+    "revision": "original-1-15",
+    "version": 15,
+    "uploaded": 1613758895,
+    "sourceHash": "14549b0aff7c83ca2c33d18297348ebadcd81098c3f0cdca50f9886b714926fb",
+    "selection": "community",
+    "credit": "© Open Food Facts contributors",
+    "label": "CC BY-SA 3.0",
+    "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Background isolation, transparent margins, resize and WebP conversion.",
+    "hash": "129a58c40085427cb416127c0b1b02ab3fa8ce5c3feaf003cb80896fbe478a86"
   }
 }

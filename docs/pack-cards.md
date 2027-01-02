@@ -2,6 +2,16 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Pasta Reggia on 2027-01-02
+
+The [Open Food Facts archive](https://registry.opendata.aws/openfoodfacts-images/) provides this photograph under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptation retains that license. The registry and embedded XMP record the author, source, revision, source digest, background isolation, transparent margins, resize and WebP conversion.
+
+| GTIN | Unit reference | Contributor | Source revision |
+| --- | --- | --- | --- |
+| 8008857300771 | [Pasta Reggia Spaghetti Tagliati No. 77, 500 g](https://blogsrl.it/gb/traditional-pasta/9875-pasta-reggia-500gr-n77-spaghetti-tagliati-8008857300771.html) | kiliweb | [original-1-15](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/800/885/730/0771/1.jpg) |
+
+The retail reference confirms the exact GTIN for the 500 g bag. Both the printed No. 77 and the weight match the product lookup. The retail listing was used only for identification.
+
 ## Ice cream, coffee toffees and pitas on 2027-01-02
 
 The [Open Food Facts archive](https://registry.opendata.aws/openfoodfacts-images/) supplies these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each adaptation keeps that license. Its XMP and registry entry document the source, contributor, revision, source digest, background isolation, transparent margins, resize and WebP conversion. The pitas were also rotated upright.
