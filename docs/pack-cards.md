@@ -2,6 +2,27 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Ten verified package photographs on 2027-01-02
+
+Eight originals came from the [Open Food Facts archive](https://registry.opendata.aws/openfoodfacts-images/). For Yamasa and Knorr the source is the 400 px version of the numbered original on the [Open Food Facts image server](https://world.openfoodfacts.org/terms-of-use). The hashes identify the exact files used. The Hebrew front selection, uploader and timestamp match the corresponding original in the daily export.
+
+The isolated, resized WebP adaptations retain [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The Solgar and All In photos were rotated clockwise. Attribution, source, license and changes are included in the credits registry and file metadata. Other product pages serve only as evidence for retail identity.
+
+| Catalog GTIN | Unit reference | Contributor | Source revision |
+| --- | --- | --- | --- |
+| 033984009554 | [Solgar cranberry with vitamin C, 60 vegetable capsules](https://www.elcorteingles.es/belleza-repositorio-perfumeria-general-parafarmacia-y-alta-perfumeria/A30422588-0033984009554-pr-60-capsulas-vegetales-arandano-rojo-solgar/) | foodless | [original-1-19](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/003/398/400/9554/1.jpg) |
+| 080432402979 | [The Glen Grant 10 year single malt, 700 ml carton](https://www.e.leclerc/fp/whisky-single-malt-glen-grant-glen-grant-10-ans-sous-etui-40-70cl-ecosse-40-vol-70-cl-0080432402979) | sebleouf | [original-3-18](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/008/043/240/2979/3.jpg) |
+| 3614273307833 | [Lancome Absolu Rouge Cream, 238 Si Seulement](https://shopatshams.com.pk/products/lancome-labsolu-rouge-cream-lipstick-238-si-seulement-3-4g) | fooducate.680C17EC-8525-51C5-4E15-9BE9164E53E5 | [original-1-13](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/361/427/330/7833/1.jpg) |
+| 4823077639449 | [Roshen coconut and almonds, 38 g](https://paket.mk/en/product/roshen-chokoladen-bar-so-kokos-i-badem-38gr) | waistline-app | [original-1-46](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/482/307/763/9449/1.jpg) |
+| 7290019310693 | [All In Extra Soft peanut caramel protein bar, 55 g](https://shop.super-pharm.co.il/food-and-drinks/cereals-and-snacks/protein-bars/ALL-IN-%D7%97%D7%98%D7%99%D7%A3-%D7%97%D7%9C%D7%91%D7%95%D7%9F-%D7%90%D7%A7%D7%A1%D7%98%D7%A8%D7%94-%D7%A1%D7%95%D7%A4%D7%98-%D7%91%D7%98%D7%A2%D7%9D-%D7%91%D7%95%D7%98%D7%A0%D7%99%D7%9D-%D7%95%D7%A7%D7%A8%D7%9E%D7%9C/p/720172) | macrofactor | [original-1-6](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/001/931/0693/1.jpg) |
+| 7290114311069 | [Muller plain protein yogurt, 0% fat, 25 g protein, 200 g](https://macolet.net/product/%D7%9E%D7%95%D7%9C%D7%A8-%D7%A4%D7%A8%D7%95%D7%98%D7%90%D7%99%D7%9F-%D7%99%D7%95%D7%92%D7%95%D7%A8%D7%98-%D7%9C%D7%91%D7%9F-25-%D7%92%D7%A8%D7%9D-%D7%97%D7%9C%D7%91%D7%95%D7%9F-0-%D7%A9%D7%95%D7%9E/) | municorn-calorie-counter-app | [original-1-13](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/011/431/1069/1.jpg) |
+| 7290000304663 | [Noon spicy tuna salad, 160 g](https://www.pricez.co.il/Item-Prices.html?P=63766) | macrofactor | [original-1-8](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/000/030/4663/1.jpg) |
+| 7290016006377 | [Schweppes strawberry lime, 330 ml](https://comuni.co.il/en/p/7290016006377/Strawberry-Lime-Flavoured-Sparkling-Drink-Glass-Bottle-330-m) | kiliweb | [original-1-9](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/001/600/6377/1.jpg) |
+| 4903001925784 | [Yamasa reduced sodium soy sauce, 500 ml](https://elitaofek.co.il/product/%D7%A8%D7%95%D7%98%D7%91-%D7%A1%D7%95%D7%99%D7%94-%D7%9E%D7%95%D7%A4%D7%97%D7%AA-%D7%A0%D7%AA%D7%A8%D7%9F-%D7%99%D7%90%D7%9E%D7%90%D7%A1%D7%94/) | libreto | [original-1-10](https://images.openfoodfacts.org/images/products/490/300/192/5784/1.400.jpg) |
+| 7290107645591 | [Knorr chicken flavor soup powder, 400 g](https://www.unileverfoodsolutions.co.il/product/%D7%A7%D7%A0%D7%95%D7%A8-%D7%9E%D7%A8%D7%A7-%D7%91%D7%98%D7%A2%D7%9D-%D7%A2%D7%95%D7%A3-400-%D7%92%D7%A8%D7%9D-11-HE-885040.html) | libreto | [original-1-10](https://images.openfoodfacts.org/images/products/729/010/764/5591/1.400.jpg) |
+
+Solgar and Glen Grant use the equivalent zero-padded source codes. The Roshen barcode identifies the coconut and almond bar. The tuna can holds 160 g of salad, including 42 g of fish. The Hebrew Schweppes label and local GTIN listing agree on strawberry and lime.
+
 ## Five package photographs on 2027-01-02
 
 The [Open Food Facts archive](https://registry.opendata.aws/openfoodfacts-images/) supplies the photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The isolated, resized WebP adaptations retain the license. The La Molisana bag was also rotated clockwise. The credit registry and embedded XMP preserve attribution and changes. The links in the second column verify identity and unit size only.
