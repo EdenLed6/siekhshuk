@@ -2,6 +2,22 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Tortillas, sweets, toothpaste and apple drink on 2027-01-02
+
+[Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
+
+| GTIN | Unit reference | Contributor | Source revision |
+| --- | --- | --- | --- |
+| 8850632601104 | [Frit-C Extreme Z Blue Raspberry, 40 g](https://www.dumyah.com/en/grocery/snacks/chips-snacks/extreme-z-blue-raspberry-candy-40g) | kiliweb | [original-4-14](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/885/063/260/1104/4.jpg) |
+| 7296073597230 | [Papa Tortilla three flours, 8 x 40 g](https://www.chefit.co.il/food/%D7%98%D7%95%D7%A8%D7%98%D7%99%D7%99%D7%94-3-%D7%A7%D7%9E%D7%97%D7%99%D7%9D/) | macrofactor | [original-1-9](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/607/359/7230/1.jpg) |
+| 7296089000274 | [Aloe Active Original toothpaste, 100 ml](https://www.otzarhabriut.co.il/p/b7296089000274?lang=en) | mennyntzr | [original-1-11](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/608/900/0274/1.jpg) |
+| 5941021010331 | [Heidi Grand'Or White and Hazelnuts, 80 g](https://wwwlong.pricez.co.il/Item-Prices.html?P=1772955) | kiliweb | [original-1-14](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/594/102/101/0331/1.jpg) |
+| 5941021017811 | [Heidi Creme d'Or Cappuccino, 90 g](https://www.sweetbay.gr/en/delicatessen-collection/Deli-Snacks/Deli-Sokolates/Leyki-Sokolata-me-Gemisi-Cappuccino-Heidi-90gr-5941021017811) | kiliweb | [original-1-8](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/594/102/101/7811/1.jpg) |
+| 8003340807775 | [Lindt Lindor Assorted, 137 g](https://www.walmart.co.cr/bombon-chocolate-lindt-surtido-137gr/p) | kiliweb | [original-1-20](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/800/334/080/7775/1.jpg) |
+| 8693855006444 | [Fresher apple drink, 200 ml](https://shopatshams.com.pk/products/fresa-fresher-apple-drink-200ml) | kiliweb | [original-1-5](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/869/385/500/6444/1.jpg) |
+
+The Frit-C wrapper was rotated upright. The cappuccino carton was cropped to its front panel. For GTIN 5941021010331 the printed front and independent unit listings agree on White and Hazelnuts. The conflicting archive title was excluded. The retail references corroborate identity and size only. The photographs come from OFF.
+
 ## Yogurt, protein powder, snacks, drinks and personal care on 2027-01-02
 
 [Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
