@@ -2,6 +2,20 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Five package photographs on 2027-01-02
+
+The [Open Food Facts archive](https://registry.opendata.aws/openfoodfacts-images/) supplies the photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The isolated, resized WebP adaptations retain the license. The La Molisana bag was also rotated clockwise. The credit registry and embedded XMP preserve attribution and changes. The links in the second column verify identity and unit size only.
+
+| GTIN | Unit reference | Contributor | Source revision |
+| --- | --- | --- | --- |
+| 8713800139307 | [The Jelly Bean Factory, 36 Huge Flavours, 90 g tube](https://www.holleysfinefoods.com/products/sweets/sugar-confectionery/the-jelly-bean-factory-36-huge-flavours-mix-tube-90g/) | foodless | [original-5-35](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/871/380/013/9307/5.jpg) |
+| 5056784900970 | [Monster Ultra Strawberry Dreams, zero sugar, 500 ml](https://pinookim.co.il/product/%D7%9E%D7%95%D7%A0%D7%A1%D7%98%D7%A8-%D7%9E%D7%A9%D7%A7%D7%94-%D7%90%D7%A0%D7%A8%D7%92%D7%99%D7%94-%D7%91%D7%98%D7%A2%D7%9D-%D7%90%D7%95%D7%9C%D7%98%D7%A8%D7%94-%D7%AA%D7%95%D7%AA-%D7%96%D7%99%D7%A8/) | foodiq | [original-1-4](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/505/678/490/0970/1.jpg) |
+| 7290119500383 | [Tusso milk chocolate, no added sugar, 100 g](https://fliphtml5.com/fctrq/hzyw/Catalog_DANSHAR__OCT_2026_FINALL/11/) | qalzy | [original-1-3](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/011/950/0383/1.jpg) |
+| 4009900546164 | [Skittles Giants Fruits, 132 g](https://savageandwhitten.com/product-detail?code=120549) | smoothie-app | [original-1-27](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/400/990/054/6164/1.jpg) |
+| 8004690106600 | [La Molisana Farfalle Rigate No. 66, 500 g](https://www.delicatezza.co.uk/products/molisana-farfalle-rigate-no-66-500g-delicatezza) | tacinte | [original-2-72](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/800/469/010/6600/2.jpg) |
+
+The Jelly Bean Factory and Skittles retail units are distinct from outer cartons 8713800139321 and 4009900546201. The Tusso display contains 20 bars and the Monster case contains 24 cans. The photographs show individual units.
+
 ## Pasta Reggia on 2027-01-02
 
 The [Open Food Facts archive](https://registry.opendata.aws/openfoodfacts-images/) provides this photograph under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptation retains that license. The registry and embedded XMP record the author, source, revision, source digest, background isolation, transparent margins, resize and WebP conversion.
