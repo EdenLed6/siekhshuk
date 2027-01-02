@@ -22817,5 +22817,75 @@ export default {
     "uploader": "xpiry",
     "revision": "original-1-3",
     "code": "4820154727938"
+  },
+  "7290004119133": {
+    "id": "7290004119133",
+    "name": "יוגורט בכד6.5% 1.5 ליטר",
+    "size": "1.50 ליטר",
+    "brand": "מחלבת אלון תבור",
+    "hash": "9895b337cc2a85c84dca4d884d5610220b9a6bb69fc4fc6c354e0e4f5b4a4f07",
+    "uploader": "macrofactor",
+    "revision": "original-1-7",
+    "code": "7290004119133"
+  },
+  "7290017555287": {
+    "id": "7290017555287",
+    "name": "אבקת חלבון עוגיות 700 גר",
+    "size": "700 גרם",
+    "brand": "מעבדות זומר בעמ",
+    "hash": "d4e92d9abcce3e04a9ff986b9d5521aec21bd5ce47e307885f99aecdc99c5cb4",
+    "uploader": "macrofactor",
+    "revision": "original-1-8",
+    "code": "7290017555287"
+  },
+  "038000845529": {
+    "id": "038000845529",
+    "name": "פרינגלס קטן בצל שמנת",
+    "size": "1 יחידות",
+    "brand": "",
+    "hash": "ef38c1513280b63d925aa081b70bd824631d1e5fb74668b09a01ebae321d9949",
+    "uploader": "qalzy",
+    "revision": "original-14-50",
+    "code": "0038000845529"
+  },
+  "3600524150556": {
+    "id": "3600524150556",
+    "name": "לומי גלושיין 901 40 מ\"ל",
+    "size": "40 מיליליטר",
+    "brand": "לוריאל",
+    "hash": "2256d280f63b1b561e67e58e3c1642d890af20314e66c907e7d79b922ce650d8",
+    "uploader": "fooducate.695C3AFA-DB06-4755-40BD-AB754E1AB26E",
+    "revision": "original-2-10",
+    "code": "3600524150556"
+  },
+  "7891024030974": {
+    "id": "7891024030974",
+    "name": "משחת שיניים הגנה משולש75",
+    "size": "75 מיליליטר",
+    "brand": "קולגייט-פלמוליב",
+    "hash": "ff84a42b1d476a32100c57c698601ed9322ac912634735bc116d3777a49a798b",
+    "uploader": "foodless",
+    "revision": "original-1-3",
+    "code": "7891024030974"
+  },
+  "8693855000640": {
+    "id": "8693855000640",
+    "name": "תות 200מל פרשר",
+    "size": "200 מיליליטר",
+    "brand": "",
+    "hash": "6d0d6801ac6308bf55c733d3de912cd5f5e0b88bc334f83f5775cacd6b836aa0",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "original-1-6",
+    "code": "8693855000640"
+  },
+  "8718951560802": {
+    "id": "8718951560802",
+    "name": "מי פה אקספרט מרידול400מ",
+    "size": "400 מיליליטר",
+    "brand": "",
+    "hash": "e50648fb5d7639128515c6b09a7429a5c5082086a467892fa4815ad5afd7358a",
+    "uploader": "openfoodfacts-contributors",
+    "revision": "original-1-5",
+    "code": "8718951560802"
   }
 };

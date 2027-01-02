@@ -2,6 +2,22 @@
 
 Review date 2026-12-28. The public set in [credits.json](../dist/assets/pack-cards/credits.json) is separate from the private review queue and retailer archives. The operator authorized public reuse under the OFF terms and release after tests. Only the selected adaptations are in this repository.
 
+## Yogurt, protein powder, snacks, drinks and personal care on 2027-01-02
+
+[Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
+
+| GTIN | Unit reference | Contributor | Source revision |
+| --- | --- | --- | --- |
+| 7290004119133 | [Tnuva yogurt 6.5%, 1.5 L jug](https://www.kusher.world/ar/product/%D7%AA%D7%A0%D7%95%D7%91%D7%94-%D7%99%D7%95%D7%92%D7%95%D7%A8%D7%98-6-5-%D7%90%D7%97%D7%95%D7%96-%D7%A9%D7%95%D7%9E%D7%9F/) | macrofactor | [original-1-7](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/000/411/9133/1.jpg) |
+| 7290017555287 | [Super Effect whey protein, cookies, 700 g](https://topharm.co.il/%D7%90%D7%91%D7%A7%D7%AA-%D7%97%D7%9C%D7%91%D7%95%D7%9F-%D7%9E%D7%99-%D7%92%D7%91%D7%99%D7%A0%D7%94-%D7%A1%D7%95%D7%A4%D7%A8-%D7%90%D7%A4%D7%A7%D7%98-%D7%95%D7%95%D7%90%D7%9F-%D7%95%D7%95%D7%90%D7%99-one-whey-%D7%98%D7%A2%D7%9D-%D7%A7%D7%A8%D7%9D-%D7%A2%D7%95%D7%92%D7%99%D7%95%D7%AA-%D7%9E%D7%A9%D7%A7%D7%9C-700-%D7%92%D7%A8%D7%9D-%D7%9E%D7%91%D7%99%D7%AA-super-effect/) | macrofactor | [original-1-8](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/729/001/755/5287/1.jpg) |
+| 038000845529 | [Pringles Sour Cream and Onion, 40 g](https://www.barcodespider.com/038000845529) | qalzy | [original-14-50](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/003/800/084/5529/14.jpg) |
+| 3600524150556 | [L'Oreal Paris Lumi Glotion 901, 40 ml](https://www.cocooncenter.com/l-oreal-paris-lumi-glotion-fluide-enlumineur-eclat-40-ml/108823.html) | fooducate.695C3AFA-DB06-4755-40BD-AB754E1AB26E | [original-2-10](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/360/052/415/0556/2.jpg) |
+| 7891024030974 | [Colgate Triple Action toothpaste, 75 ml](https://ksp.co.il/mob/item/239727) | foodless | [original-1-3](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/789/102/403/0974/1.jpg) |
+| 8693855000640 | [Fresher strawberry drink, 200 ml](https://shopatshams.com.pk/products/fresa-fresher-strawberry-drink-200ml) | openfoodfacts-contributors | [original-1-6](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/869/385/500/0640/1.jpg) |
+| 8718951560802 | [Meridol Parodont Expert mouthwash, 400 ml](https://www.vidal.fr/parapharmacie/meridol-parodont-expert-bain-bouche-244357.html) | openfoodfacts-contributors | [original-1-5](https://openfoodfacts-images.s3.eu-west-3.amazonaws.com/data/871/895/156/0802/1.jpg) |
+
+The Fresher bottle was rotated upright. The Pringles UPC on the can matches the zero-padded archive code. The unit references and barcode searches confirm the pack sizes, including those obscured by the camera angle. The image contributors are credited as recorded by Open Food Facts. Only the OFF photographs are reproduced.
+
 ## Juice, cleansing oil, rice flour and melon lime ice pop on 2027-01-02
 
 [Open Food Facts](https://registry.opendata.aws/openfoodfacts-images/) provides these photographs under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The adaptations retain that license. Each WebP records its source, contributor, revision, digest, background isolation, transparent margins, resize and conversion in XMP.
