@@ -22887,5 +22887,75 @@ export default {
     "uploader": "openfoodfacts-contributors",
     "revision": "original-1-5",
     "code": "8718951560802"
+  },
+  "8850632601104": {
+    "id": "8850632601104",
+    "name": "הארט פס טעים פירות י",
+    "size": "40 גרם",
+    "brand": "",
+    "hash": "e6f729b55f1d9b0c7c6f83d6868a105387b43f809fad9a9b9ce3f4510501394f",
+    "uploader": "kiliweb",
+    "revision": "original-4-14",
+    "code": "8850632601104"
+  },
+  "7296073597230": {
+    "id": "7296073597230",
+    "name": "טורטיה מוגברת חלבון8*40ג",
+    "size": "320 גרם",
+    "brand": "דליברדס יורופ",
+    "hash": "6d0630ae3afbf664c2be8356c4ad91f43b22094710a479b77dd733f3a7bd4d79",
+    "uploader": "macrofactor",
+    "revision": "original-1-9",
+    "code": "7296073597230"
+  },
+  "7296089000274": {
+    "id": "7296089000274",
+    "name": "אלו אקטיב מש.שיניים 100מ",
+    "size": "100 מיליליטר",
+    "brand": "ZER SHALPHARM",
+    "hash": "aee7b7777d69d38b99e3263ee405f18271c6a5e3caebf83d5d589e34a8a0a908",
+    "uploader": "mennyntzr",
+    "revision": "original-1-11",
+    "code": "7296089000274"
+  },
+  "5941021010331": {
+    "id": "5941021010331",
+    "name": "היידי שוקולד לבן אגו",
+    "size": "80 גרם",
+    "brand": "היידי שוקולד",
+    "hash": "a4e6455f8f4a0858b51c9049f82b51f893cb2593b644b2b028de3aa0dc6f768b",
+    "uploader": "kiliweb",
+    "revision": "original-1-14",
+    "code": "5941021010331"
+  },
+  "5941021017811": {
+    "id": "5941021017811",
+    "name": "היידי שוקולד לבן מיל",
+    "size": "90 גרם",
+    "brand": "",
+    "hash": "097f588f502884eb185199b2fad613c98610c472083153747af3f1c5b613bd1d",
+    "uploader": "kiliweb",
+    "revision": "original-1-8",
+    "code": "5941021017811"
+  },
+  "8003340807775": {
+    "id": "8003340807775",
+    "name": "בונבוניירה לינדור אסו137",
+    "size": "137 גרם",
+    "brand": "לינדט ושפרונגלי אס.פי.אי",
+    "hash": "51f5de15255faad9a22707a958c29883dcf890ace61a50a9bca1186f4e51455e",
+    "uploader": "kiliweb",
+    "revision": "original-1-20",
+    "code": "8003340807775"
+  },
+  "8693855006444": {
+    "id": "8693855006444",
+    "name": "תפוח 200מל פרשר",
+    "size": "200 מיליליטר",
+    "brand": "",
+    "hash": "c0194671feb08a863251fb8954633e5171ed7269f79af5d5edce663887f2e7c2",
+    "uploader": "kiliweb",
+    "revision": "original-1-5",
+    "code": "8693855006444"
   }
 };
